@@ -61,6 +61,22 @@ public class DatabaseUpgradeTest {
 	}
 
 	@Test
+	public void upgradeFrom364RequestsAFullRepull() {
+		db.execSQL("INSERT OR REPLACE INTO config (`key`, value) VALUES ('repullNeeded', 'false');");
+		recreateTableWithoutColumn("symptoms", "acuteBleeding");
+		try {
+			helper.onUpgrade(db, connectionSource, 364, DatabaseHelper.DATABASE_VERSION);
+
+			ConfigProvider.init(InstrumentationRegistry.getInstrumentation().getTargetContext());
+			assertTrue(ConfigProvider.isRepullNeeded());
+		} finally {
+			if (!columnNames("symptoms").contains("acuteBleeding")) {
+				db.execSQL("ALTER TABLE symptoms ADD COLUMN acuteBleeding varchar(255);");
+			}
+		}
+	}
+
+	@Test
 	public void upgradeFrom360AddsTheCase360Columns() {
 		recreateTableWithoutColumn("symptoms", "acuteEncephalitis");
 		try {

@@ -82,52 +82,6 @@ public final class ParityAreas {
 
 	public static final List<ParityArea> ALL = Arrays.asList(
 		area(SymptomsDto.class, Symptoms.class)
-			.gaps(
-				"Task 5",
-				"acuteBleeding", "acuteKidneyFailure", "acuteSalpingitis", "alteredLevelOfConsciousness", "anemia", "bloodyDiarrhea",
-				"bonyAbnormalities", "bronchitis", "cardiacDisorder", "centralNervousSystemDamage", "cerebralMalaria", "cervicitis",
-				"chancre", "clammySkin", "clinicalCriteriaMet", "clinicalManifestation", "clinicalManifestationText", "coldSkin",
-				"concurrentStiChlamydia", "concurrentStiGenitalHerpes", "concurrentStiGenitalWarts", "concurrentStiInfectiousSyphilis",
-				"concurrentStiLgv", "concurrentStiMycoplasmaGenitalium", "concurrentStiOther", "concurrentStiOtherText",
-				"concurrentStiTrichomonasVaginalis", "concurrentStiUnknown", "condylomaLata", "condylomaVenereum", "confusion",
-				"conjunctivalPresentation", "constipation", "cutaneousPresentation", "disseminatedIntraVascularCoagulation", "dysuria",
-				"epididymitis", "erythemaNodosum", "eyeIrritation", "fatalRisk", "generalizedLymphadenopathy", "genitalPresentation",
-				"gonococcalInfectionSiteAnorectal", "gonococcalInfectionSiteBlood", "gonococcalInfectionSiteCerebrospinalFluid",
-				"gonococcalInfectionSiteEye", "gonococcalInfectionSiteGenital", "gonococcalInfectionSiteJointFluid",
-				"gonococcalInfectionSiteOther", "gonococcalInfectionSiteOtherText", "gonococcalInfectionSitePharyngeal",
-				"gonococcalInfectionSiteUnknown", "greggsTriad", "guillainBarreSyndrome", "haemolyticUremicSyndrome", "hepatitis",
-				"hepatosplenomegaly", "lethargy", "lowBirthWeight", "lowGradeFever", "lymphadenopathyRetroauricular",
-				"lymphadenopathySuboccipital", "maculopapularRash", "malnutrition", "metabolicAcidosis", "mucocutaneousLesion",
-				"mucousPatches", "myocarditis", "nasalDischargeClearToBloody", "necrotizingEnterocolitis", "nephroticSyndrome",
-				"neurologicalAndCardiacDisorder", "neurologicalComplicationDiagnosis", "neurologicalComplications",
-				"neurologicalManifestations", "newbornConjunctivitis", "noComplicationDiagnosis", "noComplications", "noConcurrentSti",
-				"ocularManifestations", "offsetDate", "orchitis", "otherClinicalCriteria", "otherClinicalCriteriaText",
-				"otherClinicalPresentationText", "otherComplicationDiagnosis", "otherComplicationDiagnosisText", "otherGeneralSymptoms",
-				"otherGeneralSymptomsText", "otherMajorSiteDetails", "otherMinorSiteDetails", "otherNeurologicalSymptoms",
-				"otherNeurologicalSymptomsText", "pancreatitis", "patchyAlopecia", "pelvicInflammatoryDisease", "pericarditis",
-				"persistentVomiting", "plasmaLeakageSign", "polydipsia", "proctitis", "pseudoAppendicularSyndrome", "pseudoparalysis",
-				"reactiveArthritis", "refractoryRhinitis", "respiratoryAndCutaneousPresentation", "respiratoryWithMembrane",
-				"respiratoryWithoutMembrane", "restlessness", "rubellaArthritis", "salivarySwelling", "scantHemorrhage", "severeAnemia",
-				"severeOrganImpairment", "stillbornInfant", "symptomEndDate", "syndromicFlu", "syphilisInfectionSiteOther",
-				"syphilisInfectionSites", "syphilisInfectiousness", "syphilisStage", "tenesmus", "thrombocytopenia",
-				"thrombocytopenicPurpura", "unknownClinicalCriteria", "unknownClinicalPresentation", "unknownComplicationDiagnosis",
-				"unknownComplications", "urethritis", "wateryDiarrhea")
-			.roundTripGap("apnoea", "column exists, SymptomsDtoHelper never maps it")
-			.roundTripGap("arthritis", "column exists, SymptomsDtoHelper never maps it")
-			.roundTripGap("clinicalPresentationStatus", "column exists, SymptomsDtoHelper never maps it")
-			.roundTripGap("coughingBouts", "column exists, SymptomsDtoHelper never maps it")
-			.roundTripGap("coughsProvokeVomiting", "column exists, SymptomsDtoHelper never maps it")
-			.roundTripGap("dateOfOnsetKnown", "column exists, SymptomsDtoHelper never maps it")
-			.roundTripGap("diagnosis", "column exists, SymptomsDtoHelper never maps it")
-			.roundTripGap("difficultyBreathingDuringMeals", "column exists, SymptomsDtoHelper never maps it")
-			.roundTripGap("hemorrhagicRash", "column exists, SymptomsDtoHelper never maps it")
-			.roundTripGap("majorSite", "column exists, SymptomsDtoHelper never maps it")
-			.roundTripGap("meningitis", "column exists, SymptomsDtoHelper never maps it")
-			.roundTripGap("minorSite", "column exists, SymptomsDtoHelper never maps it")
-			.roundTripGap("nocturnalCough", "column exists, SymptomsDtoHelper never maps it")
-			.roundTripGap("otherClinicalPresentation", "column exists, SymptomsDtoHelper never maps it")
-			.roundTripGap("septicaemia", "column exists, SymptomsDtoHelper never maps it")
-			.roundTripGap("whoopSound", "column exists, SymptomsDtoHelper never maps it")
 			.build(),
 		area(ExposureDto.class, Exposure.class)
 			.gaps(
