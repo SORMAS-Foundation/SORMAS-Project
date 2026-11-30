@@ -1,3 +1,4 @@
+# usage: python3 -I sormas-app/tools/parity/generate.py <DtoSimpleName>
 import re
 import sys
 from pathlib import Path

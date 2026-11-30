@@ -27,7 +27,11 @@ public class DtoEntityParityTest {
 
 	@Test
 	public void everyDtoPropertyHasAnEntityProperty() {
-		assertEquals(new TreeSet<>(area.knownGaps.keySet()), ParityProperties.missingInEntity(area));
+		assertEquals(
+			area + " has server fields the app does not store: run python3 -I sormas-app/tools/parity/generate.py " + area.dto.getSimpleName()
+				+ " to add them, or exclude a field the server ignores",
+			new TreeSet<>(area.knownGaps.keySet()),
+			ParityProperties.missingInEntity(area));
 	}
 
 	@Test

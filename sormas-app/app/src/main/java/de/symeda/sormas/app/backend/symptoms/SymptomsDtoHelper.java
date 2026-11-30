@@ -247,7 +247,6 @@ public class SymptomsDtoHelper extends AdoDtoHelper<Symptoms, SymptomsDto> {
         target.setDurationOfSymptoms(source.getDurationOfSymptoms());
         target.setOvernightStayRequired(source.getOvernightStayRequired());
         target.setBloating(source.getBloating());
-        target.setDifficultyBreathing(source.getDifficultyBreathing());
         target.setParadoxicalBreathing(source.getParadoxicalBreathing());
         target.setRespiratoryFatigue(source.getRespiratoryFatigue());
         target.setParentTimeOffWork(source.getParentTimeOffWork());
@@ -599,7 +598,6 @@ public class SymptomsDtoHelper extends AdoDtoHelper<Symptoms, SymptomsDto> {
         target.setDurationOfSymptoms(source.getDurationOfSymptoms());
         target.setOvernightStayRequired(source.getOvernightStayRequired());
         target.setBloating(source.getBloating());
-        target.setDifficultyBreathing(source.getDifficultyBreathing());
         target.setParadoxicalBreathing(source.getParadoxicalBreathing());
         target.setRespiratoryFatigue(source.getRespiratoryFatigue());
         target.setParentTimeOffWork(source.getParentTimeOffWork());
