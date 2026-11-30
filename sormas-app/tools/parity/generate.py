@@ -51,6 +51,15 @@ def known_gaps(block):
     return re.findall(r'"([^"]+)"', gaps.group(1))[1:] if gaps else []
 
 
+# Braces inside annotations like @Diseases(value = { ... }) are not boundaries
+DECLARATION_END = re.compile(r";|^\t?\}[ \t]*$|^\S[^\n]*\{[ \t]*$", re.M)
+
+
+def annotation_window_start(text, field_start):
+    ends = [end.end() for end in DECLARATION_END.finditer(text, 0, field_start)]
+    return ends[-1] if ends else 0
+
+
 def dto_fields(dto_name):
     fields = {}
     name = dto_name
@@ -60,8 +69,7 @@ def dto_fields(dto_name):
             type_name, field = match.group(1).strip(), match.group(2)
             if type_name.startswith("transient ") or field in fields:
                 continue
-            before = text[:match.start()]
-            annotations = text[max(before.rfind(";"), before.rfind("}"), before.rfind("{")) + 1:match.start()]
+            annotations = text[annotation_window_start(text, match.start()):match.start()]
             fields[field] = (type_name, annotations, text)
         parent = re.search(r"\bclass " + name + r"\b[^{]*?\bextends (\w+)", text)
         name = parent.group(1) if parent else None
@@ -76,9 +84,15 @@ def accessor_prefix(text, field, type_name):
 
 
 def collection_kind(type_name):
-    match = re.fullmatch(r"(Set|Map)<(\w+)(?:, ?Boolean)?>", type_name)
-    if match and is_enum(match.group(2)):
-        return match.group(1), match.group(2)
+    set_match = re.fullmatch(r"Set<(\w+)>", type_name)
+    if set_match and is_enum(set_match.group(1)):
+        return "Set", set_match.group(1), None
+    map_match = re.fullmatch(r"Map<(\w+), ?([\w.<>, ]+)>", type_name)
+    if map_match:
+        key, value = map_match.groups()
+        if not is_enum(key):
+            sys.exit("%s: only enum-keyed maps can be stored as JSON" % type_name)
+        return "Map", key, value
     return None
 
 
@@ -140,7 +154,7 @@ def entity_field_code(field, type_name, kind, annotations, prefix, suffix):
 
 
 def json_field_code(field, type_name, suffix):
-    collection, element = collection_kind(type_name)
+    collection, element, value = collection_kind(type_name)
     json_field = field + "Json"
     if collection == "Set":
         empty, copy = "new HashSet<>()", "new HashSet<>(%s)" % field
@@ -186,7 +200,7 @@ def json_field_code(field, type_name, suffix):
         "\t\t\tthis.%s = %s;" % (field, copy),
     ] + ([
         "\t\t\t// Keys by name, because an enum's toString() may be a caption",
-        "\t\t\tMap<String, Boolean> byName = new TreeMap<>();",
+        "\t\t\tMap<String, %s> byName = new TreeMap<>();" % value,
         "\t\t\t%s.forEach((key, value) -> byName.put(key.name(), value));" % field,
     ] if collection == "Map" else []) + [
         "\t\t\tthis.%s = new Gson().toJson(%s);" % (json_field, serialize),

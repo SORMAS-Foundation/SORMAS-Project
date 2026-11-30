@@ -80,6 +80,11 @@ public class EnvironmentSampleDtoHelper extends AdoDtoHelper<EnvironmentSample, 
 		target.setSpecimenCondition(source.getSpecimenCondition());
 		target.setLocation(locationHelper.fillOrCreateFromDto(target.getLocation(), source.getLocation()));
 		target.setGeneralComment(source.getGeneralComment());
+
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setVectorType(source.getVectorType());
 	}
 
 	@Override
@@ -112,6 +117,11 @@ public class EnvironmentSampleDtoHelper extends AdoDtoHelper<EnvironmentSample, 
 		target.setSpecimenCondition(source.getSpecimenCondition());
 		target.setLocation(locationHelper.adoToDto(DatabaseHelper.getLocationDao().queryForId(source.getLocation().getId())));
 		target.setGeneralComment(source.getGeneralComment());
+
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setVectorType(source.getVectorType());
 	}
 
 	@Override

@@ -128,6 +128,29 @@ public class DatabaseUpgradeTest {
 	}
 
 	@Test
+	public void upgradeFrom364AddsThePersonEventTaskSampleAndEnvironmentParityColumns() {
+		Map<String, String> columns = new LinkedHashMap<>();
+		columns.put("person", "livingStatus");
+		columns.put("events", "epidemiologicalEvidenceDetailsJson");
+		columns.put("tasks", "observerUsersJson");
+		columns.put("samples", "deletionReason");
+		columns.put("environments", "eventsJson");
+		columns.put("environmentSamples", "vectorType");
+		columns.forEach(this::recreateTableWithoutColumn);
+		try {
+			helper.onUpgrade(db, connectionSource, 364, DatabaseHelper.DATABASE_VERSION);
+
+			columns.forEach((table, column) -> assertTrue(table + "." + column, columnNames(table).contains(column)));
+		} finally {
+			columns.forEach((table, column) -> {
+				if (!columnNames(table).contains(column)) {
+					db.execSQL("ALTER TABLE " + table + " ADD COLUMN " + column + " varchar(255);");
+				}
+			});
+		}
+	}
+
+	@Test
 	public void upgradeFrom360AddsTheCase360Columns() {
 		recreateTableWithoutColumn("symptoms", "acuteEncephalitis");
 		try {

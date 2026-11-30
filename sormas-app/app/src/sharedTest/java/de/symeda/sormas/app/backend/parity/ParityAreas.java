@@ -121,18 +121,15 @@ public final class ParityAreas {
 		area(HealthConditionsDto.class, HealthConditions.class)
 			.build(),
 		area(PersonDto.class, Person.class)
-			.gaps(
-				"Task 8",
-				"birthWeightCategory", "covidCodeDelivered", "emailAddress", "emancipated", "entryDate", "gestationalAgeCategory",
-				"hasCovidApp", "incapacitated", "livingStatus", "multipleBirth", "phone", "phoneNumberType", "symptomJournalStatus",
-				"workPlace", "workPlaceText")
+			.exclude("emailAddress", SERVER_IGNORES_IT)
+			.exclude("phone", SERVER_IGNORES_IT)
+			.exclude("phoneNumberType", SERVER_IGNORES_IT)
+			.exclude("symptomJournalStatus", SERVER_IGNORES_IT)
 			.build(),
 		area(EventDto.class, Event.class)
 			.storedAs("superordinateEvent", "superordinateEventUuid")
-			.gaps(
-				"Task 8",
-				"deleted", "deletionReason", "environmentReferenceDtos", "epidemiologicalEvidence", "epidemiologicalEvidenceDetails",
-				"laboratoryDiagnosticEvidence", "laboratoryDiagnosticEvidenceDetails", "multiDayEvent", "otherDeletionReason")
+			.exclude("environmentReferenceDtos", SERVER_IGNORES_IT)
+			.exclude("multiDayEvent", SERVER_IGNORES_IT)
 			.build(),
 		area(HospitalizationDto.class, Hospitalization.class)
 			.build(),
@@ -141,29 +138,17 @@ public final class ParityAreas {
 		area(TherapyDto.class, Therapy.class)
 			.build(),
 		area(TaskDto.class, Task.class)
-			.gaps(
-				"Task 8",
-				"observerUsers", "travelEntry")
+			.storedAs("travelEntry", "travelEntryUuid")
 			.build(),
 		area(SampleDto.class, Sample.class)
 			.storedAs("referredTo", "referredToUuid")
 			.exclude("ownershipHandedOver", SERVER_IGNORES_IT)
-			.gaps(
-				"Task 8",
-				"deleted", "deletionReason", "otherDeletionReason")
-			.roundTripGap("associatedContact", "column exists, SampleDtoHelper never maps it")
-			.roundTripGap("associatedEventParticipant", "column exists, SampleDtoHelper never maps it")
 			.build(),
 		area(EnvironmentDto.class, Environment.class)
 			.storedAs("waterUse", "wateruse")
-			.gaps(
-				"Task 8",
-				"deleted", "deletionReason", "eventReferenceDtos", "otherDeletionReason", "vectorType")
+			.storedAs("eventReferenceDtos", "eventUuids")
 			.build(),
 		area(EnvironmentSampleDto.class, EnvironmentSample.class)
-			.gaps(
-				"Task 8",
-				"deleted", "deletionReason", "otherDeletionReason", "vectorType")
 			.build(),
 		area(PersonContactDetailDto.class, PersonContactDetail.class)
 			.exclude("person", PARENT_LINK_SET_BY_OWNER)

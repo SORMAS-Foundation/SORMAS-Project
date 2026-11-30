@@ -31,6 +31,12 @@ public class DtoEntityParityTest {
 	}
 
 	@Test
+	public void noKnownGapsRemain() {
+		assertTrue("knownGaps " + area.knownGaps, area.knownGaps.isEmpty());
+		assertTrue("knownRoundTripGaps " + area.knownRoundTripGaps, area.knownRoundTripGaps.isEmpty());
+	}
+
+	@Test
 	public void exclusionsHaveReasons() {
 		for (Map.Entry<String, String> exclusion : area.exclusions.entrySet()) {
 			assertTrue(exclusion.getKey() + ": " + exclusion.getValue(), ParityArea.EXCLUSION_REASONS.contains(exclusion.getValue()));

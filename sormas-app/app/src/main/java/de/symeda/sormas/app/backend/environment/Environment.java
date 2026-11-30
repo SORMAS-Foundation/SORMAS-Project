@@ -6,12 +6,14 @@ import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_TEXT;
 import java.lang.reflect.Type;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
+import javax.persistence.Transient;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -23,11 +25,16 @@ import com.j256.ormlite.table.DatabaseTable;
 import androidx.annotation.NonNull;
 
 import de.symeda.sormas.api.caze.InvestigationStatus;
+import de.symeda.sormas.api.common.DeletionReason;
 import de.symeda.sormas.api.environment.EnvironmentInfrastructureDetails;
 import de.symeda.sormas.api.environment.EnvironmentMedia;
+import de.symeda.sormas.api.environment.VectorType;
 import de.symeda.sormas.api.environment.WaterType;
 import de.symeda.sormas.api.environment.WaterUse;
+import de.symeda.sormas.app.backend.common.DatabaseHelper;
 import de.symeda.sormas.app.backend.common.PseudonymizableAdo;
+import de.symeda.sormas.app.backend.common.UuidsJson;
+import de.symeda.sormas.app.backend.event.Event;
 import de.symeda.sormas.app.backend.location.Location;
 import de.symeda.sormas.app.backend.user.User;
 import de.symeda.sormas.app.util.EnumMapKeySerializer;
@@ -238,5 +245,74 @@ public class Environment extends PseudonymizableAdo {
 
 	public void setLocation(Location location) {
 		this.location = location;
+	}
+
+	@DatabaseField
+	private boolean deleted;
+
+	public boolean isDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(boolean deleted) {
+		this.deleted = deleted;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private DeletionReason deletionReason;
+
+	public DeletionReason getDeletionReason() {
+		return deletionReason;
+	}
+
+	public void setDeletionReason(DeletionReason deletionReason) {
+		this.deletionReason = deletionReason;
+	}
+
+	@Column(columnDefinition = "text")
+	private String otherDeletionReason;
+
+	public String getOtherDeletionReason() {
+		return otherDeletionReason;
+	}
+
+	public void setOtherDeletionReason(String otherDeletionReason) {
+		this.otherDeletionReason = otherDeletionReason;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private VectorType vectorType;
+
+	public VectorType getVectorType() {
+		return vectorType;
+	}
+
+	public void setVectorType(VectorType vectorType) {
+		this.vectorType = vectorType;
+	}
+
+	@Column(columnDefinition = "text")
+	private String eventsJson;
+
+	public String getEventsJson() {
+		return eventsJson;
+	}
+
+	public void setEventsJson(String eventsJson) {
+		this.eventsJson = eventsJson;
+	}
+
+	@Transient // Needed for merge logic
+	public List<String> getEventUuids() {
+		return UuidsJson.fromJson(eventsJson);
+	}
+
+	public void setEventUuids(List<String> eventUuids) {
+		this.eventsJson = UuidsJson.toJson(eventUuids);
+	}
+
+	@Transient
+	public List<Event> getEvents() {
+		return UuidsJson.resolve(eventsJson, DatabaseHelper.getEventDao());
 	}
 }

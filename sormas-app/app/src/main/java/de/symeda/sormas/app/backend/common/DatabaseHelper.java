@@ -3613,7 +3613,7 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 				parityColumnsAdded |= addColumnIfMissing("cases", "overwriteFollowUpUntil", "boolean");
 				parityColumnsAdded |= addColumnIfMissing("cases", "postMortem", "boolean");
 				parityColumnsAdded |= addColumnIfMissing("cases", "previousQuarantineTo", "timestamp");
-				parityColumnsAdded |= addColumnIfMissing("cases", "quarantineChangeComment", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("cases", "quarantineChangeComment", "varchar(512)");
 				parityColumnsAdded |= addColumnIfMissing("cases", "radiographyCompatibility", "varchar(255)");
 				parityColumnsAdded |= addColumnIfMissing("cases", "regionLevelDate", "timestamp");
 				parityColumnsAdded |= addColumnIfMissing("cases", "reinfectionDetailsJson", "text");
@@ -3695,6 +3695,38 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 				parityColumnsAdded |= addColumnIfMissing("therapy", "beijingLineage", "boolean");
 				parityColumnsAdded |= addColumnIfMissing("therapy", "directlyObservedTreatment", "boolean");
 				parityColumnsAdded |= addColumnIfMissing("therapy", "mdrXdrTuberculosis", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("person", "birthWeightCategory", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("person", "covidCodeDelivered", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("person", "emancipated", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("person", "entryDate", "timestamp");
+				parityColumnsAdded |= addColumnIfMissing("person", "gestationalAgeCategory", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("person", "hasCovidApp", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("person", "incapacitated", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("person", "livingStatus", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("person", "multipleBirth", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("person", "workPlace", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("person", "workPlaceText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("events", "deleted", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("events", "deletionReason", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("events", "otherDeletionReason", "text");
+				parityColumnsAdded |= addColumnIfMissing("events", "epidemiologicalEvidence", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("events", "epidemiologicalEvidenceDetailsJson", "text");
+				parityColumnsAdded |= addColumnIfMissing("events", "laboratoryDiagnosticEvidence", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("events", "laboratoryDiagnosticEvidenceDetailsJson", "text");
+				parityColumnsAdded |= addColumnIfMissing("samples", "deleted", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("samples", "deletionReason", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("samples", "otherDeletionReason", "text");
+				parityColumnsAdded |= addColumnIfMissing("environments", "deleted", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("environments", "deletionReason", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("environments", "otherDeletionReason", "text");
+				parityColumnsAdded |= addColumnIfMissing("environments", "vectorType", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("environmentSamples", "deleted", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("environmentSamples", "deletionReason", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("environmentSamples", "otherDeletionReason", "text");
+				parityColumnsAdded |= addColumnIfMissing("environmentSamples", "vectorType", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("environments", "eventsJson", "text");
+				parityColumnsAdded |= addColumnIfMissing("tasks", "observerUsersJson", "text");
+				parityColumnsAdded |= addColumnIfMissing("tasks", "travelEntryUuid", "varchar(36)");
 
 				if (parityColumnsAdded) {
 					getDao(Config.class).executeRaw("INSERT OR REPLACE INTO config (`key`, value) VALUES ('repullNeeded', 'true');");

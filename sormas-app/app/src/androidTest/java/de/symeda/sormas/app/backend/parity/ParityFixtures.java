@@ -52,6 +52,7 @@ import de.symeda.sormas.api.sample.SampleReferenceDto;
 import de.symeda.sormas.api.therapy.PrescriptionDto;
 import de.symeda.sormas.api.therapy.TherapyReferenceDto;
 import de.symeda.sormas.api.therapy.TreatmentDto;
+import de.symeda.sormas.api.travelentry.TravelEntryReferenceDto;
 import de.symeda.sormas.api.user.UserReferenceDto;
 import de.symeda.sormas.api.utils.DataHelper;
 import de.symeda.sormas.api.visit.VisitDto;
@@ -101,6 +102,8 @@ final class ParityFixtures {
 		uuids.put(CommunityReferenceDto.class, TestHelper.COMMUNITY_UUID);
 		uuids.put(FacilityReferenceDto.class, TestHelper.FACILITY_UUID);
 		uuids.put(UserReferenceDto.class, TestHelper.USER_UUID);
+		// No travel entry table in the app: tasks only carry the uuid
+		uuids.put(TravelEntryReferenceDto.class, DataHelper.createUuid());
 
 		Case caze = TestEntityCreator.createCase();
 		uuids.put(PersonReferenceDto.class, caze.getPerson().getUuid());

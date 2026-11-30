@@ -183,6 +183,17 @@ public final class ParityValues {
 			ReferenceDto reference = (ReferenceDto) referenceClass.newInstance();
 			reference.setUuid(uuid);
 			return reference;
+		} catch (InstantiationException e) {
+			return referenceFromUuidConstructor(referenceClass, uuid);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	// Some references, like TravelEntryReferenceDto, only have a uuid constructor
+	private static Object referenceFromUuidConstructor(Class<?> referenceClass, String uuid) {
+		try {
+			return referenceClass.getConstructor(String.class).newInstance(uuid);
 		} catch (ReflectiveOperationException e) {
 			throw new IllegalStateException(e);
 		}

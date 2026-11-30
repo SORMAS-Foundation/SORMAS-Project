@@ -148,6 +148,18 @@ public class PersonDtoHelper extends AdoDtoHelper<Person, PersonDto> {
 		target.setBirthCountry(DatabaseHelper.getCountryDao().getByReferenceDto(source.getBirthCountry()));
 		target.setCitizenship(DatabaseHelper.getCountryDao().getByReferenceDto(source.getCitizenship()));
 		target.setAdditionalDetails(source.getAdditionalDetails());
+
+		target.setBirthWeightCategory(source.getBirthWeightCategory());
+		target.setCovidCodeDelivered(source.isCovidCodeDelivered());
+		target.setEmancipated(source.isEmancipated());
+		target.setEntryDate(source.getEntryDate());
+		target.setGestationalAgeCategory(source.getGestationalAgeCategory());
+		target.setHasCovidApp(source.isHasCovidApp());
+		target.setIncapacitated(source.isIncapacitated());
+		target.setLivingStatus(source.getLivingStatus());
+		target.setMultipleBirth(source.getMultipleBirth());
+		target.setWorkPlace(source.getWorkPlace());
+		target.setWorkPlaceText(source.getWorkPlaceText());
 	}
 
 	@Override
@@ -253,6 +265,18 @@ public class PersonDtoHelper extends AdoDtoHelper<Person, PersonDto> {
 		target.setBirthCountry(CountryDtoHelper.toReferenceDto(source.getBirthCountry()));
 		target.setCitizenship(CountryDtoHelper.toReferenceDto(source.getCitizenship()));
 		target.setAdditionalDetails(source.getAdditionalDetails());
+
+		target.setBirthWeightCategory(source.getBirthWeightCategory());
+		target.setCovidCodeDelivered(source.isCovidCodeDelivered());
+		target.setEmancipated(source.isEmancipated());
+		target.setEntryDate(source.getEntryDate());
+		target.setGestationalAgeCategory(source.getGestationalAgeCategory());
+		target.setHasCovidApp(source.isHasCovidApp());
+		target.setIncapacitated(source.isIncapacitated());
+		target.setLivingStatus(source.getLivingStatus());
+		target.setMultipleBirth(source.getMultipleBirth());
+		target.setWorkPlace(source.getWorkPlace());
+		target.setWorkPlaceText(source.getWorkPlaceText());
 	}
 
     @Override

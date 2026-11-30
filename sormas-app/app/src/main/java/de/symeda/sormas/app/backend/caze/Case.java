@@ -1611,7 +1611,7 @@ public class Case extends PseudonymizableAdo {
 		this.previousQuarantineTo = previousQuarantineTo;
 	}
 
-	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	@Column(length = CHARACTER_LIMIT_BIG)
 	private String quarantineChangeComment;
 
 	public String getQuarantineChangeComment() {

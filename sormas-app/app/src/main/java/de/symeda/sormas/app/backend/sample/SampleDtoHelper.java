@@ -24,6 +24,10 @@ import de.symeda.sormas.app.backend.caze.Case;
 import de.symeda.sormas.app.backend.caze.CaseDtoHelper;
 import de.symeda.sormas.app.backend.common.AdoDtoHelper;
 import de.symeda.sormas.app.backend.common.DatabaseHelper;
+import de.symeda.sormas.app.backend.contact.Contact;
+import de.symeda.sormas.app.backend.contact.ContactDtoHelper;
+import de.symeda.sormas.app.backend.event.EventParticipant;
+import de.symeda.sormas.app.backend.event.EventParticipantDtoHelper;
 import de.symeda.sormas.app.backend.facility.Facility;
 import de.symeda.sormas.app.backend.facility.FacilityDtoHelper;
 import de.symeda.sormas.app.backend.sormastosormas.SormasToSormasOriginInfoDtoHelper;
@@ -66,6 +70,8 @@ public class SampleDtoHelper extends AdoDtoHelper<Sample, SampleDto> {
 	public void fillInnerFromDto(Sample target, SampleDto source) {
 
 		target.setAssociatedCase(DatabaseHelper.getCaseDao().getByReferenceDto(source.getAssociatedCase()));
+		target.setAssociatedContact(DatabaseHelper.getContactDao().getByReferenceDto(source.getAssociatedContact()));
+		target.setAssociatedEventParticipant(DatabaseHelper.getEventParticipantDao().getByReferenceDto(source.getAssociatedEventParticipant()));
 
 		target.setReportingUser(DatabaseHelper.getUserDao().getByReferenceDto(source.getReportingUser()));
 		target.setReportDateTime(source.getReportDateTime());
@@ -113,6 +119,10 @@ public class SampleDtoHelper extends AdoDtoHelper<Sample, SampleDto> {
 		target.setOwnershipHandedOver(source.isOwnershipHandedOver());
 
 		target.setPseudonymized(source.isPseudonymized());
+
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
 	}
 
 	@Override
@@ -122,6 +132,19 @@ public class SampleDtoHelper extends AdoDtoHelper<Sample, SampleDto> {
 			target.setAssociatedCase(CaseDtoHelper.toReferenceDto(associatedCase));
 		} else {
 			target.setAssociatedCase(null);
+		}
+		if (source.getAssociatedContact() != null) {
+			Contact associatedContact = DatabaseHelper.getContactDao().queryForId(source.getAssociatedContact().getId());
+			target.setAssociatedContact(ContactDtoHelper.toReferenceDto(associatedContact));
+		} else {
+			target.setAssociatedContact(null);
+		}
+		if (source.getAssociatedEventParticipant() != null) {
+			EventParticipant associatedEventParticipant =
+				DatabaseHelper.getEventParticipantDao().queryForId(source.getAssociatedEventParticipant().getId());
+			target.setAssociatedEventParticipant(EventParticipantDtoHelper.toReferenceDto(associatedEventParticipant));
+		} else {
+			target.setAssociatedEventParticipant(null);
 		}
 
 		if (source.getReportingUser() != null) {
@@ -181,6 +204,10 @@ public class SampleDtoHelper extends AdoDtoHelper<Sample, SampleDto> {
 		}
 
 		target.setPseudonymized(source.isPseudonymized());
+
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
 	}
 
     @Override
