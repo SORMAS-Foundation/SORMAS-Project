@@ -18,11 +18,13 @@ import android.database.Cursor;
 import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
 
+import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.runner.AndroidJUnit4;
 
 import de.symeda.sormas.app.TestEntityCreator;
 import de.symeda.sormas.app.TestHelper;
 import de.symeda.sormas.app.backend.caze.Case;
+import de.symeda.sormas.app.backend.config.ConfigProvider;
 
 @RunWith(AndroidJUnit4.class)
 public class DatabaseUpgradeTest {
@@ -41,9 +43,21 @@ public class DatabaseUpgradeTest {
 
 	@Test
 	public void upgradeIsIdempotentForEveryStartVersion() {
-		for (int oldVersion = 359; oldVersion <= DatabaseHelper.DATABASE_VERSION; oldVersion++) {
+		for (int oldVersion = 359; oldVersion < DatabaseHelper.DATABASE_VERSION; oldVersion++) {
 			helper.onUpgrade(db, connectionSource, oldVersion, DatabaseHelper.DATABASE_VERSION);
 		}
+		helper.onUpgrade(db, connectionSource, 364, DatabaseHelper.DATABASE_VERSION);
+		helper.onUpgrade(db, connectionSource, 364, DatabaseHelper.DATABASE_VERSION);
+	}
+
+	@Test
+	public void upgradeOnCompleteSchemaDoesNotRequestARepull() {
+		db.execSQL("INSERT OR REPLACE INTO config (`key`, value) VALUES ('repullNeeded', 'false');");
+
+		helper.onUpgrade(db, connectionSource, 364, DatabaseHelper.DATABASE_VERSION);
+
+		ConfigProvider.init(InstrumentationRegistry.getInstrumentation().getTargetContext());
+		assertFalse(ConfigProvider.isRepullNeeded());
 	}
 
 	@Test
