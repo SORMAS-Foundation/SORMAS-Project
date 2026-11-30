@@ -18,10 +18,6 @@ public final class UuidsJson {
 	private UuidsJson() {
 	}
 
-	public static String toJson(Collection<String> uuids) {
-		return uuids == null ? null : new Gson().toJson(new ArrayList<>(uuids));
-	}
-
 	public static String toSortedJson(Collection<String> uuids) {
 		return uuids == null ? null : new Gson().toJson(uuids.stream().sorted().collect(Collectors.toList()));
 	}

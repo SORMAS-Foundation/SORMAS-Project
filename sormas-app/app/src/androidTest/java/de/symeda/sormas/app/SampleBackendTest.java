@@ -16,9 +16,12 @@
 package de.symeda.sormas.app;
 
 import static org.hamcrest.Matchers.is;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThat;
+
+import java.util.Collections;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -28,12 +31,18 @@ import org.junit.runner.RunWith;
 import androidx.test.rule.ActivityTestRule;
 import androidx.test.runner.AndroidJUnit4;
 
+import de.symeda.sormas.api.contact.ContactDto;
+import de.symeda.sormas.api.contact.ContactReferenceDto;
 import de.symeda.sormas.api.sample.PathogenTestResultType;
+import de.symeda.sormas.api.sample.SampleDto;
 import de.symeda.sormas.app.backend.caze.Case;
 import de.symeda.sormas.app.backend.common.DaoException;
 import de.symeda.sormas.app.backend.common.DatabaseHelper;
+import de.symeda.sormas.app.backend.contact.Contact;
+import de.symeda.sormas.app.backend.contact.ContactDtoHelper;
 import de.symeda.sormas.app.backend.sample.PathogenTest;
 import de.symeda.sormas.app.backend.sample.Sample;
+import de.symeda.sormas.app.backend.sample.SampleDtoHelper;
 
 /**
  * Created by Mate Strysewske on 16.06.2017.
@@ -65,6 +74,28 @@ public class SampleBackendTest {
 		TestEntityCreator.createSampleTest(sample);
 
 		assertThat(DatabaseHelper.getSampleTestDao().queryForAll().size(), is(1));
+	}
+
+	@Test
+	public void shouldLinkASampleToAContactPulledInTheSameSync() throws Exception {
+		Case caze = TestEntityCreator.createCase();
+		Contact contact = TestEntityCreator.createContact(caze);
+		ContactDto contactDto = new ContactDtoHelper().adoToDto(DatabaseHelper.getContactDao().queryUuidWithEmbedded(contact.getUuid()));
+		Sample sample = TestEntityCreator.createSample(caze);
+		SampleDto sampleDto = new SampleDtoHelper().adoToDto(sample);
+		sampleDto.setAssociatedCase(null);
+		sampleDto.setAssociatedContact(new ContactReferenceDto(contact.getUuid()));
+		DatabaseHelper.getSampleDao().deleteSampleAndAllDependingEntities(sample.getUuid());
+		DatabaseHelper.getContactDao().deleteContactAndAllDependingEntities(contact.getUuid());
+		assertNull(DatabaseHelper.getContactDao().queryUuid(contact.getUuid()));
+
+		// Same order as SynchronizeDataAsync (see ContactBeforeSampleSyncOrderTest)
+		new ContactDtoHelper().handlePulledList(DatabaseHelper.getContactDao(), Collections.singletonList(contactDto));
+		new SampleDtoHelper().handlePulledList(DatabaseHelper.getSampleDao(), Collections.singletonList(sampleDto));
+
+		Sample pulled = DatabaseHelper.getSampleDao().queryUuid(sampleDto.getUuid());
+		assertNotNull(pulled.getAssociatedContact());
+		assertEquals(contact.getUuid(), pulled.getAssociatedContact().getUuid());
 	}
 
 	@Test

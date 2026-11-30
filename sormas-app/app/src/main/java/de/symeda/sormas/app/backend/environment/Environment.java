@@ -308,7 +308,7 @@ public class Environment extends PseudonymizableAdo {
 	}
 
 	public void setEventUuids(List<String> eventUuids) {
-		this.eventsJson = UuidsJson.toJson(eventUuids);
+		this.eventsJson = UuidsJson.toSortedJson(eventUuids);
 	}
 
 	@Transient
