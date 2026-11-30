@@ -3,9 +3,7 @@ package de.symeda.sormas.app.symptoms;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import de.symeda.sormas.api.symptoms.SymptomState;
 import de.symeda.sormas.api.symptoms.SymptomsHelper;
@@ -29,10 +27,6 @@ public final class SymptomStateReader {
 		} catch (IllegalAccessException | InvocationTargetException e) {
 			throw new RuntimeException(e);
 		}
-	}
-
-	public static List<String> propertyIdsMissingInApp() {
-		return SymptomsHelper.getSymptomPropertyIds().stream().filter(id -> !GETTERS.containsKey(id)).sorted().collect(Collectors.toList());
 	}
 
 	private static Map<String, Method> buildGetters() {
