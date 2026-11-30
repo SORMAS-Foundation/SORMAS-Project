@@ -1,0 +1,136 @@
+package de.symeda.sormas.app.backend.common;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+import com.j256.ormlite.support.ConnectionSource;
+
+import android.database.Cursor;
+import android.database.DatabaseUtils;
+import android.database.sqlite.SQLiteDatabase;
+
+import androidx.test.runner.AndroidJUnit4;
+
+import de.symeda.sormas.app.TestEntityCreator;
+import de.symeda.sormas.app.TestHelper;
+import de.symeda.sormas.app.backend.caze.Case;
+
+@RunWith(AndroidJUnit4.class)
+public class DatabaseUpgradeTest {
+
+	private DatabaseHelper helper;
+	private SQLiteDatabase db;
+	private ConnectionSource connectionSource;
+
+	@Before
+	public void initTest() {
+		TestHelper.initTestEnvironment(false);
+		helper = DatabaseHelper.getInstanceForTest();
+		db = helper.getWritableDatabase();
+		connectionSource = helper.getConnectionSource();
+	}
+
+	@Test
+	public void upgradeIsIdempotentForEveryStartVersion() {
+		for (int oldVersion = 359; oldVersion <= DatabaseHelper.DATABASE_VERSION; oldVersion++) {
+			helper.onUpgrade(db, connectionSource, oldVersion, DatabaseHelper.DATABASE_VERSION);
+		}
+	}
+
+	@Test
+	public void upgradeFrom360AddsTheCase360Columns() {
+		recreateTableWithoutColumn("symptoms", "acuteEncephalitis");
+		try {
+			assertFalse(columnNames("symptoms").contains("acuteEncephalitis"));
+
+			helper.onUpgrade(db, connectionSource, 360, DatabaseHelper.DATABASE_VERSION);
+
+			assertTrue(columnNames("symptoms").contains("acuteEncephalitis"));
+		} finally {
+			if (!columnNames("symptoms").contains("acuteEncephalitis")) {
+				db.execSQL("ALTER TABLE symptoms ADD COLUMN acuteEncephalitis varchar(255);");
+			}
+		}
+	}
+
+	@Test
+	public void upgradeFrom362WithoutOldContactProximityColumnDoesNotThrow() {
+		assertFalse(columnNames("contacts").contains("contactProximity"));
+
+		helper.onUpgrade(db, connectionSource, 362, DatabaseHelper.DATABASE_VERSION);
+
+		assertTrue(columnNames("contacts").contains("contactProximities"));
+	}
+
+	@Test
+	public void upgradeFrom362AddsMissingReplacingSymptomColumnsAndResetsChangeDates() {
+		Case caze = TestEntityCreator.createCase();
+		db.execSQL("UPDATE cases SET changeDate = 12345 WHERE id = " + caze.getId() + ";");
+		recreateTableWithoutColumn("symptoms", "encephalitis");
+		try {
+			helper.onUpgrade(db, connectionSource, 362, DatabaseHelper.DATABASE_VERSION);
+
+			assertTrue(columnNames("symptoms").contains("encephalitis"));
+			assertEquals(0, caseChangeDate(caze));
+		} finally {
+			if (!columnNames("symptoms").contains("encephalitis")) {
+				db.execSQL("ALTER TABLE symptoms ADD COLUMN encephalitis varchar(255);");
+			}
+		}
+	}
+
+	@Test
+	public void upgradeFrom362OnCompleteSchemaKeepsChangeDates() {
+		Case caze = TestEntityCreator.createCase();
+		db.execSQL("UPDATE cases SET changeDate = 12345 WHERE id = " + caze.getId() + ";");
+
+		helper.onUpgrade(db, connectionSource, 362, DatabaseHelper.DATABASE_VERSION);
+
+		assertEquals(12345, caseChangeDate(caze));
+	}
+
+	private long caseChangeDate(Case caze) {
+		return DatabaseUtils.longForQuery(db, "SELECT changeDate FROM cases WHERE id = " + caze.getId(), null);
+	}
+
+	private void recreateTableWithoutColumn(String table, String column) {
+		String createSql = DatabaseUtils.stringForQuery(db, "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", new String[] {
+			table });
+		String tmpTable = table + "_upgrade_test";
+		String quotedColumn = "[`\"]?" + Pattern.quote(column) + "[`\"]?\\s";
+		String reducedCreateSql = createSql.replaceFirst("(?i)CREATE TABLE\\s+[`\"]?" + table + "[`\"]?", "CREATE TABLE `" + tmpTable + "`")
+			.replaceFirst("([(,]\\s*)" + quotedColumn + "[^,]*,\\s*", "$1")
+			.replaceFirst(",\\s*" + quotedColumn + "[^,]*?(?=\\s*\\)\\s*$)", "");
+		assertFalse(Pattern.compile("\\b" + Pattern.quote(column) + "\\b").matcher(reducedCreateSql).find());
+
+		List<String> keptColumns = columnNames(table);
+		keptColumns.remove(column);
+		String columnList = "`" + String.join("`, `", keptColumns) + "`";
+
+		db.execSQL("DROP TABLE IF EXISTS `" + tmpTable + "`;");
+		db.execSQL(reducedCreateSql);
+		db.execSQL("INSERT INTO `" + tmpTable + "` (" + columnList + ") SELECT " + columnList + " FROM `" + table + "`;");
+		db.execSQL("DROP TABLE `" + table + "`;");
+		db.execSQL("ALTER TABLE `" + tmpTable + "` RENAME TO `" + table + "`;");
+	}
+
+	private List<String> columnNames(String table) {
+		List<String> names = new ArrayList<>();
+		try (Cursor cursor = db.rawQuery("pragma table_info(" + table + ")", null)) {
+			int nameIndex = cursor.getColumnIndexOrThrow("name");
+			while (cursor.moveToNext()) {
+				names.add(cursor.getString(nameIndex));
+			}
+		}
+		return names;
+	}
+}

@@ -46,6 +46,8 @@ import android.database.sqlite.SQLiteDatabase;
 import android.text.TextUtils;
 import android.util.Log;
 
+import androidx.annotation.VisibleForTesting;
+
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.caze.VaccinationStatus;
 import de.symeda.sormas.api.caze.Vaccine;
@@ -192,6 +194,9 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 
 	public static final int DATABASE_VERSION = 364;
 
+	private static final int FIRST_REPEATABLE_UPGRADE_STEP = 359;
+	private static final int LAST_BROKEN_SWITCH_VERSION = 364;
+
 	private static DatabaseHelper instance = null;
 
 	public static void init(Context context) {
@@ -203,6 +208,18 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 			Log.e(DatabaseHelper.class.getName(), "DatabaseHelper has already been initalized");
 		}
 		instance = new DatabaseHelper(context, databaseName);
+	}
+
+	@VisibleForTesting
+	static DatabaseHelper getInstanceForTest() {
+		return instance;
+	}
+
+	static int upgradeStartStep(int oldVersion) {
+		if (oldVersion >= FIRST_REPEATABLE_UPGRADE_STEP && oldVersion <= LAST_BROKEN_SWITCH_VERSION) {
+			return FIRST_REPEATABLE_UPGRADE_STEP;
+		}
+		return oldVersion;
 	}
 
 	private boolean clearingTables = false;
@@ -394,10 +411,10 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 		}
 
 		// see http://ormlite.com/javadoc/ormlite-core/doc-files/ormlite_4.html#Upgrading-Schema
-		// IMPORTANT: table and column names are CASE SENSITIVE!
 		int currentVersion = oldVersion;
 		try {
-			switch (newVersion) {
+			// 1.103 and 1.104 switched on newVersion, so devices may have skipped 359+
+			switch (upgradeStartStep(oldVersion)) {
 			case 91:
 				currentVersion = 91;
 				getDao(District.class).executeRaw("ALTER TABLE district ADD COLUMN epidCode varchar(255);");
@@ -3180,62 +3197,52 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 
 			case 359:
 				currentVersion = 359;
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN apnoea varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN arthritis varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN asymptomatic varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN clinicalpresentationstatus varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN coughingbouts varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN coughsprovokevomiting varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN dateofonsetknown varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN diagnosis varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN hemorrhagicrash varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN majorsite varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN meningitis varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN minorsite varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN nocturnalcough varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN otherclinicalpresentation varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN otherclinicalpresentationtext varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN othermajorsitedetails varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN otherminorsitedetails varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN septicaemia varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN whoopsound varchar(255);");
+				addColumnIfMissing("symptoms", "apnoea", "varchar(255)");
+				addColumnIfMissing("symptoms", "arthritis", "varchar(255)");
+				addColumnIfMissing("symptoms", "asymptomatic", "varchar(255)");
+				addColumnIfMissing("symptoms", "clinicalpresentationstatus", "varchar(255)");
+				addColumnIfMissing("symptoms", "coughingbouts", "varchar(255)");
+				addColumnIfMissing("symptoms", "coughsprovokevomiting", "varchar(255)");
+				addColumnIfMissing("symptoms", "dateofonsetknown", "varchar(255)");
+				addColumnIfMissing("symptoms", "diagnosis", "varchar(255)");
+				addColumnIfMissing("symptoms", "hemorrhagicrash", "varchar(255)");
+				addColumnIfMissing("symptoms", "majorsite", "varchar(255)");
+				addColumnIfMissing("symptoms", "meningitis", "varchar(255)");
+				addColumnIfMissing("symptoms", "minorsite", "varchar(255)");
+				addColumnIfMissing("symptoms", "nocturnalcough", "varchar(255)");
+				addColumnIfMissing("symptoms", "otherclinicalpresentation", "varchar(255)");
+				addColumnIfMissing("symptoms", "otherclinicalpresentationtext", "varchar(255)");
+				addColumnIfMissing("symptoms", "othermajorsitedetails", "varchar(255)");
+				addColumnIfMissing("symptoms", "otherminorsitedetails", "varchar(255)");
+				addColumnIfMissing("symptoms", "septicaemia", "varchar(255)");
+				addColumnIfMissing("symptoms", "whoopsound", "varchar(255)");
 
 			case 360:
 				currentVersion = 360;
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN acuteEncephalitis varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN eggyBurps varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN weightLoss varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN weightLossAmount float8;");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN reoccurrence varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN symptomCurrentStatus varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN durationOfSymptoms int;");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN overnightStayRequired varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN bloating varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN difficultyBreathingDuringMeals varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN paradoxicalBreathing varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN respiratoryFatigue varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN parentTimeOffWork varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN timeOffWorkDays float8;");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN unknownSymptom varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN skinRashOnsetDate timestamp;");
+				addColumnIfMissing("symptoms", "acuteEncephalitis", "varchar(255)");
+				addColumnIfMissing("symptoms", "eggyBurps", "varchar(255)");
+				addColumnIfMissing("symptoms", "weightLoss", "varchar(255)");
+				addColumnIfMissing("symptoms", "weightLossAmount", "float8");
+				addColumnIfMissing("symptoms", "reoccurrence", "varchar(255)");
+				addColumnIfMissing("symptoms", "symptomCurrentStatus", "varchar(255)");
+				addColumnIfMissing("symptoms", "durationOfSymptoms", "int");
+				addColumnIfMissing("symptoms", "overnightStayRequired", "varchar(255)");
+				addColumnIfMissing("symptoms", "bloating", "varchar(255)");
+				addColumnIfMissing("symptoms", "difficultyBreathingDuringMeals", "varchar(255)");
+				addColumnIfMissing("symptoms", "paradoxicalBreathing", "varchar(255)");
+				addColumnIfMissing("symptoms", "respiratoryFatigue", "varchar(255)");
+				addColumnIfMissing("symptoms", "parentTimeOffWork", "varchar(255)");
+				addColumnIfMissing("symptoms", "timeOffWorkDays", "float8");
+				addColumnIfMissing("symptoms", "unknownSymptom", "varchar(255)");
+				addColumnIfMissing("symptoms", "skinRashOnsetDate", "timestamp");
 
 			case 361:
 				currentVersion = 361;
 				migrateContactProximities();
 
 			case 362:
-			case 363:
-			case 364:
-				currentVersion = 364;
-				// The switch matches newVersion, so only the newest case ever runs. Everything below must stay
-				// self-sufficient and idempotent: it also serves devices coming from 360/361/362/363.
-				// The switch matches newVersion, so case 361 can never be selected again. A device coming from 360
-				// still needs its migration, and re-running it on a device from 361 is a no-op.
-				migrateContactProximities();
-
-				// Mirrors server schema migration 649. A device that skipped releases may predate these columns
-				// (case 165 rebuilt pathogenTest, case 143 added requestedOtherPathogenTests). Skip rather than
-				// abort the upgrade, as case 361 does -- only the newest case ever runs, so it must be self-sufficient.
+				currentVersion = 362;
+				// Mirrors server schema migration 649; old devices may lack these columns
 				if (!columnDoesNotExist("pathogenTest", "testTypeText")) {
 					getDao(PathogenTest.class).executeRaw(
 						"UPDATE pathogenTest SET testTypeText = CASE "
@@ -3278,34 +3285,33 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 							+ "OR ',' || requestedPathogenTestsString || ',' LIKE '%,RAPID_ANTIBODY_TEST,%';");
 				}
 
-				// Mirrors server schema migration 669 (#14325): Disease.DIPHTERIA was renamed to DIPHTHERIA.
+			case 363:
+				currentVersion = 363;
+				// Mirrors server schema migration 669 (#14325): DIPHTERIA became DIPHTHERIA
 				renameDiphtheriaDisease();
 
-				// #13399 - mirrors server schema migration 678: acuteEncephalitis, jointPain and palpableLiver are deprecated
-				// and merged on the server into encephalitis, arthralgia and hepatomegaly, which the app did not have yet.
-				// Each column is only added when missing, so this block stays idempotent.
+				// #13399, server migration 678: replacements for three deprecated symptoms
 				boolean replacingSymptomsAdded = false;
 				for (String column : Arrays.asList("encephalitis", "arthralgia", "hepatomegaly")) {
-					if (columnDoesNotExist(Symptoms.TABLE_NAME, column)) {
-						getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN " + column + " varchar(255);");
+					if (addColumnIfMissing(Symptoms.TABLE_NAME, column, "varchar(255)")) {
 						replacingSymptomsAdded = true;
 					}
 				}
 				if (replacingSymptomsAdded) {
-					// The new columns are empty on the device. Pull cases, visits and clinical visits again, so their symptoms
-					// get the merged server values; otherwise the next sync would send the empty values back and overwrite
-					// them. Only done when the columns were just added, so later upgrades do not repeat the full pull.
+					// Re-pull so the next sync does not send the empty columns back
 					getDao(Case.class).executeRaw("UPDATE cases SET changeDate = 0 WHERE changeDate IS NOT NULL;");
 					getDao(Visit.class).executeRaw("UPDATE visits SET changeDate = 0 WHERE changeDate IS NOT NULL;");
 					getDao(ClinicalVisit.class).executeRaw("UPDATE clinicalVisit SET changeDate = 0 WHERE changeDate IS NOT NULL;");
 					getDao(Symptoms.class).executeRaw("UPDATE symptoms SET changeDate = 0 WHERE changeDate IS NOT NULL;");
 				}
 
+			case 364:
+				currentVersion = 364;
+
 				// ATTENTION: break should only be done after last version
 				break;
 			default:
-				// The switch matches newVersion, so this fires when a release bumped DATABASE_VERSION without a case.
-				throw new IllegalStateException("onUpgrade() has no case for newVersion " + newVersion + " (from oldVersion " + oldVersion + ")");
+				throw new IllegalStateException("onUpgrade() has no case for oldVersion " + oldVersion);
 			}
 		} catch (
 
@@ -3345,22 +3351,18 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 		return laboratoryJurisdictionPresent ? JurisdictionLevel.LABORATORY : JurisdictionLevel.NONE;
 	}
 
-	/** Idempotent, so the newest onUpgrade case can re-apply it for a device that never reached case 361. */
 	private void migrateContactProximities() throws SQLException {
 
-		if (columnDoesNotExist("contacts", "contactProximities")) {
-			getDao(Contact.class).executeRaw("ALTER TABLE contacts ADD COLUMN contactProximities varchar(512);");
+		addColumnIfMissing("contacts", "contactProximities", "varchar(512)");
+		if (columnDoesNotExist("contacts", "contactProximity")) {
+			return;
 		}
 		getDao(Contact.class).executeRaw(
 			"UPDATE contacts SET contactProximities = '[\"' || contactProximity || '\"]' "
 				+ "WHERE (contactProximities IS NULL OR contactProximities = '') " + "AND contactProximity IS NOT NULL AND contactProximity != '';");
 	}
 
-	/**
-	 * Mirrors server schema migration 669 (#14325): the Disease constant DIPHTERIA was renamed to DIPHTHERIA.
-	 * Without this, any locally stored row that still holds the old name fails ORMLite's enum mapping
-	 * (e.g. diseaseConfiguration, which every device has synced). Idempotent; missing tables/columns are skipped.
-	 */
+	// Rows still holding DIPHTERIA would fail ORMLite's enum mapping
 	private void renameDiphtheriaDisease() throws SQLException {
 		String[][] singleValueColumns = {
 			{
@@ -3431,7 +3433,15 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 	private boolean columnDoesNotExist(String tableName, String columnName) throws SQLException {
 		GenericRawResults<String[]> tableColumns = getDao(User.class).queryRaw("pragma table_info(" + tableName + ")");
 		int nameColumnIndex = Arrays.asList(tableColumns.getColumnNames()).indexOf("name");
-		return tableColumns.getResults().stream().noneMatch(columnRowData -> columnName.equals(columnRowData[nameColumnIndex]));
+		return tableColumns.getResults().stream().noneMatch(columnRowData -> columnName.equalsIgnoreCase(columnRowData[nameColumnIndex]));
+	}
+
+	private boolean addColumnIfMissing(String table, String column, String sqlType) throws SQLException {
+		if (!columnDoesNotExist(table, column)) {
+			return false;
+		}
+		getDao(User.class).executeRaw("ALTER TABLE " + table + " ADD COLUMN " + column + " " + sqlType + ";");
+		return true;
 	}
 
 	private void doNullCheckOnString(Object[] result, int index) {
