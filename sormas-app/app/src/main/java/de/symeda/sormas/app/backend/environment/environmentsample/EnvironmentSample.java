@@ -304,7 +304,7 @@ public class EnvironmentSample extends PseudonymizableAdo {
 		Type type = new TypeToken<Map<WeatherCondition, Boolean>>() {
 		}.getType();
 
-		weatherConditionsJson = gson.toJson(weatherConditions, type);
+		weatherConditionsJson = weatherConditions == null ? null : gson.toJson(weatherConditions, type);
 
 	}
 

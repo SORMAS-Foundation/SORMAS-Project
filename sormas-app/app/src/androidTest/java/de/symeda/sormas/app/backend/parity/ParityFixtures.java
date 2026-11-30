@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 import de.symeda.sormas.api.campaign.CampaignReferenceDto;
+import de.symeda.sormas.api.campaign.data.CampaignFormDataDto;
 import de.symeda.sormas.api.campaign.form.CampaignFormMetaReferenceDto;
 import de.symeda.sormas.api.environment.environmentsample.EnvironmentSampleReferenceDto;
 import de.symeda.sormas.api.immunization.ImmunizationReferenceDto;
@@ -74,6 +75,8 @@ final class ParityFixtures {
 	static {
 		REQUIRED.put(CaseDataDto.class, Arrays.asList(CaseDataDto.PERSON, CaseDataDto.CASE_CLASSIFICATION, CaseDataDto.INVESTIGATION_STATUS));
 		REQUIRED.put(ContactDto.class, Collections.singletonList(ContactDto.PERSON));
+		// The server copies the values on save and fails on none
+		REQUIRED.put(CampaignFormDataDto.class, Collections.singletonList("formValues"));
 		REQUIRED.put(PersonDto.class, Arrays.asList(PersonDto.FIRST_NAME, PersonDto.LAST_NAME, PersonDto.ADDRESS));
 		REQUIRED.put(
 			EnvironmentSampleDto.class,

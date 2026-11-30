@@ -821,15 +821,12 @@ public class Event extends PseudonymizableAdo {
 
 	@Transient // Needed for merge logic
 	public Map<EpidemiologicalEvidenceDetail, Boolean> getEpidemiologicalEvidenceDetails() {
-		if (epidemiologicalEvidenceDetails == null) {
+		if (epidemiologicalEvidenceDetails == null && epidemiologicalEvidenceDetailsJson != null) {
 			Type type = new TypeToken<Map<EpidemiologicalEvidenceDetail, Boolean>>() {
 			}.getType();
 			epidemiologicalEvidenceDetails = new Gson().fromJson(epidemiologicalEvidenceDetailsJson, type);
 		}
-		if (epidemiologicalEvidenceDetails == null) {
-			epidemiologicalEvidenceDetails = new HashMap<>();
-		}
-		return Collections.unmodifiableMap(epidemiologicalEvidenceDetails);
+		return epidemiologicalEvidenceDetails == null ? null : Collections.unmodifiableMap(epidemiologicalEvidenceDetails);
 	}
 
 	public void setEpidemiologicalEvidenceDetails(Map<EpidemiologicalEvidenceDetail, Boolean> epidemiologicalEvidenceDetails) {
@@ -872,15 +869,12 @@ public class Event extends PseudonymizableAdo {
 
 	@Transient // Needed for merge logic
 	public Map<LaboratoryDiagnosticEvidenceDetail, Boolean> getLaboratoryDiagnosticEvidenceDetails() {
-		if (laboratoryDiagnosticEvidenceDetails == null) {
+		if (laboratoryDiagnosticEvidenceDetails == null && laboratoryDiagnosticEvidenceDetailsJson != null) {
 			Type type = new TypeToken<Map<LaboratoryDiagnosticEvidenceDetail, Boolean>>() {
 			}.getType();
 			laboratoryDiagnosticEvidenceDetails = new Gson().fromJson(laboratoryDiagnosticEvidenceDetailsJson, type);
 		}
-		if (laboratoryDiagnosticEvidenceDetails == null) {
-			laboratoryDiagnosticEvidenceDetails = new HashMap<>();
-		}
-		return Collections.unmodifiableMap(laboratoryDiagnosticEvidenceDetails);
+		return laboratoryDiagnosticEvidenceDetails == null ? null : Collections.unmodifiableMap(laboratoryDiagnosticEvidenceDetails);
 	}
 
 	public void setLaboratoryDiagnosticEvidenceDetails(Map<LaboratoryDiagnosticEvidenceDetail, Boolean> laboratoryDiagnosticEvidenceDetails) {

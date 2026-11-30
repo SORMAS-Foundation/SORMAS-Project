@@ -1660,15 +1660,12 @@ public class Case extends PseudonymizableAdo {
 
 	@Transient // Needed for merge logic
 	public Map<ReinfectionDetail, Boolean> getReinfectionDetails() {
-		if (reinfectionDetails == null) {
+		if (reinfectionDetails == null && reinfectionDetailsJson != null) {
 			Type type = new TypeToken<Map<ReinfectionDetail, Boolean>>() {
 			}.getType();
 			reinfectionDetails = new Gson().fromJson(reinfectionDetailsJson, type);
 		}
-		if (reinfectionDetails == null) {
-			reinfectionDetails = new HashMap<>();
-		}
-		return Collections.unmodifiableMap(reinfectionDetails);
+		return reinfectionDetails == null ? null : Collections.unmodifiableMap(reinfectionDetails);
 	}
 
 	public void setReinfectionDetails(Map<ReinfectionDetail, Boolean> reinfectionDetails) {

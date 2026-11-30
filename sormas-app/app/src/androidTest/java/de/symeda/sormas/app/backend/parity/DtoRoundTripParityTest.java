@@ -4,6 +4,8 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
@@ -53,7 +55,7 @@ public class DtoRoundTripParityTest {
 		trip.pullAgain();
 
 		if (changed != null) {
-			assertTrue(changed, same(trip.expected.get(changed), ParityOwners.read(trip.back, changed)));
+			assertTrue(changed, same(area.dto, changed, trip.expected.get(changed), ParityOwners.read(trip.back, changed)));
 		}
 		assertNoNewGaps(trip.mismatches());
 	}
@@ -148,7 +150,7 @@ public class DtoRoundTripParityTest {
 			Map<String, String> mismatches = new HashMap<>();
 			for (Map.Entry<String, Object> property : expected.entrySet()) {
 				Object actual = ParityOwners.read(back, property.getKey());
-				if (!same(property.getValue(), actual)) {
+				if (!same(area.dto, property.getKey(), property.getValue(), actual)) {
 					mismatches.put(property.getKey(), property.getValue() + " -> " + actual);
 				}
 			}
@@ -176,9 +178,26 @@ public class DtoRoundTripParityTest {
 		return embedded != null && embedded.nullable();
 	}
 
+	// The app stores a list of embedded ADOs as rows, so none and empty look alike
+	private static boolean same(Class<?> dto, String property, Object expected, Object actual) {
+		if (isNullOrEmpty(expected) && isNullOrEmpty(actual) && holdsEmbeddedAdos(dto, property)) {
+			return true;
+		}
+		return same(expected, actual);
+	}
+
+	private static boolean holdsEmbeddedAdos(Class<?> dto, String property) {
+		Type type = ParityProperties.writableDtoProperties(dto).get(property).getGenericParameterTypes()[0];
+		if (!(type instanceof ParameterizedType) || !Collection.class.isAssignableFrom((Class<?>) ((ParameterizedType) type).getRawType())) {
+			return false;
+		}
+		Type element = ((ParameterizedType) type).getActualTypeArguments()[0];
+		return element instanceof Class && EntityDto.class.isAssignableFrom((Class<?>) element);
+	}
+
 	private static boolean same(Object expected, Object actual) {
-		if (isNullOrEmpty(expected) || isNullOrEmpty(actual)) {
-			return isNullOrEmpty(expected) && isNullOrEmpty(actual);
+		if (expected == null || actual == null) {
+			return expected == actual;
 		}
 		if (expected instanceof Date && actual instanceof Date) {
 			return ((Date) expected).getTime() == ((Date) actual).getTime();
@@ -217,7 +236,7 @@ public class DtoRoundTripParityTest {
 			boolean skipped = elementArea.knownGaps.containsKey(property)
 				|| elementArea.exclusions.containsKey(property)
 				|| elementArea.knownRoundTripGaps.containsKey(property);
-			if (!skipped && !same(ParityOwners.read(expected, property), ParityOwners.read(actual, property))) {
+			if (!skipped && !same(expected.getClass(), property, ParityOwners.read(expected, property), ParityOwners.read(actual, property))) {
 				return false;
 			}
 		}

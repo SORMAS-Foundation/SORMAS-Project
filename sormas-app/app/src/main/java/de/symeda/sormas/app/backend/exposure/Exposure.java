@@ -726,15 +726,12 @@ public class Exposure extends PseudonymizableAdo {
 
 	@Transient // Needed for merge logic
 	public Set<ExposureContactFactor> getContactFactors() {
-		if (contactFactors == null) {
+		if (contactFactors == null && contactFactorsJson != null) {
 			Type type = new TypeToken<Set<ExposureContactFactor>>() {
 			}.getType();
 			contactFactors = new Gson().fromJson(contactFactorsJson, type);
 		}
-		if (contactFactors == null) {
-			contactFactors = new HashSet<>();
-		}
-		return Collections.unmodifiableSet(contactFactors);
+		return contactFactors == null ? null : Collections.unmodifiableSet(contactFactors);
 	}
 
 	public void setContactFactors(Set<ExposureContactFactor> contactFactors) {
@@ -906,15 +903,12 @@ public class Exposure extends PseudonymizableAdo {
 
 	@Transient // Needed for merge logic
 	public Set<ExposureProtectiveMeasure> getProtectiveMeasures() {
-		if (protectiveMeasures == null) {
+		if (protectiveMeasures == null && protectiveMeasuresJson != null) {
 			Type type = new TypeToken<Set<ExposureProtectiveMeasure>>() {
 			}.getType();
 			protectiveMeasures = new Gson().fromJson(protectiveMeasuresJson, type);
 		}
-		if (protectiveMeasures == null) {
-			protectiveMeasures = new HashSet<>();
-		}
-		return Collections.unmodifiableSet(protectiveMeasures);
+		return protectiveMeasures == null ? null : Collections.unmodifiableSet(protectiveMeasures);
 	}
 
 	public void setProtectiveMeasures(Set<ExposureProtectiveMeasure> protectiveMeasures) {
@@ -998,15 +992,12 @@ public class Exposure extends PseudonymizableAdo {
 
 	@Transient // Needed for merge logic
 	public Set<ExposureSubSetting> getSubSettings() {
-		if (subSettings == null) {
+		if (subSettings == null && subSettingsJson != null) {
 			Type type = new TypeToken<Set<ExposureSubSetting>>() {
 			}.getType();
 			subSettings = new Gson().fromJson(subSettingsJson, type);
 		}
-		if (subSettings == null) {
-			subSettings = new HashSet<>();
-		}
-		return Collections.unmodifiableSet(subSettings);
+		return subSettings == null ? null : Collections.unmodifiableSet(subSettings);
 	}
 
 	public void setSubSettings(Set<ExposureSubSetting> subSettings) {

@@ -3603,15 +3603,12 @@ public class Symptoms extends PseudonymizableAdo {
 
 	@Transient // Needed for merge logic
 	public Set<SyphilisInfectionSite> getSyphilisInfectionSites() {
-		if (syphilisInfectionSites == null) {
+		if (syphilisInfectionSites == null && syphilisInfectionSitesJson != null) {
 			Type type = new TypeToken<Set<SyphilisInfectionSite>>() {
 			}.getType();
 			syphilisInfectionSites = new Gson().fromJson(syphilisInfectionSitesJson, type);
 		}
-		if (syphilisInfectionSites == null) {
-			syphilisInfectionSites = new HashSet<>();
-		}
-		return Collections.unmodifiableSet(syphilisInfectionSites);
+		return syphilisInfectionSites == null ? null : Collections.unmodifiableSet(syphilisInfectionSites);
 	}
 
 	public void setSyphilisInfectionSites(Set<SyphilisInfectionSite> syphilisInfectionSites) {

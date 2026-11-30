@@ -429,6 +429,7 @@ public class Sample extends PseudonymizableAdo {
 		this.requestedPathogenTests = requestedPathogenTests;
 
 		if (this.requestedPathogenTests == null) {
+			requestedPathogenTestsString = null;
 			return;
 		}
 
@@ -465,6 +466,7 @@ public class Sample extends PseudonymizableAdo {
 		this.requestedAdditionalTests = requestedAdditionalTests;
 
 		if (this.requestedAdditionalTests == null) {
+			requestedAdditionalTestsString = null;
 			return;
 		}
 

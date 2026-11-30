@@ -104,7 +104,7 @@ public class EnvironmentDtoHelper extends AdoDtoHelper<Environment, EnvironmentD
 		target.setOtherWaterType(source.getOtherWaterType());
 		target.setInfrastructureDetails(source.getInfrastructureDetails());
 		target.setOtherInfrastructureDetails(source.getOtherInfrastructureDetails());
-		target.setWaterUse(source.getWateruse());
+		target.setWaterUse(noneWhenUnstored(source.getWaterUseJson(), source.getWateruse()));
 		target.setOtherWaterUse(source.getOtherWaterUse());
 		if (source.getLocation() != null) {
 			Location location = DatabaseHelper.getLocationDao().queryForId(source.getLocation().getId());

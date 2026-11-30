@@ -283,15 +283,12 @@ public class EpiData extends PseudonymizableAdo {
 
 	@Transient // Needed for merge logic
 	public Set<InfectionSource> getInfectionSource() {
-		if (infectionSource == null) {
+		if (infectionSource == null && infectionSourceJson != null) {
 			Type type = new TypeToken<Set<InfectionSource>>() {
 			}.getType();
 			infectionSource = new Gson().fromJson(infectionSourceJson, type);
 		}
-		if (infectionSource == null) {
-			infectionSource = new HashSet<>();
-		}
-		return Collections.unmodifiableSet(infectionSource);
+		return infectionSource == null ? null : Collections.unmodifiableSet(infectionSource);
 	}
 
 	public void setInfectionSource(Set<InfectionSource> infectionSource) {

@@ -157,11 +157,11 @@ def json_field_code(field, type_name, suffix):
     collection, element, value = collection_kind(type_name)
     json_field = field + "Json"
     if collection == "Set":
-        empty, copy = "new HashSet<>()", "new HashSet<>(%s)" % field
+        copy = "new HashSet<>(%s)" % field
         read = "Collections.unmodifiableSet(%s)" % field
         serialize = "%s.stream().map(%s::name).sorted().collect(Collectors.toList())" % (field, element)
     else:
-        empty, copy = "new HashMap<>()", "new HashMap<>(%s)" % field
+        copy = "new HashMap<>(%s)" % field
         read = "Collections.unmodifiableMap(%s)" % field
         serialize = "byName"
     return "\n".join([
@@ -181,15 +181,12 @@ def json_field_code(field, type_name, suffix):
         "",
         "\t@Transient // Needed for merge logic",
         "\tpublic %s get%s() {" % (type_name, suffix),
-        "\t\tif (%s == null) {" % field,
+        "\t\tif (%s == null && %s != null) {" % (field, json_field),
         "\t\t\tType type = new TypeToken<%s>() {" % type_name,
         "\t\t\t}.getType();",
         "\t\t\t%s = new Gson().fromJson(%s, type);" % (field, json_field),
         "\t\t}",
-        "\t\tif (%s == null) {" % field,
-        "\t\t\t%s = %s;" % (field, empty),
-        "\t\t}",
-        "\t\treturn %s;" % read,
+        "\t\treturn %s == null ? null : %s;" % (field, read),
         "\t}",
         "",
         "\tpublic void set%s(%s %s) {" % (suffix, type_name, field),

@@ -19,9 +19,11 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.Callable;
 
@@ -475,6 +477,15 @@ public abstract class AdoDtoHelper<ADO extends AbstractDomainObject, DTO extends
 			Log.e(DataUtils.class.getName(), "Could not perform createNew", e);
 			throw new RuntimeException(e);
 		}
+	}
+
+	// Nothing stored means the server sent none, so the app sends none back
+	public static <C extends Collection<?>> C noneWhenUnstored(String stored, C value) {
+		return stored == null && (value == null || value.isEmpty()) ? null : value;
+	}
+
+	public static <M extends Map<?, ?>> M noneWhenUnstored(String stored, M value) {
+		return stored == null && (value == null || value.isEmpty()) ? null : value;
 	}
 
 	public static void fillDto(EntityDto dto, AbstractDomainObject ado) {

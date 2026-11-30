@@ -187,8 +187,9 @@ public class SampleDtoHelper extends AdoDtoHelper<Sample, SampleDto> {
 		target.setPathogenTestResult(source.getPathogenTestResult());
 		target.setPathogenTestingRequested(source.getPathogenTestingRequested());
 		target.setAdditionalTestingRequested(source.getAdditionalTestingRequested());
-		target.setRequestedPathogenTests(source.getRequestedPathogenTests());
-		target.setRequestedAdditionalTests(source.getRequestedAdditionalTests());
+		target.setRequestedPathogenTests(noneWhenUnstored(source.getRequestedPathogenTestsString(), source.getRequestedPathogenTests()));
+		target.setRequestedAdditionalTests(
+			noneWhenUnstored(source.getRequestedAdditionalTestsString(), source.getRequestedAdditionalTests()));
 		target.setRequestedOtherPathogenTests(source.getRequestedOtherPathogenTests());
 		target.setRequestedOtherAdditionalTests(source.getRequestedOtherAdditionalTests());
 

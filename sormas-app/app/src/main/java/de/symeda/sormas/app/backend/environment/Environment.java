@@ -222,8 +222,7 @@ public class Environment extends PseudonymizableAdo {
 		Gson gson = getGson();
 		Type type = new TypeToken<Map<WaterUse, Boolean>>() {
 		}.getType();
-		String waterUseJson1 = gson.toJson(wateruse, type);
-		waterUseJson = waterUseJson1;
+		waterUseJson = wateruse == null ? null : gson.toJson(wateruse, type);
 	}
 
 	@NonNull
