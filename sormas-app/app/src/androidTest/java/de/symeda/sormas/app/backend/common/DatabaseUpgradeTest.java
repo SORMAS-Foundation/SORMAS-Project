@@ -5,7 +5,9 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 import org.junit.Before;
@@ -97,6 +99,31 @@ public class DatabaseUpgradeTest {
 			if (!columnNames("pathogenTest").contains("drugSusceptibility_id")) {
 				db.execSQL("ALTER TABLE pathogenTest ADD COLUMN drugSusceptibility_id bigint REFERENCES drugSusceptibility(id);");
 			}
+		}
+	}
+
+	@Test
+	public void upgradeFrom364AddsTheCaseAndClinicalParityColumns() {
+		Map<String, String> columns = new LinkedHashMap<>();
+		columns.put("cases", "informationReliability");
+		columns.put("contacts", "prescribedDrug");
+		columns.put("eventParticipants", "vaccinationStatusLastUpdated");
+		columns.put("immunization", "vaccinationInfoSource");
+		columns.put("healthConditions", "hivStatus");
+		columns.put("hospitalizations", "currentlyHospitalized");
+		columns.put("previoushospitalizations", "healthFacilityDepartment");
+		columns.put("therapy", "mdrXdrTuberculosis");
+		columns.forEach(this::recreateTableWithoutColumn);
+		try {
+			helper.onUpgrade(db, connectionSource, 364, DatabaseHelper.DATABASE_VERSION);
+
+			columns.forEach((table, column) -> assertTrue(table + "." + column, columnNames(table).contains(column)));
+		} finally {
+			columns.forEach((table, column) -> {
+				if (!columnNames(table).contains(column)) {
+					db.execSQL("ALTER TABLE " + table + " ADD COLUMN " + column + " varchar(255);");
+				}
+			});
 		}
 	}
 

@@ -125,6 +125,13 @@ public class ImmunizationDtoHelper extends PersonDependentDtoHelper<Immunization
 		target.setOwnershipHandedOver(source.isOwnershipHandedOver());
 
 		target.setPseudonymized(source.isPseudonymized());
+
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setInjectionFacility(source.getInjectionFacility());
+		target.setNumberOfDosesDetails(source.getNumberOfDosesDetails());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setVaccinationInfoSource(source.getVaccinationInfoSource());
 	}
 
 	@Override
@@ -204,6 +211,13 @@ public class ImmunizationDtoHelper extends PersonDependentDtoHelper<Immunization
 		}
 
 		target.setPseudonymized(source.isPseudonymized());
+
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setInjectionFacility(source.getInjectionFacility());
+		target.setNumberOfDosesDetails(source.getNumberOfDosesDetails());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setVaccinationInfoSource(source.getVaccinationInfoSource());
 	}
 
     @Override

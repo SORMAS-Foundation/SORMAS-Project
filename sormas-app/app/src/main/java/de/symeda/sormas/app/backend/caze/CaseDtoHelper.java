@@ -145,6 +145,7 @@ public class CaseDtoHelper extends PersonDependentDtoHelper<Case, CaseDataDto> {
 		target.setPortHealthInfo(portHealthInfoDtoHelper.fillOrCreateFromDto(target.getPortHealthInfo(), source.getPortHealthInfo()));
 
 		target.setSurveillanceOfficer(DatabaseHelper.getUserDao().getByReferenceDto(source.getSurveillanceOfficer()));
+		target.setCaseOfficer(DatabaseHelper.getUserDao().getByReferenceDto(source.getCaseOfficer()));
 		target.setClinicianName(source.getClinicianName());
 		target.setClinicianPhone(source.getClinicianPhone());
 		target.setClinicianEmail(source.getClinicianEmail());
@@ -234,6 +235,41 @@ public class CaseDtoHelper extends PersonDependentDtoHelper<Case, CaseDataDto> {
 		target.setNotACaseReasonDetails(source.getNotACaseReasonDetails());
 		target.setFollowUpStatusChangeDate(source.getFollowUpStatusChangeDate());
 		target.setFollowUpStatusChangeUser(DatabaseHelper.getUserDao().getByReferenceDto(source.getFollowUpStatusChangeUser()));
+
+		target.setCaseReferenceDefinition(source.getCaseReferenceDefinition());
+		target.setCaseReferenceNumber(source.getCaseReferenceNumber());
+		target.setDateOther(source.getDateOther());
+		target.setDateOtherDetails(source.getDateOtherDetails());
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setDepartment(source.getDepartment());
+		target.setDiseaseSpecies(source.getDiseaseSpecies());
+		target.setDontShareWithReportingTool(source.isDontShareWithReportingTool());
+		target.setExcludeFromReporting(source.getExcludeFromReporting());
+		target.setExternalComments(source.getExternalComments());
+		target.setFollowUpComment(source.getFollowUpComment());
+		target.setFollowUpStatus(source.getFollowUpStatus());
+		target.setFollowUpUntil(source.getFollowUpUntil());
+		target.setInformationReliability(source.getInformationReliability());
+		target.setNationalLevelDate(source.getNationalLevelDate());
+		target.setNumberOfDoses(source.getNumberOfDoses());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setOtherDiagnosticCriteria(source.getOtherDiagnosticCriteria());
+		target.setOverwriteFollowUpUntil(source.isOverwriteFollowUpUntil());
+		target.setPostMortem(source.isPostMortem());
+		target.setPreviousQuarantineTo(source.getPreviousQuarantineTo());
+		target.setQuarantineChangeComment(source.getQuarantineChangeComment());
+		target.setRadiographyCompatibility(source.getRadiographyCompatibility());
+		target.setRegionLevelDate(source.getRegionLevelDate());
+		target.setReinfectionDetails(source.getReinfectionDetails());
+		target.setReinfectionStatus(source.getReinfectionStatus());
+		target.setSharedToCountry(source.isSharedToCountry());
+		target.setSyphilisPresentation(source.getSyphilisPresentation());
+		target.setTreatmentNotApplicable(source.isTreatmentNotApplicable());
+		target.setTreatmentStartDate(source.getTreatmentStartDate());
+		target.setTreatmentStarted(source.getTreatmentStarted());
+		target.setVaccinationStatusDetails(source.getVaccinationStatusDetails());
+		target.setVaccinationStatusLastUpdated(source.getVaccinationStatusLastUpdated());
 	}
 
 	@Override
@@ -351,6 +387,13 @@ public class CaseDtoHelper extends PersonDependentDtoHelper<Case, CaseDataDto> {
 			target.setSurveillanceOfficer(UserDtoHelper.toReferenceDto(user));
 		} else {
 			target.setSurveillanceOfficer(null);
+		}
+
+		if (source.getCaseOfficer() != null) {
+			User user = DatabaseHelper.getUserDao().queryForId(source.getCaseOfficer().getId());
+			target.setCaseOfficer(UserDtoHelper.toReferenceDto(user));
+		} else {
+			target.setCaseOfficer(null);
 		}
 
 		if (source.getHospitalization() != null) {
@@ -490,6 +533,40 @@ public class CaseDtoHelper extends PersonDependentDtoHelper<Case, CaseDataDto> {
 			target.setHealthConditions(null);
 		}
 
+		target.setCaseReferenceDefinition(source.getCaseReferenceDefinition());
+		target.setCaseReferenceNumber(source.getCaseReferenceNumber());
+		target.setDateOther(source.getDateOther());
+		target.setDateOtherDetails(source.getDateOtherDetails());
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setDepartment(source.getDepartment());
+		target.setDiseaseSpecies(source.getDiseaseSpecies());
+		target.setDontShareWithReportingTool(source.isDontShareWithReportingTool());
+		target.setExcludeFromReporting(source.getExcludeFromReporting());
+		target.setExternalComments(source.getExternalComments());
+		target.setFollowUpComment(source.getFollowUpComment());
+		target.setFollowUpStatus(source.getFollowUpStatus());
+		target.setFollowUpUntil(source.getFollowUpUntil());
+		target.setInformationReliability(source.getInformationReliability());
+		target.setNationalLevelDate(source.getNationalLevelDate());
+		target.setNumberOfDoses(source.getNumberOfDoses());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setOtherDiagnosticCriteria(source.getOtherDiagnosticCriteria());
+		target.setOverwriteFollowUpUntil(source.isOverwriteFollowUpUntil());
+		target.setPostMortem(source.isPostMortem());
+		target.setPreviousQuarantineTo(source.getPreviousQuarantineTo());
+		target.setQuarantineChangeComment(source.getQuarantineChangeComment());
+		target.setRadiographyCompatibility(source.getRadiographyCompatibility());
+		target.setRegionLevelDate(source.getRegionLevelDate());
+		target.setReinfectionDetails(source.getReinfectionDetails());
+		target.setReinfectionStatus(source.getReinfectionStatus());
+		target.setSharedToCountry(source.isSharedToCountry());
+		target.setSyphilisPresentation(source.getSyphilisPresentation());
+		target.setTreatmentNotApplicable(source.isTreatmentNotApplicable());
+		target.setTreatmentStartDate(source.getTreatmentStartDate());
+		target.setTreatmentStarted(source.getTreatmentStarted());
+		target.setVaccinationStatusDetails(source.getVaccinationStatusDetails());
+		target.setVaccinationStatusLastUpdated(source.getVaccinationStatusLastUpdated());
 	}
 
 	@Override

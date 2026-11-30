@@ -53,12 +53,16 @@ public class TherapyDtoHelper extends AdoDtoHelper<Therapy, TherapyDto> {
 
 	@Override
 	public void fillInnerFromDto(Therapy target, TherapyDto source) {
-		// No fields in Therapy
+		target.setBeijingLineage(source.isBeijingLineage());
+		target.setDirectlyObservedTreatment(source.isDirectlyObservedTreatment());
+		target.setMdrXdrTuberculosis(source.isMdrXdrTuberculosis());
 	}
 
 	@Override
 	public void fillInnerFromAdo(TherapyDto target, Therapy source) {
-		// No fields in Therapy
+		target.setBeijingLineage(source.isBeijingLineage());
+		target.setDirectlyObservedTreatment(source.isDirectlyObservedTreatment());
+		target.setMdrXdrTuberculosis(source.isMdrXdrTuberculosis());
 	}
 
     @Override

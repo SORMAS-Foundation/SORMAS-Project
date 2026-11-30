@@ -18,7 +18,12 @@ package de.symeda.sormas.app.backend.caze;
 import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_BIG;
 import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_DEFAULT;
 
+import java.lang.reflect.Type;
+import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TreeMap;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -28,6 +33,8 @@ import javax.persistence.Transient;
 
 import org.apache.commons.lang3.StringUtils;
 
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.j256.ormlite.field.DataType;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
@@ -37,6 +44,7 @@ import de.symeda.sormas.api.caze.CaseClassification;
 import de.symeda.sormas.api.caze.CaseIdentificationSource;
 import de.symeda.sormas.api.caze.CaseOrigin;
 import de.symeda.sormas.api.caze.CaseOutcome;
+import de.symeda.sormas.api.caze.CaseReferenceDefinition;
 import de.symeda.sormas.api.caze.ContactTracingContactType;
 import de.symeda.sormas.api.caze.DengueFeverType;
 import de.symeda.sormas.api.caze.EndOfIsolationReason;
@@ -46,13 +54,21 @@ import de.symeda.sormas.api.caze.InvestigationStatus;
 import de.symeda.sormas.api.caze.PlagueType;
 import de.symeda.sormas.api.caze.QuarantineReason;
 import de.symeda.sormas.api.caze.RabiesType;
+import de.symeda.sormas.api.caze.RadiographyCompatibility;
+import de.symeda.sormas.api.caze.ReinfectionDetail;
+import de.symeda.sormas.api.caze.ReinfectionStatus;
 import de.symeda.sormas.api.caze.ScreeningType;
+import de.symeda.sormas.api.caze.SyphilisPresentation;
 import de.symeda.sormas.api.caze.Trimester;
 import de.symeda.sormas.api.caze.VaccinationStatus;
+import de.symeda.sormas.api.common.DeletionReason;
+import de.symeda.sormas.api.contact.FollowUpStatus;
 import de.symeda.sormas.api.contact.QuarantineType;
 import de.symeda.sormas.api.customizableenum.CustomizableEnumType;
 import de.symeda.sormas.api.disease.DiseaseVariant;
+import de.symeda.sormas.api.immunization.InformationReliability;
 import de.symeda.sormas.api.infrastructure.facility.FacilityType;
+import de.symeda.sormas.api.sample.PathogenSpecie;
 import de.symeda.sormas.api.utils.DataHelper;
 import de.symeda.sormas.api.utils.YesNoUnknown;
 import de.symeda.sormas.app.backend.caze.maternalhistory.MaternalHistory;
@@ -1351,5 +1367,408 @@ public class Case extends PseudonymizableAdo {
 
 	public void setFollowUpStatusChangeUser(User followUpStatusChangeUser) {
 		this.followUpStatusChangeUser = followUpStatusChangeUser;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private CaseReferenceDefinition caseReferenceDefinition;
+
+	public CaseReferenceDefinition getCaseReferenceDefinition() {
+		return caseReferenceDefinition;
+	}
+
+	public void setCaseReferenceDefinition(CaseReferenceDefinition caseReferenceDefinition) {
+		this.caseReferenceDefinition = caseReferenceDefinition;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String caseReferenceNumber;
+
+	public String getCaseReferenceNumber() {
+		return caseReferenceNumber;
+	}
+
+	public void setCaseReferenceNumber(String caseReferenceNumber) {
+		this.caseReferenceNumber = caseReferenceNumber;
+	}
+
+	@DatabaseField(dataType = DataType.DATE_LONG)
+	private Date dateOther;
+
+	public Date getDateOther() {
+		return dateOther;
+	}
+
+	public void setDateOther(Date dateOther) {
+		this.dateOther = dateOther;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String dateOtherDetails;
+
+	public String getDateOtherDetails() {
+		return dateOtherDetails;
+	}
+
+	public void setDateOtherDetails(String dateOtherDetails) {
+		this.dateOtherDetails = dateOtherDetails;
+	}
+
+	@DatabaseField
+	private boolean deleted;
+
+	public boolean isDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(boolean deleted) {
+		this.deleted = deleted;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private DeletionReason deletionReason;
+
+	public DeletionReason getDeletionReason() {
+		return deletionReason;
+	}
+
+	public void setDeletionReason(DeletionReason deletionReason) {
+		this.deletionReason = deletionReason;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String department;
+
+	public String getDepartment() {
+		return department;
+	}
+
+	public void setDepartment(String department) {
+		this.department = department;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private PathogenSpecie diseaseSpecies;
+
+	public PathogenSpecie getDiseaseSpecies() {
+		return diseaseSpecies;
+	}
+
+	public void setDiseaseSpecies(PathogenSpecie diseaseSpecies) {
+		this.diseaseSpecies = diseaseSpecies;
+	}
+
+	@DatabaseField
+	private boolean dontShareWithReportingTool;
+
+	public boolean isDontShareWithReportingTool() {
+		return dontShareWithReportingTool;
+	}
+
+	public void setDontShareWithReportingTool(boolean dontShareWithReportingTool) {
+		this.dontShareWithReportingTool = dontShareWithReportingTool;
+	}
+
+	@DatabaseField
+	private Boolean excludeFromReporting;
+
+	public Boolean getExcludeFromReporting() {
+		return excludeFromReporting;
+	}
+
+	public void setExcludeFromReporting(Boolean excludeFromReporting) {
+		this.excludeFromReporting = excludeFromReporting;
+	}
+
+	@Column(columnDefinition = "text")
+	private String externalComments;
+
+	public String getExternalComments() {
+		return externalComments;
+	}
+
+	public void setExternalComments(String externalComments) {
+		this.externalComments = externalComments;
+	}
+
+	@Column(length = CHARACTER_LIMIT_BIG)
+	private String followUpComment;
+
+	public String getFollowUpComment() {
+		return followUpComment;
+	}
+
+	public void setFollowUpComment(String followUpComment) {
+		this.followUpComment = followUpComment;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private FollowUpStatus followUpStatus;
+
+	public FollowUpStatus getFollowUpStatus() {
+		return followUpStatus;
+	}
+
+	public void setFollowUpStatus(FollowUpStatus followUpStatus) {
+		this.followUpStatus = followUpStatus;
+	}
+
+	@DatabaseField(dataType = DataType.DATE_LONG)
+	private Date followUpUntil;
+
+	public Date getFollowUpUntil() {
+		return followUpUntil;
+	}
+
+	public void setFollowUpUntil(Date followUpUntil) {
+		this.followUpUntil = followUpUntil;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private InformationReliability informationReliability;
+
+	public InformationReliability getInformationReliability() {
+		return informationReliability;
+	}
+
+	public void setInformationReliability(InformationReliability informationReliability) {
+		this.informationReliability = informationReliability;
+	}
+
+	@DatabaseField(dataType = DataType.DATE_LONG)
+	private Date nationalLevelDate;
+
+	public Date getNationalLevelDate() {
+		return nationalLevelDate;
+	}
+
+	public void setNationalLevelDate(Date nationalLevelDate) {
+		this.nationalLevelDate = nationalLevelDate;
+	}
+
+	@DatabaseField
+	private Integer numberOfDoses;
+
+	public Integer getNumberOfDoses() {
+		return numberOfDoses;
+	}
+
+	public void setNumberOfDoses(Integer numberOfDoses) {
+		this.numberOfDoses = numberOfDoses;
+	}
+
+	@Column(columnDefinition = "text")
+	private String otherDeletionReason;
+
+	public String getOtherDeletionReason() {
+		return otherDeletionReason;
+	}
+
+	public void setOtherDeletionReason(String otherDeletionReason) {
+		this.otherDeletionReason = otherDeletionReason;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String otherDiagnosticCriteria;
+
+	public String getOtherDiagnosticCriteria() {
+		return otherDiagnosticCriteria;
+	}
+
+	public void setOtherDiagnosticCriteria(String otherDiagnosticCriteria) {
+		this.otherDiagnosticCriteria = otherDiagnosticCriteria;
+	}
+
+	@DatabaseField
+	private boolean overwriteFollowUpUntil;
+
+	public boolean isOverwriteFollowUpUntil() {
+		return overwriteFollowUpUntil;
+	}
+
+	public void setOverwriteFollowUpUntil(boolean overwriteFollowUpUntil) {
+		this.overwriteFollowUpUntil = overwriteFollowUpUntil;
+	}
+
+	@DatabaseField
+	private boolean postMortem;
+
+	public boolean isPostMortem() {
+		return postMortem;
+	}
+
+	public void setPostMortem(boolean postMortem) {
+		this.postMortem = postMortem;
+	}
+
+	@DatabaseField(dataType = DataType.DATE_LONG)
+	private Date previousQuarantineTo;
+
+	public Date getPreviousQuarantineTo() {
+		return previousQuarantineTo;
+	}
+
+	public void setPreviousQuarantineTo(Date previousQuarantineTo) {
+		this.previousQuarantineTo = previousQuarantineTo;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String quarantineChangeComment;
+
+	public String getQuarantineChangeComment() {
+		return quarantineChangeComment;
+	}
+
+	public void setQuarantineChangeComment(String quarantineChangeComment) {
+		this.quarantineChangeComment = quarantineChangeComment;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private RadiographyCompatibility radiographyCompatibility;
+
+	public RadiographyCompatibility getRadiographyCompatibility() {
+		return radiographyCompatibility;
+	}
+
+	public void setRadiographyCompatibility(RadiographyCompatibility radiographyCompatibility) {
+		this.radiographyCompatibility = radiographyCompatibility;
+	}
+
+	@DatabaseField(dataType = DataType.DATE_LONG)
+	private Date regionLevelDate;
+
+	public Date getRegionLevelDate() {
+		return regionLevelDate;
+	}
+
+	public void setRegionLevelDate(Date regionLevelDate) {
+		this.regionLevelDate = regionLevelDate;
+	}
+
+	@Column(columnDefinition = "text")
+	private String reinfectionDetailsJson;
+	@Transient
+	private Map<ReinfectionDetail, Boolean> reinfectionDetails;
+
+	public String getReinfectionDetailsJson() {
+		return reinfectionDetailsJson;
+	}
+
+	public void setReinfectionDetailsJson(String reinfectionDetailsJson) {
+		this.reinfectionDetailsJson = reinfectionDetailsJson;
+		this.reinfectionDetails = null;
+	}
+
+	@Transient // Needed for merge logic
+	public Map<ReinfectionDetail, Boolean> getReinfectionDetails() {
+		if (reinfectionDetails == null) {
+			Type type = new TypeToken<Map<ReinfectionDetail, Boolean>>() {
+			}.getType();
+			reinfectionDetails = new Gson().fromJson(reinfectionDetailsJson, type);
+		}
+		if (reinfectionDetails == null) {
+			reinfectionDetails = new HashMap<>();
+		}
+		return Collections.unmodifiableMap(reinfectionDetails);
+	}
+
+	public void setReinfectionDetails(Map<ReinfectionDetail, Boolean> reinfectionDetails) {
+		if (reinfectionDetails == null) {
+			this.reinfectionDetails = null;
+			this.reinfectionDetailsJson = null;
+		} else {
+			this.reinfectionDetails = new HashMap<>(reinfectionDetails);
+			// Keys by name, because an enum's toString() may be a caption
+			Map<String, Boolean> byName = new TreeMap<>();
+			reinfectionDetails.forEach((key, value) -> byName.put(key.name(), value));
+			this.reinfectionDetailsJson = new Gson().toJson(byName);
+		}
+	}
+
+	@Enumerated(EnumType.STRING)
+	private ReinfectionStatus reinfectionStatus;
+
+	public ReinfectionStatus getReinfectionStatus() {
+		return reinfectionStatus;
+	}
+
+	public void setReinfectionStatus(ReinfectionStatus reinfectionStatus) {
+		this.reinfectionStatus = reinfectionStatus;
+	}
+
+	@DatabaseField
+	private boolean sharedToCountry;
+
+	public boolean isSharedToCountry() {
+		return sharedToCountry;
+	}
+
+	public void setSharedToCountry(boolean sharedToCountry) {
+		this.sharedToCountry = sharedToCountry;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SyphilisPresentation syphilisPresentation;
+
+	public SyphilisPresentation getSyphilisPresentation() {
+		return syphilisPresentation;
+	}
+
+	public void setSyphilisPresentation(SyphilisPresentation syphilisPresentation) {
+		this.syphilisPresentation = syphilisPresentation;
+	}
+
+	@DatabaseField
+	private boolean treatmentNotApplicable;
+
+	public boolean isTreatmentNotApplicable() {
+		return treatmentNotApplicable;
+	}
+
+	public void setTreatmentNotApplicable(boolean treatmentNotApplicable) {
+		this.treatmentNotApplicable = treatmentNotApplicable;
+	}
+
+	@DatabaseField(dataType = DataType.DATE_LONG)
+	private Date treatmentStartDate;
+
+	public Date getTreatmentStartDate() {
+		return treatmentStartDate;
+	}
+
+	public void setTreatmentStartDate(Date treatmentStartDate) {
+		this.treatmentStartDate = treatmentStartDate;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown treatmentStarted;
+
+	public YesNoUnknown getTreatmentStarted() {
+		return treatmentStarted;
+	}
+
+	public void setTreatmentStarted(YesNoUnknown treatmentStarted) {
+		this.treatmentStarted = treatmentStarted;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String vaccinationStatusDetails;
+
+	public String getVaccinationStatusDetails() {
+		return vaccinationStatusDetails;
+	}
+
+	public void setVaccinationStatusDetails(String vaccinationStatusDetails) {
+		this.vaccinationStatusDetails = vaccinationStatusDetails;
+	}
+
+	@DatabaseField(dataType = DataType.DATE_LONG)
+	private Date vaccinationStatusLastUpdated;
+
+	public Date getVaccinationStatusLastUpdated() {
+		return vaccinationStatusLastUpdated;
+	}
+
+	public void setVaccinationStatusLastUpdated(Date vaccinationStatusLastUpdated) {
+		this.vaccinationStatusLastUpdated = vaccinationStatusLastUpdated;
 	}
 }

@@ -16,7 +16,8 @@ SQL_TYPES = {
 }
 JSON_IMPORTS = [
     "import java.lang.reflect.Type;", "import java.util.Collections;", "import java.util.HashMap;",
-    "import java.util.HashSet;", "import java.util.stream.Collectors;", "import javax.persistence.Transient;",
+    "import java.util.HashSet;", "import java.util.Map;", "import java.util.Set;", "import java.util.TreeMap;",
+    "import java.util.stream.Collectors;", "import javax.persistence.Transient;",
     "import com.google.gson.Gson;", "import com.google.gson.reflect.TypeToken;",
 ]
 
@@ -148,7 +149,7 @@ def json_field_code(field, type_name, suffix):
     else:
         empty, copy = "new HashMap<>()", "new HashMap<>(%s)" % field
         read = "Collections.unmodifiableMap(%s)" % field
-        serialize = field
+        serialize = "byName"
     return "\n".join([
         '\t@Column(columnDefinition = "text")',
         "\tprivate String %s;" % json_field,
@@ -183,6 +184,11 @@ def json_field_code(field, type_name, suffix):
         "\t\t\tthis.%s = null;" % json_field,
         "\t\t} else {",
         "\t\t\tthis.%s = %s;" % (field, copy),
+    ] + ([
+        "\t\t\t// Keys by name, because an enum's toString() may be a caption",
+        "\t\t\tMap<String, Boolean> byName = new TreeMap<>();",
+        "\t\t\t%s.forEach((key, value) -> byName.put(key.name(), value));" % field,
+    ] if collection == "Map" else []) + [
         "\t\t\tthis.%s = new Gson().toJson(%s);" % (json_field, serialize),
         "\t\t}",
         "\t}",

@@ -96,55 +96,29 @@ public final class ParityAreas {
 		area(DrugSusceptibilityDto.class, DrugSusceptibility.class)
 			.build(),
 		area(CaseDataDto.class, Case.class)
-			.gaps(
-				"Task 8",
-				"caseReferenceDefinition", "caseReferenceNumber", "dateOther", "dateOtherDetails", "deleted", "deletionReason",
-				"department", "diseaseSpecies", "dontShareWithReportingTool", "excludeFromReporting", "externalComments", "externalData",
-				"followUpComment", "followUpStatus", "followUpUntil", "informationReliability", "nationalLevelDate", "notifier",
-				"numberOfDoses", "otherDeletionReason", "otherDiagnosticCriteria", "overwriteFollowUpUntil", "postMortem",
-				"previousQuarantineTo", "quarantineChangeComment", "radiographyCompatibility", "regionLevelDate", "reinfectionDetails",
-				"reinfectionStatus", "sharedToCountry", "syphilisPresentation", "treatmentNotApplicable", "treatmentStartDate",
-				"treatmentStarted", "vaccinationStatusDetails", "vaccinationStatusLastUpdated")
-			.roundTripGap("caseOfficer", "column exists, CaseDtoHelper never maps it")
+			.exclude("externalData", SERVER_KEEPS_IT_WHEN_APP_SENDS_NONE)
+			.exclude("notifier", SERVER_KEEPS_IT_WHEN_APP_SENDS_NONE)
 			.build(),
 		area(ContactDto.class, Contact.class)
 			.storedAs("caze", "caseUuid")
 			.storedAs("resultingCase", "resultingCaseUuid")
+			.exclude("diseaseVariant", SERVER_IGNORES_IT)
+			.exclude("informationReliability", SERVER_IGNORES_IT)
+			.exclude("numberOfDoses", SERVER_IGNORES_IT)
 			.exclude("ownershipHandedOver", SERVER_IGNORES_IT)
-			.gaps(
-				"Task 8",
-				"caseReferenceNumber", "deleted", "deletionReason", "diseaseVariant", "immuneGlobulinProposed", "informationReliability",
-				"numberOfDoses", "otherDeletionReason", "overwriteFollowUpUntil", "postpartum", "pregnant", "prescribedDrug",
-				"prescribedDrugText", "previousQuarantineTo", "prophylaxisPrescribed", "quarantineChangeComment", "trimester",
-				"vaccinationDoseOneDate", "vaccinationDoseTwoDate", "vaccinationProposed", "vaccinationStatusDetails",
-				"vaccinationStatusLastUpdated")
-			.roundTripGap("resultingCaseUser", "column exists, ContactDtoHelper never maps it")
+			.exclude("resultingCaseUser", SERVER_IGNORES_IT)
+			.exclude("vaccinationStatusLastUpdated", SERVER_IGNORES_IT)
 			.build(),
 		area(EventParticipantDto.class, EventParticipant.class)
 			.storedAs("district", "responsibleDistrict")
 			.storedAs("region", "responsibleRegion")
 			.storedAs("resultingCase", "resultingCaseUuid")
 			.exclude("ownershipHandedOver", SERVER_IGNORES_IT)
-			.gaps(
-				"Task 8",
-				"deleted", "deletionReason", "informationReliability", "numberOfDoses", "otherDeletionReason", "vaccinationStatusDetails",
-				"vaccinationStatusLastUpdated")
 			.build(),
 		area(ImmunizationDto.class, Immunization.class)
 			.exclude("ownershipHandedOver", SERVER_IGNORES_IT)
-			.gaps(
-				"Task 8",
-				"deleted", "deletionReason", "injectionFacility", "numberOfDosesDetails", "otherDeletionReason", "vaccinationInfoSource")
 			.build(),
 		area(HealthConditionsDto.class, HealthConditions.class)
-			.gaps(
-				"Task 8",
-				"chronicDisease", "chronicDiseaseDetails", "complianceWithTreatment", "exposedToMosquitoBorneViruses",
-				"exposedToMosquitoBorneVirusesText", "highIronLevel", "hivPrep", "hivStatus", "immunodeficiencyOtherThanHivText",
-				"malaria", "malariaInfectedYear", "medicationDetails", "mentalHealthDisorder", "onMedication", "previousGonorrhoea",
-				"previousTuberculosisTreatment", "recurrentBronchiolitis", "stiProphylaxis", "substanceUseDisorder",
-				"substanceUseDisorderDetails", "syphilisDateOfFirstDose", "syphilisDrugUsed", "syphilisNumberOfDoses",
-				"syphilisOrOtherStis", "treatedForSyphilis", "tuberculosisInfectionYear", "vaccinatedAgainstMosquitoBorneViruses")
 			.build(),
 		area(PersonDto.class, Person.class)
 			.gaps(
@@ -161,19 +135,10 @@ public final class ParityAreas {
 				"laboratoryDiagnosticEvidence", "laboratoryDiagnosticEvidenceDetails", "multiDayEvent", "otherDeletionReason")
 			.build(),
 		area(HospitalizationDto.class, Hospitalization.class)
-			.gaps(
-				"Task 8",
-				"currentlyHospitalized", "durationOfHospitalization", "icuLengthOfStay", "oxygenPrescribed", "stillHospitalized")
 			.build(),
 		area(PreviousHospitalizationDto.class, PreviousHospitalization.class)
-			.gaps(
-				"Task 8",
-				"healthFacilityDepartment", "icuLengthOfStay", "oxygenPrescribed", "stillHospitalized")
 			.build(),
 		area(TherapyDto.class, Therapy.class)
-			.gaps(
-				"Task 8",
-				"beijingLineage", "directlyObservedTreatment", "mdrXdrTuberculosis")
 			.build(),
 		area(TaskDto.class, Task.class)
 			.gaps(
@@ -223,7 +188,6 @@ public final class ParityAreas {
 		area(PrescriptionDto.class, Prescription.class)
 			.build(),
 		area(TreatmentDto.class, Treatment.class)
-			.roundTripGap("prescription", "read back by the therapy id instead of the prescription id")
 			.build(),
 		area(VaccinationDto.class, Vaccination.class)
 			.exclude("immunization", PARENT_LINK_SET_BY_OWNER)
