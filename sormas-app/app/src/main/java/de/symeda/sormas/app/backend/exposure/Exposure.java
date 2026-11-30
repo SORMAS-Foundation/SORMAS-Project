@@ -2,13 +2,21 @@ package de.symeda.sormas.app.backend.exposure;
 
 import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_DEFAULT;
 
+import java.lang.reflect.Type;
+import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
+import javax.persistence.Transient;
 
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.j256.ormlite.field.DataType;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
@@ -17,12 +25,26 @@ import de.symeda.sormas.api.epidata.AnimalCondition;
 import de.symeda.sormas.api.epidata.WaterSource;
 import de.symeda.sormas.api.event.MeansOfTransport;
 import de.symeda.sormas.api.event.TypeOfPlace;
+import de.symeda.sormas.api.exposure.AnimalCategory;
 import de.symeda.sormas.api.exposure.AnimalContactType;
+import de.symeda.sormas.api.exposure.AnimalLocation;
+import de.symeda.sormas.api.exposure.ExposureCategory;
+import de.symeda.sormas.api.exposure.ExposureContactFactor;
+import de.symeda.sormas.api.exposure.ExposureProtectiveMeasure;
 import de.symeda.sormas.api.exposure.ExposureRole;
+import de.symeda.sormas.api.exposure.ExposureSetting;
+import de.symeda.sormas.api.exposure.ExposureSubSetting;
 import de.symeda.sormas.api.exposure.ExposureType;
+import de.symeda.sormas.api.exposure.FomiteTransmissionLocation;
 import de.symeda.sormas.api.exposure.GatheringType;
 import de.symeda.sormas.api.exposure.HabitationType;
+import de.symeda.sormas.api.exposure.ProphylaxisAdherence;
+import de.symeda.sormas.api.exposure.SexualContact;
+import de.symeda.sormas.api.exposure.SwimmingLocation;
+import de.symeda.sormas.api.exposure.TravelAccommodation;
+import de.symeda.sormas.api.exposure.TravelPurpose;
 import de.symeda.sormas.api.exposure.TypeOfAnimal;
+import de.symeda.sormas.api.exposure.TypeOfChildcareFacility;
 import de.symeda.sormas.api.exposure.WorkEnvironment;
 import de.symeda.sormas.api.utils.YesNoUnknown;
 import de.symeda.sormas.app.backend.common.EmbeddedAdo;
@@ -609,5 +631,479 @@ public class Exposure extends PseudonymizableAdo {
 
 	public void setLargeAttendanceNumber(YesNoUnknown largeAttendanceNumber) {
 		this.largeAttendanceNumber = largeAttendanceNumber;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private AnimalCategory animalCategory;
+
+	public AnimalCategory getAnimalCategory() {
+		return animalCategory;
+	}
+
+	public void setAnimalCategory(AnimalCategory animalCategory) {
+		this.animalCategory = animalCategory;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String animalCategoryDetails;
+
+	public String getAnimalCategoryDetails() {
+		return animalCategoryDetails;
+	}
+
+	public void setAnimalCategoryDetails(String animalCategoryDetails) {
+		this.animalCategoryDetails = animalCategoryDetails;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private AnimalLocation animalLocation;
+
+	public AnimalLocation getAnimalLocation() {
+		return animalLocation;
+	}
+
+	public void setAnimalLocation(AnimalLocation animalLocation) {
+		this.animalLocation = animalLocation;
+	}
+
+	@Column(columnDefinition = "text")
+	private String animalLocationText;
+
+	public String getAnimalLocationText() {
+		return animalLocationText;
+	}
+
+	public void setAnimalLocationText(String animalLocationText) {
+		this.animalLocationText = animalLocationText;
+	}
+
+	@Column(columnDefinition = "text")
+	private String childcareFacilityDetails;
+
+	public String getChildcareFacilityDetails() {
+		return childcareFacilityDetails;
+	}
+
+	public void setChildcareFacilityDetails(String childcareFacilityDetails) {
+		this.childcareFacilityDetails = childcareFacilityDetails;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private AnimalCondition conditionOfAnimal;
+
+	public AnimalCondition getConditionOfAnimal() {
+		return conditionOfAnimal;
+	}
+
+	public void setConditionOfAnimal(AnimalCondition conditionOfAnimal) {
+		this.conditionOfAnimal = conditionOfAnimal;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String contactFactorDetails;
+
+	public String getContactFactorDetails() {
+		return contactFactorDetails;
+	}
+
+	public void setContactFactorDetails(String contactFactorDetails) {
+		this.contactFactorDetails = contactFactorDetails;
+	}
+
+	@Column(columnDefinition = "text")
+	private String contactFactorsJson;
+	@Transient
+	private Set<ExposureContactFactor> contactFactors;
+
+	public String getContactFactorsJson() {
+		return contactFactorsJson;
+	}
+
+	public void setContactFactorsJson(String contactFactorsJson) {
+		this.contactFactorsJson = contactFactorsJson;
+		this.contactFactors = null;
+	}
+
+	@Transient // Needed for merge logic
+	public Set<ExposureContactFactor> getContactFactors() {
+		if (contactFactors == null) {
+			Type type = new TypeToken<Set<ExposureContactFactor>>() {
+			}.getType();
+			contactFactors = new Gson().fromJson(contactFactorsJson, type);
+		}
+		if (contactFactors == null) {
+			contactFactors = new HashSet<>();
+		}
+		return Collections.unmodifiableSet(contactFactors);
+	}
+
+	public void setContactFactors(Set<ExposureContactFactor> contactFactors) {
+		if (contactFactors == null) {
+			this.contactFactors = null;
+			this.contactFactorsJson = null;
+		} else {
+			this.contactFactors = new HashSet<>(contactFactors);
+			this.contactFactorsJson = new Gson().toJson(contactFactors.stream().map(ExposureContactFactor::name).sorted().collect(Collectors.toSet()));
+		}
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown domesticSwimming;
+
+	public YesNoUnknown getDomesticSwimming() {
+		return domesticSwimming;
+	}
+
+	public void setDomesticSwimming(YesNoUnknown domesticSwimming) {
+		this.domesticSwimming = domesticSwimming;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private ExposureCategory exposureCategory;
+
+	public ExposureCategory getExposureCategory() {
+		return exposureCategory;
+	}
+
+	public void setExposureCategory(ExposureCategory exposureCategory) {
+		this.exposureCategory = exposureCategory;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String exposureComment;
+
+	public String getExposureComment() {
+		return exposureComment;
+	}
+
+	public void setExposureComment(String exposureComment) {
+		this.exposureComment = exposureComment;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private ExposureSetting exposureSetting;
+
+	public ExposureSetting getExposureSetting() {
+		return exposureSetting;
+	}
+
+	public void setExposureSetting(ExposureSetting exposureSetting) {
+		this.exposureSetting = exposureSetting;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String exposureSettingDetails;
+
+	public String getExposureSettingDetails() {
+		return exposureSettingDetails;
+	}
+
+	public void setExposureSettingDetails(String exposureSettingDetails) {
+		this.exposureSettingDetails = exposureSettingDetails;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String exposureSubSettingDetails;
+
+	public String getExposureSubSettingDetails() {
+		return exposureSubSettingDetails;
+	}
+
+	public void setExposureSubSettingDetails(String exposureSubSettingDetails) {
+		this.exposureSubSettingDetails = exposureSubSettingDetails;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private FomiteTransmissionLocation fomiteTransmissionLocation;
+
+	public FomiteTransmissionLocation getFomiteTransmissionLocation() {
+		return fomiteTransmissionLocation;
+	}
+
+	public void setFomiteTransmissionLocation(FomiteTransmissionLocation fomiteTransmissionLocation) {
+		this.fomiteTransmissionLocation = fomiteTransmissionLocation;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown healthcareAssociatedExposure;
+
+	public YesNoUnknown getHealthcareAssociatedExposure() {
+		return healthcareAssociatedExposure;
+	}
+
+	public void setHealthcareAssociatedExposure(YesNoUnknown healthcareAssociatedExposure) {
+		this.healthcareAssociatedExposure = healthcareAssociatedExposure;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown internationalSwimming;
+
+	public YesNoUnknown getInternationalSwimming() {
+		return internationalSwimming;
+	}
+
+	public void setInternationalSwimming(YesNoUnknown internationalSwimming) {
+		this.internationalSwimming = internationalSwimming;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown laboratoryAssociatedExposure;
+
+	public YesNoUnknown getLaboratoryAssociatedExposure() {
+		return laboratoryAssociatedExposure;
+	}
+
+	public void setLaboratoryAssociatedExposure(YesNoUnknown laboratoryAssociatedExposure) {
+		this.laboratoryAssociatedExposure = laboratoryAssociatedExposure;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private ProphylaxisAdherence prophylaxisAdherence;
+
+	public ProphylaxisAdherence getProphylaxisAdherence() {
+		return prophylaxisAdherence;
+	}
+
+	public void setProphylaxisAdherence(ProphylaxisAdherence prophylaxisAdherence) {
+		this.prophylaxisAdherence = prophylaxisAdherence;
+	}
+
+	@Column(columnDefinition = "text")
+	private String prophylaxisAdherenceDetails;
+
+	public String getProphylaxisAdherenceDetails() {
+		return prophylaxisAdherenceDetails;
+	}
+
+	public void setProphylaxisAdherenceDetails(String prophylaxisAdherenceDetails) {
+		this.prophylaxisAdherenceDetails = prophylaxisAdherenceDetails;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String protectiveMeasureDetails;
+
+	public String getProtectiveMeasureDetails() {
+		return protectiveMeasureDetails;
+	}
+
+	public void setProtectiveMeasureDetails(String protectiveMeasureDetails) {
+		this.protectiveMeasureDetails = protectiveMeasureDetails;
+	}
+
+	@Column(columnDefinition = "text")
+	private String protectiveMeasuresJson;
+	@Transient
+	private Set<ExposureProtectiveMeasure> protectiveMeasures;
+
+	public String getProtectiveMeasuresJson() {
+		return protectiveMeasuresJson;
+	}
+
+	public void setProtectiveMeasuresJson(String protectiveMeasuresJson) {
+		this.protectiveMeasuresJson = protectiveMeasuresJson;
+		this.protectiveMeasures = null;
+	}
+
+	@Transient // Needed for merge logic
+	public Set<ExposureProtectiveMeasure> getProtectiveMeasures() {
+		if (protectiveMeasures == null) {
+			Type type = new TypeToken<Set<ExposureProtectiveMeasure>>() {
+			}.getType();
+			protectiveMeasures = new Gson().fromJson(protectiveMeasuresJson, type);
+		}
+		if (protectiveMeasures == null) {
+			protectiveMeasures = new HashSet<>();
+		}
+		return Collections.unmodifiableSet(protectiveMeasures);
+	}
+
+	public void setProtectiveMeasures(Set<ExposureProtectiveMeasure> protectiveMeasures) {
+		if (protectiveMeasures == null) {
+			this.protectiveMeasures = null;
+			this.protectiveMeasuresJson = null;
+		} else {
+			this.protectiveMeasures = new HashSet<>(protectiveMeasures);
+			this.protectiveMeasuresJson = new Gson().toJson(protectiveMeasures.stream().map(ExposureProtectiveMeasure::name).sorted().collect(Collectors.toSet()));
+		}
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown rawFoodContact;
+
+	public YesNoUnknown getRawFoodContact() {
+		return rawFoodContact;
+	}
+
+	public void setRawFoodContact(YesNoUnknown rawFoodContact) {
+		this.rawFoodContact = rawFoodContact;
+	}
+
+	@Column(columnDefinition = "text")
+	private String rawFoodContactText;
+
+	public String getRawFoodContactText() {
+		return rawFoodContactText;
+	}
+
+	public void setRawFoodContactText(String rawFoodContactText) {
+		this.rawFoodContactText = rawFoodContactText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SexualContact sexualContact;
+
+	public SexualContact getSexualContact() {
+		return sexualContact;
+	}
+
+	public void setSexualContact(SexualContact sexualContact) {
+		this.sexualContact = sexualContact;
+	}
+
+	@Column(columnDefinition = "text")
+	private String sexualExposureText;
+
+	public String getSexualExposureText() {
+		return sexualExposureText;
+	}
+
+	public void setSexualExposureText(String sexualExposureText) {
+		this.sexualExposureText = sexualExposureText;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String shoppingForFoodDetails;
+
+	public String getShoppingForFoodDetails() {
+		return shoppingForFoodDetails;
+	}
+
+	public void setShoppingForFoodDetails(String shoppingForFoodDetails) {
+		this.shoppingForFoodDetails = shoppingForFoodDetails;
+	}
+
+	@Column(columnDefinition = "text")
+	private String subSettingsJson;
+	@Transient
+	private Set<ExposureSubSetting> subSettings;
+
+	public String getSubSettingsJson() {
+		return subSettingsJson;
+	}
+
+	public void setSubSettingsJson(String subSettingsJson) {
+		this.subSettingsJson = subSettingsJson;
+		this.subSettings = null;
+	}
+
+	@Transient // Needed for merge logic
+	public Set<ExposureSubSetting> getSubSettings() {
+		if (subSettings == null) {
+			Type type = new TypeToken<Set<ExposureSubSetting>>() {
+			}.getType();
+			subSettings = new Gson().fromJson(subSettingsJson, type);
+		}
+		if (subSettings == null) {
+			subSettings = new HashSet<>();
+		}
+		return Collections.unmodifiableSet(subSettings);
+	}
+
+	public void setSubSettings(Set<ExposureSubSetting> subSettings) {
+		if (subSettings == null) {
+			this.subSettings = null;
+			this.subSettingsJson = null;
+		} else {
+			this.subSettings = new HashSet<>(subSettings);
+			this.subSettingsJson = new Gson().toJson(subSettings.stream().map(ExposureSubSetting::name).sorted().collect(Collectors.toSet()));
+		}
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SwimmingLocation swimmingLocation;
+
+	public SwimmingLocation getSwimmingLocation() {
+		return swimmingLocation;
+	}
+
+	public void setSwimmingLocation(SwimmingLocation swimmingLocation) {
+		this.swimmingLocation = swimmingLocation;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String swimmingLocationType;
+
+	public String getSwimmingLocationType() {
+		return swimmingLocationType;
+	}
+
+	public void setSwimmingLocationType(String swimmingLocationType) {
+		this.swimmingLocationType = swimmingLocationType;
+	}
+
+	@Column(columnDefinition = "text")
+	private String symptomaticIndividualText;
+
+	public String getSymptomaticIndividualText() {
+		return symptomaticIndividualText;
+	}
+
+	public void setSymptomaticIndividualText(String symptomaticIndividualText) {
+		this.symptomaticIndividualText = symptomaticIndividualText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private TravelAccommodation travelAccommodation;
+
+	public TravelAccommodation getTravelAccommodation() {
+		return travelAccommodation;
+	}
+
+	public void setTravelAccommodation(TravelAccommodation travelAccommodation) {
+		this.travelAccommodation = travelAccommodation;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String travelAccommodationType;
+
+	public String getTravelAccommodationType() {
+		return travelAccommodationType;
+	}
+
+	public void setTravelAccommodationType(String travelAccommodationType) {
+		this.travelAccommodationType = travelAccommodationType;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private TravelPurpose travelPurpose;
+
+	public TravelPurpose getTravelPurpose() {
+		return travelPurpose;
+	}
+
+	public void setTravelPurpose(TravelPurpose travelPurpose) {
+		this.travelPurpose = travelPurpose;
+	}
+
+	@Column(columnDefinition = "text")
+	private String travelPurposeDetails;
+
+	public String getTravelPurposeDetails() {
+		return travelPurposeDetails;
+	}
+
+	public void setTravelPurposeDetails(String travelPurposeDetails) {
+		this.travelPurposeDetails = travelPurposeDetails;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private TypeOfChildcareFacility typeOfChildcareFacility;
+
+	public TypeOfChildcareFacility getTypeOfChildcareFacility() {
+		return typeOfChildcareFacility;
+	}
+
+	public void setTypeOfChildcareFacility(TypeOfChildcareFacility typeOfChildcareFacility) {
+		this.typeOfChildcareFacility = typeOfChildcareFacility;
 	}
 }

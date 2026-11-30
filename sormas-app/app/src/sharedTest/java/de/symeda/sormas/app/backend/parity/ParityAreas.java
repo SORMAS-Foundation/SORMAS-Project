@@ -84,26 +84,8 @@ public final class ParityAreas {
 		area(SymptomsDto.class, Symptoms.class)
 			.build(),
 		area(ExposureDto.class, Exposure.class)
-			.gaps(
-				"Task 6",
-				"animalCategory", "animalCategoryDetails", "animalLocation", "animalLocationText", "childcareFacilityDetails",
-				"conditionOfAnimal", "contactFactorDetails", "contactFactors", "domesticSwimming", "exposureCategory", "exposureComment",
-				"exposureSetting", "exposureSettingDetails", "exposureSubSettingDetails", "fomiteTransmissionLocation",
-				"healthcareAssociatedExposure", "internationalSwimming", "laboratoryAssociatedExposure", "prophylaxisAdherence",
-				"prophylaxisAdherenceDetails", "protectiveMeasureDetails", "protectiveMeasures", "rawFoodContact", "rawFoodContactText",
-				"sexualContact", "sexualExposureText", "shoppingForFoodDetails", "subSettings", "swimmingLocation", "swimmingLocationType",
-				"symptomaticIndividualText", "travelAccommodation", "travelAccommodationType", "travelPurpose", "travelPurposeDetails",
-				"typeOfChildcareFacility")
 			.build(),
 		area(EpiDataDto.class, EpiData.class)
-			.gaps(
-				"Task 6",
-				"airportWorker", "caseImportedStatus", "clusterIdentifier", "clusterRelated", "clusterType", "clusterTypeText",
-				"contactWithSexWorker", "contactWithSexWorkerOther", "country", "healthcareProfessional", "importedCase",
-				"infectionSource", "infectionSourceText", "modeOfTransmission", "modeOfTransmissionType", "motherCitizenship",
-				"motherCountryOfBirth", "otherDetails", "patientIllLocation", "placeOfInfection", "probableRouteOfTransmission",
-				"probableRouteOfTransmissionOther", "residenceAtOnset", "residenceAtOnsetCountry", "sexWorker", "sexWorkerOther",
-				"typeOfClinicalService")
 			.build(),
 		area(PathogenTestDto.class, PathogenTest.class)
 			.gaps(
