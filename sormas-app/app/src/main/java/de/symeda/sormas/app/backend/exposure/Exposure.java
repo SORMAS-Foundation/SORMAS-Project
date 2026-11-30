@@ -743,7 +743,7 @@ public class Exposure extends PseudonymizableAdo {
 			this.contactFactorsJson = null;
 		} else {
 			this.contactFactors = new HashSet<>(contactFactors);
-			this.contactFactorsJson = new Gson().toJson(contactFactors.stream().map(ExposureContactFactor::name).sorted().collect(Collectors.toSet()));
+			this.contactFactorsJson = new Gson().toJson(contactFactors.stream().map(ExposureContactFactor::name).sorted().collect(Collectors.toList()));
 		}
 	}
 
@@ -923,7 +923,7 @@ public class Exposure extends PseudonymizableAdo {
 			this.protectiveMeasuresJson = null;
 		} else {
 			this.protectiveMeasures = new HashSet<>(protectiveMeasures);
-			this.protectiveMeasuresJson = new Gson().toJson(protectiveMeasures.stream().map(ExposureProtectiveMeasure::name).sorted().collect(Collectors.toSet()));
+			this.protectiveMeasuresJson = new Gson().toJson(protectiveMeasures.stream().map(ExposureProtectiveMeasure::name).sorted().collect(Collectors.toList()));
 		}
 	}
 
@@ -1015,7 +1015,7 @@ public class Exposure extends PseudonymizableAdo {
 			this.subSettingsJson = null;
 		} else {
 			this.subSettings = new HashSet<>(subSettings);
-			this.subSettingsJson = new Gson().toJson(subSettings.stream().map(ExposureSubSetting::name).sorted().collect(Collectors.toSet()));
+			this.subSettingsJson = new Gson().toJson(subSettings.stream().map(ExposureSubSetting::name).sorted().collect(Collectors.toList()));
 		}
 	}
 

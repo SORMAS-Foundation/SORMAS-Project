@@ -300,7 +300,7 @@ public class EpiData extends PseudonymizableAdo {
 			this.infectionSourceJson = null;
 		} else {
 			this.infectionSource = new HashSet<>(infectionSource);
-			this.infectionSourceJson = new Gson().toJson(infectionSource.stream().map(InfectionSource::name).sorted().collect(Collectors.toSet()));
+			this.infectionSourceJson = new Gson().toJson(infectionSource.stream().map(InfectionSource::name).sorted().collect(Collectors.toList()));
 		}
 	}
 

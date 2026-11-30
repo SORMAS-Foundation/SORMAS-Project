@@ -144,7 +144,7 @@ def json_field_code(field, type_name, suffix):
     if collection == "Set":
         empty, copy = "new HashSet<>()", "new HashSet<>(%s)" % field
         read = "Collections.unmodifiableSet(%s)" % field
-        serialize = "%s.stream().map(%s::name).sorted().collect(Collectors.toSet())" % (field, element)
+        serialize = "%s.stream().map(%s::name).sorted().collect(Collectors.toList())" % (field, element)
     else:
         empty, copy = "new HashMap<>()", "new HashMap<>(%s)" % field
         read = "Collections.unmodifiableMap(%s)" % field

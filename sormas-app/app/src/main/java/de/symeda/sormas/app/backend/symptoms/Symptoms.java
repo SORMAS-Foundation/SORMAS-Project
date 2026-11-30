@@ -3620,7 +3620,7 @@ public class Symptoms extends PseudonymizableAdo {
 			this.syphilisInfectionSitesJson = null;
 		} else {
 			this.syphilisInfectionSites = new HashSet<>(syphilisInfectionSites);
-			this.syphilisInfectionSitesJson = new Gson().toJson(syphilisInfectionSites.stream().map(SyphilisInfectionSite::name).sorted().collect(Collectors.toSet()));
+			this.syphilisInfectionSitesJson = new Gson().toJson(syphilisInfectionSites.stream().map(SyphilisInfectionSite::name).sorted().collect(Collectors.toList()));
 		}
 	}
 
