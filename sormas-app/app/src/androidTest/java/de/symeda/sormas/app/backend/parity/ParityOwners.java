@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 import de.symeda.sormas.api.EntityDto;
 import de.symeda.sormas.api.activityascase.ActivityAsCaseDto;
@@ -39,6 +40,7 @@ import de.symeda.sormas.api.sample.SampleDto;
 import de.symeda.sormas.api.sormastosormas.SormasToSormasOriginInfoDto;
 import de.symeda.sormas.api.symptoms.SymptomsDto;
 import de.symeda.sormas.api.task.TaskDto;
+import de.symeda.sormas.api.therapy.DrugSusceptibilityDto;
 import de.symeda.sormas.api.therapy.PrescriptionDto;
 import de.symeda.sormas.api.therapy.TherapyDto;
 import de.symeda.sormas.api.therapy.TreatmentDto;
@@ -61,6 +63,9 @@ import de.symeda.sormas.app.backend.person.PersonDtoHelper;
 import de.symeda.sormas.app.backend.report.AggregateReportDtoHelper;
 import de.symeda.sormas.app.backend.report.WeeklyReportDtoHelper;
 import de.symeda.sormas.app.backend.sample.AdditionalTestDtoHelper;
+import de.symeda.sormas.app.backend.sample.DrugSusceptibility;
+import de.symeda.sormas.app.backend.sample.DrugSusceptibilityDtoHelper;
+import de.symeda.sormas.app.backend.sample.PathogenTest;
 import de.symeda.sormas.app.backend.sample.PathogenTestDtoHelper;
 import de.symeda.sormas.app.backend.sample.SampleDtoHelper;
 import de.symeda.sormas.app.backend.task.TaskDtoHelper;
@@ -72,6 +77,7 @@ final class ParityOwners {
 
 	private static final Map<Class<? extends EntityDto>, AdoDtoHelper<?, ?>> PULLED = new HashMap<>();
 	private static final Map<Class<? extends EntityDto>, Route> PARTS = new HashMap<>();
+	private static final Map<Class<? extends EntityDto>, Function<AbstractDomainObject, EntityDto>> STORED_PARTS = new HashMap<>();
 
 	static {
 		PULLED.put(CaseDataDto.class, new CaseDtoHelper());
@@ -109,7 +115,16 @@ final class ParityOwners {
 		PARTS.put(LocationDto.class, new Route(PersonDto.class, PersonDto.ADDRESS));
 		PARTS.put(PersonContactDetailDto.class, new Route(PersonDto.class, PersonDto.PERSON_CONTACT_DETAILS));
 		PARTS.put(VaccinationDto.class, new Route(ImmunizationDto.class, ImmunizationDto.VACCINATIONS));
+		PARTS.put(DrugSusceptibilityDto.class, new Route(PathogenTestDto.class, PathogenTestDto.DRUG_SUSCEPTIBILITY));
 		PARTS.put(WeeklyReportEntryDto.class, new Route(WeeklyReportDto.class, WeeklyReportDto.REPORT_ENTRIES));
+
+		// The owner pushes the grid only when changed locally, so read it stored
+		STORED_PARTS.put(DrugSusceptibilityDto.class, stored -> {
+			DrugSusceptibility grid = ((PathogenTest) stored).getDrugSusceptibility();
+			return grid == null
+				? null
+				: new DrugSusceptibilityDtoHelper().adoToDto(DatabaseHelper.getDrugSusceptibilityDao().queryForId(grid.getId()));
+		});
 	}
 
 	private ParityOwners() {
@@ -177,7 +192,7 @@ final class ParityOwners {
 	@SuppressWarnings({
 		"unchecked",
 		"rawtypes" })
-	static EntityDto pullAndReadBack(EntityDto owner) throws Exception {
+	static EntityDto pullAndReadPart(EntityDto owner, Class<? extends EntityDto> part, List<String> path) throws Exception {
 		AdoDtoHelper helper = PULLED.get(owner.getClass());
 		Class<? extends AbstractDomainObject> entity = ParityAreas.find(owner.getClass()).entity;
 		AbstractAdoDao dao = DatabaseHelper.getAdoDao(entity);
@@ -186,7 +201,8 @@ final class ParityOwners {
 		if (stored == null) {
 			throw new AssertionError("Pulled " + owner.getClass().getSimpleName() + " was not stored");
 		}
-		return helper.adoToDto(stored);
+		Function<AbstractDomainObject, EntityDto> storedPart = STORED_PARTS.get(part);
+		return storedPart != null ? storedPart.apply(stored) : partAt(helper.adoToDto(stored), path);
 	}
 
 	static Object read(Object bean, String property) {

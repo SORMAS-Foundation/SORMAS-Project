@@ -13,6 +13,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import com.j256.ormlite.support.ConnectionSource;
+import com.j256.ormlite.table.TableUtils;
 
 import android.database.Cursor;
 import android.database.DatabaseUtils;
@@ -25,6 +26,7 @@ import de.symeda.sormas.app.TestEntityCreator;
 import de.symeda.sormas.app.TestHelper;
 import de.symeda.sormas.app.backend.caze.Case;
 import de.symeda.sormas.app.backend.config.ConfigProvider;
+import de.symeda.sormas.app.backend.sample.DrugSusceptibility;
 
 @RunWith(AndroidJUnit4.class)
 public class DatabaseUpgradeTest {
@@ -72,6 +74,28 @@ public class DatabaseUpgradeTest {
 		} finally {
 			if (!columnNames("symptoms").contains("acuteBleeding")) {
 				db.execSQL("ALTER TABLE symptoms ADD COLUMN acuteBleeding varchar(255);");
+			}
+		}
+	}
+
+	@Test
+	public void upgradeFrom364CreatesTheDrugSusceptibilityTableAndLink() throws Exception {
+		db.execSQL("INSERT OR REPLACE INTO config (`key`, value) VALUES ('repullNeeded', 'false');");
+		recreateTableWithoutColumn("pathogenTest", "drugSusceptibility_id");
+		db.execSQL("DROP TABLE drugSusceptibility;");
+		try {
+			helper.onUpgrade(db, connectionSource, 364, DatabaseHelper.DATABASE_VERSION);
+
+			assertTrue(columnNames("drugSusceptibility").contains("amikacinMic"));
+			assertTrue(columnNames("pathogenTest").contains("drugSusceptibility_id"));
+			ConfigProvider.init(InstrumentationRegistry.getInstrumentation().getTargetContext());
+			assertTrue(ConfigProvider.isRepullNeeded());
+		} finally {
+			if (columnNames("drugSusceptibility").isEmpty()) {
+				TableUtils.createTableIfNotExists(connectionSource, DrugSusceptibility.class);
+			}
+			if (!columnNames("pathogenTest").contains("drugSusceptibility_id")) {
+				db.execSQL("ALTER TABLE pathogenTest ADD COLUMN drugSusceptibility_id bigint REFERENCES drugSusceptibility(id);");
 			}
 		}
 	}

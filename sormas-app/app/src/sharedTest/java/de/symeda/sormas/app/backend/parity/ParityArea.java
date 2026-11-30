@@ -14,7 +14,9 @@ public final class ParityArea {
 	public static final String SERVER_IGNORES_IT = "server ignores it on save";
 	public static final String PARENT_LINK_SET_BY_OWNER = "parent link set by owner";
 	public static final String NO_APP_MODULE = "no app module";
-	public static final List<String> EXCLUSION_REASONS = Arrays.asList(SERVER_IGNORES_IT, PARENT_LINK_SET_BY_OWNER, NO_APP_MODULE);
+	public static final String SERVER_KEEPS_IT_WHEN_APP_SENDS_NONE = "server keeps it when the app sends none";
+	public static final List<String> EXCLUSION_REASONS =
+		Arrays.asList(SERVER_IGNORES_IT, PARENT_LINK_SET_BY_OWNER, NO_APP_MODULE, SERVER_KEEPS_IT_WHEN_APP_SENDS_NONE);
 
 	public final Class<? extends EntityDto> dto;
 	public final Class<? extends AbstractDomainObject> entity;

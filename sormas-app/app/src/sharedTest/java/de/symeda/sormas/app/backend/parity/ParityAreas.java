@@ -2,6 +2,7 @@ package de.symeda.sormas.app.backend.parity;
 
 import static de.symeda.sormas.app.backend.parity.ParityArea.PARENT_LINK_SET_BY_OWNER;
 import static de.symeda.sormas.app.backend.parity.ParityArea.SERVER_IGNORES_IT;
+import static de.symeda.sormas.app.backend.parity.ParityArea.SERVER_KEEPS_IT_WHEN_APP_SENDS_NONE;
 import static de.symeda.sormas.app.backend.parity.ParityArea.area;
 
 import java.util.Arrays;
@@ -37,6 +38,7 @@ import de.symeda.sormas.api.sample.SampleDto;
 import de.symeda.sormas.api.sormastosormas.SormasToSormasOriginInfoDto;
 import de.symeda.sormas.api.symptoms.SymptomsDto;
 import de.symeda.sormas.api.task.TaskDto;
+import de.symeda.sormas.api.therapy.DrugSusceptibilityDto;
 import de.symeda.sormas.api.therapy.PrescriptionDto;
 import de.symeda.sormas.api.therapy.TherapyDto;
 import de.symeda.sormas.api.therapy.TreatmentDto;
@@ -67,6 +69,7 @@ import de.symeda.sormas.app.backend.report.AggregateReport;
 import de.symeda.sormas.app.backend.report.WeeklyReport;
 import de.symeda.sormas.app.backend.report.WeeklyReportEntry;
 import de.symeda.sormas.app.backend.sample.AdditionalTest;
+import de.symeda.sormas.app.backend.sample.DrugSusceptibility;
 import de.symeda.sormas.app.backend.sample.PathogenTest;
 import de.symeda.sormas.app.backend.sample.Sample;
 import de.symeda.sormas.app.backend.sormastosormas.SormasToSormasOriginInfo;
@@ -88,21 +91,9 @@ public final class ParityAreas {
 		area(EpiDataDto.class, EpiData.class)
 			.build(),
 		area(PathogenTestDto.class, PathogenTest.class)
-			.gaps(
-				"Task 7",
-				"accessionNumber", "antibodyTitre", "avidityIndex", "avidityInterpretation", "avidityPerformed", "biotype", "biotypeText",
-				"cgMlstCluster", "ctValueE", "ctValueN", "ctValueOrf1", "ctValueRdrp", "ctValueRdrpS", "ctValueS", "deleted",
-				"deletionReason", "drugSusceptibility", "externalId", "externalOrderId", "genoType", "genoTypeText", "genogroup",
-				"isoniazidResistant", "mlstSequenceType", "otherDeletionReason", "patternProfile", "performedByReferenceLaboratory",
-				"porBAllele", "preliminary", "prescriberAddress", "prescriberCity", "prescriberCountry", "prescriberFirstName",
-				"prescriberLastName", "prescriberPhoneNumber", "prescriberPhysicianCode", "prescriberPostalCode", "quantitativeBoolean",
-				"quantitativeUnit", "quantitativeValue", "retestRequested", "rifampicinResistant", "rsvSubtype",
-				"sequenceDataUploadedToPublicRepository", "sequenceId", "sequenceType", "seroConversion", "seroGroupSpecification",
-				"seroGroupSpecificationText", "seroTypingMethod", "seroTypingMethodText", "serotypeText", "smearGrade", "specie",
-				"specieText", "sraRunId", "strainCallStatus", "syphilisSerologyMethod", "syphilisSerologyMethodText", "targetTest",
-				"targetTestText", "tbpBAllele", "testRunStatus", "testScale", "tubeAgTb1", "tubeAgTb1GT10", "tubeAgTb2", "tubeAgTb2GT10",
-				"tubeMitogene", "tubeMitogeneGT10", "tubeNil", "tubeNilGT10", "virulenceGenesDetected", "westernBlotInterpretation",
-				"wgsClusterId", "wgsPerformed")
+			.exclude("drugSusceptibility", SERVER_KEEPS_IT_WHEN_APP_SENDS_NONE)
+			.build(),
+		area(DrugSusceptibilityDto.class, DrugSusceptibility.class)
 			.build(),
 		area(CaseDataDto.class, Case.class)
 			.gaps(

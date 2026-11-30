@@ -151,6 +151,8 @@ import de.symeda.sormas.app.backend.report.WeeklyReportEntry;
 import de.symeda.sormas.app.backend.report.WeeklyReportEntryDao;
 import de.symeda.sormas.app.backend.sample.AdditionalTest;
 import de.symeda.sormas.app.backend.sample.AdditionalTestDao;
+import de.symeda.sormas.app.backend.sample.DrugSusceptibility;
+import de.symeda.sormas.app.backend.sample.DrugSusceptibilityDao;
 import de.symeda.sormas.app.backend.sample.PathogenTest;
 import de.symeda.sormas.app.backend.sample.PathogenTestDao;
 import de.symeda.sormas.app.backend.sample.Sample;
@@ -268,6 +270,7 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 			TableUtils.clearTable(connectionSource, Event.class);
 			TableUtils.clearTable(connectionSource, Sample.class);
 			TableUtils.clearTable(connectionSource, PathogenTest.class);
+			TableUtils.clearTable(connectionSource, DrugSusceptibility.class);
 			TableUtils.clearTable(connectionSource, AdditionalTest.class);
 			TableUtils.clearTable(connectionSource, EventParticipant.class);
 			TableUtils.clearTable(connectionSource, Hospitalization.class);
@@ -373,6 +376,7 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 			TableUtils.createTable(connectionSource, Event.class);
 			TableUtils.createTable(connectionSource, Sample.class);
 			TableUtils.createTable(connectionSource, PathogenTest.class);
+			TableUtils.createTable(connectionSource, DrugSusceptibility.class);
 			TableUtils.createTable(connectionSource, AdditionalTest.class);
 			TableUtils.createTable(connectionSource, EventParticipant.class);
 			TableUtils.createTable(connectionSource, Hospitalization.class);
@@ -3506,6 +3510,87 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 				parityColumnsAdded |= addColumnIfMissing("epidata", "sexWorkerOther", "varchar(255)");
 				parityColumnsAdded |= addColumnIfMissing("epidata", "typeOfClinicalService", "varchar(255)");
 
+				if (!tableExists(DrugSusceptibility.TABLE_NAME)) {
+					TableUtils.createTableIfNotExists(connectionSource, DrugSusceptibility.class);
+					parityColumnsAdded = true;
+				}
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "accessionNumber", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "antibodyTitre", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "avidityIndex", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "avidityInterpretation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "avidityPerformed", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "biotype", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "biotypeText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "cgMlstCluster", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "ctValueE", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "ctValueN", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "ctValueOrf1", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "ctValueRdrp", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "ctValueRdrpS", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "ctValueS", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "deleted", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "deletionReason", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "drugSusceptibility_id", "bigint REFERENCES drugSusceptibility(id)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "externalId", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "externalOrderId", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "genoType", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "genoTypeText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "genogroup", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "isoniazidResistant", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "mlstSequenceType", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "otherDeletionReason", "text");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "patternProfile", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "performedByReferenceLaboratory", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "porBAllele", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "preliminary", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "prescriberAddress", "text");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "prescriberCity", "text");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "prescriberCountry_id", "bigint REFERENCES country(id)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "prescriberFirstName", "text");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "prescriberLastName", "text");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "prescriberPhoneNumber", "text");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "prescriberPhysicianCode", "text");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "prescriberPostalCode", "text");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "quantitativeBoolean", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "quantitativeUnit", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "quantitativeValue", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "retestRequested", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "rifampicinResistant", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "rsvSubtype", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "sequenceDataUploadedToPublicRepository", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "sequenceId", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "sequenceType", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "seroConversion", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "seroGroupSpecification", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "seroGroupSpecificationText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "seroTypingMethod", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "seroTypingMethodText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "serotypeText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "smearGrade", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "specie", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "specieText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "sraRunId", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "strainCallStatus", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "syphilisSerologyMethod", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "syphilisSerologyMethodText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "targetTest", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "targetTestText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tbpBAllele", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "testRunStatus", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "testScale", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tubeAgTb1", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tubeAgTb1GT10", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tubeAgTb2", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tubeAgTb2GT10", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tubeMitogene", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tubeMitogeneGT10", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tubeNil", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tubeNilGT10", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "virulenceGenesDetected", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "westernBlotInterpretation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "wgsClusterId", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "wgsPerformed", "varchar(255)");
+
 				if (parityColumnsAdded) {
 					getDao(Config.class).executeRaw("INSERT OR REPLACE INTO config (`key`, value) VALUES ('repullNeeded', 'true');");
 				}
@@ -3636,6 +3721,10 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 		GenericRawResults<String[]> tableColumns = getDao(User.class).queryRaw("pragma table_info(" + tableName + ")");
 		int nameColumnIndex = Arrays.asList(tableColumns.getColumnNames()).indexOf("name");
 		return tableColumns.getResults().stream().noneMatch(columnRowData -> columnName.equalsIgnoreCase(columnRowData[nameColumnIndex]));
+	}
+
+	private boolean tableExists(String tableName) throws SQLException {
+		return getDao(User.class).queryRawValue("SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = ?", tableName) > 0;
 	}
 
 	private boolean addColumnIfMissing(String table, String column, String sqlType) throws SQLException {
@@ -4409,6 +4498,7 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 			TableUtils.dropTable(connectionSource, SormasToSormasOriginInfo.class, true);
 			TableUtils.dropTable(connectionSource, UserUserRole.class, true);
 			TableUtils.dropTable(connectionSource, UserRole.class, true);
+			TableUtils.dropTable(connectionSource, DrugSusceptibility.class, true);
 
 			if (oldVersion < 30) {
 				TableUtils.dropTable(connectionSource, Config.class, true);
@@ -4504,6 +4594,8 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 					dao = (AbstractAdoDao<ADO>) new SampleDao((Dao<Sample, Long>) innerDao);
 				} else if (type.equals(PathogenTest.class)) {
 					dao = (AbstractAdoDao<ADO>) new PathogenTestDao((Dao<PathogenTest, Long>) innerDao);
+				} else if (type.equals(DrugSusceptibility.class)) {
+					dao = (AbstractAdoDao<ADO>) new DrugSusceptibilityDao((Dao<DrugSusceptibility, Long>) innerDao);
 				} else if (type.equals(AdditionalTest.class)) {
 					dao = (AbstractAdoDao<ADO>) new AdditionalTestDao((Dao<AdditionalTest, Long>) innerDao);
 				} else if (type.equals(Hospitalization.class)) {
@@ -4753,6 +4845,10 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 
 	public static PathogenTestDao getSampleTestDao() {
 		return (PathogenTestDao) getAdoDao(PathogenTest.class);
+	}
+
+	public static DrugSusceptibilityDao getDrugSusceptibilityDao() {
+		return (DrugSusceptibilityDao) getAdoDao(DrugSusceptibility.class);
 	}
 
 	public static AdditionalTestDao getAdditionalTestDao() {

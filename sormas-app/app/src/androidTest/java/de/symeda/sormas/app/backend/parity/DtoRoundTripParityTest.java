@@ -23,6 +23,7 @@ import org.junit.runners.Parameterized;
 
 import de.symeda.sormas.api.EntityDto;
 import de.symeda.sormas.app.TestHelper;
+import de.symeda.sormas.app.backend.common.EmbeddedAdo;
 
 @RunWith(Parameterized.class)
 public class DtoRoundTripParityTest {
@@ -84,12 +85,12 @@ public class DtoRoundTripParityTest {
 		Map<String, Object> ownerValues = values.fill(owner);
 		List<String> path = ParityOwners.pathTo(area.dto);
 		if (path.isEmpty()) {
-			return new Trip(owner, path, owner, ownerValues);
+			return new Trip(owner, path, owner, ownerValues, false);
 		}
 		EntityDto part = ParityValues.newDto(area.dto);
 		Map<String, Object> partValues = values.fill(part);
 		ParityOwners.placeAt(owner, path, part);
-		return new Trip(owner, path, part, partValues);
+		return new Trip(owner, path, part, partValues, false);
 	}
 
 	private Trip nullTrip() throws Exception {
@@ -113,7 +114,7 @@ public class DtoRoundTripParityTest {
 				expected.put(property, ParityOwners.read(part, property));
 			}
 		}
-		return new Trip(owner, path, part, expected);
+		return new Trip(owner, path, part, expected, isNullable(area));
 	}
 
 	private final class Trip {
@@ -122,18 +123,24 @@ public class DtoRoundTripParityTest {
 		private final List<String> path;
 		private final EntityDto part;
 		private final Map<String, Object> expected;
+		private final boolean emptyMayBeAbsent;
 		private EntityDto back;
 
-		private Trip(EntityDto owner, List<String> path, EntityDto part, Map<String, Object> expected) throws Exception {
+		private Trip(EntityDto owner, List<String> path, EntityDto part, Map<String, Object> expected, boolean emptyMayBeAbsent)
+			throws Exception {
 			this.owner = owner;
 			this.path = path;
 			this.part = part;
 			this.expected = expected;
+			this.emptyMayBeAbsent = emptyMayBeAbsent;
 			pullAgain();
 		}
 
 		private void pullAgain() throws Exception {
-			back = ParityOwners.partAt(ParityOwners.pullAndReadBack(owner), path);
+			back = ParityOwners.pullAndReadPart(owner, area.dto, path);
+			if (back == null && emptyMayBeAbsent) {
+				back = ParityValues.newDto(area.dto);
+			}
 			assertNotNull(area + " was not read back", back);
 		}
 
@@ -161,6 +168,12 @@ public class DtoRoundTripParityTest {
 			}
 			return null;
 		}
+	}
+
+	// A nullable embedded part without data is stored as no row at all
+	private static boolean isNullable(ParityArea area) {
+		EmbeddedAdo embedded = area.entity.getAnnotation(EmbeddedAdo.class);
+		return embedded != null && embedded.nullable();
 	}
 
 	private static boolean same(Object expected, Object actual) {
