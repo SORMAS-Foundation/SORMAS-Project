@@ -11,14 +11,24 @@ import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.Language;
 import de.symeda.sormas.api.caze.CaseDataDto;
 import de.symeda.sormas.api.caze.Vaccine;
-import de.symeda.sormas.api.customizablefield.*;
+import de.symeda.sormas.api.customizablefield.CustomizableFieldContext;
+import de.symeda.sormas.api.customizablefield.CustomizableFieldGroup;
+import de.symeda.sormas.api.customizablefield.CustomizableFieldMetadataDto;
+import de.symeda.sormas.api.customizablefield.CustomizableFieldType;
+import de.symeda.sormas.api.customizablefield.CustomizableFieldValueDto;
 import de.symeda.sormas.api.epidata.EpiDataDto;
 import de.symeda.sormas.api.exposure.ExposureDto;
 import de.symeda.sormas.api.exposure.ExposureType;
 import de.symeda.sormas.api.i18n.I18nProperties;
 import de.symeda.sormas.api.immunization.ImmunizationDto;
 import de.symeda.sormas.api.immunization.ImmunizationStatus;
-import de.symeda.sormas.api.patch.partial_retrieval.*;
+import de.symeda.sormas.api.patch.partial_retrieval.DisplayableFieldInfo;
+import de.symeda.sormas.api.patch.partial_retrieval.DisplayablePartialRetrievalResponse;
+import de.symeda.sormas.api.patch.partial_retrieval.FieldInfo;
+import de.symeda.sormas.api.patch.partial_retrieval.PartialRetrievalFailureCause;
+import de.symeda.sormas.api.patch.partial_retrieval.PartialRetrievalRequest;
+import de.symeda.sormas.api.patch.partial_retrieval.PartialRetrievalResponse;
+import de.symeda.sormas.api.patch.partial_retrieval.PartialRetriever;
 import de.symeda.sormas.api.person.PersonContactDetailDto;
 import de.symeda.sormas.api.person.PersonContactDetailType;
 import de.symeda.sormas.api.person.PersonDto;
@@ -68,7 +78,7 @@ class PartialRetrieverImplTest extends AbstractBeanTest {
 
 			() -> Assertions.assertNotNull(immunizationStatusFieldInfo),
 
-			() -> Assertions.assertEquals("Immunization status", immunizationStatusFieldInfo.getTranslatedFieldName()),
+			() -> Assertions.assertEquals(I18nProperties.getCaption(immunizationStatusFieldName), immunizationStatusFieldInfo.getTranslatedFieldName()),
 			() -> Assertions.assertEquals("Acquired", immunizationStatusFieldInfo.getTranslatedFieldValue()),
 
 			() -> Assertions.assertEquals("COMIRNATY", vaccineNameFieldInfo.getTranslatedFieldValue()),
@@ -97,7 +107,7 @@ class PartialRetrieverImplTest extends AbstractBeanTest {
 
 			() -> Assertions.assertNotNull(caseDiseaseFieldInfo),
 
-			() -> Assertions.assertEquals("Maladie", caseDiseaseFieldInfo.getTranslatedFieldName()),
+			() -> Assertions.assertEquals(I18nProperties.getCaption(CaseDataDto.DISEASE), caseDiseaseFieldInfo.getTranslatedFieldName()),
 			() -> Assertions.assertEquals("Paralysie Flasque Aiguë", caseDiseaseFieldInfo.getTranslatedFieldValue()));
 	}
 
@@ -123,11 +133,11 @@ class PartialRetrieverImplTest extends AbstractBeanTest {
 			() -> Assertions.assertTrue(actual.getFailuresDictionary().isEmpty()),
 
 			() -> Assertions.assertTrue(actual.getFieldInfoDictionary().containsKey(clinicalConfirmation)),
-			() -> Assertions.assertEquals("Klinische Bestätigung", caseDiseaseFieldInfo.getTranslatedFieldName()),
+			() -> Assertions.assertEquals(I18nProperties.getCaption(clinicalConfirmation), caseDiseaseFieldInfo.getTranslatedFieldName()),
 			() -> Assertions.assertEquals(originalCase.getClinicalConfirmation(), caseDiseaseFieldInfo.getFieldValue()),
 
 			() -> Assertions.assertTrue(actual.getFieldInfoDictionary().containsKey(symptomsAbdominalPain)),
-			() -> Assertions.assertEquals("Abdominalschmerzen", symptomsAbdominalPainFieldInfo.getTranslatedFieldName()),
+			() -> Assertions.assertEquals(I18nProperties.getCaption(symptomsAbdominalPain), symptomsAbdominalPainFieldInfo.getTranslatedFieldName()),
 			() -> Assertions.assertEquals(originalCase.getSymptoms().getAbdominalPain(), symptomsAbdominalPainFieldInfo.getFieldValue()));
 	}
 
@@ -151,7 +161,7 @@ class PartialRetrieverImplTest extends AbstractBeanTest {
 		Assertions.assertAll(
 			() -> Assertions.assertTrue(actual.getFailuresDictionary().isEmpty()),
 			() -> Assertions.assertTrue(actual.getFieldInfoDictionary().containsKey(personFirstNameFieldName)),
-			() -> Assertions.assertEquals("First name", personFirstNameFieldInfo.getTranslatedFieldName()),
+			() -> Assertions.assertEquals(I18nProperties.getCaption(PersonDto.FIRST_NAME), personFirstNameFieldInfo.getTranslatedFieldName()),
 			() -> Assertions.assertEquals(person.getFirstName(), personFirstNameFieldInfo.getFieldValue()));
 	}
 
@@ -173,7 +183,7 @@ class PartialRetrieverImplTest extends AbstractBeanTest {
 		Assertions.assertAll(
 			() -> Assertions.assertTrue(actual.getFailuresDictionary().isEmpty()),
 			() -> Assertions.assertTrue(actual.getFieldInfoDictionary().containsKey(caseFollowUpUntilFieldName)),
-			() -> Assertions.assertEquals("Follow-up until", followUpUntilFieldInfo.getTranslatedFieldName()),
+			() -> Assertions.assertEquals(I18nProperties.getCaption(caseFollowUpUntilFieldName), followUpUntilFieldInfo.getTranslatedFieldName()),
 			() -> Assertions.assertNull(followUpUntilFieldInfo.getFieldValue()));
 	}
 
@@ -222,7 +232,9 @@ class PartialRetrieverImplTest extends AbstractBeanTest {
 		Assertions.assertAll(
 			() -> Assertions.assertTrue(actual.getFailuresDictionary().isEmpty()),
 			() -> Assertions.assertTrue(actual.getFieldInfoDictionary().containsKey(personContactDetails)),
-			() -> Assertions.assertEquals("Phone number type", personFirstNameFieldInfo.getTranslatedFieldName()),
+			() -> Assertions.assertEquals(
+				I18nProperties.getCaption(toFieldName(PersonContactDetailDto.I18N_PREFIX, PersonContactDetailDto.PHONE_NUMBER_TYPE)),
+				personFirstNameFieldInfo.getTranslatedFieldName()),
 			() -> Assertions.assertEquals("09876543; 12345678", personFirstNameFieldInfo.getFieldValue()));
 	}
 
@@ -259,7 +271,7 @@ class PartialRetrieverImplTest extends AbstractBeanTest {
 		Assertions.assertAll(
 			() -> Assertions.assertTrue(actual.getFailuresDictionary().isEmpty()),
 			() -> Assertions.assertTrue(actual.getFieldInfoDictionary().containsKey(personContactDetails)),
-			() -> Assertions.assertEquals("Contact information", personFirstNameFieldInfo.getTranslatedFieldName()),
+			() -> Assertions.assertEquals(I18nProperties.getCaption(personContactDetails), personFirstNameFieldInfo.getTranslatedFieldName()),
 			() -> Assertions.assertEquals("mail@mail.ch", personFirstNameFieldInfo.getFieldValue()));
 	}
 
@@ -288,11 +300,13 @@ class PartialRetrieverImplTest extends AbstractBeanTest {
 			() -> Assertions.assertTrue(actual.getFailuresDictionary().isEmpty()),
 
 			() -> Assertions.assertTrue(actual.getFieldInfoDictionary().containsKey(exposureDetailsKnownFieldName)),
-			() -> Assertions.assertEquals("Exposure details known", exposureDetailsKnownFieldInfo.getTranslatedFieldName()),
+			() -> Assertions.assertEquals(I18nProperties.getCaption(exposureDetailsKnownFieldName), exposureDetailsKnownFieldInfo.getTranslatedFieldName()),
 			() -> Assertions.assertEquals(YesNoUnknown.YES, exposureDetailsKnownFieldInfo.getFieldValue()),
 
 			() -> Assertions.assertTrue(actual.getFieldInfoDictionary().containsKey(contactWithSourceCaseKnownFieldName)),
-			() -> Assertions.assertEquals("Contacts with source case known", contactWithSourceCaseKnownFieldInfo.getTranslatedFieldName()),
+			() -> Assertions.assertEquals(
+				I18nProperties.getCaption(contactWithSourceCaseKnownFieldName),
+				contactWithSourceCaseKnownFieldInfo.getTranslatedFieldName()),
 			() -> Assertions.assertEquals(YesNoUnknown.NO, contactWithSourceCaseKnownFieldInfo.getFieldValue()));
 	}
 
@@ -317,7 +331,7 @@ class PartialRetrieverImplTest extends AbstractBeanTest {
 		Assertions.assertAll(
 			() -> Assertions.assertTrue(actual.getFailuresDictionary().isEmpty()),
 			() -> Assertions.assertTrue(actual.getFieldInfoDictionary().containsKey(exposureTypeFieldName)),
-			() -> Assertions.assertEquals("Type of activity", exposureTypeFieldInfo.getTranslatedFieldName()),
+			() -> Assertions.assertEquals(I18nProperties.getCaption(exposureTypeFieldName), exposureTypeFieldInfo.getTranslatedFieldName()),
 			() -> Assertions.assertEquals(ExposureType.WORK, exposureTypeFieldInfo.getFieldValue()));
 	}
 
