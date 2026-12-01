@@ -17,17 +17,31 @@ package de.symeda.sormas.backend.epipulse.fieldmodel;
 
 import java.util.List;
 
+import de.symeda.sormas.api.epipulse.EpipulseSubjectCode;
 import de.symeda.sormas.api.sample.PathogenTestType;
 
-/** Export-level context passed to readers: EpiPulse location code of the server country, subject-code pathogen test types. */
+/**
+ * Export-level context passed to readers: EpiPulse location code of the server country, the subject code the export was
+ * created for, subject-code pathogen test types.
+ */
 public final class ExportContext {
 
 	private final String serverCountryLocationCode;
+	private final EpipulseSubjectCode subjectCode;
 	private final List<PathogenTestType> subjectCodePathogenTestTypes;
 
-	public ExportContext(String serverCountryLocationCode, List<PathogenTestType> subjectCodePathogenTestTypes) {
+	public ExportContext(String serverCountryLocationCode, EpipulseSubjectCode subjectCode, List<PathogenTestType> subjectCodePathogenTestTypes) {
 		this.serverCountryLocationCode = serverCountryLocationCode;
+		this.subjectCode = subjectCode;
 		this.subjectCodePathogenTestTypes = subjectCodePathogenTestTypes;
+	}
+
+	/**
+	 * The subject code selected for the export, which decides how its rows are built. It is not read from the rows: their
+	 * {@code subject_code} column holds the text entered for the export, which may be any code (#14472).
+	 */
+	public EpipulseSubjectCode getSubjectCode() {
+		return subjectCode;
 	}
 
 	/** EpiPulse location code of the server country, e.g. {@code "LU"} (not a column). */

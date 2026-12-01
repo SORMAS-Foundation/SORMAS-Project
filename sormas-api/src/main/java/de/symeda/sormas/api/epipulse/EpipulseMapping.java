@@ -87,7 +87,19 @@ public final class EpipulseMapping {
 		return entry.getDeleted() == Boolean.FALSE ? EpipulseStatusRef.NEW_UPDATE.getCode() : EpipulseStatusRef.DELETE.getCode();
 	}
 
+	/**
+	 * {@code SubjectCode}: the code entered for the export, as it was entered (#14472); without one, the name of the
+	 * subject code the export was created for.
+	 * <p>
+	 * Example: SYPH export with the entered code {@code "SYPH-NEW"} → {@code "SYPH-NEW"}; SYPH export without an entered code
+	 * → {@code "SYPH"}; neither → {@code ""}.
+	 */
 	public static String subjectCode(EpipulseDiseaseExportEntryDto entry) {
+
+		String exportSubjectCode = entry.getExportSubjectCode();
+		if (exportSubjectCode != null && !exportSubjectCode.trim().isEmpty()) {
+			return exportSubjectCode.trim();
+		}
 		return entry.getSubjectCode() == null ? "" : entry.getSubjectCode().name();
 	}
 

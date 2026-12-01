@@ -552,6 +552,32 @@ public class EpipulseMappingTest {
 		return EpipulseMapping.dengueClinicalCriteria(entry);
 	}
 
+	// --- SubjectCode ---
+
+	@Test
+	@DisplayName("the SubjectCode column holds the code entered for the export, the row keeps the rules of the selected code")
+	public void theSubjectCodeColumnHoldsTheEnteredCode() {
+
+		EpipulseDiseaseExportEntryDto entry = new EpipulseDiseaseExportEntryDto();
+		entry.setSubjectCode(EpipulseSubjectCode.SYPH);
+		String syphilis = EpipulseMapping.disease(entry);
+		assertFalse(syphilis.isEmpty());
+		assertEquals("SYPH", EpipulseMapping.subjectCode(entry));
+
+		// a code SORMAS does not know (#14472)
+		entry.setExportSubjectCode("SYPH-NEW");
+		assertEquals("SYPH-NEW", EpipulseMapping.subjectCode(entry));
+		assertEquals(syphilis, EpipulseMapping.disease(entry));
+
+		// the code of another subject code does not turn the row into a row of that code
+		entry.setExportSubjectCode("MEAS");
+		assertEquals("MEAS", EpipulseMapping.subjectCode(entry));
+		assertEquals(syphilis, EpipulseMapping.disease(entry));
+
+		entry.setExportSubjectCode("  ");
+		assertEquals("SYPH", EpipulseMapping.subjectCode(entry));
+	}
+
 	// --- PathogenDetectionMethod ---
 
 	@Test

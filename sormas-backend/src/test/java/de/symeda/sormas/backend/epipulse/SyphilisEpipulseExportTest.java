@@ -224,6 +224,41 @@ public class SyphilisEpipulseExportTest extends AbstractEpipulseExportTest {
 	}
 
 	// ---------------------------------------------------------------------------------------
+	// the codes entered for one export (#14472)
+	// ---------------------------------------------------------------------------------------
+
+	@Test
+	@DisplayName("a subject code and data source entered for the export are written as entered, the cases stay those of the selected code")
+	public void theEnteredSubjectCodeAndDataSourceAreWrittenAsEntered() {
+
+		CaseDataDto acquired = syphilisCase(SyphilisPresentation.ACQUIRED);
+		syphilisCase(SyphilisPresentation.CONGENITAL);
+
+		ExportedEntries configured = runExport(EpipulseSubjectCode.SYPH, PERIOD_START, PERIOD_END);
+		EpipulseDiseaseExportEntryDto configuredEntry = configured.only();
+		assertThat(configured.value(configuredEntry, SUBJECT_CODE), is("SYPH"));
+		assertThat(configured.value(configuredEntry, DATA_SOURCE), is(SERVER_DATA_SOURCE));
+
+		// a code SORMAS does not know: the export failed on it
+		ExportedEntries unknownCode = runExport(EpipulseSubjectCode.SYPH, PERIOD_START, PERIOD_END, "SYPH-NEW", "LU-MANUAL");
+		EpipulseDiseaseExportEntryDto unknownCodeEntry = unknownCode.only();
+		assertThat(unknownCode.value(unknownCodeEntry, SUBJECT_CODE), is("SYPH-NEW"));
+		assertThat(unknownCode.value(unknownCodeEntry, DATA_SOURCE), is("LU-MANUAL"));
+		assertThat(unknownCode.value(unknownCodeEntry, NATIONAL_RECORD_ID), is(acquired.getUuid()));
+		assertThat(unknownCode.value(unknownCodeEntry, DISEASE), is(configured.value(configuredEntry, DISEASE)));
+		assertThat(unknownCode.value(unknownCodeEntry, CASE_CLASSIFICATION), is(configured.value(configuredEntry, CASE_CLASSIFICATION)));
+
+		// the code of the other syphilis export: still the acquired case, built by the rules of SYPH
+		ExportedEntries siblingCode = runExport(EpipulseSubjectCode.SYPH, PERIOD_START, PERIOD_END, "CONSYPH", null);
+		EpipulseDiseaseExportEntryDto siblingCodeEntry = siblingCode.only();
+		assertThat(siblingCode.value(siblingCodeEntry, SUBJECT_CODE), is("CONSYPH"));
+		assertThat(siblingCode.value(siblingCodeEntry, DATA_SOURCE), is(SERVER_DATA_SOURCE));
+		assertThat(siblingCode.value(siblingCodeEntry, NATIONAL_RECORD_ID), is(acquired.getUuid()));
+		assertThat(siblingCode.value(siblingCodeEntry, DISEASE), is(configured.value(configuredEntry, DISEASE)));
+		assertThat(siblingCodeEntry.getSubjectCode(), is(EpipulseSubjectCode.SYPH));
+	}
+
+	// ---------------------------------------------------------------------------------------
 	// every declared column, filled
 	// ---------------------------------------------------------------------------------------
 
