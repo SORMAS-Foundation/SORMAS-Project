@@ -439,7 +439,9 @@ public class DocumentTemplateFacadeEjb implements DocumentTemplateFacade {
 
 		String fileName = template.getFileName();
 		if (!documentWorkflow.getFileExtension().equalsIgnoreCase(FilenameUtils.getExtension(fileName))) {
-			throw new ValidationRuntimeException(I18nProperties.getString(Strings.headingWrongFileType));
+			// says which file type is needed, e.g. "For Document Templates Case, please provide a .docx file."
+			throw new ValidationRuntimeException(
+				String.format(I18nProperties.getString(Strings.messageWrongTemplateFileType), documentWorkflow, documentWorkflow.getFileExtension()));
 		}
 
 		String path = FilenameUtils.getPath(fileName);

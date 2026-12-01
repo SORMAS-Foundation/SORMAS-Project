@@ -15,7 +15,6 @@
 
 package de.symeda.sormas.ui.docgeneration;
 
-import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 
 import java.io.InputStream;
@@ -43,17 +42,22 @@ public class EventDocumentLayout extends AbstractDocgenerationLayout {
 	private final DocumentInputStreamSupplier documentInputStreamSupplier;
 	private DocumentListComponent documentListComponent;
 
+	/**
+	 * @param documentListComponent
+	 *            the document list of the event's page, reloaded after a document was created; null when the page has none
+	 *            (bulk action, documents feature switched off, or the user may not view documents)
+	 * @param severalEvents
+	 *            whether the window creates documents for several events (bulk action). It decides the text of the upload
+	 *            checkbox: "to this entity" for one event, "to the selected entities" for several. It is not derived from
+	 *            the document list, which is also missing on the page of a single event without documents
+	 */
 	public EventDocumentLayout(
 		Disease defaultDisease,
 		DocumentListComponent documentListComponent,
 		Function<DocumentTemplateDto, String> fileNameFunction,
-		DocumentInputStreamSupplier documentInputStreamSupplier) {
-		super(
-			defaultDisease,
-			I18nProperties.getCaption(Captions.DocumentTemplate_EventHandout),
-			fileNameFunction,
-			isNull(documentListComponent),
-			false);
+		DocumentInputStreamSupplier documentInputStreamSupplier,
+		boolean severalEvents) {
+		super(defaultDisease, I18nProperties.getCaption(Captions.DocumentTemplate_EventHandout), fileNameFunction, severalEvents, false);
 
 		this.documentListComponent = documentListComponent;
 		this.documentInputStreamSupplier = documentInputStreamSupplier;

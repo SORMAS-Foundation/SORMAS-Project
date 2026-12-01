@@ -16,6 +16,9 @@
 package de.symeda.sormas.ui.docgeneration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -25,10 +28,13 @@ import java.util.Collections;
 import java.util.List;
 
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 
 import com.vaadin.server.StreamResource;
 import com.vaadin.shared.ui.ValueChangeMode;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.Component;
 import com.vaadin.ui.TextField;
 
 import de.symeda.sormas.api.Disease;
@@ -84,6 +90,40 @@ class AbstractDocgenerationLayoutTest extends AbstractUiBeanTest {
 		assertEquals(ValueChangeMode.EAGER, extraComment(layout).getValueChangeMode());
 	}
 
+	/**
+	 * #14513: without a template for the chosen disease the template dropdown was just empty and did not open, with
+	 * nothing saying why.
+	 */
+	@Test
+	void shouldTellWhenNoTemplateIsAvailableForTheDisease() {
+
+		TestLayout layout = new TestLayout(Disease.CHOLERA);
+		assertFalse(layout.templateSelector.isEnabled());
+		assertEquals("Template not available", layout.templateSelector.getPlaceholder());
+
+		ComboBox<Disease> diseaseSelector = diseaseSelector(layout);
+		diseaseSelector.setValue(Disease.CORONAVIRUS);
+		assertTrue(layout.templateSelector.isEnabled());
+		assertEquals("", StringUtils.defaultString(layout.templateSelector.getPlaceholder()));
+
+		layout.templateSelector.setValue(TEMPLATE);
+		diseaseSelector.setValue(Disease.CHOLERA);
+		assertNull(layout.templateSelector.getValue());
+		assertFalse(layout.templateSelector.isEnabled());
+		assertEquals("Template not available", layout.templateSelector.getPlaceholder());
+	}
+
+	@SuppressWarnings("unchecked")
+	private static ComboBox<Disease> diseaseSelector(TestLayout layout) {
+
+		for (Component component : layout) {
+			if (component instanceof ComboBox && component != layout.templateSelector) {
+				return (ComboBox<Disease>) component;
+			}
+		}
+		throw new AssertionError("No disease dropdown");
+	}
+
 	private static StreamResource downloadResource(TestLayout layout) {
 		return (StreamResource) layout.fileDownloader.getFileDownloadResource();
 	}
@@ -102,13 +142,18 @@ class AbstractDocgenerationLayoutTest extends AbstractUiBeanTest {
 		private static final long serialVersionUID = 1L;
 
 		TestLayout() {
-			super(null, "Template", template -> "document.txt", false, false);
+			this(null);
+		}
+
+		TestLayout(Disease defaultDisease) {
+			super(defaultDisease, "Template", template -> "document.txt", false, false);
 			init();
 		}
 
+		/** Every disease has the two templates, except Cholera, which has none. */
 		@Override
 		protected List<DocumentTemplateDto> getAvailableTemplates(Disease disease) {
-			return Arrays.asList(TEMPLATE, OTHER_TEMPLATE);
+			return disease == Disease.CHOLERA ? Collections.emptyList() : Arrays.asList(TEMPLATE, OTHER_TEMPLATE);
 		}
 
 		@Override

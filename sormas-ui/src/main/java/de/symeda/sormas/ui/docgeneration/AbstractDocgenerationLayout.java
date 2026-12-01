@@ -16,6 +16,7 @@
 package de.symeda.sormas.ui.docgeneration;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 import java.util.Properties;
 import java.util.function.Function;
@@ -145,8 +146,7 @@ public abstract class AbstractDocgenerationLayout extends VerticalLayout {
 			Disease disease = e.getValue();
 			templateSelector.setValue(null);
 
-			templateSelector.setItems(getAvailableTemplates(disease));
-			templateSelector.setItemCaptionGenerator(DocumentTemplateDto::getFileName);
+			updateTemplates(disease);
 		});
 
 		addComponent(diseaseSelector);
@@ -193,8 +193,28 @@ public abstract class AbstractDocgenerationLayout extends VerticalLayout {
 	}
 
 	protected void init() {
-		templateSelector.setItems(getAvailableTemplates(defaultDisease));
+		updateTemplates(defaultDisease);
+	}
+
+	/**
+	 * Offers the templates of the disease. Without any template the dropdown would be empty and not open, so it is
+	 * disabled and says "Template not available" instead, which tells the user why no document can be created.
+	 * <p>
+	 * Example: Cholera without templates → the dropdown is greyed out and shows "Template not available"; a disease with
+	 * templates → the dropdown lists them, as before.
+	 *
+	 * @param disease
+	 *            the selected disease, or null when none is selected
+	 */
+	private void updateTemplates(Disease disease) {
+
+		List<DocumentTemplateDto> templates = getAvailableTemplates(disease);
+		boolean hasTemplates = templates != null && !templates.isEmpty();
+
+		templateSelector.setItems(hasTemplates ? templates : Collections.emptyList());
 		templateSelector.setItemCaptionGenerator(DocumentTemplateDto::getFileName);
+		templateSelector.setEnabled(hasTemplates);
+		templateSelector.setPlaceholder(hasTemplates ? "" : I18nProperties.getString(Strings.headingTemplateNotAvailable));
 	}
 
 	private void showTextfields() {

@@ -125,9 +125,23 @@ public class DocumentTemplateReceiver
 				I18nProperties.getString(Strings.headingUploadSuccess),
 				I18nProperties.getString(Strings.messageUploadSuccessful));
 		} catch (Exception e) {
-			new Notification(I18nProperties.getString(Strings.headingImportFailed), e.getMessage(), Notification.Type.ERROR_MESSAGE, true)
-				.show(Page.getCurrent());
+			showUploadFailed(e.getMessage());
 		}
+	}
+
+	/**
+	 * Tells the user that the template could not be uploaded. The heading names the upload, not an import: this is the
+	 * template upload dialog, not one of the data importers.
+	 * <p>
+	 * Example: a .txt file for the case document templates → "Upload failed" with "For Document Templates Case, please
+	 * provide a .docx file."
+	 *
+	 * @param message
+	 *            why the upload failed, as the server reported it
+	 */
+	protected void showUploadFailed(String message) {
+		new Notification(I18nProperties.getString(Strings.headingUploadFailed), message, Notification.Type.ERROR_MESSAGE, true)
+			.show(Page.getCurrent());
 	}
 
 	protected void writeDocumentTemplate(DocumentTemplateDto documentTemplateDto, byte[] fileContent) throws DocumentTemplateException {
