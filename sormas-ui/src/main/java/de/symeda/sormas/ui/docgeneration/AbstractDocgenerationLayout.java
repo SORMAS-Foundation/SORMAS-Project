@@ -27,6 +27,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.Page;
 import com.vaadin.server.StreamResource;
 import com.vaadin.shared.ui.MarginInfo;
+import com.vaadin.shared.ui.ValueChangeMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
@@ -169,6 +170,9 @@ public abstract class AbstractDocgenerationLayout extends VerticalLayout {
 						for (String variable : additionalVariables) {
 							TextField variableInput = new TextField(variable);
 							variableInput.setWidth(100F, Unit.PERCENTAGE);
+							// The download starts in the browser as soon as "Create" is clicked. A value that is only sent
+							// after a pause in typing could reach the server after the document was built.
+							variableInput.setValueChangeMode(ValueChangeMode.EAGER);
 							additionalVariablesComponent.addComponent(variableInput);
 						}
 						showTextfields();
@@ -245,6 +249,9 @@ public abstract class AbstractDocgenerationLayout extends VerticalLayout {
 
 	private void setStreamResource(DocumentTemplateDto template, String fileName) {
 		StreamResource streamResource = createStreamResource(template, fileName);
+		// The download address stays the same while the window is open. Without this the browser would answer a second
+		// click on "Create" from its cache, with the document of the first click.
+		streamResource.setCacheTime(0);
 		if (fileDownloader == null) {
 			fileDownloader = new FileDownloader(streamResource);
 			fileDownloader.extend(createButton);
