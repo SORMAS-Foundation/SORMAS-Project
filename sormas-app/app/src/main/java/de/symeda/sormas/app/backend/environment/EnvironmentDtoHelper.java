@@ -1,10 +1,12 @@
 package de.symeda.sormas.app.backend.environment;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import de.symeda.sormas.api.PostResponse;
 import de.symeda.sormas.api.environment.EnvironmentDto;
 import de.symeda.sormas.api.environment.EnvironmentReferenceDto;
+import de.symeda.sormas.api.event.EventReferenceDto;
 import de.symeda.sormas.app.backend.common.AdoDtoHelper;
 import de.symeda.sormas.app.backend.common.DatabaseHelper;
 import de.symeda.sormas.app.backend.location.Location;
@@ -66,6 +68,15 @@ public class EnvironmentDtoHelper extends AdoDtoHelper<Environment, EnvironmentD
 		target.setWateruse(source.getWaterUse());
 		target.setOtherWaterUse(source.getOtherWaterUse());
 		target.setLocation(locationHelper.fillOrCreateFromDto(target.getLocation(), source.getLocation()));
+
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setVectorType(source.getVectorType());
+		target.setEventUuids(
+			source.getEventReferenceDtos() != null
+				? source.getEventReferenceDtos().stream().map(EventReferenceDto::getUuid).collect(Collectors.toList())
+				: null);
 	}
 
 	@Override
@@ -93,7 +104,7 @@ public class EnvironmentDtoHelper extends AdoDtoHelper<Environment, EnvironmentD
 		target.setOtherWaterType(source.getOtherWaterType());
 		target.setInfrastructureDetails(source.getInfrastructureDetails());
 		target.setOtherInfrastructureDetails(source.getOtherInfrastructureDetails());
-		target.setWaterUse(source.getWateruse());
+		target.setWaterUse(noneWhenUnstored(source.getWaterUseJson(), source.getWateruse()));
 		target.setOtherWaterUse(source.getOtherWaterUse());
 		if (source.getLocation() != null) {
 			Location location = DatabaseHelper.getLocationDao().queryForId(source.getLocation().getId());
@@ -101,6 +112,15 @@ public class EnvironmentDtoHelper extends AdoDtoHelper<Environment, EnvironmentD
 		} else {
 			target.setLocation(null);
 		}
+
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setVectorType(source.getVectorType());
+		// Unresolved uuids are sent too, so links to events not on this device stay
+		List<String> eventUuids = source.getEventUuids();
+		target.setEventReferenceDtos(
+			eventUuids != null ? eventUuids.stream().map(EventReferenceDto::new).collect(Collectors.toList()) : null);
 	}
 
 	@Override

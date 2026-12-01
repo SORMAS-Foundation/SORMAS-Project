@@ -88,7 +88,7 @@ public class TreatmentDtoHelper extends AdoDtoHelper<Treatment, TreatmentDto> {
 		target.setRouteDetails(source.getRouteDetails());
 		target.setAdditionalNotes(source.getAdditionalNotes());
 		if (source.getPrescription() != null) {
-			Prescription prescription = DatabaseHelper.getPrescriptionDao().queryForId(source.getTherapy().getId());
+			Prescription prescription = DatabaseHelper.getPrescriptionDao().queryForId(source.getPrescription().getId());
 			target.setPrescription(PrescriptionDtoHelper.toReferenceDto(prescription));
 		}
 

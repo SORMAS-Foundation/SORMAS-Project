@@ -25,8 +25,10 @@ import de.symeda.sormas.api.exposure.ExposureDto;
 import de.symeda.sormas.app.backend.activityascase.ActivityAsCase;
 import de.symeda.sormas.app.backend.activityascase.ActivityAsCaseDtoHelper;
 import de.symeda.sormas.app.backend.common.AdoDtoHelper;
+import de.symeda.sormas.app.backend.common.DatabaseHelper;
 import de.symeda.sormas.app.backend.exposure.Exposure;
 import de.symeda.sormas.app.backend.exposure.ExposureDtoHelper;
+import de.symeda.sormas.app.backend.region.CountryDtoHelper;
 import de.symeda.sormas.app.rest.NoConnectionException;
 import retrofit2.Call;
 
@@ -96,6 +98,34 @@ public class EpiDataDtoHelper extends AdoDtoHelper<EpiData, EpiDataDto> {
 		target.setActivitiesAsCase(activitiesAsCase);
 
 		target.setPseudonymized(source.isPseudonymized());
+
+		target.setAirportWorker(source.getAirportWorker());
+		target.setCaseImportedStatus(source.getCaseImportedStatus());
+		target.setClusterIdentifier(source.getClusterIdentifier());
+		target.setClusterRelated(source.isClusterRelated());
+		target.setClusterType(source.getClusterType());
+		target.setClusterTypeText(source.getClusterTypeText());
+		target.setContactWithSexWorker(source.getContactWithSexWorker());
+		target.setContactWithSexWorkerOther(source.getContactWithSexWorkerOther());
+		target.setCountry(DatabaseHelper.getCountryDao().getByReferenceDto(source.getCountry()));
+		target.setHealthcareProfessional(source.getHealthcareProfessional());
+		target.setImportedCase(source.getImportedCase());
+		target.setInfectionSource(source.getInfectionSource());
+		target.setInfectionSourceText(source.getInfectionSourceText());
+		target.setModeOfTransmission(source.getModeOfTransmission());
+		target.setModeOfTransmissionType(source.getModeOfTransmissionType());
+		target.setMotherCitizenship(DatabaseHelper.getCountryDao().getByReferenceDto(source.getMotherCitizenship()));
+		target.setMotherCountryOfBirth(DatabaseHelper.getCountryDao().getByReferenceDto(source.getMotherCountryOfBirth()));
+		target.setOtherDetails(source.getOtherDetails());
+		target.setPatientIllLocation(source.getPatientIllLocation());
+		target.setPlaceOfInfection(source.getPlaceOfInfection());
+		target.setProbableRouteOfTransmission(source.getProbableRouteOfTransmission());
+		target.setProbableRouteOfTransmissionOther(source.getProbableRouteOfTransmissionOther());
+		target.setResidenceAtOnset(source.getResidenceAtOnset());
+		target.setResidenceAtOnsetCountry(DatabaseHelper.getCountryDao().getByReferenceDto(source.getResidenceAtOnsetCountry()));
+		target.setSexWorker(source.getSexWorker());
+		target.setSexWorkerOther(source.getSexWorkerOther());
+		target.setTypeOfClinicalService(source.getTypeOfClinicalService());
 	}
 
 	@Override
@@ -127,6 +157,42 @@ public class EpiDataDtoHelper extends AdoDtoHelper<EpiData, EpiDataDto> {
 		target.setActivitiesAsCase(activityAsCaseDtos);
 
 		target.setPseudonymized(source.isPseudonymized());
+
+		target.setAirportWorker(source.getAirportWorker());
+		target.setCaseImportedStatus(source.getCaseImportedStatus());
+		target.setClusterIdentifier(source.getClusterIdentifier());
+		target.setClusterRelated(source.isClusterRelated());
+		target.setClusterType(source.getClusterType());
+		target.setClusterTypeText(source.getClusterTypeText());
+		target.setContactWithSexWorker(source.getContactWithSexWorker());
+		target.setContactWithSexWorkerOther(source.getContactWithSexWorkerOther());
+		target.setCountry(source.getCountry() != null
+					? CountryDtoHelper.toReferenceDto(DatabaseHelper.getCountryDao().queryForId(source.getCountry().getId()))
+					: null);
+		target.setHealthcareProfessional(source.getHealthcareProfessional());
+		target.setImportedCase(source.getImportedCase());
+		target.setInfectionSource(source.getInfectionSource());
+		target.setInfectionSourceText(source.getInfectionSourceText());
+		target.setModeOfTransmission(source.getModeOfTransmission());
+		target.setModeOfTransmissionType(source.getModeOfTransmissionType());
+		target.setMotherCitizenship(source.getMotherCitizenship() != null
+					? CountryDtoHelper.toReferenceDto(DatabaseHelper.getCountryDao().queryForId(source.getMotherCitizenship().getId()))
+					: null);
+		target.setMotherCountryOfBirth(source.getMotherCountryOfBirth() != null
+					? CountryDtoHelper.toReferenceDto(DatabaseHelper.getCountryDao().queryForId(source.getMotherCountryOfBirth().getId()))
+					: null);
+		target.setOtherDetails(source.getOtherDetails());
+		target.setPatientIllLocation(source.getPatientIllLocation());
+		target.setPlaceOfInfection(source.getPlaceOfInfection());
+		target.setProbableRouteOfTransmission(source.getProbableRouteOfTransmission());
+		target.setProbableRouteOfTransmissionOther(source.getProbableRouteOfTransmissionOther());
+		target.setResidenceAtOnset(source.getResidenceAtOnset());
+		target.setResidenceAtOnsetCountry(source.getResidenceAtOnsetCountry() != null
+					? CountryDtoHelper.toReferenceDto(DatabaseHelper.getCountryDao().queryForId(source.getResidenceAtOnsetCountry().getId()))
+					: null);
+		target.setSexWorker(source.getSexWorker());
+		target.setSexWorkerOther(source.getSexWorkerOther());
+		target.setTypeOfClinicalService(source.getTypeOfClinicalService());
 	}
 
     @Override

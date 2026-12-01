@@ -29,8 +29,11 @@ import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 
 import de.symeda.sormas.api.Disease;
+import de.symeda.sormas.api.caze.VaccinationInfoSource;
+import de.symeda.sormas.api.common.DeletionReason;
 import de.symeda.sormas.api.immunization.ImmunizationManagementStatus;
 import de.symeda.sormas.api.immunization.ImmunizationStatus;
+import de.symeda.sormas.api.immunization.InjectionFacility;
 import de.symeda.sormas.api.immunization.MeansOfImmunization;
 import de.symeda.sormas.api.infrastructure.facility.FacilityType;
 import de.symeda.sormas.api.utils.YesNoUnknown;
@@ -437,5 +440,71 @@ public class Immunization extends PseudonymizableAdo {
 		this.setEndDate(immunization.getEndDate());
 		this.setValidFrom(immunization.getValidFrom());
 		this.setValidUntil(immunization.getValidUntil());
+	}
+
+	@DatabaseField
+	private boolean deleted;
+
+	public boolean isDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(boolean deleted) {
+		this.deleted = deleted;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private DeletionReason deletionReason;
+
+	public DeletionReason getDeletionReason() {
+		return deletionReason;
+	}
+
+	public void setDeletionReason(DeletionReason deletionReason) {
+		this.deletionReason = deletionReason;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private InjectionFacility injectionFacility;
+
+	public InjectionFacility getInjectionFacility() {
+		return injectionFacility;
+	}
+
+	public void setInjectionFacility(InjectionFacility injectionFacility) {
+		this.injectionFacility = injectionFacility;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String numberOfDosesDetails;
+
+	public String getNumberOfDosesDetails() {
+		return numberOfDosesDetails;
+	}
+
+	public void setNumberOfDosesDetails(String numberOfDosesDetails) {
+		this.numberOfDosesDetails = numberOfDosesDetails;
+	}
+
+	@Column(columnDefinition = "text")
+	private String otherDeletionReason;
+
+	public String getOtherDeletionReason() {
+		return otherDeletionReason;
+	}
+
+	public void setOtherDeletionReason(String otherDeletionReason) {
+		this.otherDeletionReason = otherDeletionReason;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private VaccinationInfoSource vaccinationInfoSource;
+
+	public VaccinationInfoSource getVaccinationInfoSource() {
+		return vaccinationInfoSource;
+	}
+
+	public void setVaccinationInfoSource(VaccinationInfoSource vaccinationInfoSource) {
+		this.vaccinationInfoSource = vaccinationInfoSource;
 	}
 }

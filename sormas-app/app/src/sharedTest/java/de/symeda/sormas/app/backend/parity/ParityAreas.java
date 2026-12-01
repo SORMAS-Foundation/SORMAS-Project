@@ -1,0 +1,207 @@
+package de.symeda.sormas.app.backend.parity;
+
+import static de.symeda.sormas.app.backend.parity.ParityArea.PARENT_LINK_SET_BY_OWNER;
+import static de.symeda.sormas.app.backend.parity.ParityArea.SERVER_IGNORES_IT;
+import static de.symeda.sormas.app.backend.parity.ParityArea.SERVER_KEEPS_IT_WHEN_APP_SENDS_NONE;
+import static de.symeda.sormas.app.backend.parity.ParityArea.area;
+
+import java.util.Arrays;
+import java.util.List;
+
+import de.symeda.sormas.api.activityascase.ActivityAsCaseDto;
+import de.symeda.sormas.api.campaign.data.CampaignFormDataDto;
+import de.symeda.sormas.api.caze.CaseDataDto;
+import de.symeda.sormas.api.caze.maternalhistory.MaternalHistoryDto;
+import de.symeda.sormas.api.caze.porthealthinfo.PortHealthInfoDto;
+import de.symeda.sormas.api.clinicalcourse.ClinicalCourseDto;
+import de.symeda.sormas.api.clinicalcourse.ClinicalVisitDto;
+import de.symeda.sormas.api.clinicalcourse.HealthConditionsDto;
+import de.symeda.sormas.api.contact.ContactDto;
+import de.symeda.sormas.api.environment.EnvironmentDto;
+import de.symeda.sormas.api.environment.environmentsample.EnvironmentSampleDto;
+import de.symeda.sormas.api.epidata.EpiDataDto;
+import de.symeda.sormas.api.event.EventDto;
+import de.symeda.sormas.api.event.EventParticipantDto;
+import de.symeda.sormas.api.exposure.ExposureDto;
+import de.symeda.sormas.api.hospitalization.HospitalizationDto;
+import de.symeda.sormas.api.hospitalization.PreviousHospitalizationDto;
+import de.symeda.sormas.api.immunization.ImmunizationDto;
+import de.symeda.sormas.api.location.LocationDto;
+import de.symeda.sormas.api.person.PersonContactDetailDto;
+import de.symeda.sormas.api.person.PersonDto;
+import de.symeda.sormas.api.report.AggregateReportDto;
+import de.symeda.sormas.api.report.WeeklyReportDto;
+import de.symeda.sormas.api.report.WeeklyReportEntryDto;
+import de.symeda.sormas.api.sample.AdditionalTestDto;
+import de.symeda.sormas.api.sample.PathogenTestDto;
+import de.symeda.sormas.api.sample.SampleDto;
+import de.symeda.sormas.api.sormastosormas.SormasToSormasOriginInfoDto;
+import de.symeda.sormas.api.symptoms.SymptomsDto;
+import de.symeda.sormas.api.task.TaskDto;
+import de.symeda.sormas.api.therapy.DrugSusceptibilityDto;
+import de.symeda.sormas.api.therapy.PrescriptionDto;
+import de.symeda.sormas.api.therapy.TherapyDto;
+import de.symeda.sormas.api.therapy.TreatmentDto;
+import de.symeda.sormas.api.vaccination.VaccinationDto;
+import de.symeda.sormas.api.visit.VisitDto;
+import de.symeda.sormas.app.backend.activityascase.ActivityAsCase;
+import de.symeda.sormas.app.backend.campaign.data.CampaignFormData;
+import de.symeda.sormas.app.backend.caze.Case;
+import de.symeda.sormas.app.backend.caze.maternalhistory.MaternalHistory;
+import de.symeda.sormas.app.backend.caze.porthealthinfo.PortHealthInfo;
+import de.symeda.sormas.app.backend.clinicalcourse.ClinicalCourse;
+import de.symeda.sormas.app.backend.clinicalcourse.ClinicalVisit;
+import de.symeda.sormas.app.backend.clinicalcourse.HealthConditions;
+import de.symeda.sormas.app.backend.contact.Contact;
+import de.symeda.sormas.app.backend.environment.Environment;
+import de.symeda.sormas.app.backend.environment.environmentsample.EnvironmentSample;
+import de.symeda.sormas.app.backend.epidata.EpiData;
+import de.symeda.sormas.app.backend.event.Event;
+import de.symeda.sormas.app.backend.event.EventParticipant;
+import de.symeda.sormas.app.backend.exposure.Exposure;
+import de.symeda.sormas.app.backend.hospitalization.Hospitalization;
+import de.symeda.sormas.app.backend.hospitalization.PreviousHospitalization;
+import de.symeda.sormas.app.backend.immunization.Immunization;
+import de.symeda.sormas.app.backend.location.Location;
+import de.symeda.sormas.app.backend.person.Person;
+import de.symeda.sormas.app.backend.person.PersonContactDetail;
+import de.symeda.sormas.app.backend.report.AggregateReport;
+import de.symeda.sormas.app.backend.report.WeeklyReport;
+import de.symeda.sormas.app.backend.report.WeeklyReportEntry;
+import de.symeda.sormas.app.backend.sample.AdditionalTest;
+import de.symeda.sormas.app.backend.sample.DrugSusceptibility;
+import de.symeda.sormas.app.backend.sample.PathogenTest;
+import de.symeda.sormas.app.backend.sample.Sample;
+import de.symeda.sormas.app.backend.sormastosormas.SormasToSormasOriginInfo;
+import de.symeda.sormas.app.backend.symptoms.Symptoms;
+import de.symeda.sormas.app.backend.task.Task;
+import de.symeda.sormas.app.backend.therapy.Prescription;
+import de.symeda.sormas.app.backend.therapy.Therapy;
+import de.symeda.sormas.app.backend.therapy.Treatment;
+import de.symeda.sormas.app.backend.vaccination.Vaccination;
+import de.symeda.sormas.app.backend.visit.Visit;
+
+public final class ParityAreas {
+
+	public static final List<ParityArea> ALL = Arrays.asList(
+		area(SymptomsDto.class, Symptoms.class)
+			.build(),
+		area(ExposureDto.class, Exposure.class)
+			.build(),
+		area(EpiDataDto.class, EpiData.class)
+			.build(),
+		area(PathogenTestDto.class, PathogenTest.class)
+			.exclude("drugSusceptibility", SERVER_KEEPS_IT_WHEN_APP_SENDS_NONE)
+			.build(),
+		area(DrugSusceptibilityDto.class, DrugSusceptibility.class)
+			.build(),
+		area(CaseDataDto.class, Case.class)
+			.exclude("externalData", SERVER_KEEPS_IT_WHEN_APP_SENDS_NONE)
+			.exclude("notifier", SERVER_KEEPS_IT_WHEN_APP_SENDS_NONE)
+			.build(),
+		area(ContactDto.class, Contact.class)
+			.storedAs("caze", "caseUuid")
+			.storedAs("resultingCase", "resultingCaseUuid")
+			.exclude("diseaseVariant", SERVER_IGNORES_IT)
+			.exclude("informationReliability", SERVER_IGNORES_IT)
+			.exclude("numberOfDoses", SERVER_IGNORES_IT)
+			.exclude("ownershipHandedOver", SERVER_IGNORES_IT)
+			.exclude("resultingCaseUser", SERVER_IGNORES_IT)
+			.exclude("vaccinationStatusLastUpdated", SERVER_IGNORES_IT)
+			.build(),
+		area(EventParticipantDto.class, EventParticipant.class)
+			.storedAs("district", "responsibleDistrict")
+			.storedAs("region", "responsibleRegion")
+			.storedAs("resultingCase", "resultingCaseUuid")
+			.exclude("ownershipHandedOver", SERVER_IGNORES_IT)
+			.build(),
+		area(ImmunizationDto.class, Immunization.class)
+			.exclude("ownershipHandedOver", SERVER_IGNORES_IT)
+			.build(),
+		area(HealthConditionsDto.class, HealthConditions.class)
+			.build(),
+		area(PersonDto.class, Person.class)
+			.exclude("emailAddress", SERVER_IGNORES_IT)
+			.exclude("phone", SERVER_IGNORES_IT)
+			.exclude("phoneNumberType", SERVER_IGNORES_IT)
+			.exclude("symptomJournalStatus", SERVER_IGNORES_IT)
+			.build(),
+		area(EventDto.class, Event.class)
+			.storedAs("superordinateEvent", "superordinateEventUuid")
+			.exclude("environmentReferenceDtos", SERVER_IGNORES_IT)
+			.exclude("multiDayEvent", SERVER_IGNORES_IT)
+			.build(),
+		area(HospitalizationDto.class, Hospitalization.class)
+			.build(),
+		area(PreviousHospitalizationDto.class, PreviousHospitalization.class)
+			.build(),
+		area(TherapyDto.class, Therapy.class)
+			.build(),
+		area(TaskDto.class, Task.class)
+			.storedAs("travelEntry", "travelEntryUuid")
+			.build(),
+		area(SampleDto.class, Sample.class)
+			.storedAs("referredTo", "referredToUuid")
+			.exclude("ownershipHandedOver", SERVER_IGNORES_IT)
+			.build(),
+		area(EnvironmentDto.class, Environment.class)
+			.storedAs("waterUse", "wateruse")
+			.storedAs("eventReferenceDtos", "eventUuids")
+			.build(),
+		area(EnvironmentSampleDto.class, EnvironmentSample.class)
+			.build(),
+		area(PersonContactDetailDto.class, PersonContactDetail.class)
+			.exclude("person", PARENT_LINK_SET_BY_OWNER)
+			.build(),
+		area(ActivityAsCaseDto.class, ActivityAsCase.class)
+			.build(),
+		area(AdditionalTestDto.class, AdditionalTest.class)
+			.storedAs("arterialVenousGasPH", "arterialVenousGasPh")
+			.build(),
+		area(CampaignFormDataDto.class, CampaignFormData.class)
+			.build(),
+		area(ClinicalCourseDto.class, ClinicalCourse.class)
+			.build(),
+		area(ClinicalVisitDto.class, ClinicalVisit.class)
+			.build(),
+		area(LocationDto.class, Location.class)
+			.build(),
+		area(MaternalHistoryDto.class, MaternalHistory.class)
+			.build(),
+		area(PortHealthInfoDto.class, PortHealthInfo.class)
+			.build(),
+		area(PrescriptionDto.class, Prescription.class)
+			.build(),
+		area(TreatmentDto.class, Treatment.class)
+			.build(),
+		area(VaccinationDto.class, Vaccination.class)
+			.exclude("immunization", PARENT_LINK_SET_BY_OWNER)
+			.build(),
+		area(VisitDto.class, Visit.class)
+			.build(),
+		area(WeeklyReportDto.class, WeeklyReport.class)
+			.build(),
+		area(WeeklyReportEntryDto.class, WeeklyReportEntry.class)
+			.build(),
+		area(AggregateReportDto.class, AggregateReport.class)
+			.exclude("duplicate", SERVER_IGNORES_IT)
+			.exclude("expiredAgeGroup", SERVER_IGNORES_IT)
+			.build(),
+		area(SormasToSormasOriginInfoDto.class, SormasToSormasOriginInfo.class)
+			.exclude("pseudonymizedData", SERVER_IGNORES_IT)
+			.exclude("withImmunizations", SERVER_IGNORES_IT)
+			.exclude("withSurveillanceReports", SERVER_IGNORES_IT)
+			.build());
+
+	private ParityAreas() {
+	}
+
+	public static ParityArea find(Class<?> dto) {
+		for (ParityArea area : ALL) {
+			if (area.dto == dto) {
+				return area;
+			}
+		}
+		return null;
+	}
+}

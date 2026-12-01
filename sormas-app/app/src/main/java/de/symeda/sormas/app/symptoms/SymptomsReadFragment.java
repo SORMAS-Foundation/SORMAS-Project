@@ -17,8 +17,6 @@ package de.symeda.sormas.app.symptoms;
 
 import static android.view.View.GONE;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -34,7 +32,6 @@ import de.symeda.sormas.api.symptoms.SymptomsContext;
 import de.symeda.sormas.api.symptoms.SymptomsDto;
 import de.symeda.sormas.api.symptoms.SymptomsHelper;
 import de.symeda.sormas.api.user.UserRight;
-import de.symeda.sormas.api.utils.DataHelper;
 import de.symeda.sormas.api.utils.Diseases;
 import de.symeda.sormas.api.utils.fieldvisibility.FieldVisibilityCheckers;
 import de.symeda.sormas.api.utils.fieldvisibility.checkers.CountryFieldVisibilityChecker;
@@ -168,26 +165,20 @@ public class SymptomsReadFragment extends BaseReadFragment<FragmentSymptomsReadL
 				continue;
 			}
 
-			try {
-				Method getter = Symptoms.class.getDeclaredMethod("get" + DataHelper.capitalize(symptomPropertyId));
-				SymptomState symptomState = (SymptomState) getter.invoke(record);
-				if (symptomState != null) {
-					switch (symptomState) {
-					case YES:
-						yesResult.add(I18nProperties.getPrefixCaption(SymptomsDto.I18N_PREFIX, symptomPropertyId));
-						break;
-					case NO:
-						// ignore this
-						break;
-					case UNKNOWN:
-						unknownResult.add(I18nProperties.getPrefixCaption(SymptomsDto.I18N_PREFIX, symptomPropertyId));
-						break;
-					default:
-						throw new IllegalArgumentException(symptomState.toString());
-					}
+			SymptomState symptomState = SymptomStateReader.read(record, symptomPropertyId);
+			if (symptomState != null) {
+				switch (symptomState) {
+				case YES:
+					yesResult.add(I18nProperties.getPrefixCaption(SymptomsDto.I18N_PREFIX, symptomPropertyId));
+					break;
+				case NO:
+					break;
+				case UNKNOWN:
+					unknownResult.add(I18nProperties.getPrefixCaption(SymptomsDto.I18N_PREFIX, symptomPropertyId));
+					break;
+				default:
+					throw new IllegalArgumentException(symptomState.toString());
 				}
-			} catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException e) {
-				throw new RuntimeException(e);
 			}
 		}
 

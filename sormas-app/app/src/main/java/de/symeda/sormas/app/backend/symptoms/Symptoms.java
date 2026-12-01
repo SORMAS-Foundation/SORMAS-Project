@@ -17,23 +17,35 @@ package de.symeda.sormas.app.backend.symptoms;
 
 import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_DEFAULT;
 
+import java.lang.reflect.Type;
+import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
+import javax.persistence.Transient;
 
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.j256.ormlite.field.DataType;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
+import de.symeda.sormas.api.symptoms.ClinicalManifestation;
 import de.symeda.sormas.api.symptoms.ClinicalPresentationStatus;
 import de.symeda.sormas.api.symptoms.CongenitalHeartDiseaseType;
 import de.symeda.sormas.api.symptoms.DiagnosisType;
 import de.symeda.sormas.api.symptoms.InfectionSite;
 import de.symeda.sormas.api.symptoms.SymptomState;
 import de.symeda.sormas.api.symptoms.TemperatureSource;
+import de.symeda.sormas.api.symptoms.syphilis.SyphilisInfectionSite;
+import de.symeda.sormas.api.symptoms.syphilis.SyphilisInfectiousness;
+import de.symeda.sormas.api.symptoms.syphilis.SyphilisStage;
 import de.symeda.sormas.api.utils.YesNoUnknown;
 import de.symeda.sormas.app.backend.common.EmbeddedAdo;
 import de.symeda.sormas.app.backend.common.PseudonymizableAdo;
@@ -2285,4 +2297,1448 @@ public class Symptoms extends PseudonymizableAdo {
     public void setUnknownSymptom(SymptomState unknownSymptom) {
         this.unknownSymptom = unknownSymptom;
     }
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState acuteBleeding;
+
+	public SymptomState getAcuteBleeding() {
+		return acuteBleeding;
+	}
+
+	public void setAcuteBleeding(SymptomState acuteBleeding) {
+		this.acuteBleeding = acuteBleeding;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState acuteKidneyFailure;
+
+	public SymptomState getAcuteKidneyFailure() {
+		return acuteKidneyFailure;
+	}
+
+	public void setAcuteKidneyFailure(SymptomState acuteKidneyFailure) {
+		this.acuteKidneyFailure = acuteKidneyFailure;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState acuteSalpingitis;
+
+	public SymptomState getAcuteSalpingitis() {
+		return acuteSalpingitis;
+	}
+
+	public void setAcuteSalpingitis(SymptomState acuteSalpingitis) {
+		this.acuteSalpingitis = acuteSalpingitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState alteredLevelOfConsciousness;
+
+	public SymptomState getAlteredLevelOfConsciousness() {
+		return alteredLevelOfConsciousness;
+	}
+
+	public void setAlteredLevelOfConsciousness(SymptomState alteredLevelOfConsciousness) {
+		this.alteredLevelOfConsciousness = alteredLevelOfConsciousness;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState anemia;
+
+	public SymptomState getAnemia() {
+		return anemia;
+	}
+
+	public void setAnemia(SymptomState anemia) {
+		this.anemia = anemia;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState bloodyDiarrhea;
+
+	public SymptomState getBloodyDiarrhea() {
+		return bloodyDiarrhea;
+	}
+
+	public void setBloodyDiarrhea(SymptomState bloodyDiarrhea) {
+		this.bloodyDiarrhea = bloodyDiarrhea;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState bonyAbnormalities;
+
+	public SymptomState getBonyAbnormalities() {
+		return bonyAbnormalities;
+	}
+
+	public void setBonyAbnormalities(SymptomState bonyAbnormalities) {
+		this.bonyAbnormalities = bonyAbnormalities;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState bronchitis;
+
+	public SymptomState getBronchitis() {
+		return bronchitis;
+	}
+
+	public void setBronchitis(SymptomState bronchitis) {
+		this.bronchitis = bronchitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState cardiacDisorder;
+
+	public SymptomState getCardiacDisorder() {
+		return cardiacDisorder;
+	}
+
+	public void setCardiacDisorder(SymptomState cardiacDisorder) {
+		this.cardiacDisorder = cardiacDisorder;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState centralNervousSystemDamage;
+
+	public SymptomState getCentralNervousSystemDamage() {
+		return centralNervousSystemDamage;
+	}
+
+	public void setCentralNervousSystemDamage(SymptomState centralNervousSystemDamage) {
+		this.centralNervousSystemDamage = centralNervousSystemDamage;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState cerebralMalaria;
+
+	public SymptomState getCerebralMalaria() {
+		return cerebralMalaria;
+	}
+
+	public void setCerebralMalaria(SymptomState cerebralMalaria) {
+		this.cerebralMalaria = cerebralMalaria;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState cervicitis;
+
+	public SymptomState getCervicitis() {
+		return cervicitis;
+	}
+
+	public void setCervicitis(SymptomState cervicitis) {
+		this.cervicitis = cervicitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState chancre;
+
+	public SymptomState getChancre() {
+		return chancre;
+	}
+
+	public void setChancre(SymptomState chancre) {
+		this.chancre = chancre;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState clammySkin;
+
+	public SymptomState getClammySkin() {
+		return clammySkin;
+	}
+
+	public void setClammySkin(SymptomState clammySkin) {
+		this.clammySkin = clammySkin;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown clinicalCriteriaMet;
+
+	public YesNoUnknown getClinicalCriteriaMet() {
+		return clinicalCriteriaMet;
+	}
+
+	public void setClinicalCriteriaMet(YesNoUnknown clinicalCriteriaMet) {
+		this.clinicalCriteriaMet = clinicalCriteriaMet;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private ClinicalManifestation clinicalManifestation;
+
+	public ClinicalManifestation getClinicalManifestation() {
+		return clinicalManifestation;
+	}
+
+	public void setClinicalManifestation(ClinicalManifestation clinicalManifestation) {
+		this.clinicalManifestation = clinicalManifestation;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String clinicalManifestationText;
+
+	public String getClinicalManifestationText() {
+		return clinicalManifestationText;
+	}
+
+	public void setClinicalManifestationText(String clinicalManifestationText) {
+		this.clinicalManifestationText = clinicalManifestationText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState coldSkin;
+
+	public SymptomState getColdSkin() {
+		return coldSkin;
+	}
+
+	public void setColdSkin(SymptomState coldSkin) {
+		this.coldSkin = coldSkin;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState concurrentStiChlamydia;
+
+	public SymptomState getConcurrentStiChlamydia() {
+		return concurrentStiChlamydia;
+	}
+
+	public void setConcurrentStiChlamydia(SymptomState concurrentStiChlamydia) {
+		this.concurrentStiChlamydia = concurrentStiChlamydia;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState concurrentStiGenitalHerpes;
+
+	public SymptomState getConcurrentStiGenitalHerpes() {
+		return concurrentStiGenitalHerpes;
+	}
+
+	public void setConcurrentStiGenitalHerpes(SymptomState concurrentStiGenitalHerpes) {
+		this.concurrentStiGenitalHerpes = concurrentStiGenitalHerpes;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState concurrentStiGenitalWarts;
+
+	public SymptomState getConcurrentStiGenitalWarts() {
+		return concurrentStiGenitalWarts;
+	}
+
+	public void setConcurrentStiGenitalWarts(SymptomState concurrentStiGenitalWarts) {
+		this.concurrentStiGenitalWarts = concurrentStiGenitalWarts;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState concurrentStiInfectiousSyphilis;
+
+	public SymptomState getConcurrentStiInfectiousSyphilis() {
+		return concurrentStiInfectiousSyphilis;
+	}
+
+	public void setConcurrentStiInfectiousSyphilis(SymptomState concurrentStiInfectiousSyphilis) {
+		this.concurrentStiInfectiousSyphilis = concurrentStiInfectiousSyphilis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState concurrentStiLgv;
+
+	public SymptomState getConcurrentStiLgv() {
+		return concurrentStiLgv;
+	}
+
+	public void setConcurrentStiLgv(SymptomState concurrentStiLgv) {
+		this.concurrentStiLgv = concurrentStiLgv;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState concurrentStiMycoplasmaGenitalium;
+
+	public SymptomState getConcurrentStiMycoplasmaGenitalium() {
+		return concurrentStiMycoplasmaGenitalium;
+	}
+
+	public void setConcurrentStiMycoplasmaGenitalium(SymptomState concurrentStiMycoplasmaGenitalium) {
+		this.concurrentStiMycoplasmaGenitalium = concurrentStiMycoplasmaGenitalium;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState concurrentStiOther;
+
+	public SymptomState getConcurrentStiOther() {
+		return concurrentStiOther;
+	}
+
+	public void setConcurrentStiOther(SymptomState concurrentStiOther) {
+		this.concurrentStiOther = concurrentStiOther;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String concurrentStiOtherText;
+
+	public String getConcurrentStiOtherText() {
+		return concurrentStiOtherText;
+	}
+
+	public void setConcurrentStiOtherText(String concurrentStiOtherText) {
+		this.concurrentStiOtherText = concurrentStiOtherText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState concurrentStiTrichomonasVaginalis;
+
+	public SymptomState getConcurrentStiTrichomonasVaginalis() {
+		return concurrentStiTrichomonasVaginalis;
+	}
+
+	public void setConcurrentStiTrichomonasVaginalis(SymptomState concurrentStiTrichomonasVaginalis) {
+		this.concurrentStiTrichomonasVaginalis = concurrentStiTrichomonasVaginalis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState concurrentStiUnknown;
+
+	public SymptomState getConcurrentStiUnknown() {
+		return concurrentStiUnknown;
+	}
+
+	public void setConcurrentStiUnknown(SymptomState concurrentStiUnknown) {
+		this.concurrentStiUnknown = concurrentStiUnknown;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState condylomaLata;
+
+	public SymptomState getCondylomaLata() {
+		return condylomaLata;
+	}
+
+	public void setCondylomaLata(SymptomState condylomaLata) {
+		this.condylomaLata = condylomaLata;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState condylomaVenereum;
+
+	public SymptomState getCondylomaVenereum() {
+		return condylomaVenereum;
+	}
+
+	public void setCondylomaVenereum(SymptomState condylomaVenereum) {
+		this.condylomaVenereum = condylomaVenereum;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState confusion;
+
+	public SymptomState getConfusion() {
+		return confusion;
+	}
+
+	public void setConfusion(SymptomState confusion) {
+		this.confusion = confusion;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState conjunctivalPresentation;
+
+	public SymptomState getConjunctivalPresentation() {
+		return conjunctivalPresentation;
+	}
+
+	public void setConjunctivalPresentation(SymptomState conjunctivalPresentation) {
+		this.conjunctivalPresentation = conjunctivalPresentation;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState constipation;
+
+	public SymptomState getConstipation() {
+		return constipation;
+	}
+
+	public void setConstipation(SymptomState constipation) {
+		this.constipation = constipation;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState cutaneousPresentation;
+
+	public SymptomState getCutaneousPresentation() {
+		return cutaneousPresentation;
+	}
+
+	public void setCutaneousPresentation(SymptomState cutaneousPresentation) {
+		this.cutaneousPresentation = cutaneousPresentation;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState disseminatedIntraVascularCoagulation;
+
+	public SymptomState getDisseminatedIntraVascularCoagulation() {
+		return disseminatedIntraVascularCoagulation;
+	}
+
+	public void setDisseminatedIntraVascularCoagulation(SymptomState disseminatedIntraVascularCoagulation) {
+		this.disseminatedIntraVascularCoagulation = disseminatedIntraVascularCoagulation;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState dysuria;
+
+	public SymptomState getDysuria() {
+		return dysuria;
+	}
+
+	public void setDysuria(SymptomState dysuria) {
+		this.dysuria = dysuria;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState epididymitis;
+
+	public SymptomState getEpididymitis() {
+		return epididymitis;
+	}
+
+	public void setEpididymitis(SymptomState epididymitis) {
+		this.epididymitis = epididymitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState erythemaNodosum;
+
+	public SymptomState getErythemaNodosum() {
+		return erythemaNodosum;
+	}
+
+	public void setErythemaNodosum(SymptomState erythemaNodosum) {
+		this.erythemaNodosum = erythemaNodosum;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState eyeIrritation;
+
+	public SymptomState getEyeIrritation() {
+		return eyeIrritation;
+	}
+
+	public void setEyeIrritation(SymptomState eyeIrritation) {
+		this.eyeIrritation = eyeIrritation;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState fatalRisk;
+
+	public SymptomState getFatalRisk() {
+		return fatalRisk;
+	}
+
+	public void setFatalRisk(SymptomState fatalRisk) {
+		this.fatalRisk = fatalRisk;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState generalizedLymphadenopathy;
+
+	public SymptomState getGeneralizedLymphadenopathy() {
+		return generalizedLymphadenopathy;
+	}
+
+	public void setGeneralizedLymphadenopathy(SymptomState generalizedLymphadenopathy) {
+		this.generalizedLymphadenopathy = generalizedLymphadenopathy;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState genitalPresentation;
+
+	public SymptomState getGenitalPresentation() {
+		return genitalPresentation;
+	}
+
+	public void setGenitalPresentation(SymptomState genitalPresentation) {
+		this.genitalPresentation = genitalPresentation;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState gonococcalInfectionSiteAnorectal;
+
+	public SymptomState getGonococcalInfectionSiteAnorectal() {
+		return gonococcalInfectionSiteAnorectal;
+	}
+
+	public void setGonococcalInfectionSiteAnorectal(SymptomState gonococcalInfectionSiteAnorectal) {
+		this.gonococcalInfectionSiteAnorectal = gonococcalInfectionSiteAnorectal;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState gonococcalInfectionSiteBlood;
+
+	public SymptomState getGonococcalInfectionSiteBlood() {
+		return gonococcalInfectionSiteBlood;
+	}
+
+	public void setGonococcalInfectionSiteBlood(SymptomState gonococcalInfectionSiteBlood) {
+		this.gonococcalInfectionSiteBlood = gonococcalInfectionSiteBlood;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState gonococcalInfectionSiteCerebrospinalFluid;
+
+	public SymptomState getGonococcalInfectionSiteCerebrospinalFluid() {
+		return gonococcalInfectionSiteCerebrospinalFluid;
+	}
+
+	public void setGonococcalInfectionSiteCerebrospinalFluid(SymptomState gonococcalInfectionSiteCerebrospinalFluid) {
+		this.gonococcalInfectionSiteCerebrospinalFluid = gonococcalInfectionSiteCerebrospinalFluid;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState gonococcalInfectionSiteEye;
+
+	public SymptomState getGonococcalInfectionSiteEye() {
+		return gonococcalInfectionSiteEye;
+	}
+
+	public void setGonococcalInfectionSiteEye(SymptomState gonococcalInfectionSiteEye) {
+		this.gonococcalInfectionSiteEye = gonococcalInfectionSiteEye;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState gonococcalInfectionSiteGenital;
+
+	public SymptomState getGonococcalInfectionSiteGenital() {
+		return gonococcalInfectionSiteGenital;
+	}
+
+	public void setGonococcalInfectionSiteGenital(SymptomState gonococcalInfectionSiteGenital) {
+		this.gonococcalInfectionSiteGenital = gonococcalInfectionSiteGenital;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState gonococcalInfectionSiteJointFluid;
+
+	public SymptomState getGonococcalInfectionSiteJointFluid() {
+		return gonococcalInfectionSiteJointFluid;
+	}
+
+	public void setGonococcalInfectionSiteJointFluid(SymptomState gonococcalInfectionSiteJointFluid) {
+		this.gonococcalInfectionSiteJointFluid = gonococcalInfectionSiteJointFluid;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState gonococcalInfectionSiteOther;
+
+	public SymptomState getGonococcalInfectionSiteOther() {
+		return gonococcalInfectionSiteOther;
+	}
+
+	public void setGonococcalInfectionSiteOther(SymptomState gonococcalInfectionSiteOther) {
+		this.gonococcalInfectionSiteOther = gonococcalInfectionSiteOther;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String gonococcalInfectionSiteOtherText;
+
+	public String getGonococcalInfectionSiteOtherText() {
+		return gonococcalInfectionSiteOtherText;
+	}
+
+	public void setGonococcalInfectionSiteOtherText(String gonococcalInfectionSiteOtherText) {
+		this.gonococcalInfectionSiteOtherText = gonococcalInfectionSiteOtherText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState gonococcalInfectionSitePharyngeal;
+
+	public SymptomState getGonococcalInfectionSitePharyngeal() {
+		return gonococcalInfectionSitePharyngeal;
+	}
+
+	public void setGonococcalInfectionSitePharyngeal(SymptomState gonococcalInfectionSitePharyngeal) {
+		this.gonococcalInfectionSitePharyngeal = gonococcalInfectionSitePharyngeal;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState gonococcalInfectionSiteUnknown;
+
+	public SymptomState getGonococcalInfectionSiteUnknown() {
+		return gonococcalInfectionSiteUnknown;
+	}
+
+	public void setGonococcalInfectionSiteUnknown(SymptomState gonococcalInfectionSiteUnknown) {
+		this.gonococcalInfectionSiteUnknown = gonococcalInfectionSiteUnknown;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState greggsTriad;
+
+	public SymptomState getGreggsTriad() {
+		return greggsTriad;
+	}
+
+	public void setGreggsTriad(SymptomState greggsTriad) {
+		this.greggsTriad = greggsTriad;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState guillainBarreSyndrome;
+
+	public SymptomState getGuillainBarreSyndrome() {
+		return guillainBarreSyndrome;
+	}
+
+	public void setGuillainBarreSyndrome(SymptomState guillainBarreSyndrome) {
+		this.guillainBarreSyndrome = guillainBarreSyndrome;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState haemolyticUremicSyndrome;
+
+	public SymptomState getHaemolyticUremicSyndrome() {
+		return haemolyticUremicSyndrome;
+	}
+
+	public void setHaemolyticUremicSyndrome(SymptomState haemolyticUremicSyndrome) {
+		this.haemolyticUremicSyndrome = haemolyticUremicSyndrome;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState hepatitis;
+
+	public SymptomState getHepatitis() {
+		return hepatitis;
+	}
+
+	public void setHepatitis(SymptomState hepatitis) {
+		this.hepatitis = hepatitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState hepatosplenomegaly;
+
+	public SymptomState getHepatosplenomegaly() {
+		return hepatosplenomegaly;
+	}
+
+	public void setHepatosplenomegaly(SymptomState hepatosplenomegaly) {
+		this.hepatosplenomegaly = hepatosplenomegaly;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState lethargy;
+
+	public SymptomState getLethargy() {
+		return lethargy;
+	}
+
+	public void setLethargy(SymptomState lethargy) {
+		this.lethargy = lethargy;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState lowBirthWeight;
+
+	public SymptomState getLowBirthWeight() {
+		return lowBirthWeight;
+	}
+
+	public void setLowBirthWeight(SymptomState lowBirthWeight) {
+		this.lowBirthWeight = lowBirthWeight;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState lowGradeFever;
+
+	public SymptomState getLowGradeFever() {
+		return lowGradeFever;
+	}
+
+	public void setLowGradeFever(SymptomState lowGradeFever) {
+		this.lowGradeFever = lowGradeFever;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState lymphadenopathyRetroauricular;
+
+	public SymptomState getLymphadenopathyRetroauricular() {
+		return lymphadenopathyRetroauricular;
+	}
+
+	public void setLymphadenopathyRetroauricular(SymptomState lymphadenopathyRetroauricular) {
+		this.lymphadenopathyRetroauricular = lymphadenopathyRetroauricular;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState lymphadenopathySuboccipital;
+
+	public SymptomState getLymphadenopathySuboccipital() {
+		return lymphadenopathySuboccipital;
+	}
+
+	public void setLymphadenopathySuboccipital(SymptomState lymphadenopathySuboccipital) {
+		this.lymphadenopathySuboccipital = lymphadenopathySuboccipital;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState maculopapularRash;
+
+	public SymptomState getMaculopapularRash() {
+		return maculopapularRash;
+	}
+
+	public void setMaculopapularRash(SymptomState maculopapularRash) {
+		this.maculopapularRash = maculopapularRash;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState malnutrition;
+
+	public SymptomState getMalnutrition() {
+		return malnutrition;
+	}
+
+	public void setMalnutrition(SymptomState malnutrition) {
+		this.malnutrition = malnutrition;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState metabolicAcidosis;
+
+	public SymptomState getMetabolicAcidosis() {
+		return metabolicAcidosis;
+	}
+
+	public void setMetabolicAcidosis(SymptomState metabolicAcidosis) {
+		this.metabolicAcidosis = metabolicAcidosis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState mucocutaneousLesion;
+
+	public SymptomState getMucocutaneousLesion() {
+		return mucocutaneousLesion;
+	}
+
+	public void setMucocutaneousLesion(SymptomState mucocutaneousLesion) {
+		this.mucocutaneousLesion = mucocutaneousLesion;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState mucousPatches;
+
+	public SymptomState getMucousPatches() {
+		return mucousPatches;
+	}
+
+	public void setMucousPatches(SymptomState mucousPatches) {
+		this.mucousPatches = mucousPatches;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState myocarditis;
+
+	public SymptomState getMyocarditis() {
+		return myocarditis;
+	}
+
+	public void setMyocarditis(SymptomState myocarditis) {
+		this.myocarditis = myocarditis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState nasalDischargeClearToBloody;
+
+	public SymptomState getNasalDischargeClearToBloody() {
+		return nasalDischargeClearToBloody;
+	}
+
+	public void setNasalDischargeClearToBloody(SymptomState nasalDischargeClearToBloody) {
+		this.nasalDischargeClearToBloody = nasalDischargeClearToBloody;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState necrotizingEnterocolitis;
+
+	public SymptomState getNecrotizingEnterocolitis() {
+		return necrotizingEnterocolitis;
+	}
+
+	public void setNecrotizingEnterocolitis(SymptomState necrotizingEnterocolitis) {
+		this.necrotizingEnterocolitis = necrotizingEnterocolitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState nephroticSyndrome;
+
+	public SymptomState getNephroticSyndrome() {
+		return nephroticSyndrome;
+	}
+
+	public void setNephroticSyndrome(SymptomState nephroticSyndrome) {
+		this.nephroticSyndrome = nephroticSyndrome;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState neurologicalAndCardiacDisorder;
+
+	public SymptomState getNeurologicalAndCardiacDisorder() {
+		return neurologicalAndCardiacDisorder;
+	}
+
+	public void setNeurologicalAndCardiacDisorder(SymptomState neurologicalAndCardiacDisorder) {
+		this.neurologicalAndCardiacDisorder = neurologicalAndCardiacDisorder;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState neurologicalComplicationDiagnosis;
+
+	public SymptomState getNeurologicalComplicationDiagnosis() {
+		return neurologicalComplicationDiagnosis;
+	}
+
+	public void setNeurologicalComplicationDiagnosis(SymptomState neurologicalComplicationDiagnosis) {
+		this.neurologicalComplicationDiagnosis = neurologicalComplicationDiagnosis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState neurologicalComplications;
+
+	public SymptomState getNeurologicalComplications() {
+		return neurologicalComplications;
+	}
+
+	public void setNeurologicalComplications(SymptomState neurologicalComplications) {
+		this.neurologicalComplications = neurologicalComplications;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState neurologicalManifestations;
+
+	public SymptomState getNeurologicalManifestations() {
+		return neurologicalManifestations;
+	}
+
+	public void setNeurologicalManifestations(SymptomState neurologicalManifestations) {
+		this.neurologicalManifestations = neurologicalManifestations;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState newbornConjunctivitis;
+
+	public SymptomState getNewbornConjunctivitis() {
+		return newbornConjunctivitis;
+	}
+
+	public void setNewbornConjunctivitis(SymptomState newbornConjunctivitis) {
+		this.newbornConjunctivitis = newbornConjunctivitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState noComplicationDiagnosis;
+
+	public SymptomState getNoComplicationDiagnosis() {
+		return noComplicationDiagnosis;
+	}
+
+	public void setNoComplicationDiagnosis(SymptomState noComplicationDiagnosis) {
+		this.noComplicationDiagnosis = noComplicationDiagnosis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown noComplications;
+
+	public YesNoUnknown getNoComplications() {
+		return noComplications;
+	}
+
+	public void setNoComplications(YesNoUnknown noComplications) {
+		this.noComplications = noComplications;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState noConcurrentSti;
+
+	public SymptomState getNoConcurrentSti() {
+		return noConcurrentSti;
+	}
+
+	public void setNoConcurrentSti(SymptomState noConcurrentSti) {
+		this.noConcurrentSti = noConcurrentSti;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState ocularManifestations;
+
+	public SymptomState getOcularManifestations() {
+		return ocularManifestations;
+	}
+
+	public void setOcularManifestations(SymptomState ocularManifestations) {
+		this.ocularManifestations = ocularManifestations;
+	}
+
+	@DatabaseField(dataType = DataType.DATE_LONG)
+	private Date offsetDate;
+
+	public Date getOffsetDate() {
+		return offsetDate;
+	}
+
+	public void setOffsetDate(Date offsetDate) {
+		this.offsetDate = offsetDate;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState orchitis;
+
+	public SymptomState getOrchitis() {
+		return orchitis;
+	}
+
+	public void setOrchitis(SymptomState orchitis) {
+		this.orchitis = orchitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState otherClinicalCriteria;
+
+	public SymptomState getOtherClinicalCriteria() {
+		return otherClinicalCriteria;
+	}
+
+	public void setOtherClinicalCriteria(SymptomState otherClinicalCriteria) {
+		this.otherClinicalCriteria = otherClinicalCriteria;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String otherClinicalCriteriaText;
+
+	public String getOtherClinicalCriteriaText() {
+		return otherClinicalCriteriaText;
+	}
+
+	public void setOtherClinicalCriteriaText(String otherClinicalCriteriaText) {
+		this.otherClinicalCriteriaText = otherClinicalCriteriaText;
+	}
+
+	public String getOtherClinicalPresentationText() {
+		return otherClinicalPresentationText;
+	}
+
+	public void setOtherClinicalPresentationText(String otherClinicalPresentationText) {
+		this.otherClinicalPresentationText = otherClinicalPresentationText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState otherComplicationDiagnosis;
+
+	public SymptomState getOtherComplicationDiagnosis() {
+		return otherComplicationDiagnosis;
+	}
+
+	public void setOtherComplicationDiagnosis(SymptomState otherComplicationDiagnosis) {
+		this.otherComplicationDiagnosis = otherComplicationDiagnosis;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String otherComplicationDiagnosisText;
+
+	public String getOtherComplicationDiagnosisText() {
+		return otherComplicationDiagnosisText;
+	}
+
+	public void setOtherComplicationDiagnosisText(String otherComplicationDiagnosisText) {
+		this.otherComplicationDiagnosisText = otherComplicationDiagnosisText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown otherGeneralSymptoms;
+
+	public YesNoUnknown getOtherGeneralSymptoms() {
+		return otherGeneralSymptoms;
+	}
+
+	public void setOtherGeneralSymptoms(YesNoUnknown otherGeneralSymptoms) {
+		this.otherGeneralSymptoms = otherGeneralSymptoms;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String otherGeneralSymptomsText;
+
+	public String getOtherGeneralSymptomsText() {
+		return otherGeneralSymptomsText;
+	}
+
+	public void setOtherGeneralSymptomsText(String otherGeneralSymptomsText) {
+		this.otherGeneralSymptomsText = otherGeneralSymptomsText;
+	}
+
+	public String getOtherMajorSiteDetails() {
+		return otherMajorSiteDetails;
+	}
+
+	public void setOtherMajorSiteDetails(String otherMajorSiteDetails) {
+		this.otherMajorSiteDetails = otherMajorSiteDetails;
+	}
+
+	public String getOtherMinorSiteDetails() {
+		return otherMinorSiteDetails;
+	}
+
+	public void setOtherMinorSiteDetails(String otherMinorSiteDetails) {
+		this.otherMinorSiteDetails = otherMinorSiteDetails;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown otherNeurologicalSymptoms;
+
+	public YesNoUnknown getOtherNeurologicalSymptoms() {
+		return otherNeurologicalSymptoms;
+	}
+
+	public void setOtherNeurologicalSymptoms(YesNoUnknown otherNeurologicalSymptoms) {
+		this.otherNeurologicalSymptoms = otherNeurologicalSymptoms;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String otherNeurologicalSymptomsText;
+
+	public String getOtherNeurologicalSymptomsText() {
+		return otherNeurologicalSymptomsText;
+	}
+
+	public void setOtherNeurologicalSymptomsText(String otherNeurologicalSymptomsText) {
+		this.otherNeurologicalSymptomsText = otherNeurologicalSymptomsText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState pancreatitis;
+
+	public SymptomState getPancreatitis() {
+		return pancreatitis;
+	}
+
+	public void setPancreatitis(SymptomState pancreatitis) {
+		this.pancreatitis = pancreatitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState patchyAlopecia;
+
+	public SymptomState getPatchyAlopecia() {
+		return patchyAlopecia;
+	}
+
+	public void setPatchyAlopecia(SymptomState patchyAlopecia) {
+		this.patchyAlopecia = patchyAlopecia;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState pelvicInflammatoryDisease;
+
+	public SymptomState getPelvicInflammatoryDisease() {
+		return pelvicInflammatoryDisease;
+	}
+
+	public void setPelvicInflammatoryDisease(SymptomState pelvicInflammatoryDisease) {
+		this.pelvicInflammatoryDisease = pelvicInflammatoryDisease;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState pericarditis;
+
+	public SymptomState getPericarditis() {
+		return pericarditis;
+	}
+
+	public void setPericarditis(SymptomState pericarditis) {
+		this.pericarditis = pericarditis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState persistentVomiting;
+
+	public SymptomState getPersistentVomiting() {
+		return persistentVomiting;
+	}
+
+	public void setPersistentVomiting(SymptomState persistentVomiting) {
+		this.persistentVomiting = persistentVomiting;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState plasmaLeakageSign;
+
+	public SymptomState getPlasmaLeakageSign() {
+		return plasmaLeakageSign;
+	}
+
+	public void setPlasmaLeakageSign(SymptomState plasmaLeakageSign) {
+		this.plasmaLeakageSign = plasmaLeakageSign;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState polydipsia;
+
+	public SymptomState getPolydipsia() {
+		return polydipsia;
+	}
+
+	public void setPolydipsia(SymptomState polydipsia) {
+		this.polydipsia = polydipsia;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState proctitis;
+
+	public SymptomState getProctitis() {
+		return proctitis;
+	}
+
+	public void setProctitis(SymptomState proctitis) {
+		this.proctitis = proctitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState pseudoAppendicularSyndrome;
+
+	public SymptomState getPseudoAppendicularSyndrome() {
+		return pseudoAppendicularSyndrome;
+	}
+
+	public void setPseudoAppendicularSyndrome(SymptomState pseudoAppendicularSyndrome) {
+		this.pseudoAppendicularSyndrome = pseudoAppendicularSyndrome;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState pseudoparalysis;
+
+	public SymptomState getPseudoparalysis() {
+		return pseudoparalysis;
+	}
+
+	public void setPseudoparalysis(SymptomState pseudoparalysis) {
+		this.pseudoparalysis = pseudoparalysis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState reactiveArthritis;
+
+	public SymptomState getReactiveArthritis() {
+		return reactiveArthritis;
+	}
+
+	public void setReactiveArthritis(SymptomState reactiveArthritis) {
+		this.reactiveArthritis = reactiveArthritis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState refractoryRhinitis;
+
+	public SymptomState getRefractoryRhinitis() {
+		return refractoryRhinitis;
+	}
+
+	public void setRefractoryRhinitis(SymptomState refractoryRhinitis) {
+		this.refractoryRhinitis = refractoryRhinitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState respiratoryAndCutaneousPresentation;
+
+	public SymptomState getRespiratoryAndCutaneousPresentation() {
+		return respiratoryAndCutaneousPresentation;
+	}
+
+	public void setRespiratoryAndCutaneousPresentation(SymptomState respiratoryAndCutaneousPresentation) {
+		this.respiratoryAndCutaneousPresentation = respiratoryAndCutaneousPresentation;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState respiratoryWithMembrane;
+
+	public SymptomState getRespiratoryWithMembrane() {
+		return respiratoryWithMembrane;
+	}
+
+	public void setRespiratoryWithMembrane(SymptomState respiratoryWithMembrane) {
+		this.respiratoryWithMembrane = respiratoryWithMembrane;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState respiratoryWithoutMembrane;
+
+	public SymptomState getRespiratoryWithoutMembrane() {
+		return respiratoryWithoutMembrane;
+	}
+
+	public void setRespiratoryWithoutMembrane(SymptomState respiratoryWithoutMembrane) {
+		this.respiratoryWithoutMembrane = respiratoryWithoutMembrane;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState restlessness;
+
+	public SymptomState getRestlessness() {
+		return restlessness;
+	}
+
+	public void setRestlessness(SymptomState restlessness) {
+		this.restlessness = restlessness;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState rubellaArthritis;
+
+	public SymptomState getRubellaArthritis() {
+		return rubellaArthritis;
+	}
+
+	public void setRubellaArthritis(SymptomState rubellaArthritis) {
+		this.rubellaArthritis = rubellaArthritis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState salivarySwelling;
+
+	public SymptomState getSalivarySwelling() {
+		return salivarySwelling;
+	}
+
+	public void setSalivarySwelling(SymptomState salivarySwelling) {
+		this.salivarySwelling = salivarySwelling;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState scantHemorrhage;
+
+	public SymptomState getScantHemorrhage() {
+		return scantHemorrhage;
+	}
+
+	public void setScantHemorrhage(SymptomState scantHemorrhage) {
+		this.scantHemorrhage = scantHemorrhage;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState severeAnemia;
+
+	public SymptomState getSevereAnemia() {
+		return severeAnemia;
+	}
+
+	public void setSevereAnemia(SymptomState severeAnemia) {
+		this.severeAnemia = severeAnemia;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState severeOrganImpairment;
+
+	public SymptomState getSevereOrganImpairment() {
+		return severeOrganImpairment;
+	}
+
+	public void setSevereOrganImpairment(SymptomState severeOrganImpairment) {
+		this.severeOrganImpairment = severeOrganImpairment;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState stillbornInfant;
+
+	public SymptomState getStillbornInfant() {
+		return stillbornInfant;
+	}
+
+	public void setStillbornInfant(SymptomState stillbornInfant) {
+		this.stillbornInfant = stillbornInfant;
+	}
+
+	@DatabaseField(dataType = DataType.DATE_LONG)
+	private Date symptomEndDate;
+
+	public Date getSymptomEndDate() {
+		return symptomEndDate;
+	}
+
+	public void setSymptomEndDate(Date symptomEndDate) {
+		this.symptomEndDate = symptomEndDate;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState syndromicFlu;
+
+	public SymptomState getSyndromicFlu() {
+		return syndromicFlu;
+	}
+
+	public void setSyndromicFlu(SymptomState syndromicFlu) {
+		this.syndromicFlu = syndromicFlu;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String syphilisInfectionSiteOther;
+
+	public String getSyphilisInfectionSiteOther() {
+		return syphilisInfectionSiteOther;
+	}
+
+	public void setSyphilisInfectionSiteOther(String syphilisInfectionSiteOther) {
+		this.syphilisInfectionSiteOther = syphilisInfectionSiteOther;
+	}
+
+	@Column(columnDefinition = "text")
+	private String syphilisInfectionSitesJson;
+	@Transient
+	private Set<SyphilisInfectionSite> syphilisInfectionSites;
+
+	public String getSyphilisInfectionSitesJson() {
+		return syphilisInfectionSitesJson;
+	}
+
+	public void setSyphilisInfectionSitesJson(String syphilisInfectionSitesJson) {
+		this.syphilisInfectionSitesJson = syphilisInfectionSitesJson;
+		this.syphilisInfectionSites = null;
+	}
+
+	@Transient // Needed for merge logic
+	public Set<SyphilisInfectionSite> getSyphilisInfectionSites() {
+		if (syphilisInfectionSites == null && syphilisInfectionSitesJson != null) {
+			Type type = new TypeToken<Set<SyphilisInfectionSite>>() {
+			}.getType();
+			syphilisInfectionSites = new Gson().fromJson(syphilisInfectionSitesJson, type);
+		}
+		return syphilisInfectionSites == null ? null : Collections.unmodifiableSet(syphilisInfectionSites);
+	}
+
+	public void setSyphilisInfectionSites(Set<SyphilisInfectionSite> syphilisInfectionSites) {
+		if (syphilisInfectionSites == null) {
+			this.syphilisInfectionSites = null;
+			this.syphilisInfectionSitesJson = null;
+		} else {
+			this.syphilisInfectionSites = new HashSet<>(syphilisInfectionSites);
+			this.syphilisInfectionSitesJson = new Gson().toJson(syphilisInfectionSites.stream().map(SyphilisInfectionSite::name).sorted().collect(Collectors.toList()));
+		}
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SyphilisInfectiousness syphilisInfectiousness;
+
+	public SyphilisInfectiousness getSyphilisInfectiousness() {
+		return syphilisInfectiousness;
+	}
+
+	public void setSyphilisInfectiousness(SyphilisInfectiousness syphilisInfectiousness) {
+		this.syphilisInfectiousness = syphilisInfectiousness;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SyphilisStage syphilisStage;
+
+	public SyphilisStage getSyphilisStage() {
+		return syphilisStage;
+	}
+
+	public void setSyphilisStage(SyphilisStage syphilisStage) {
+		this.syphilisStage = syphilisStage;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState tenesmus;
+
+	public SymptomState getTenesmus() {
+		return tenesmus;
+	}
+
+	public void setTenesmus(SymptomState tenesmus) {
+		this.tenesmus = tenesmus;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState thrombocytopenia;
+
+	public SymptomState getThrombocytopenia() {
+		return thrombocytopenia;
+	}
+
+	public void setThrombocytopenia(SymptomState thrombocytopenia) {
+		this.thrombocytopenia = thrombocytopenia;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState thrombocytopenicPurpura;
+
+	public SymptomState getThrombocytopenicPurpura() {
+		return thrombocytopenicPurpura;
+	}
+
+	public void setThrombocytopenicPurpura(SymptomState thrombocytopenicPurpura) {
+		this.thrombocytopenicPurpura = thrombocytopenicPurpura;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState unknownClinicalCriteria;
+
+	public SymptomState getUnknownClinicalCriteria() {
+		return unknownClinicalCriteria;
+	}
+
+	public void setUnknownClinicalCriteria(SymptomState unknownClinicalCriteria) {
+		this.unknownClinicalCriteria = unknownClinicalCriteria;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState unknownClinicalPresentation;
+
+	public SymptomState getUnknownClinicalPresentation() {
+		return unknownClinicalPresentation;
+	}
+
+	public void setUnknownClinicalPresentation(SymptomState unknownClinicalPresentation) {
+		this.unknownClinicalPresentation = unknownClinicalPresentation;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState unknownComplicationDiagnosis;
+
+	public SymptomState getUnknownComplicationDiagnosis() {
+		return unknownComplicationDiagnosis;
+	}
+
+	public void setUnknownComplicationDiagnosis(SymptomState unknownComplicationDiagnosis) {
+		this.unknownComplicationDiagnosis = unknownComplicationDiagnosis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown unknownComplications;
+
+	public YesNoUnknown getUnknownComplications() {
+		return unknownComplications;
+	}
+
+	public void setUnknownComplications(YesNoUnknown unknownComplications) {
+		this.unknownComplications = unknownComplications;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState urethritis;
+
+	public SymptomState getUrethritis() {
+		return urethritis;
+	}
+
+	public void setUrethritis(SymptomState urethritis) {
+		this.urethritis = urethritis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private SymptomState wateryDiarrhea;
+
+	public SymptomState getWateryDiarrhea() {
+		return wateryDiarrhea;
+	}
+
+	public void setWateryDiarrhea(SymptomState wateryDiarrhea) {
+		this.wateryDiarrhea = wateryDiarrhea;
+	}
 }

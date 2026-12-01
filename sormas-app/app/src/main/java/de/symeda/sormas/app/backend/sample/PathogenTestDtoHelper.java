@@ -19,12 +19,14 @@ import java.util.List;
 
 import de.symeda.sormas.api.PostResponse;
 import de.symeda.sormas.api.sample.PathogenTestDto;
+import de.symeda.sormas.api.therapy.DrugSusceptibilityDto;
 import de.symeda.sormas.app.backend.common.AdoDtoHelper;
 import de.symeda.sormas.app.backend.common.DatabaseHelper;
 import de.symeda.sormas.app.backend.environment.environmentsample.EnvironmentSample;
 import de.symeda.sormas.app.backend.environment.environmentsample.EnvironmentSampleDtoHelper;
 import de.symeda.sormas.app.backend.facility.Facility;
 import de.symeda.sormas.app.backend.facility.FacilityDtoHelper;
+import de.symeda.sormas.app.backend.region.CountryDtoHelper;
 import de.symeda.sormas.app.backend.user.User;
 import de.symeda.sormas.app.backend.user.UserDtoHelper;
 import de.symeda.sormas.app.rest.NoConnectionException;
@@ -32,6 +34,8 @@ import de.symeda.sormas.app.rest.RetroProvider;
 import retrofit2.Call;
 
 public class PathogenTestDtoHelper extends AdoDtoHelper<PathogenTest, PathogenTestDto> {
+
+	private final DrugSusceptibilityDtoHelper drugSusceptibilityDtoHelper = new DrugSusceptibilityDtoHelper();
 
 	@Override
 	protected Class<PathogenTest> getAdoClass() {
@@ -86,6 +90,86 @@ public class PathogenTestDtoHelper extends AdoDtoHelper<PathogenTest, PathogenTe
 		target.setLabDetails(source.getLabDetails());
 		target.setLabUser(DatabaseHelper.getUserDao().getByReferenceDto(source.getLabUser()));
 
+		target.setAccessionNumber(source.getAccessionNumber());
+		target.setAntibodyTitre(source.getAntibodyTitre());
+		target.setAvidityIndex(source.getAvidityIndex());
+		target.setAvidityInterpretation(source.getAvidityInterpretation());
+		target.setAvidityPerformed(source.getAvidityPerformed());
+		target.setBiotype(source.getBiotype());
+		target.setBiotypeText(source.getBiotypeText());
+		target.setCgMlstCluster(source.getCgMlstCluster());
+		target.setCtValueE(source.getCtValueE());
+		target.setCtValueN(source.getCtValueN());
+		target.setCtValueOrf1(source.getCtValueOrf1());
+		target.setCtValueRdrp(source.getCtValueRdrp());
+		target.setCtValueRdrpS(source.getCtValueRdrpS());
+		target.setCtValueS(source.getCtValueS());
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setExternalId(source.getExternalId());
+		target.setExternalOrderId(source.getExternalOrderId());
+		target.setGenoType(source.getGenoType());
+		target.setGenoTypeText(source.getGenoTypeText());
+		target.setGenogroup(source.getGenogroup());
+		target.setIsoniazidResistant(source.getIsoniazidResistant());
+		target.setMlstSequenceType(source.getMlstSequenceType());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setPatternProfile(source.getPatternProfile());
+		target.setPerformedByReferenceLaboratory(source.getPerformedByReferenceLaboratory());
+		target.setPorBAllele(source.getPorBAllele());
+		target.setPreliminary(source.getPreliminary());
+		target.setPrescriberAddress(source.getPrescriberAddress());
+		target.setPrescriberCity(source.getPrescriberCity());
+		target.setPrescriberFirstName(source.getPrescriberFirstName());
+		target.setPrescriberLastName(source.getPrescriberLastName());
+		target.setPrescriberPhoneNumber(source.getPrescriberPhoneNumber());
+		target.setPrescriberPhysicianCode(source.getPrescriberPhysicianCode());
+		target.setPrescriberPostalCode(source.getPrescriberPostalCode());
+		target.setQuantitativeBoolean(source.getQuantitativeBoolean());
+		target.setQuantitativeUnit(source.getQuantitativeUnit());
+		target.setQuantitativeValue(source.getQuantitativeValue());
+		target.setRetestRequested(source.getRetestRequested());
+		target.setRifampicinResistant(source.getRifampicinResistant());
+		target.setRsvSubtype(source.getRsvSubtype());
+		target.setSequenceDataUploadedToPublicRepository(source.getSequenceDataUploadedToPublicRepository());
+		target.setSequenceId(source.getSequenceId());
+		target.setSequenceType(source.getSequenceType());
+		target.setSeroConversion(source.getSeroConversion());
+		target.setSeroGroupSpecification(source.getSeroGroupSpecification());
+		target.setSeroGroupSpecificationText(source.getSeroGroupSpecificationText());
+		target.setSeroTypingMethod(source.getSeroTypingMethod());
+		target.setSeroTypingMethodText(source.getSeroTypingMethodText());
+		target.setSerotypeText(source.getSerotypeText());
+		target.setSmearGrade(source.getSmearGrade());
+		target.setSpecie(source.getSpecie());
+		target.setSpecieText(source.getSpecieText());
+		target.setSraRunId(source.getSraRunId());
+		target.setStrainCallStatus(source.getStrainCallStatus());
+		target.setSyphilisSerologyMethod(source.getSyphilisSerologyMethod());
+		target.setSyphilisSerologyMethodText(source.getSyphilisSerologyMethodText());
+		target.setTargetTest(source.getTargetTest());
+		target.setTargetTestText(source.getTargetTestText());
+		target.setTbpBAllele(source.getTbpBAllele());
+		target.setTestRunStatus(source.getTestRunStatus());
+		target.setTestScale(source.getTestScale());
+		target.setTubeAgTb1(source.getTubeAgTb1());
+		target.setTubeAgTb1GT10(source.getTubeAgTb1GT10());
+		target.setTubeAgTb2(source.getTubeAgTb2());
+		target.setTubeAgTb2GT10(source.getTubeAgTb2GT10());
+		target.setTubeMitogene(source.getTubeMitogene());
+		target.setTubeMitogeneGT10(source.getTubeMitogeneGT10());
+		target.setTubeNil(source.getTubeNil());
+		target.setTubeNilGT10(source.getTubeNilGT10());
+		target.setVirulenceGenesDetected(source.getVirulenceGenesDetected());
+		target.setWesternBlotInterpretation(source.getWesternBlotInterpretation());
+		target.setWgsClusterId(source.getWgsClusterId());
+		target.setWgsPerformed(source.getWgsPerformed());
+		target.setPrescriberCountry(DatabaseHelper.getCountryDao().getByReferenceDto(source.getPrescriberCountry()));
+		if (DrugSusceptibilityDtoHelper.hasData(source.getDrugSusceptibility())) {
+			target.setDrugSusceptibility(
+				drugSusceptibilityDtoHelper.fillOrCreateFromDto(target.getDrugSusceptibility(), source.getDrugSusceptibility()));
+		}
+
 		target.setPseudonymized(source.isPseudonymized());
 	}
 
@@ -137,6 +221,96 @@ public class PathogenTestDtoHelper extends AdoDtoHelper<PathogenTest, PathogenTe
 			target.setLabUser(UserDtoHelper.toReferenceDto(user));
 		} else {
 			target.setLabUser(null);
+		}
+
+		target.setAccessionNumber(source.getAccessionNumber());
+		target.setAntibodyTitre(source.getAntibodyTitre());
+		target.setAvidityIndex(source.getAvidityIndex());
+		target.setAvidityInterpretation(source.getAvidityInterpretation());
+		target.setAvidityPerformed(source.getAvidityPerformed());
+		target.setBiotype(source.getBiotype());
+		target.setBiotypeText(source.getBiotypeText());
+		target.setCgMlstCluster(source.getCgMlstCluster());
+		target.setCtValueE(source.getCtValueE());
+		target.setCtValueN(source.getCtValueN());
+		target.setCtValueOrf1(source.getCtValueOrf1());
+		target.setCtValueRdrp(source.getCtValueRdrp());
+		target.setCtValueRdrpS(source.getCtValueRdrpS());
+		target.setCtValueS(source.getCtValueS());
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setExternalId(source.getExternalId());
+		target.setExternalOrderId(source.getExternalOrderId());
+		target.setGenoType(source.getGenoType());
+		target.setGenoTypeText(source.getGenoTypeText());
+		target.setGenogroup(source.getGenogroup());
+		target.setIsoniazidResistant(source.getIsoniazidResistant());
+		target.setMlstSequenceType(source.getMlstSequenceType());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setPatternProfile(source.getPatternProfile());
+		target.setPerformedByReferenceLaboratory(source.getPerformedByReferenceLaboratory());
+		target.setPorBAllele(source.getPorBAllele());
+		target.setPreliminary(source.getPreliminary());
+		target.setPrescriberAddress(source.getPrescriberAddress());
+		target.setPrescriberCity(source.getPrescriberCity());
+		target.setPrescriberFirstName(source.getPrescriberFirstName());
+		target.setPrescriberLastName(source.getPrescriberLastName());
+		target.setPrescriberPhoneNumber(source.getPrescriberPhoneNumber());
+		target.setPrescriberPhysicianCode(source.getPrescriberPhysicianCode());
+		target.setPrescriberPostalCode(source.getPrescriberPostalCode());
+		target.setQuantitativeBoolean(source.getQuantitativeBoolean());
+		target.setQuantitativeUnit(source.getQuantitativeUnit());
+		target.setQuantitativeValue(source.getQuantitativeValue());
+		target.setRetestRequested(source.getRetestRequested());
+		target.setRifampicinResistant(source.getRifampicinResistant());
+		target.setRsvSubtype(source.getRsvSubtype());
+		target.setSequenceDataUploadedToPublicRepository(source.getSequenceDataUploadedToPublicRepository());
+		target.setSequenceId(source.getSequenceId());
+		target.setSequenceType(source.getSequenceType());
+		target.setSeroConversion(source.getSeroConversion());
+		target.setSeroGroupSpecification(source.getSeroGroupSpecification());
+		target.setSeroGroupSpecificationText(source.getSeroGroupSpecificationText());
+		target.setSeroTypingMethod(source.getSeroTypingMethod());
+		target.setSeroTypingMethodText(source.getSeroTypingMethodText());
+		target.setSerotypeText(source.getSerotypeText());
+		target.setSmearGrade(source.getSmearGrade());
+		target.setSpecie(source.getSpecie());
+		target.setSpecieText(source.getSpecieText());
+		target.setSraRunId(source.getSraRunId());
+		target.setStrainCallStatus(source.getStrainCallStatus());
+		target.setSyphilisSerologyMethod(source.getSyphilisSerologyMethod());
+		target.setSyphilisSerologyMethodText(source.getSyphilisSerologyMethodText());
+		target.setTargetTest(source.getTargetTest());
+		target.setTargetTestText(source.getTargetTestText());
+		target.setTbpBAllele(source.getTbpBAllele());
+		target.setTestRunStatus(source.getTestRunStatus());
+		target.setTestScale(source.getTestScale());
+		target.setTubeAgTb1(source.getTubeAgTb1());
+		target.setTubeAgTb1GT10(source.getTubeAgTb1GT10());
+		target.setTubeAgTb2(source.getTubeAgTb2());
+		target.setTubeAgTb2GT10(source.getTubeAgTb2GT10());
+		target.setTubeMitogene(source.getTubeMitogene());
+		target.setTubeMitogeneGT10(source.getTubeMitogeneGT10());
+		target.setTubeNil(source.getTubeNil());
+		target.setTubeNilGT10(source.getTubeNilGT10());
+		target.setVirulenceGenesDetected(source.getVirulenceGenesDetected());
+		target.setWesternBlotInterpretation(source.getWesternBlotInterpretation());
+		target.setWgsClusterId(source.getWgsClusterId());
+		target.setWgsPerformed(source.getWgsPerformed());
+		target.setPrescriberCountry(
+			source.getPrescriberCountry() != null
+				? CountryDtoHelper.toReferenceDto(DatabaseHelper.getCountryDao().queryForId(source.getPrescriberCountry().getId()))
+				: null);
+		target.setDrugSusceptibility(null);
+		if (source.getDrugSusceptibility() != null) {
+			DrugSusceptibility drugSusceptibility = DatabaseHelper.getDrugSusceptibilityDao().queryForId(source.getDrugSusceptibility().getId());
+			// An unchanged grid may be stale; the server keeps its own when sent null
+			if (drugSusceptibility != null && drugSusceptibility.isModified()) {
+				DrugSusceptibilityDto drugSusceptibilityDto = drugSusceptibilityDtoHelper.adoToDto(drugSusceptibility);
+				if (DrugSusceptibilityDtoHelper.hasData(drugSusceptibilityDto)) {
+					target.setDrugSusceptibility(drugSusceptibilityDto);
+				}
+			}
 		}
 
 		target.setPseudonymized(source.isPseudonymized());

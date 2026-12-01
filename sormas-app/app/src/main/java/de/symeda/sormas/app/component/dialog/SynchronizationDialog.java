@@ -379,6 +379,7 @@ public class SynchronizationDialog extends AbstractDialog {
 			Strings.entityEnvironmentSamples,
 			allowedEntities,
 			DtoFeatureConfigHelper.isFeatureConfigForEnvironmentSamplesEnabled());
+		addEntityIfEditAllowed(ContactDto.class, Strings.entityContacts, allowedEntities, DtoFeatureConfigHelper.isFeatureConfigForContactsEnabled());
 		addEntityIfEditAllowed(SampleDto.class, Strings.entitySamples, allowedEntities, DtoFeatureConfigHelper.isFeatureConfigForSampleEnabled());
 		addEntityIfEditAllowed(
 			PathogenTestDto.class,
@@ -390,7 +391,6 @@ public class SynchronizationDialog extends AbstractDialog {
 			Strings.entityAdditionalTests,
 			allowedEntities,
 			DtoFeatureConfigHelper.isFeatureConfigForAdditionalTestsEnabled());
-		addEntityIfEditAllowed(ContactDto.class, Strings.entityContacts, allowedEntities, DtoFeatureConfigHelper.isFeatureConfigForContactsEnabled());
 		addEntityIfEditAllowedWithFeatureDependencies(
 			VisitDto.class,
 			Strings.entityVisits,
@@ -464,6 +464,7 @@ public class SynchronizationDialog extends AbstractDialog {
 			Strings.entityEnvironmentSamples,
 			allowedEntities,
 			DtoFeatureConfigHelper.isFeatureConfigForEnvironmentSamplesEnabled());
+		addEntityIfViewAllowed(ContactDto.class, Strings.entityContacts, allowedEntities, DtoFeatureConfigHelper.isFeatureConfigForContactsEnabled());
 		addEntityIfViewAllowed(SampleDto.class, Strings.entitySamples, allowedEntities, DtoFeatureConfigHelper.isFeatureConfigForSampleEnabled());
 		addEntityIfViewAllowed(
 			PathogenTestDto.class,
@@ -475,7 +476,6 @@ public class SynchronizationDialog extends AbstractDialog {
 			Strings.entityAdditionalTests,
 			allowedEntities,
 			DtoFeatureConfigHelper.isFeatureConfigForAdditionalTestsEnabled());
-		addEntityIfViewAllowed(ContactDto.class, Strings.entityContacts, allowedEntities, DtoFeatureConfigHelper.isFeatureConfigForContactsEnabled());
 		addEntityIfViewAllowedWithFeatureDependencies(
 			VisitDto.class,
 			Strings.entityVisits,
@@ -541,6 +541,11 @@ public class SynchronizationDialog extends AbstractDialog {
 			allowedEntities,
 			DtoFeatureConfigHelper.isFeatureConfigForEnvironmentSamplesEnabled());
 		addEntityIfViewOrEditAllowed(
+			ContactDto.class,
+			Strings.entityContacts,
+			allowedEntities,
+			DtoFeatureConfigHelper.isFeatureConfigForContactsEnabled());
+		addEntityIfViewOrEditAllowed(
 			SampleDto.class,
 			Strings.entitySamples,
 			allowedEntities,
@@ -555,11 +560,6 @@ public class SynchronizationDialog extends AbstractDialog {
 			Strings.entityAdditionalTests,
 			allowedEntities,
 			DtoFeatureConfigHelper.isFeatureConfigForAdditionalTestsEnabled());
-		addEntityIfViewOrEditAllowed(
-			ContactDto.class,
-			Strings.entityContacts,
-			allowedEntities,
-			DtoFeatureConfigHelper.isFeatureConfigForContactsEnabled());
 		addEntityIfViewOrEditAllowedWithFeatureDependencies(
 			VisitDto.class,
 			Strings.entityVisits,
@@ -621,6 +621,7 @@ public class SynchronizationDialog extends AbstractDialog {
 			Strings.entityEnvironmentSamples,
 			allowedEntities,
 			DtoFeatureConfigHelper.isFeatureConfigForEnvironmentSamplesEnabled());
+		addEntityIfViewAllowed(ContactDto.class, Strings.entityContacts, allowedEntities, DtoFeatureConfigHelper.isFeatureConfigForContactsEnabled());
 		addEntityIfViewAllowed(SampleDto.class, Strings.entitySamples, allowedEntities, DtoFeatureConfigHelper.isFeatureConfigForSampleEnabled());
 		addEntityIfViewAllowed(
 			PathogenTestDto.class,
@@ -632,7 +633,6 @@ public class SynchronizationDialog extends AbstractDialog {
 			Strings.entityAdditionalTests,
 			allowedEntities,
 			DtoFeatureConfigHelper.isFeatureConfigForAdditionalTestsEnabled());
-		addEntityIfViewAllowed(ContactDto.class, Strings.entityContacts, allowedEntities, DtoFeatureConfigHelper.isFeatureConfigForContactsEnabled());
 		addEntityIfViewAllowedWithFeatureDependencies(
 			VisitDto.class,
 			Strings.entityVisits,
@@ -699,6 +699,7 @@ public class SynchronizationDialog extends AbstractDialog {
 			Strings.entityEventParticipants,
 			allowedEntities,
 			DtoFeatureConfigHelper.isFeatureConfigForEventParticipantsEnabled());
+		addEntityIfViewAllowed(ContactDto.class, Strings.entityContacts, allowedEntities, DtoFeatureConfigHelper.isFeatureConfigForContactsEnabled());
 		addEntityIfViewAllowed(SampleDto.class, Strings.entitySamples, allowedEntities, DtoFeatureConfigHelper.isFeatureConfigForSampleEnabled());
 		addEntityIfViewAllowed(
 			PathogenTestDto.class,
@@ -720,7 +721,6 @@ public class SynchronizationDialog extends AbstractDialog {
 			Strings.entityEnvironmentSamples,
 			allowedEntities,
 			DtoFeatureConfigHelper.isFeatureConfigForEnvironmentSamplesEnabled());
-		addEntityIfViewAllowed(ContactDto.class, Strings.entityContacts, allowedEntities, DtoFeatureConfigHelper.isFeatureConfigForContactsEnabled());
 		addEntityIfViewAllowedWithFeatureDependencies(
 			VisitDto.class,
 			Strings.entityVisits,

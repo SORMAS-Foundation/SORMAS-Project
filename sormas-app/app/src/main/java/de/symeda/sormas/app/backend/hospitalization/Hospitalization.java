@@ -213,4 +213,59 @@ public class Hospitalization extends AbstractDomainObject {
 	public void setOtherHospitalizationReason(String otherHospitalizationReason) {
 		this.otherHospitalizationReason = otherHospitalizationReason;
 	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown currentlyHospitalized;
+
+	public YesNoUnknown getCurrentlyHospitalized() {
+		return currentlyHospitalized;
+	}
+
+	public void setCurrentlyHospitalized(YesNoUnknown currentlyHospitalized) {
+		this.currentlyHospitalized = currentlyHospitalized;
+	}
+
+	@DatabaseField
+	private Integer durationOfHospitalization;
+
+	public Integer getDurationOfHospitalization() {
+		return durationOfHospitalization;
+	}
+
+	public void setDurationOfHospitalization(Integer durationOfHospitalization) {
+		this.durationOfHospitalization = durationOfHospitalization;
+	}
+
+	@DatabaseField
+	private Integer icuLengthOfStay;
+
+	public Integer getIcuLengthOfStay() {
+		return icuLengthOfStay;
+	}
+
+	public void setIcuLengthOfStay(Integer icuLengthOfStay) {
+		this.icuLengthOfStay = icuLengthOfStay;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown oxygenPrescribed;
+
+	public YesNoUnknown getOxygenPrescribed() {
+		return oxygenPrescribed;
+	}
+
+	public void setOxygenPrescribed(YesNoUnknown oxygenPrescribed) {
+		this.oxygenPrescribed = oxygenPrescribed;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown stillHospitalized;
+
+	public YesNoUnknown getStillHospitalized() {
+		return stillHospitalized;
+	}
+
+	public void setStillHospitalized(YesNoUnknown stillHospitalized) {
+		this.stillHospitalized = stillHospitalized;
+	}
 }

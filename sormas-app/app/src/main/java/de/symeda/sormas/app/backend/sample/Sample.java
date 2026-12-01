@@ -34,6 +34,7 @@ import com.j256.ormlite.field.DataType;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
+import de.symeda.sormas.api.common.DeletionReason;
 import de.symeda.sormas.api.sample.AdditionalTestType;
 import de.symeda.sormas.api.sample.PathogenTestResultType;
 import de.symeda.sormas.api.sample.PathogenTestType;
@@ -428,6 +429,7 @@ public class Sample extends PseudonymizableAdo {
 		this.requestedPathogenTests = requestedPathogenTests;
 
 		if (this.requestedPathogenTests == null) {
+			requestedPathogenTestsString = null;
 			return;
 		}
 
@@ -464,6 +466,7 @@ public class Sample extends PseudonymizableAdo {
 		this.requestedAdditionalTests = requestedAdditionalTests;
 
 		if (this.requestedAdditionalTests == null) {
+			requestedAdditionalTestsString = null;
 			return;
 		}
 
@@ -558,5 +561,38 @@ public class Sample extends PseudonymizableAdo {
 
 	public void setOwnershipHandedOver(boolean ownershipHandedOver) {
 		this.ownershipHandedOver = ownershipHandedOver;
+	}
+
+	@DatabaseField
+	private boolean deleted;
+
+	public boolean isDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(boolean deleted) {
+		this.deleted = deleted;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private DeletionReason deletionReason;
+
+	public DeletionReason getDeletionReason() {
+		return deletionReason;
+	}
+
+	public void setDeletionReason(DeletionReason deletionReason) {
+		this.deletionReason = deletionReason;
+	}
+
+	@Column(columnDefinition = "text")
+	private String otherDeletionReason;
+
+	public String getOtherDeletionReason() {
+		return otherDeletionReason;
+	}
+
+	public void setOtherDeletionReason(String otherDeletionReason) {
+		this.otherDeletionReason = otherDeletionReason;
 	}
 }

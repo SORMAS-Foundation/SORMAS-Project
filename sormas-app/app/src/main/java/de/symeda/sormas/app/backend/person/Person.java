@@ -40,14 +40,19 @@ import de.symeda.sormas.api.customizableenum.CustomizableEnumType;
 import de.symeda.sormas.api.infrastructure.facility.FacilityType;
 import de.symeda.sormas.api.person.ApproximateAgeType;
 import de.symeda.sormas.api.person.ArmedForcesRelationType;
+import de.symeda.sormas.api.person.BirthWeightCategory;
 import de.symeda.sormas.api.person.BurialConductor;
 import de.symeda.sormas.api.person.CauseOfDeath;
 import de.symeda.sormas.api.person.DeathPlaceType;
 import de.symeda.sormas.api.person.EducationType;
+import de.symeda.sormas.api.person.GestationalAgeCategory;
+import de.symeda.sormas.api.person.LivingStatus;
+import de.symeda.sormas.api.person.MultipleBirth;
 import de.symeda.sormas.api.person.OccupationType;
 import de.symeda.sormas.api.person.PresentCondition;
 import de.symeda.sormas.api.person.Salutation;
 import de.symeda.sormas.api.person.Sex;
+import de.symeda.sormas.api.person.WorkPlace;
 import de.symeda.sormas.app.backend.common.DatabaseHelper;
 import de.symeda.sormas.app.backend.common.PseudonymizableAdo;
 import de.symeda.sormas.app.backend.facility.Facility;
@@ -637,5 +642,126 @@ public class Person extends PseudonymizableAdo {
 
 	public void setAdditionalDetails(String additionalDetails) {
 		this.additionalDetails = additionalDetails;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private BirthWeightCategory birthWeightCategory;
+
+	public BirthWeightCategory getBirthWeightCategory() {
+		return birthWeightCategory;
+	}
+
+	public void setBirthWeightCategory(BirthWeightCategory birthWeightCategory) {
+		this.birthWeightCategory = birthWeightCategory;
+	}
+
+	@DatabaseField
+	private boolean covidCodeDelivered;
+
+	public boolean isCovidCodeDelivered() {
+		return covidCodeDelivered;
+	}
+
+	public void setCovidCodeDelivered(boolean covidCodeDelivered) {
+		this.covidCodeDelivered = covidCodeDelivered;
+	}
+
+	@DatabaseField
+	private boolean emancipated;
+
+	public boolean isEmancipated() {
+		return emancipated;
+	}
+
+	public void setEmancipated(boolean emancipated) {
+		this.emancipated = emancipated;
+	}
+
+	@DatabaseField(dataType = DataType.DATE_LONG)
+	private Date entryDate;
+
+	public Date getEntryDate() {
+		return entryDate;
+	}
+
+	public void setEntryDate(Date entryDate) {
+		this.entryDate = entryDate;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private GestationalAgeCategory gestationalAgeCategory;
+
+	public GestationalAgeCategory getGestationalAgeCategory() {
+		return gestationalAgeCategory;
+	}
+
+	public void setGestationalAgeCategory(GestationalAgeCategory gestationalAgeCategory) {
+		this.gestationalAgeCategory = gestationalAgeCategory;
+	}
+
+	@DatabaseField
+	private boolean hasCovidApp;
+
+	public boolean isHasCovidApp() {
+		return hasCovidApp;
+	}
+
+	public void setHasCovidApp(boolean hasCovidApp) {
+		this.hasCovidApp = hasCovidApp;
+	}
+
+	@DatabaseField
+	private boolean incapacitated;
+
+	public boolean isIncapacitated() {
+		return incapacitated;
+	}
+
+	public void setIncapacitated(boolean incapacitated) {
+		this.incapacitated = incapacitated;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private LivingStatus livingStatus;
+
+	public LivingStatus getLivingStatus() {
+		return livingStatus;
+	}
+
+	public void setLivingStatus(LivingStatus livingStatus) {
+		this.livingStatus = livingStatus;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private MultipleBirth multipleBirth;
+
+	public MultipleBirth getMultipleBirth() {
+		return multipleBirth;
+	}
+
+	public void setMultipleBirth(MultipleBirth multipleBirth) {
+		this.multipleBirth = multipleBirth;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private WorkPlace workPlace;
+
+	public WorkPlace getWorkPlace() {
+		return workPlace;
+	}
+
+	public void setWorkPlace(WorkPlace workPlace) {
+		this.workPlace = workPlace;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String workPlaceText;
+
+	public String getWorkPlaceText() {
+		return workPlaceText;
+	}
+
+	public void setWorkPlaceText(String workPlaceText) {
+		this.workPlaceText = workPlaceText;
 	}
 }

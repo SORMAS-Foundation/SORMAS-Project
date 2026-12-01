@@ -46,6 +46,8 @@ import android.database.sqlite.SQLiteDatabase;
 import android.text.TextUtils;
 import android.util.Log;
 
+import androidx.annotation.VisibleForTesting;
+
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.caze.VaccinationStatus;
 import de.symeda.sormas.api.caze.Vaccine;
@@ -149,6 +151,8 @@ import de.symeda.sormas.app.backend.report.WeeklyReportEntry;
 import de.symeda.sormas.app.backend.report.WeeklyReportEntryDao;
 import de.symeda.sormas.app.backend.sample.AdditionalTest;
 import de.symeda.sormas.app.backend.sample.AdditionalTestDao;
+import de.symeda.sormas.app.backend.sample.DrugSusceptibility;
+import de.symeda.sormas.app.backend.sample.DrugSusceptibilityDao;
 import de.symeda.sormas.app.backend.sample.PathogenTest;
 import de.symeda.sormas.app.backend.sample.PathogenTestDao;
 import de.symeda.sormas.app.backend.sample.Sample;
@@ -190,7 +194,10 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 	public static final String DATABASE_NAME = "sormas.db";
 	// any time you make changes to your database objects, you may have to increase the database version
 
-	public static final int DATABASE_VERSION = 364;
+	public static final int DATABASE_VERSION = 365;
+
+	private static final int FIRST_REPEATABLE_UPGRADE_STEP = 359;
+	private static final int LAST_BROKEN_SWITCH_VERSION = 364;
 
 	private static DatabaseHelper instance = null;
 
@@ -203,6 +210,18 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 			Log.e(DatabaseHelper.class.getName(), "DatabaseHelper has already been initalized");
 		}
 		instance = new DatabaseHelper(context, databaseName);
+	}
+
+	@VisibleForTesting
+	static DatabaseHelper getInstanceForTest() {
+		return instance;
+	}
+
+	static int upgradeStartStep(int oldVersion) {
+		if (oldVersion >= FIRST_REPEATABLE_UPGRADE_STEP && oldVersion <= LAST_BROKEN_SWITCH_VERSION) {
+			return FIRST_REPEATABLE_UPGRADE_STEP;
+		}
+		return oldVersion;
 	}
 
 	private boolean clearingTables = false;
@@ -251,6 +270,7 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 			TableUtils.clearTable(connectionSource, Event.class);
 			TableUtils.clearTable(connectionSource, Sample.class);
 			TableUtils.clearTable(connectionSource, PathogenTest.class);
+			TableUtils.clearTable(connectionSource, DrugSusceptibility.class);
 			TableUtils.clearTable(connectionSource, AdditionalTest.class);
 			TableUtils.clearTable(connectionSource, EventParticipant.class);
 			TableUtils.clearTable(connectionSource, Hospitalization.class);
@@ -356,6 +376,7 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 			TableUtils.createTable(connectionSource, Event.class);
 			TableUtils.createTable(connectionSource, Sample.class);
 			TableUtils.createTable(connectionSource, PathogenTest.class);
+			TableUtils.createTable(connectionSource, DrugSusceptibility.class);
 			TableUtils.createTable(connectionSource, AdditionalTest.class);
 			TableUtils.createTable(connectionSource, EventParticipant.class);
 			TableUtils.createTable(connectionSource, Hospitalization.class);
@@ -394,10 +415,10 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 		}
 
 		// see http://ormlite.com/javadoc/ormlite-core/doc-files/ormlite_4.html#Upgrading-Schema
-		// IMPORTANT: table and column names are CASE SENSITIVE!
 		int currentVersion = oldVersion;
 		try {
-			switch (newVersion) {
+			// 1.103 and 1.104 switched on newVersion, so devices may have skipped 359+
+			switch (upgradeStartStep(oldVersion)) {
 			case 91:
 				currentVersion = 91;
 				getDao(District.class).executeRaw("ALTER TABLE district ADD COLUMN epidCode varchar(255);");
@@ -3180,62 +3201,52 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 
 			case 359:
 				currentVersion = 359;
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN apnoea varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN arthritis varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN asymptomatic varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN clinicalpresentationstatus varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN coughingbouts varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN coughsprovokevomiting varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN dateofonsetknown varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN diagnosis varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN hemorrhagicrash varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN majorsite varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN meningitis varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN minorsite varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN nocturnalcough varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN otherclinicalpresentation varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN otherclinicalpresentationtext varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN othermajorsitedetails varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN otherminorsitedetails varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN septicaemia varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN whoopsound varchar(255);");
+				addColumnIfMissing("symptoms", "apnoea", "varchar(255)");
+				addColumnIfMissing("symptoms", "arthritis", "varchar(255)");
+				addColumnIfMissing("symptoms", "asymptomatic", "varchar(255)");
+				addColumnIfMissing("symptoms", "clinicalpresentationstatus", "varchar(255)");
+				addColumnIfMissing("symptoms", "coughingbouts", "varchar(255)");
+				addColumnIfMissing("symptoms", "coughsprovokevomiting", "varchar(255)");
+				addColumnIfMissing("symptoms", "dateofonsetknown", "varchar(255)");
+				addColumnIfMissing("symptoms", "diagnosis", "varchar(255)");
+				addColumnIfMissing("symptoms", "hemorrhagicrash", "varchar(255)");
+				addColumnIfMissing("symptoms", "majorsite", "varchar(255)");
+				addColumnIfMissing("symptoms", "meningitis", "varchar(255)");
+				addColumnIfMissing("symptoms", "minorsite", "varchar(255)");
+				addColumnIfMissing("symptoms", "nocturnalcough", "varchar(255)");
+				addColumnIfMissing("symptoms", "otherclinicalpresentation", "varchar(255)");
+				addColumnIfMissing("symptoms", "otherclinicalpresentationtext", "varchar(255)");
+				addColumnIfMissing("symptoms", "othermajorsitedetails", "varchar(255)");
+				addColumnIfMissing("symptoms", "otherminorsitedetails", "varchar(255)");
+				addColumnIfMissing("symptoms", "septicaemia", "varchar(255)");
+				addColumnIfMissing("symptoms", "whoopsound", "varchar(255)");
 
 			case 360:
 				currentVersion = 360;
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN acuteEncephalitis varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN eggyBurps varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN weightLoss varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN weightLossAmount float8;");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN reoccurrence varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN symptomCurrentStatus varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN durationOfSymptoms int;");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN overnightStayRequired varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN bloating varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN difficultyBreathingDuringMeals varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN paradoxicalBreathing varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN respiratoryFatigue varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN parentTimeOffWork varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN timeOffWorkDays float8;");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN unknownSymptom varchar(255);");
-				getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN skinRashOnsetDate timestamp;");
+				addColumnIfMissing("symptoms", "acuteEncephalitis", "varchar(255)");
+				addColumnIfMissing("symptoms", "eggyBurps", "varchar(255)");
+				addColumnIfMissing("symptoms", "weightLoss", "varchar(255)");
+				addColumnIfMissing("symptoms", "weightLossAmount", "float8");
+				addColumnIfMissing("symptoms", "reoccurrence", "varchar(255)");
+				addColumnIfMissing("symptoms", "symptomCurrentStatus", "varchar(255)");
+				addColumnIfMissing("symptoms", "durationOfSymptoms", "int");
+				addColumnIfMissing("symptoms", "overnightStayRequired", "varchar(255)");
+				addColumnIfMissing("symptoms", "bloating", "varchar(255)");
+				addColumnIfMissing("symptoms", "difficultyBreathingDuringMeals", "varchar(255)");
+				addColumnIfMissing("symptoms", "paradoxicalBreathing", "varchar(255)");
+				addColumnIfMissing("symptoms", "respiratoryFatigue", "varchar(255)");
+				addColumnIfMissing("symptoms", "parentTimeOffWork", "varchar(255)");
+				addColumnIfMissing("symptoms", "timeOffWorkDays", "float8");
+				addColumnIfMissing("symptoms", "unknownSymptom", "varchar(255)");
+				addColumnIfMissing("symptoms", "skinRashOnsetDate", "timestamp");
 
 			case 361:
 				currentVersion = 361;
 				migrateContactProximities();
 
 			case 362:
-			case 363:
-			case 364:
-				currentVersion = 364;
-				// The switch matches newVersion, so only the newest case ever runs. Everything below must stay
-				// self-sufficient and idempotent: it also serves devices coming from 360/361/362/363.
-				// The switch matches newVersion, so case 361 can never be selected again. A device coming from 360
-				// still needs its migration, and re-running it on a device from 361 is a no-op.
-				migrateContactProximities();
-
-				// Mirrors server schema migration 649. A device that skipped releases may predate these columns
-				// (case 165 rebuilt pathogenTest, case 143 added requestedOtherPathogenTests). Skip rather than
-				// abort the upgrade, as case 361 does -- only the newest case ever runs, so it must be self-sufficient.
+				currentVersion = 362;
+				// Mirrors server schema migration 649; old devices may lack these columns
 				if (!columnDoesNotExist("pathogenTest", "testTypeText")) {
 					getDao(PathogenTest.class).executeRaw(
 						"UPDATE pathogenTest SET testTypeText = CASE "
@@ -3278,34 +3289,453 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 							+ "OR ',' || requestedPathogenTestsString || ',' LIKE '%,RAPID_ANTIBODY_TEST,%';");
 				}
 
-				// Mirrors server schema migration 669 (#14325): Disease.DIPHTERIA was renamed to DIPHTHERIA.
+			case 363:
+				currentVersion = 363;
+				// Mirrors server schema migration 669 (#14325): DIPHTERIA became DIPHTHERIA
 				renameDiphtheriaDisease();
 
-				// #13399 - mirrors server schema migration 678: acuteEncephalitis, jointPain and palpableLiver are deprecated
-				// and merged on the server into encephalitis, arthralgia and hepatomegaly, which the app did not have yet.
-				// Each column is only added when missing, so this block stays idempotent.
+				// #13399, server migration 678: replacements for three deprecated symptoms
 				boolean replacingSymptomsAdded = false;
 				for (String column : Arrays.asList("encephalitis", "arthralgia", "hepatomegaly")) {
-					if (columnDoesNotExist(Symptoms.TABLE_NAME, column)) {
-						getDao(Symptoms.class).executeRaw("ALTER TABLE symptoms ADD COLUMN " + column + " varchar(255);");
+					if (addColumnIfMissing(Symptoms.TABLE_NAME, column, "varchar(255)")) {
 						replacingSymptomsAdded = true;
 					}
 				}
 				if (replacingSymptomsAdded) {
-					// The new columns are empty on the device. Pull cases, visits and clinical visits again, so their symptoms
-					// get the merged server values; otherwise the next sync would send the empty values back and overwrite
-					// them. Only done when the columns were just added, so later upgrades do not repeat the full pull.
+					// Re-pull so the next sync does not send the empty columns back
 					getDao(Case.class).executeRaw("UPDATE cases SET changeDate = 0 WHERE changeDate IS NOT NULL;");
 					getDao(Visit.class).executeRaw("UPDATE visits SET changeDate = 0 WHERE changeDate IS NOT NULL;");
 					getDao(ClinicalVisit.class).executeRaw("UPDATE clinicalVisit SET changeDate = 0 WHERE changeDate IS NOT NULL;");
 					getDao(Symptoms.class).executeRaw("UPDATE symptoms SET changeDate = 0 WHERE changeDate IS NOT NULL;");
 				}
 
+			case 364:
+				currentVersion = 364;
+
+				boolean parityColumnsAdded = false;
+
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "acuteBleeding", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "acuteKidneyFailure", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "acuteSalpingitis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "alteredLevelOfConsciousness", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "anemia", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "bloodyDiarrhea", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "bonyAbnormalities", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "bronchitis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "cardiacDisorder", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "centralNervousSystemDamage", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "cerebralMalaria", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "cervicitis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "chancre", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "clammySkin", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "clinicalCriteriaMet", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "clinicalManifestation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "clinicalManifestationText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "coldSkin", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "concurrentStiChlamydia", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "concurrentStiGenitalHerpes", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "concurrentStiGenitalWarts", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "concurrentStiInfectiousSyphilis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "concurrentStiLgv", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "concurrentStiMycoplasmaGenitalium", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "concurrentStiOther", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "concurrentStiOtherText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "concurrentStiTrichomonasVaginalis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "concurrentStiUnknown", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "condylomaLata", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "condylomaVenereum", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "confusion", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "conjunctivalPresentation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "constipation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "cutaneousPresentation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "disseminatedIntraVascularCoagulation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "dysuria", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "epididymitis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "erythemaNodosum", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "eyeIrritation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "fatalRisk", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "generalizedLymphadenopathy", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "genitalPresentation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "gonococcalInfectionSiteAnorectal", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "gonococcalInfectionSiteBlood", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "gonococcalInfectionSiteCerebrospinalFluid", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "gonococcalInfectionSiteEye", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "gonococcalInfectionSiteGenital", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "gonococcalInfectionSiteJointFluid", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "gonococcalInfectionSiteOther", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "gonococcalInfectionSiteOtherText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "gonococcalInfectionSitePharyngeal", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "gonococcalInfectionSiteUnknown", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "greggsTriad", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "guillainBarreSyndrome", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "haemolyticUremicSyndrome", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "hepatitis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "hepatosplenomegaly", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "lethargy", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "lowBirthWeight", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "lowGradeFever", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "lymphadenopathyRetroauricular", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "lymphadenopathySuboccipital", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "maculopapularRash", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "malnutrition", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "metabolicAcidosis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "mucocutaneousLesion", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "mucousPatches", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "myocarditis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "nasalDischargeClearToBloody", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "necrotizingEnterocolitis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "nephroticSyndrome", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "neurologicalAndCardiacDisorder", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "neurologicalComplicationDiagnosis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "neurologicalComplications", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "neurologicalManifestations", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "newbornConjunctivitis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "noComplicationDiagnosis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "noComplications", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "noConcurrentSti", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "ocularManifestations", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "offsetDate", "timestamp");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "orchitis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "otherClinicalCriteria", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "otherClinicalCriteriaText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "otherClinicalPresentationText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "otherComplicationDiagnosis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "otherComplicationDiagnosisText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "otherGeneralSymptoms", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "otherGeneralSymptomsText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "otherMajorSiteDetails", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "otherMinorSiteDetails", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "otherNeurologicalSymptoms", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "otherNeurologicalSymptomsText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "pancreatitis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "patchyAlopecia", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "pelvicInflammatoryDisease", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "pericarditis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "persistentVomiting", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "plasmaLeakageSign", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "polydipsia", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "proctitis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "pseudoAppendicularSyndrome", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "pseudoparalysis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "reactiveArthritis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "refractoryRhinitis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "respiratoryAndCutaneousPresentation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "respiratoryWithMembrane", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "respiratoryWithoutMembrane", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "restlessness", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "rubellaArthritis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "salivarySwelling", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "scantHemorrhage", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "severeAnemia", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "severeOrganImpairment", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "stillbornInfant", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "symptomEndDate", "timestamp");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "syndromicFlu", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "syphilisInfectionSiteOther", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "syphilisInfectionSitesJson", "text");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "syphilisInfectiousness", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "syphilisStage", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "tenesmus", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "thrombocytopenia", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "thrombocytopenicPurpura", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "unknownClinicalCriteria", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "unknownClinicalPresentation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "unknownComplicationDiagnosis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "unknownComplications", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "urethritis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("symptoms", "wateryDiarrhea", "varchar(255)");
+
+				parityColumnsAdded |= addColumnIfMissing("exposures", "animalCategory", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "animalCategoryDetails", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "animalLocation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "animalLocationText", "text");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "childcareFacilityDetails", "text");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "conditionOfAnimal", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "contactFactorDetails", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "contactFactorsJson", "text");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "domesticSwimming", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "exposureCategory", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "exposureComment", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "exposureSetting", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "exposureSettingDetails", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "exposureSubSettingDetails", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "fomiteTransmissionLocation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "healthcareAssociatedExposure", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "internationalSwimming", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "laboratoryAssociatedExposure", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "prophylaxisAdherence", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "prophylaxisAdherenceDetails", "text");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "protectiveMeasureDetails", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "protectiveMeasuresJson", "text");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "rawFoodContact", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "rawFoodContactText", "text");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "sexualContact", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "sexualExposureText", "text");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "shoppingForFoodDetails", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "subSettingsJson", "text");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "swimmingLocation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "swimmingLocationType", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "symptomaticIndividualText", "text");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "travelAccommodation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "travelAccommodationType", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "travelPurpose", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "travelPurposeDetails", "text");
+				parityColumnsAdded |= addColumnIfMissing("exposures", "typeOfChildcareFacility", "varchar(255)");
+
+				parityColumnsAdded |= addColumnIfMissing("epidata", "airportWorker", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "caseImportedStatus", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "clusterIdentifier", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "clusterRelated", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "clusterType", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "clusterTypeText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "contactWithSexWorker", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "contactWithSexWorkerOther", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "country_id", "bigint REFERENCES country(id)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "healthcareProfessional", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "importedCase", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "infectionSourceJson", "text");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "infectionSourceText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "modeOfTransmission", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "modeOfTransmissionType", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "motherCitizenship_id", "bigint REFERENCES country(id)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "motherCountryOfBirth_id", "bigint REFERENCES country(id)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "otherDetails", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "patientIllLocation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "placeOfInfection", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "probableRouteOfTransmission", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "probableRouteOfTransmissionOther", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "residenceAtOnset", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "residenceAtOnsetCountry_id", "bigint REFERENCES country(id)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "sexWorker", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "sexWorkerOther", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("epidata", "typeOfClinicalService", "varchar(255)");
+
+				if (!tableExists(DrugSusceptibility.TABLE_NAME)) {
+					TableUtils.createTableIfNotExists(connectionSource, DrugSusceptibility.class);
+					parityColumnsAdded = true;
+				}
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "accessionNumber", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "antibodyTitre", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "avidityIndex", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "avidityInterpretation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "avidityPerformed", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "biotype", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "biotypeText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "cgMlstCluster", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "ctValueE", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "ctValueN", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "ctValueOrf1", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "ctValueRdrp", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "ctValueRdrpS", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "ctValueS", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "deleted", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "deletionReason", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "drugSusceptibility_id", "bigint REFERENCES drugSusceptibility(id)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "externalId", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "externalOrderId", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "genoType", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "genoTypeText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "genogroup", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "isoniazidResistant", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "mlstSequenceType", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "otherDeletionReason", "text");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "patternProfile", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "performedByReferenceLaboratory", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "porBAllele", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "preliminary", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "prescriberAddress", "text");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "prescriberCity", "text");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "prescriberCountry_id", "bigint REFERENCES country(id)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "prescriberFirstName", "text");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "prescriberLastName", "text");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "prescriberPhoneNumber", "text");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "prescriberPhysicianCode", "text");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "prescriberPostalCode", "text");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "quantitativeBoolean", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "quantitativeUnit", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "quantitativeValue", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "retestRequested", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "rifampicinResistant", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "rsvSubtype", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "sequenceDataUploadedToPublicRepository", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "sequenceId", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "sequenceType", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "seroConversion", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "seroGroupSpecification", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "seroGroupSpecificationText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "seroTypingMethod", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "seroTypingMethodText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "serotypeText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "smearGrade", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "specie", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "specieText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "sraRunId", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "strainCallStatus", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "syphilisSerologyMethod", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "syphilisSerologyMethodText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "targetTest", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "targetTestText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tbpBAllele", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "testRunStatus", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "testScale", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tubeAgTb1", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tubeAgTb1GT10", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tubeAgTb2", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tubeAgTb2GT10", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tubeMitogene", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tubeMitogeneGT10", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tubeNil", "float8");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "tubeNilGT10", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "virulenceGenesDetected", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "westernBlotInterpretation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "wgsClusterId", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("pathogenTest", "wgsPerformed", "varchar(255)");
+
+				parityColumnsAdded |= addColumnIfMissing("cases", "caseReferenceDefinition", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("cases", "caseReferenceNumber", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("cases", "dateOther", "timestamp");
+				parityColumnsAdded |= addColumnIfMissing("cases", "dateOtherDetails", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("cases", "deleted", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("cases", "deletionReason", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("cases", "department", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("cases", "diseaseSpecies", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("cases", "dontShareWithReportingTool", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("cases", "excludeFromReporting", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("cases", "externalComments", "text");
+				parityColumnsAdded |= addColumnIfMissing("cases", "followUpComment", "varchar(512)");
+				parityColumnsAdded |= addColumnIfMissing("cases", "followUpStatus", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("cases", "followUpUntil", "timestamp");
+				parityColumnsAdded |= addColumnIfMissing("cases", "informationReliability", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("cases", "nationalLevelDate", "timestamp");
+				parityColumnsAdded |= addColumnIfMissing("cases", "numberOfDoses", "integer");
+				parityColumnsAdded |= addColumnIfMissing("cases", "otherDeletionReason", "text");
+				parityColumnsAdded |= addColumnIfMissing("cases", "otherDiagnosticCriteria", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("cases", "overwriteFollowUpUntil", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("cases", "postMortem", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("cases", "previousQuarantineTo", "timestamp");
+				parityColumnsAdded |= addColumnIfMissing("cases", "quarantineChangeComment", "varchar(512)");
+				parityColumnsAdded |= addColumnIfMissing("cases", "radiographyCompatibility", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("cases", "regionLevelDate", "timestamp");
+				parityColumnsAdded |= addColumnIfMissing("cases", "reinfectionDetailsJson", "text");
+				parityColumnsAdded |= addColumnIfMissing("cases", "reinfectionStatus", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("cases", "sharedToCountry", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("cases", "syphilisPresentation", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("cases", "treatmentNotApplicable", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("cases", "treatmentStartDate", "timestamp");
+				parityColumnsAdded |= addColumnIfMissing("cases", "treatmentStarted", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("cases", "vaccinationStatusDetails", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("cases", "vaccinationStatusLastUpdated", "timestamp");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "caseReferenceNumber", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "deleted", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "deletionReason", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "immuneGlobulinProposed", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "otherDeletionReason", "text");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "overwriteFollowUpUntil", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "postpartum", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "pregnant", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "prescribedDrug", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "prescribedDrugText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "previousQuarantineTo", "timestamp");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "prophylaxisPrescribed", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "quarantineChangeComment", "varchar(512)");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "trimester", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "vaccinationDoseOneDate", "timestamp");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "vaccinationDoseTwoDate", "timestamp");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "vaccinationProposed", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("contacts", "vaccinationStatusDetails", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("eventParticipants", "deleted", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("eventParticipants", "deletionReason", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("eventParticipants", "informationReliability", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("eventParticipants", "numberOfDoses", "integer");
+				parityColumnsAdded |= addColumnIfMissing("eventParticipants", "otherDeletionReason", "text");
+				parityColumnsAdded |= addColumnIfMissing("eventParticipants", "vaccinationStatusDetails", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("eventParticipants", "vaccinationStatusLastUpdated", "timestamp");
+				parityColumnsAdded |= addColumnIfMissing("immunization", "deleted", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("immunization", "deletionReason", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("immunization", "injectionFacility", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("immunization", "numberOfDosesDetails", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("immunization", "otherDeletionReason", "text");
+				parityColumnsAdded |= addColumnIfMissing("immunization", "vaccinationInfoSource", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "chronicDisease", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "chronicDiseaseDetails", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "complianceWithTreatment", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "exposedToMosquitoBorneViruses", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "exposedToMosquitoBorneVirusesText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "highIronLevel", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "hivPrep", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "hivStatus", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "immunodeficiencyOtherThanHivText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "malaria", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "malariaInfectedYear", "integer");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "medicationDetails", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "mentalHealthDisorder", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "onMedication", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "previousGonorrhoea", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "previousTuberculosisTreatment", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "recurrentBronchiolitis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "stiProphylaxis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "substanceUseDisorder", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "substanceUseDisorderDetails", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "syphilisDateOfFirstDose", "timestamp");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "syphilisDrugUsed", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "syphilisNumberOfDoses", "integer");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "syphilisOrOtherStis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "treatedForSyphilis", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "tuberculosisInfectionYear", "integer");
+				parityColumnsAdded |= addColumnIfMissing("healthConditions", "vaccinatedAgainstMosquitoBorneViruses", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("hospitalizations", "currentlyHospitalized", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("hospitalizations", "durationOfHospitalization", "integer");
+				parityColumnsAdded |= addColumnIfMissing("hospitalizations", "icuLengthOfStay", "integer");
+				parityColumnsAdded |= addColumnIfMissing("hospitalizations", "oxygenPrescribed", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("hospitalizations", "stillHospitalized", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("previoushospitalizations", "healthFacilityDepartment", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("previoushospitalizations", "icuLengthOfStay", "integer");
+				parityColumnsAdded |= addColumnIfMissing("previoushospitalizations", "oxygenPrescribed", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("previoushospitalizations", "stillHospitalized", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("therapy", "beijingLineage", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("therapy", "directlyObservedTreatment", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("therapy", "mdrXdrTuberculosis", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("person", "birthWeightCategory", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("person", "covidCodeDelivered", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("person", "emancipated", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("person", "entryDate", "timestamp");
+				parityColumnsAdded |= addColumnIfMissing("person", "gestationalAgeCategory", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("person", "hasCovidApp", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("person", "incapacitated", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("person", "livingStatus", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("person", "multipleBirth", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("person", "workPlace", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("person", "workPlaceText", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("events", "deleted", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("events", "deletionReason", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("events", "otherDeletionReason", "text");
+				parityColumnsAdded |= addColumnIfMissing("events", "epidemiologicalEvidence", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("events", "epidemiologicalEvidenceDetailsJson", "text");
+				parityColumnsAdded |= addColumnIfMissing("events", "laboratoryDiagnosticEvidence", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("events", "laboratoryDiagnosticEvidenceDetailsJson", "text");
+				parityColumnsAdded |= addColumnIfMissing("samples", "deleted", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("samples", "deletionReason", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("samples", "otherDeletionReason", "text");
+				parityColumnsAdded |= addColumnIfMissing("environments", "deleted", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("environments", "deletionReason", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("environments", "otherDeletionReason", "text");
+				parityColumnsAdded |= addColumnIfMissing("environments", "vectorType", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("environmentSamples", "deleted", "boolean");
+				parityColumnsAdded |= addColumnIfMissing("environmentSamples", "deletionReason", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("environmentSamples", "otherDeletionReason", "text");
+				parityColumnsAdded |= addColumnIfMissing("environmentSamples", "vectorType", "varchar(255)");
+				parityColumnsAdded |= addColumnIfMissing("environments", "eventsJson", "text");
+				parityColumnsAdded |= addColumnIfMissing("tasks", "observerUsersJson", "text");
+				parityColumnsAdded |= addColumnIfMissing("tasks", "travelEntryUuid", "varchar(36)");
+
+				if (parityColumnsAdded) {
+					getDao(Config.class).executeRaw("INSERT OR REPLACE INTO config (`key`, value) VALUES ('repullNeeded', 'true');");
+				}
+
 				// ATTENTION: break should only be done after last version
 				break;
 			default:
-				// The switch matches newVersion, so this fires when a release bumped DATABASE_VERSION without a case.
-				throw new IllegalStateException("onUpgrade() has no case for newVersion " + newVersion + " (from oldVersion " + oldVersion + ")");
+				throw new IllegalStateException("onUpgrade() has no case for oldVersion " + oldVersion);
 			}
 		} catch (
 
@@ -3345,22 +3775,18 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 		return laboratoryJurisdictionPresent ? JurisdictionLevel.LABORATORY : JurisdictionLevel.NONE;
 	}
 
-	/** Idempotent, so the newest onUpgrade case can re-apply it for a device that never reached case 361. */
 	private void migrateContactProximities() throws SQLException {
 
-		if (columnDoesNotExist("contacts", "contactProximities")) {
-			getDao(Contact.class).executeRaw("ALTER TABLE contacts ADD COLUMN contactProximities varchar(512);");
+		addColumnIfMissing("contacts", "contactProximities", "varchar(512)");
+		if (columnDoesNotExist("contacts", "contactProximity")) {
+			return;
 		}
 		getDao(Contact.class).executeRaw(
 			"UPDATE contacts SET contactProximities = '[\"' || contactProximity || '\"]' "
 				+ "WHERE (contactProximities IS NULL OR contactProximities = '') " + "AND contactProximity IS NOT NULL AND contactProximity != '';");
 	}
 
-	/**
-	 * Mirrors server schema migration 669 (#14325): the Disease constant DIPHTERIA was renamed to DIPHTHERIA.
-	 * Without this, any locally stored row that still holds the old name fails ORMLite's enum mapping
-	 * (e.g. diseaseConfiguration, which every device has synced). Idempotent; missing tables/columns are skipped.
-	 */
+	// Rows still holding DIPHTERIA would fail ORMLite's enum mapping
 	private void renameDiphtheriaDisease() throws SQLException {
 		String[][] singleValueColumns = {
 			{
@@ -3431,7 +3857,19 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 	private boolean columnDoesNotExist(String tableName, String columnName) throws SQLException {
 		GenericRawResults<String[]> tableColumns = getDao(User.class).queryRaw("pragma table_info(" + tableName + ")");
 		int nameColumnIndex = Arrays.asList(tableColumns.getColumnNames()).indexOf("name");
-		return tableColumns.getResults().stream().noneMatch(columnRowData -> columnName.equals(columnRowData[nameColumnIndex]));
+		return tableColumns.getResults().stream().noneMatch(columnRowData -> columnName.equalsIgnoreCase(columnRowData[nameColumnIndex]));
+	}
+
+	private boolean tableExists(String tableName) throws SQLException {
+		return getDao(User.class).queryRawValue("SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = ?", tableName) > 0;
+	}
+
+	private boolean addColumnIfMissing(String table, String column, String sqlType) throws SQLException {
+		if (!columnDoesNotExist(table, column)) {
+			return false;
+		}
+		getDao(User.class).executeRaw("ALTER TABLE " + table + " ADD COLUMN " + column + " " + sqlType + ";");
+		return true;
 	}
 
 	private void doNullCheckOnString(Object[] result, int index) {
@@ -4197,6 +4635,7 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 			TableUtils.dropTable(connectionSource, SormasToSormasOriginInfo.class, true);
 			TableUtils.dropTable(connectionSource, UserUserRole.class, true);
 			TableUtils.dropTable(connectionSource, UserRole.class, true);
+			TableUtils.dropTable(connectionSource, DrugSusceptibility.class, true);
 
 			if (oldVersion < 30) {
 				TableUtils.dropTable(connectionSource, Config.class, true);
@@ -4292,6 +4731,8 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 					dao = (AbstractAdoDao<ADO>) new SampleDao((Dao<Sample, Long>) innerDao);
 				} else if (type.equals(PathogenTest.class)) {
 					dao = (AbstractAdoDao<ADO>) new PathogenTestDao((Dao<PathogenTest, Long>) innerDao);
+				} else if (type.equals(DrugSusceptibility.class)) {
+					dao = (AbstractAdoDao<ADO>) new DrugSusceptibilityDao((Dao<DrugSusceptibility, Long>) innerDao);
 				} else if (type.equals(AdditionalTest.class)) {
 					dao = (AbstractAdoDao<ADO>) new AdditionalTestDao((Dao<AdditionalTest, Long>) innerDao);
 				} else if (type.equals(Hospitalization.class)) {
@@ -4541,6 +4982,10 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 
 	public static PathogenTestDao getSampleTestDao() {
 		return (PathogenTestDao) getAdoDao(PathogenTest.class);
+	}
+
+	public static DrugSusceptibilityDao getDrugSusceptibilityDao() {
+		return (DrugSusceptibilityDao) getAdoDao(DrugSusceptibility.class);
 	}
 
 	public static AdditionalTestDao getAdditionalTestDao() {

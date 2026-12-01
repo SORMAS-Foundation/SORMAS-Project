@@ -171,6 +171,25 @@ public class ContactDtoHelper extends PersonDependentDtoHelper<Contact, ContactD
 		target.setFollowUpStatusChangeDate(source.getFollowUpStatusChangeDate());
 		target.setFollowUpStatusChangeUser(DatabaseHelper.getUserDao().getByReferenceDto(source.getFollowUpStatusChangeUser()));
 		target.setVaccinationStatus(source.getVaccinationStatus());
+
+		target.setCaseReferenceNumber(source.getCaseReferenceNumber());
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setImmuneGlobulinProposed(source.isImmuneGlobulinProposed());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setOverwriteFollowUpUntil(source.isOverwriteFollowUpUntil());
+		target.setPostpartum(source.getPostpartum());
+		target.setPregnant(source.getPregnant());
+		target.setPrescribedDrug(source.getPrescribedDrug());
+		target.setPrescribedDrugText(source.getPrescribedDrugText());
+		target.setPreviousQuarantineTo(source.getPreviousQuarantineTo());
+		target.setProphylaxisPrescribed(source.getProphylaxisPrescribed());
+		target.setQuarantineChangeComment(source.getQuarantineChangeComment());
+		target.setTrimester(source.getTrimester());
+		target.setVaccinationDoseOneDate(source.getVaccinationDoseOneDate());
+		target.setVaccinationDoseTwoDate(source.getVaccinationDoseTwoDate());
+		target.setVaccinationProposed(source.isVaccinationProposed());
+		target.setVaccinationStatusDetails(source.getVaccinationStatusDetails());
 	}
 
 	@Override
@@ -320,6 +339,25 @@ public class ContactDtoHelper extends PersonDependentDtoHelper<Contact, ContactD
 		target.setFollowUpStatusChangeDate(source.getFollowUpStatusChangeDate());
 		target.setFollowUpStatusChangeUser(UserDtoHelper.toReferenceDto(source.getFollowUpStatusChangeUser()));
 		target.setVaccinationStatus(source.getVaccinationStatus());
+
+		target.setCaseReferenceNumber(source.getCaseReferenceNumber());
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setImmuneGlobulinProposed(source.isImmuneGlobulinProposed());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setOverwriteFollowUpUntil(source.isOverwriteFollowUpUntil());
+		target.setPostpartum(source.getPostpartum());
+		target.setPregnant(source.getPregnant());
+		target.setPrescribedDrug(source.getPrescribedDrug());
+		target.setPrescribedDrugText(source.getPrescribedDrugText());
+		target.setPreviousQuarantineTo(source.getPreviousQuarantineTo());
+		target.setProphylaxisPrescribed(source.getProphylaxisPrescribed());
+		target.setQuarantineChangeComment(source.getQuarantineChangeComment());
+		target.setTrimester(source.getTrimester());
+		target.setVaccinationDoseOneDate(source.getVaccinationDoseOneDate());
+		target.setVaccinationDoseTwoDate(source.getVaccinationDoseTwoDate());
+		target.setVaccinationProposed(source.isVaccinationProposed());
+		target.setVaccinationStatusDetails(source.getVaccinationStatusDetails());
 	}
 
 	@Override
