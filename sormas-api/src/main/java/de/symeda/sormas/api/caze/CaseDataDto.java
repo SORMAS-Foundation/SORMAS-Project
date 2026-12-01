@@ -491,6 +491,7 @@ public class CaseDataDto extends SormasToSormasShareableDto implements IsCase {
 	@Valid
 	private PortHealthInfoDto portHealthInfo;
 	private CaseOrigin caseOrigin;
+	private boolean unreferredPortHealthCase;
 	@PersonalData(mandatoryField = true)
 	@SensitiveData(mandatoryField = true)
 	private PointOfEntryReferenceDto pointOfEntry;
@@ -856,12 +857,8 @@ public class CaseDataDto extends SormasToSormasShareableDto implements IsCase {
 		return new CaseReferenceDto(getUuid(), getPerson().getFirstName(), getPerson().getLastName());
 	}
 
-	/**
-	 * Returns true if the case is an original point of entry case and has not yet
-	 * been assigned a health facility.
-	 */
 	public boolean checkIsUnreferredPortHealthCase() {
-		return caseOrigin == CaseOrigin.POINT_OF_ENTRY && healthFacility == null;
+		return unreferredPortHealthCase;
 	}
 
 	@Override
@@ -1403,6 +1400,14 @@ public class CaseDataDto extends SormasToSormasShareableDto implements IsCase {
 
 	public void setCaseOrigin(CaseOrigin caseOrigin) {
 		this.caseOrigin = caseOrigin;
+	}
+
+	public boolean isUnreferredPortHealthCase() {
+		return unreferredPortHealthCase;
+	}
+
+	public void setUnreferredPortHealthCase(boolean unreferredPortHealthCase) {
+		this.unreferredPortHealthCase = unreferredPortHealthCase;
 	}
 
 	public PointOfEntryReferenceDto getPointOfEntry() {

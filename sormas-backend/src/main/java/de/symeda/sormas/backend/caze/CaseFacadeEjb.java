@@ -3270,6 +3270,7 @@ public class CaseFacadeEjb extends AbstractCoreFacadeEjb<Case, CaseDataDto, Case
 
 		target.setCreationVersion(source.getCreationVersion());
 		target.setCaseOrigin(source.getCaseOrigin());
+		target.setUnreferredPortHealthCase(source.getCaseOrigin() == CaseOrigin.POINT_OF_ENTRY && source.getHealthFacility() == null);
 		target.setPointOfEntry(PointOfEntryFacadeEjb.toReferenceDto(source.getPointOfEntry()));
 		target.setPointOfEntryDetails(source.getPointOfEntryDetails());
 		target.setAdditionalDetails(source.getAdditionalDetails());
