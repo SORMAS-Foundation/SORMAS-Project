@@ -253,6 +253,32 @@ class CustomizableFieldsGroupTest {
 		assertEquals(Set.of("Option B"), inner.getValue());
 	}
 
+	@Test
+	void testDiscardRestoresStoredValueAfterEdit() {
+		CustomizableFieldMetadataDto metadata = buildMetadata("text-discard", null);
+		CustomizableFieldValueDto stored = new CustomizableFieldValueDto();
+		stored.setUuid("stored-value-uuid");
+		stored.setValue("original");
+		Map<CustomizableFieldMetadataDto, CustomizableFieldValueDto> loadedValues = Map.of(metadata, stored);
+
+		CustomizableFieldsGroup group = new CustomizableFieldsGroup(CustomizableFieldGroup.CASE_DATA_GENERAL);
+		group.setFieldsMetadata(List.of(metadata));
+		group.setFieldsValues(loadedValues);
+		group.updateFieldsDisplay();
+
+		this.<String> getField(group, metadata).setValue("changed");
+		assertEquals("original", stored.getValue(), "editing must not modify the loaded value");
+
+		// discard, as done by the forms' resetCustomizableFieldValues()
+		group.setFieldsValues(loadedValues);
+		group.updateFieldsDisplay();
+
+		assertEquals("original", getField(group, metadata).getValue());
+		CustomizableFieldValueDto toSave = group.getFieldsValues().get(metadata);
+		assertEquals("original", toSave.getValue());
+		assertEquals("stored-value-uuid", toSave.getUuid(), "save must still update the existing record");
+	}
+
 	private CustomizableFieldInput<?> buildSingleField(CustomizableFieldType type, boolean readOnly) {
 		CustomizableFieldMetadataDto metadata = buildMetadata("field-" + type + "-" + readOnly, null);
 		metadata.setFieldType(type);
