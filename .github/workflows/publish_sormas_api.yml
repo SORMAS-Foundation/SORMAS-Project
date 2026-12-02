@@ -1,0 +1,50 @@
+---
+name: Publish SORMAS API
+
+env:
+  JAVA: 17
+
+on:
+  push:
+    # Remove the feature branch after verifying the package upload.
+    branches: [ development, feat/publish-sormas-api ]
+
+concurrency: publish-sormas-api
+
+jobs:
+  publish:
+    name: Publish SORMAS API to GitHub Packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK ${{ env.JAVA }}
+        uses: actions/setup-java@v5
+        with:
+          java-version: ${{ env.JAVA }}
+          distribution: 'zulu'
+          cache: maven
+          server-id: github
+
+      - name: Set test snapshot version
+        if: github.ref == 'refs/heads/feat/publish-sormas-api'
+        working-directory: ./sormas-base
+        run: |
+          mvn -B -ntp versions:set -DgenerateBackupPoms=false \
+            "-DnewVersion=0.0.0-publish-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-SNAPSHOT"
+
+      - name: Publish with Maven
+        working-directory: ./sormas-base
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Include the parent POM so consumers can resolve the API's Maven model.
+        run: |
+          mvn -B -ntp -pl :sormas-api -am clean deploy -DdeployAtEnd=true \
+            "-DaltDeploymentRepository=github::https://maven.pkg.github.com/${GITHUB_REPOSITORY,,}"
