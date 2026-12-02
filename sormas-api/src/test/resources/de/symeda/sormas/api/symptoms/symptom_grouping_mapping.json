@@ -890,11 +890,7 @@
     "symptom": "symptomEndDate",
     "oldSymptomGroup": "N/A",
     "proposedSymptomGroup": "Clinical assessment and course",
-    "diseases": [
-      "YERSINIOSIS",
-      "GIARDIASIS",
-      "CRYPTOSPORIDIOSIS"
-    ]
+    "diseases": []
   },
   {
     "symptom": "timeOffWorkDays",
@@ -1127,12 +1123,6 @@
       "DENGUE",
       "MUMPS"
     ]
-  },
-  {
-    "symptom": "offsetDate",
-    "oldSymptomGroup": "N/A",
-    "proposedSymptomGroup": "Clinical assessment and course",
-    "diseases": []
   },
   {
     "symptom": "lymphadenopathy",

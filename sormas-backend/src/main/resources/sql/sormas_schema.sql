@@ -18695,4 +18695,18 @@ ALTER TABLE exposures_history ADD COLUMN IF NOT EXISTS laboratoryassociatedexpos
 
 INSERT INTO schema_version (version_number, comment) VALUES (698, '##14298 - Healthcare-associated and laboratory-associated exposure');
 
+-- #14538 - One date of symptom resolution: symptomenddate is kept, the values of offsetdate are moved into it and
+-- offsetdate is removed. A row that already has a symptomenddate keeps it.
+ALTER TABLE symptoms DISABLE TRIGGER versioning_trigger;
+
+UPDATE symptoms SET symptomenddate = offsetdate WHERE symptomenddate IS NULL AND offsetdate IS NOT NULL;
+UPDATE symptoms_history SET symptomenddate = offsetdate WHERE symptomenddate IS NULL AND offsetdate IS NOT NULL;
+
+ALTER TABLE symptoms ENABLE TRIGGER versioning_trigger;
+
+ALTER TABLE symptoms DROP COLUMN IF EXISTS offsetdate;
+ALTER TABLE symptoms_history DROP COLUMN IF EXISTS offsetdate;
+
+INSERT INTO schema_version (version_number, comment) VALUES (699, '#14538 - Move the symptom offset date into the date of symptom resolution');
+
 -- *** Insert new sql commands BEFORE this line. Remember to always consider _history tables. ***

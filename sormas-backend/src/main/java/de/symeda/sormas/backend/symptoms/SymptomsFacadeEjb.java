@@ -68,7 +68,6 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setNoseBleeding(source.getNoseBleeding());
 		target.setOnsetDate(source.getOnsetDate());
 		target.setOnsetSymptom(source.getOnsetSymptom());
-		target.setOffsetDate(source.getOffsetDate());
 		target.setOtherHemorrhagicSymptoms(source.getOtherHemorrhagicSymptoms());
 		target.setOtherHemorrhagicSymptomsText(source.getOtherHemorrhagicSymptomsText());
 		target.setOtherNonHemorrhagicSymptoms(source.getOtherNonHemorrhagicSymptoms());
@@ -438,7 +437,6 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setNoseBleeding(source.getNoseBleeding());
 		target.setOnsetDate(source.getOnsetDate());
 		target.setOnsetSymptom(source.getOnsetSymptom());
-		target.setOffsetDate(source.getOffsetDate());
 		target.setOtherHemorrhagicSymptoms(source.getOtherHemorrhagicSymptoms());
 		target.setOtherHemorrhagicSymptomsText(source.getOtherHemorrhagicSymptomsText());
 		target.setOtherNonHemorrhagicSymptoms(source.getOtherNonHemorrhagicSymptoms());

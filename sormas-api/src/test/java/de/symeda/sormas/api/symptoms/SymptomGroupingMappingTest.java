@@ -193,8 +193,8 @@ class SymptomGroupingMappingTest {
 
     /**
      * Diseases that no mapped symptom lists explicitly yet. They only get the symptoms the mapping shows for every disease
-     * (empty disease list), e.g. {@code onsetDate}, {@code onsetSymptom}, {@code symptomsComments} and {@code offsetDate}
-     * since #14366, but no disease-specific symptom.
+     * (empty disease list), e.g. {@code onsetDate}, {@code onsetSymptom}, {@code symptomsComments} and {@code symptomEndDate}
+     * (#14366, #14538), but no disease-specific symptom.
      * <p>
      * Example: before #14366 the mapping listed Pneumonia only for {@code onsetDate} and {@code onsetSymptom}; now that both
      * are shown for every disease, no symptom names Pneumonia any more, so it is listed here.

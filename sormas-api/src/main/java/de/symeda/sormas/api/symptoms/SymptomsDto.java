@@ -379,7 +379,7 @@ public class SymptomsDto extends PseudonymizableDto {
 	public static final String ACUTE_KIDNEY_FAILURE = "acuteKidneyFailure";
 	public static final String METABOLIC_ACIDOSIS = "metabolicAcidosis";
 	public static final String DISSEMINATED_INTRA_VASCULAR_COAGULATION = "disseminatedIntraVascularCoagulation";
-	public static final String OFFSET_DATE = "offsetDate";
+	public static final String SYMPTOM_END_DATE = "symptomEndDate";
 	public static final String CLINICAL_MANIFESTATION = "clinicalManifestation";
 	public static final String CLINICAL_MANIFESTATION_TEXT = "clinicalManifestationText";
 	public static final String CEREBRAL_MALARIA = "cerebralMalaria";
@@ -483,7 +483,6 @@ public class SymptomsDto extends PseudonymizableDto {
 	public static final String NECROTIZING_ENTEROCOLITIS = "necrotizingEnterocolitis";
 	public static final String REACTIVE_ARTHRITIS = "reactiveArthritis";
 	public static final String ERYTHEMA_NODOSUM = "erythemaNodosum";
-	public static final String SYMPTOM_END_DATE = "symptomEndDate";
 
 	// Fields are declared in the order they should appear in the import template
 
@@ -3239,10 +3238,12 @@ public class SymptomsDto extends PseudonymizableDto {
 		MALARIA })
 	private SymptomState disseminatedIntraVascularCoagulation;
 
-	// #14366 - shown for all diseases and countries
+	// #14538 - the one date of symptom resolution, shown for all diseases and countries. It replaces offsetDate, which
+	// #14366 had opened to all diseases and which then appeared next to this field for Yersiniosis, Giardiasis and
+	// Cryptosporidiosis
 	@Outbreaks
 	@SymptomGrouping(SymptomGroup.CLINICAL_ASSESSMENT_AND_COURSE)
-	private Date offsetDate;
+	private Date symptomEndDate;
 
 	@Diseases({
 		DENGUE,
@@ -3611,15 +3612,6 @@ public class SymptomsDto extends PseudonymizableDto {
 	private SymptomState erythemaNodosum;
 
 	@Diseases({
-		YERSINIOSIS,
-		GIARDIASIS,
-		CRYPTOSPORIDIOSIS })
-	@HideForCountries
-	@Outbreaks
-	@SymptomGrouping(SymptomGroup.CLINICAL_ASSESSMENT_AND_COURSE)
-	private Date symptomEndDate;
-
-	@Diseases({
 		MUMPS })
 	@Outbreaks
 	@Complication({
@@ -3838,13 +3830,14 @@ public class SymptomsDto extends PseudonymizableDto {
 		this.onsetDate = onsetDate;
 	}
 
+	// #14538 - right after the onset date, so the form shows it beside the onset date
 	@Order(22)
-	public Date getOffsetDate() {
-		return offsetDate;
+	public Date getSymptomEndDate() {
+		return symptomEndDate;
 	}
 
-	public void setOffsetDate(Date offsetDate) {
-		this.offsetDate = offsetDate;
+	public void setSymptomEndDate(Date symptomEndDate) {
+		this.symptomEndDate = symptomEndDate;
 	}
 
 	@Order(23)
@@ -5451,15 +5444,6 @@ public class SymptomsDto extends PseudonymizableDto {
 
 	public void setErythemaNodosum(SymptomState erythemaNodosum) {
 		this.erythemaNodosum = erythemaNodosum;
-	}
-
-	@Order(368)
-	public Date getSymptomEndDate() {
-		return symptomEndDate;
-	}
-
-	public void setSymptomEndDate(Date symptomEndDate) {
-		this.symptomEndDate = symptomEndDate;
 	}
 
 	@Order(369)

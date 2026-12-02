@@ -595,7 +595,6 @@ public class SymptomsForm extends AbstractEditForm<SymptomsDto> {
 			ACUTE_KIDNEY_FAILURE,
 			METABOLIC_ACIDOSIS,
 			DISSEMINATED_INTRA_VASCULAR_COAGULATION,
-			OFFSET_DATE,
 			SYMPTOM_END_DATE,
 			CLINICAL_MANIFESTATION_TEXT,
 			CEREBRAL_MALARIA,
@@ -751,10 +750,10 @@ public class SymptomsForm extends AbstractEditForm<SymptomsDto> {
 			// symptom
 			// set keeps it disabled, as on the initial form
 			onsetSymptom.setEnabled(isSymptomatic && !onsetSymptom.getItemIds().isEmpty() && isEditableAllowed(onsetSymptom));
-			// #14366 - the onset and offset dates are greyed out only while Asymptomatic is
-			// Yes; they are cleared by the loop above
+			// #14366 - the onset date and the date of symptom resolution are greyed out only while
+			// Asymptomatic is Yes; they are cleared by the loop above
 			updateOnsetDateEnabled(onsetDateField);
-			updateOffsetDateEnabled();
+			updateSymptomEndDateEnabled();
 		});
 
 		// #14457 - yellow warning while "No complications" is Yes together with a complication set to Yes
@@ -1253,9 +1252,9 @@ public class SymptomsForm extends AbstractEditForm<SymptomsDto> {
 			GONOCOCCAL_SITE_AND_CONCURRENT_STI_FIELD_IDS.forEach(this::safeClearField);
 			COMBO_BOX_FIELDS.forEach(this::safeClearField);
 			// #14366 - the symptom listeners no longer clear the onset date, so clear the
-			// onset and offset dates here; safeClearField skips missing or read-only fields
+			// onset date and the date of symptom resolution here; safeClearField skips missing or read-only fields
 			safeClearField(ONSET_DATE);
-			safeClearField(OFFSET_DATE);
+			safeClearField(SYMPTOM_END_DATE);
 			// the syphilis stage and infectiousness are filled from the stage symptoms but
 			// are in none of the lists above; the stage is cleared first, its listener only
 			// fills an empty infectiousness from a non-null stage, so nothing is refilled
@@ -1325,7 +1324,6 @@ public class SymptomsForm extends AbstractEditForm<SymptomsDto> {
 		temperature.setVisible(!hideTemperature);
 		getField(TEMPERATURE_SOURCE).setVisible(!hideTemperature);
 
-		DateComparisonValidator.addStartEndValidators(onsetDateField, getField(OFFSET_DATE));
 		DateComparisonValidator.addStartEndValidators(onsetDateField, getField(SYMPTOM_END_DATE));
 
 		// Navigate to hospitalization view when overnight stay required is set to yes.
@@ -1777,8 +1775,8 @@ public class SymptomsForm extends AbstractEditForm<SymptomsDto> {
 					caseSymptomSideViewComponent.toggleComplicationSymptom(sourceField);
 					caseSymptomSideViewComponent.refreshLayout();
 				}
-				// #14366 - the symptoms don't enable, disable or clear the offset date either
-				// (see updateOffsetDateEnabled)
+				// #14366 - the symptoms don't enable, disable or clear the date of symptom resolution either
+				// (see updateSymptomEndDateEnabled)
 				ComboBox cmCb = getField(CLINICAL_MANIFESTATION);
 
 				// If the disease is Dengue and any of the symptoms is set to yes,
@@ -1811,13 +1809,13 @@ public class SymptomsForm extends AbstractEditForm<SymptomsDto> {
 		// #14366 - the onset date is editable from the start for all diseases; only
 		// Asymptomatic Yes greys it out
 		updateOnsetDateEnabled(onsetDateField);
-		// #14366 - the offset date follows the same rule as the onset date
-		updateOffsetDateEnabled();
+		// #14366 - the date of symptom resolution follows the same rule as the onset date
+		updateSymptomEndDateEnabled();
 	}
 
 	/**
-	 * Enables the offset date unless the person is asymptomatic (see
-	 * {@link #isAsymptomatic()}), the same rule as for the onset
+	 * Enables the date of symptom resolution ({@code symptomEndDate}, the one resolution date since #14538) unless the
+	 * person is asymptomatic (see {@link #isAsymptomatic()}), the same rule as for the onset
 	 * date, but without the Luxembourg Tuberculosis "Date of onset known"
 	 * condition, which only concerns the onset date. The
 	 * symptoms themselves don't change it. A field the user is not allowed to edit
@@ -1826,17 +1824,17 @@ public class SymptomsForm extends AbstractEditForm<SymptomsDto> {
 	 * Examples:
 	 *
 	 * <pre>
-	 * Asymptomatic empty, No or Unknown -> offset date editable, also before any symptom is set
-	 * Asymptomatic Yes                  -> offset date greyed out (the asymptomatic listener has already cleared it)
-	 * Tuberculosis (no Asymptomatic field) -> offset date always editable
+	 * Asymptomatic empty, No or Unknown -> resolution date editable, also before any symptom is set
+	 * Asymptomatic Yes                  -> resolution date greyed out (the asymptomatic listener has already cleared it)
+	 * Tuberculosis (no Asymptomatic field) -> resolution date always editable
 	 * </pre>
 	 */
-	private void updateOffsetDateEnabled() {
-		Field<?> offsetDateField = getField(OFFSET_DATE);
-		if (offsetDateField == null) {
+	private void updateSymptomEndDateEnabled() {
+		Field<?> symptomEndDateField = getField(SYMPTOM_END_DATE);
+		if (symptomEndDateField == null) {
 			return;
 		}
-		offsetDateField.setEnabled(!isAsymptomatic() && isEditableAllowed(offsetDateField));
+		symptomEndDateField.setEnabled(!isAsymptomatic() && isEditableAllowed(symptomEndDateField));
 	}
 
 	/**

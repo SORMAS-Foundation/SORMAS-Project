@@ -566,7 +566,7 @@ class DataPatcherImplTest extends AbstractBeanTest {
 		// PREPARE
 		CaseDataDto originalCase = creator.createUnclassifiedCase(Disease.GIARDIASIS);
 
-		// #14366 - offsetDate is shown for every disease now, so a symptom restricted to another disease only
+		// the date of symptom resolution is shown for every disease (#14366, #14538), so a symptom restricted to another disease only
 		// (@Diseases(GONOCOCCAL_INFECTION), no country restriction) is used
 		Map<String, Object> patchDictionary = Map.of("CaseData.symptoms.gonococcalInfectionSiteOther", SymptomState.YES.name());
 

@@ -62,6 +62,7 @@ import de.symeda.sormas.api.symptoms.SymptomState;
 import de.symeda.sormas.api.symptoms.SymptomsContext;
 import de.symeda.sormas.api.symptoms.SymptomsDto;
 import de.symeda.sormas.api.symptoms.syphilis.SyphilisInfectionSite;
+import de.symeda.sormas.api.utils.DateHelper;
 import de.symeda.sormas.api.utils.SymptomGroup;
 import de.symeda.sormas.api.utils.YesNoUnknown;
 import de.symeda.sormas.api.utils.fieldaccess.UiFieldAccessCheckers;
@@ -1616,6 +1617,79 @@ class SymptomsFormTest extends AbstractUiBeanTest {
 
 		assertFalse(form.hasContradictingComplications());
 		assertEquals("", form.getContradictingComplicationsMessage());
+	}
+
+	// #14538 - one date of symptom resolution (symptomEndDate) for every disease; the second one (offsetDate) is gone
+
+	@Test
+	void shouldShowOneSymptomResolutionDateBesideTheOnsetDateForEveryDisease() {
+		for (Disease disease : Arrays
+			.asList(Disease.GIARDIASIS, Disease.YERSINIOSIS, Disease.CRYPTOSPORIDIOSIS, Disease.MALARIA, Disease.DENGUE, Disease.CORONAVIRUS)) {
+			SymptomsForm form = createForm(disease);
+			Field<?> onsetDate = form.getField(SymptomsDto.ONSET_DATE);
+			Field<?> symptomEndDate = form.getField(SymptomsDto.SYMPTOM_END_DATE);
+
+			assertNotNull(symptomEndDate, disease + ": no date of symptom resolution");
+			assertTrue(isDisplayed(form, symptomEndDate), disease + ": date of symptom resolution is not displayed");
+			assertEquals("Date of symptom resolution", symptomEndDate.getCaption(), disease.name());
+			assertNull(form.getField("offsetDate"), disease + ": a second resolution date is shown");
+			// SymptomGroupLayout puts two fields into one row
+			assertSame(onsetDate.getParent(), symptomEndDate.getParent(), disease + ": not in the row of the onset date");
+		}
+	}
+
+	@Test
+	void shouldShowSymptomResolutionDateInGermany() {
+		MockProducer.mockProperty(ConfigFacadeEjb.COUNTRY_LOCALE, CountryHelper.COUNTRY_CODE_GERMANY);
+		SymptomsForm form = createForm(Disease.GIARDIASIS);
+
+		Field<?> symptomEndDate = form.getField(SymptomsDto.SYMPTOM_END_DATE);
+		assertNotNull(symptomEndDate);
+		assertTrue(isDisplayed(form, symptomEndDate));
+	}
+
+	@Test
+	void shouldClearSymptomResolutionDateWithClearAll() {
+		SymptomsForm form = createForm(Disease.GIARDIASIS);
+		DateField symptomEndDate = form.getField(SymptomsDto.SYMPTOM_END_DATE);
+
+		symptomEndDate.setValue(new Date());
+		findButton(form, I18nProperties.getCaption(Captions.actionClearAll)).click();
+
+		assertNull(symptomEndDate.getValue());
+	}
+
+	@Test
+	void shouldGreyOutAndClearSymptomResolutionDateWhileAsymptomatic() {
+		SymptomsForm form = createForm(Disease.CORONAVIRUS);
+		NullableOptionGroup asymptomatic = form.getField(SymptomsDto.ASYMPTOMATIC);
+		DateField symptomEndDate = form.getField(SymptomsDto.SYMPTOM_END_DATE);
+
+		assertTrue(symptomEndDate.isEnabled(), "editable before any symptom is set");
+
+		symptomEndDate.setValue(new Date());
+		asymptomatic.setNullableValue(SymptomState.YES);
+		assertFalse(symptomEndDate.isEnabled());
+		assertNull(symptomEndDate.getValue());
+
+		asymptomatic.setNullableValue(SymptomState.NO);
+		assertTrue(symptomEndDate.isEnabled());
+	}
+
+	@Test
+	void shouldNotAcceptSymptomResolutionBeforeOnset() {
+		SymptomsForm form = createForm(Disease.GIARDIASIS);
+		DateField onsetDate = form.getField(SymptomsDto.ONSET_DATE);
+		DateField symptomEndDate = form.getField(SymptomsDto.SYMPTOM_END_DATE);
+		// all in the past: dates in the future are not accepted either
+		Date onset = DateHelper.subtractDays(new Date(), 10);
+
+		onsetDate.setValue(onset);
+		symptomEndDate.setValue(DateHelper.subtractDays(onset, 2));
+		assertFalse(symptomEndDate.isValid());
+
+		symptomEndDate.setValue(DateHelper.addDays(onset, 2));
+		assertTrue(symptomEndDate.isValid());
 	}
 
 	private static SymptomsForm createForm(Disease disease) {

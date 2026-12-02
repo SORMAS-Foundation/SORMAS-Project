@@ -341,7 +341,6 @@ public class Symptoms extends AbstractDomainObject {
 	private SymptomState severeAnemia;
 	private SymptomState metabolicAcidosis;
 	private SymptomState acuteKidneyFailure;
-	private Date offsetDate;
 	private ClinicalManifestation clinicalManifestation;
 	private String clinicalManifestationText;
 	private SymptomState cerebralMalaria;
@@ -460,15 +459,6 @@ public class Symptoms extends AbstractDomainObject {
 
 	public void setOnsetDate(Date onsetDate) {
 		this.onsetDate = onsetDate;
-	}
-
-	@Temporal(TemporalType.TIMESTAMP)
-	public Date getOffsetDate() {
-		return offsetDate;
-	}
-
-	public void setOffsetDate(Date offsetDate) {
-		this.offsetDate = offsetDate;
 	}
 
 	@Column(length = CHARACTER_LIMIT_DEFAULT)
