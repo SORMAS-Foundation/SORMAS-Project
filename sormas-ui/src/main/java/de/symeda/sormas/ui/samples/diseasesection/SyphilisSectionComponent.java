@@ -7,6 +7,7 @@ import com.vaadin.ui.TextField;
 import de.symeda.sormas.api.sample.PathogenTestDto;
 import de.symeda.sormas.api.sample.PathogenTestType;
 import de.symeda.sormas.api.sample.SyphilisSerologyMethod;
+import de.symeda.sormas.ui.samples.events.SetTestResultEvent;
 import de.symeda.sormas.ui.samples.events.TestTypeChangedEvent;
 
 public class SyphilisSectionComponent extends AbstractDiseaseSectionComponent {
@@ -52,6 +53,9 @@ public class SyphilisSectionComponent extends AbstractDiseaseSectionComponent {
 				serologyMethodField.clear();
 			}
 			updateVisibility();
+			if (currentTestType != null) {
+				eventBus.fire(new SetTestResultEvent(DefaultSectionComponent.defaultTestResult(disease, currentTestType)));
+			}
 		}));
 	}
 
