@@ -43,6 +43,7 @@ import de.symeda.sormas.api.caze.CaseExportDto;
 import de.symeda.sormas.api.caze.CaseExportType;
 import de.symeda.sormas.api.caze.CaseFollowUpDto;
 import de.symeda.sormas.api.caze.CaseIndexDto;
+import de.symeda.sormas.api.caze.CaseOrigin;
 import de.symeda.sormas.api.caze.InvestigationStatus;
 import de.symeda.sormas.api.contact.ContactDto;
 import de.symeda.sormas.api.feature.FeatureType;
@@ -506,6 +507,46 @@ public class CaseFacadeEjbPseudonymizationTest extends AbstractBeanTest {
 		assertThat(
 			getCaseFacade().getExportList(new CaseCriteria(), null, null, 0, Integer.MAX_VALUE, null, Language.EN).get(0).getHealthFacilityDetails(),
 			is("Test Facility details"));
+	}
+
+	@Test
+	public void testReferredPointOfEntryCaseIsNotUnreferredForNationalClinician() {
+
+		CaseDataDto caze = createPointOfEntryCase(true);
+		loginWith(nationalClinician);
+
+		CaseDataDto seen = getCaseFacade().getCaseDataByUuid(caze.getUuid());
+		assertThat(seen.getHealthFacility(), is(nullValue()));
+		assertThat(seen.checkIsUnreferredPortHealthCase(), is(false));
+	}
+
+	@Test
+	public void testUnreferredPointOfEntryCaseStaysUnreferredForNationalClinician() {
+
+		CaseDataDto caze = createPointOfEntryCase(false);
+		loginWith(nationalClinician);
+
+		CaseDataDto seen = getCaseFacade().getCaseDataByUuid(caze.getUuid());
+		assertThat(seen.checkIsUnreferredPortHealthCase(), is(true));
+	}
+
+	private CaseDataDto createPointOfEntryCase(boolean referredToFacility) {
+
+		return creator.createCase(
+			user2.toReference(),
+			createPerson().toReference(),
+			Disease.CHOLERA,
+			CaseClassification.NOT_CLASSIFIED,
+			InvestigationStatus.PENDING,
+			new Date(),
+			rdcf2,
+			(c) -> {
+				c.setCaseOrigin(CaseOrigin.POINT_OF_ENTRY);
+				c.setPointOfEntry(rdcf2.pointOfEntry);
+				c.setPointOfEntryDetails("Test point of entry details");
+				c.setHealthFacility(referredToFacility ? rdcf2.facility : null);
+				c.setHealthFacilityDetails(null);
+			});
 	}
 
 	private CaseDataDto createCase(TestDataCreator.RDCF rdcf, UserDto reportingUser) {
