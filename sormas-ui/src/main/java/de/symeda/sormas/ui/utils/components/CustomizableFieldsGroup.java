@@ -313,7 +313,8 @@ public class CustomizableFieldsGroup extends VerticalLayout {
 	private CustomizableFieldValueDto createInitialFieldValue(CustomizableFieldMetadataDto metadata) {
 		if (fieldsValues != null && fieldsValues.containsKey(metadata)) {
 			CustomizableFieldValueDto existingValue = fieldsValues.get(metadata);
-			return existingValue != null ? existingValue : new CustomizableFieldValueDto();
+			// The input's binder writesinto the bound DTO we keep a copy to restore
+			return existingValue != null ? copyOf(existingValue) : new CustomizableFieldValueDto();
 		}
 
 		CustomizableFieldValueDto defaultValue = new CustomizableFieldValueDto();
@@ -321,6 +322,21 @@ public class CustomizableFieldsGroup extends VerticalLayout {
 			defaultValue.setValue(metadata.getDefaultValue());
 		}
 		return defaultValue;
+	}
+
+	private static CustomizableFieldValueDto copyOf(CustomizableFieldValueDto source) {
+		try {
+			// keeps uuid and the other entity properties, saving still updates the existing record
+			return (CustomizableFieldValueDto) source.clone();
+		} catch (CloneNotSupportedException e) {
+			// only thrown for a DTO without uuid
+			CustomizableFieldValueDto copy = new CustomizableFieldValueDto();
+			copy.setCustomizableFieldMetadataUuid(source.getCustomizableFieldMetadataUuid());
+			copy.setEntityUuid(source.getEntityUuid());
+			copy.setContextClass(source.getContextClass());
+			copy.setValue(source.getValue());
+			return copy;
+		}
 	}
 
 	private boolean shouldIncludeFieldValue(CustomizableFieldMetadataDto metadata, CustomizableFieldValueDto value) {
