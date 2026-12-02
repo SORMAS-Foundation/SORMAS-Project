@@ -26987,10 +26987,6 @@
             "type" : "string",
             "enum" : [ "YES", "NO", "UNKNOWN" ]
           },
-          "offsetDate" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
           "onsetDate" : {
             "type" : "string",
             "format" : "date-time"
