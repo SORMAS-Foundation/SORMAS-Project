@@ -1,6 +1,10 @@
 package de.symeda.sormas.ui.samples.diseasesection;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -10,8 +14,10 @@ import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.sample.PathogenTestDto;
 import de.symeda.sormas.api.sample.PathogenTestResultType;
 import de.symeda.sormas.api.sample.PathogenTestType;
+import de.symeda.sormas.api.sample.ResultValueType;
 import de.symeda.sormas.api.sample.SampleReferenceDto;
 import de.symeda.sormas.api.utils.DataHelper;
+import de.symeda.sormas.api.utils.Diseases;
 import de.symeda.sormas.ui.AbstractUiBeanTest;
 import de.symeda.sormas.ui.samples.components.TestResultComponent;
 import de.symeda.sormas.ui.samples.events.TestTypeChangedEvent;
@@ -29,7 +35,25 @@ class DiseaseSectionTestResultTest extends AbstractUiBeanTest {
 		assertEquals(PathogenTestResultType.NOT_APPLICABLE, resultAfterSelecting(Disease.RESPIRATORY_SYNCYTIAL_VIRUS, PathogenTestType.SANGER_SEQUENCING));
 	}
 
+	@Test
+	void syphilisWesternBlotIsNotApplicable() {
+		assertEquals(PathogenTestResultType.NOT_APPLICABLE, resultAfterSelecting(Disease.SYPHILIS, PathogenTestType.WESTERN_BLOT));
+	}
 
+	@Test
+	void everyMethodWithoutPositiveNegativeGetsASaveableResult() {
+		List<String> unsaveable = new ArrayList<>();
+		for (Disease disease : Disease.values()) {
+			for (PathogenTestType testType : Diseases.DiseasesConfiguration.getVisibleValues(PathogenTestType.class, disease)) {
+				if (!PathogenTestType.getResultValueTypes(testType).contains(ResultValueType.QUALITATIVE)
+					&& resultAfterSelecting(disease, testType) == null) {
+					unsaveable.add(disease + " / " + testType);
+				}
+			}
+		}
+
+		assertTrue(unsaveable.isEmpty(), "Hidden result selector left empty for: " + unsaveable);
+	}
 
 	private PathogenTestResultType resultAfterSelecting(Disease disease, PathogenTestType testType) {
 		PathogenTestDto pathogenTest = PathogenTestDto.build(new SampleReferenceDto(DataHelper.createUuid()), null);
