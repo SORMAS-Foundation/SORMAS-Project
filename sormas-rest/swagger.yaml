@@ -10604,6 +10604,8 @@ components:
           - SECOND
           - THIRD
           - UNKNOWN
+        unreferredPortHealthCase:
+          type: boolean
         uuid:
           type: string
           maxLength: 36

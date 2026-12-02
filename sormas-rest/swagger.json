@@ -12870,6 +12870,9 @@
             "type" : "string",
             "enum" : [ "FIRST", "SECOND", "THIRD", "UNKNOWN" ]
           },
+          "unreferredPortHealthCase" : {
+            "type" : "boolean"
+          },
           "uuid" : {
             "type" : "string",
             "maxLength" : 36,
