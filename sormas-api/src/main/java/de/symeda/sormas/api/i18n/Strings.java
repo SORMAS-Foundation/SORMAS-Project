@@ -2129,6 +2129,7 @@ public interface Strings {
 	String month = "month";
 	String nameOf = "nameOf";
 	String no = "no";
+	String noDate = "noDate";
 	String none = "none";
 	String notAnswered = "notAnswered";
 	String notApplicable = "notApplicable";

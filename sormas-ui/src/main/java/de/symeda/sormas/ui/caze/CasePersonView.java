@@ -57,7 +57,8 @@ public class CasePersonView extends AbstractCaseView implements PersonSideCompon
 				caseData.getDiseaseDetails(),
 				UserRight.CASE_EDIT,
 				getViewMode(),
-				isEditAllowed);
+				isEditAllowed,
+				caseData.getUuid());
 		DetailSubComponentWrapper componentWrapper = addComponentWrapper(editComponent);
 		CustomLayout layout = addPageLayout(componentWrapper, editComponent);
 		setSubComponent(componentWrapper);
