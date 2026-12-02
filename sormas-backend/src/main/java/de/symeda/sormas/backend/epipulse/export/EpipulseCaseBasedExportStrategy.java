@@ -182,7 +182,7 @@ public class EpipulseCaseBasedExportStrategy {
 		List<EpipulseDiseaseExportEntryDto> exportEntryList = new ArrayList<>();
 		List<PathogenTestType> subjectCodePathogenTestTypes = EpipulsePathogenTestTypeRef.getPathogenTestTypesByDisease(exportDto.getSubjectCode());
 
-		ExportContext context = new ExportContext(reportingCountry, subjectCodePathogenTestTypes);
+		ExportContext context = new ExportContext(reportingCountry, exportDto.getSubjectCode(), subjectCodePathogenTestTypes);
 		// VaccinationStatus cutoff; null when the disease configures none.
 		Integer vaccinationProtectionStartOffsetDays =
 			diseaseConfigurationFacade.getVaccinationProtectionStartOffsetDays(exportDto.getSubjectCode().getDisease());

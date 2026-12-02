@@ -247,9 +247,28 @@ public abstract class AbstractEpipulseExportTest extends AbstractBeanTest {
 	 * Runs one export and returns in-memory entries/layout helpers.
 	 */
 	protected ExportedEntries runExport(EpipulseSubjectCode subjectCode, Date startDate, Date endDate) {
+		return runExport(subjectCode, startDate, endDate, null, null);
+	}
+
+	/**
+	 * Runs one export with the subject code and data source entered for it in the create form (#14472).
+	 *
+	 * @param enteredSubjectCode
+	 *            the entered subject code; {@code null} leaves the one of the disease configuration
+	 * @param enteredDatasource
+	 *            the entered data source; {@code null} leaves the configured one
+	 */
+	protected ExportedEntries runExport(
+		EpipulseSubjectCode subjectCode,
+		Date startDate,
+		Date endDate,
+		String enteredSubjectCode,
+		String enteredDatasource) {
 
 		EpipulseExportDto exportDto = new EpipulseExportDto();
 		exportDto.setSubjectCode(subjectCode);
+		exportDto.setExportSubjectCode(enteredSubjectCode);
+		exportDto.setExportDatasource(enteredDatasource);
 		exportDto.setStartDate(startDate);
 		exportDto.setEndDate(endDate);
 

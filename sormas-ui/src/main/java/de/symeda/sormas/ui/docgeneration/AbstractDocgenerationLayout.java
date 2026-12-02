@@ -16,6 +16,7 @@
 package de.symeda.sormas.ui.docgeneration;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 import java.util.Properties;
 import java.util.function.Function;
@@ -27,6 +28,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.Page;
 import com.vaadin.server.StreamResource;
 import com.vaadin.shared.ui.MarginInfo;
+import com.vaadin.shared.ui.ValueChangeMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
@@ -144,8 +146,7 @@ public abstract class AbstractDocgenerationLayout extends VerticalLayout {
 			Disease disease = e.getValue();
 			templateSelector.setValue(null);
 
-			templateSelector.setItems(getAvailableTemplates(disease));
-			templateSelector.setItemCaptionGenerator(DocumentTemplateDto::getFileName);
+			updateTemplates(disease);
 		});
 
 		addComponent(diseaseSelector);
@@ -169,6 +170,9 @@ public abstract class AbstractDocgenerationLayout extends VerticalLayout {
 						for (String variable : additionalVariables) {
 							TextField variableInput = new TextField(variable);
 							variableInput.setWidth(100F, Unit.PERCENTAGE);
+							// The download starts in the browser as soon as "Create" is clicked. A value that is only sent
+							// after a pause in typing could reach the server after the document was built.
+							variableInput.setValueChangeMode(ValueChangeMode.EAGER);
 							additionalVariablesComponent.addComponent(variableInput);
 						}
 						showTextfields();
@@ -189,8 +193,28 @@ public abstract class AbstractDocgenerationLayout extends VerticalLayout {
 	}
 
 	protected void init() {
-		templateSelector.setItems(getAvailableTemplates(defaultDisease));
+		updateTemplates(defaultDisease);
+	}
+
+	/**
+	 * Offers the templates of the disease. Without any template the dropdown would be empty and not open, so it is
+	 * disabled and says "Template not available" instead, which tells the user why no document can be created.
+	 * <p>
+	 * Example: Cholera without templates → the dropdown is greyed out and shows "Template not available"; a disease with
+	 * templates → the dropdown lists them, as before.
+	 *
+	 * @param disease
+	 *            the selected disease, or null when none is selected
+	 */
+	private void updateTemplates(Disease disease) {
+
+		List<DocumentTemplateDto> templates = getAvailableTemplates(disease);
+		boolean hasTemplates = templates != null && !templates.isEmpty();
+
+		templateSelector.setItems(hasTemplates ? templates : Collections.emptyList());
 		templateSelector.setItemCaptionGenerator(DocumentTemplateDto::getFileName);
+		templateSelector.setEnabled(hasTemplates);
+		templateSelector.setPlaceholder(hasTemplates ? "" : I18nProperties.getString(Strings.headingTemplateNotAvailable));
 	}
 
 	private void showTextfields() {
@@ -245,6 +269,9 @@ public abstract class AbstractDocgenerationLayout extends VerticalLayout {
 
 	private void setStreamResource(DocumentTemplateDto template, String fileName) {
 		StreamResource streamResource = createStreamResource(template, fileName);
+		// The download address stays the same while the window is open. Without this the browser would answer a second
+		// click on "Create" from its cache, with the document of the first click.
+		streamResource.setCacheTime(0);
 		if (fileDownloader == null) {
 			fileDownloader = new FileDownloader(streamResource);
 			fileDownloader.extend(createButton);

@@ -44,6 +44,7 @@ public class EpipulseDiseaseExportEntryDto {
 	private String reportingCountry;
 	private Boolean deleted;
 	private EpipulseSubjectCode subjectCode;
+	private String exportSubjectCode;
 	private String nationalRecordId;
 	private String dataSource;
 	private Date reportDate;
@@ -257,12 +258,32 @@ public class EpipulseDiseaseExportEntryDto {
 		this.deleted = deleted;
 	}
 
+	/**
+	 * The subject code selected for the export. It decides how the row is built: the disease, the classifications that are
+	 * reported and the codes of the test types. It is not what is written to the {@code SubjectCode} column, see
+	 * {@link #getExportSubjectCode()}.
+	 */
 	public EpipulseSubjectCode getSubjectCode() {
 		return subjectCode;
 	}
 
 	public void setSubjectCode(EpipulseSubjectCode subjectCode) {
 		this.subjectCode = subjectCode;
+	}
+
+	/**
+	 * The text written to the {@code SubjectCode} column (#14472): the subject code entered when the export was created,
+	 * which may be a code SORMAS does not know. It never changes how the row is built.
+	 * <p>
+	 * Example: export of {@link EpipulseSubjectCode#SYPH} with the entered code {@code "SYPH-NEW"} → the row follows the
+	 * rules of SYPH and its {@code SubjectCode} column holds {@code "SYPH-NEW"}.
+	 */
+	public String getExportSubjectCode() {
+		return exportSubjectCode;
+	}
+
+	public void setExportSubjectCode(String exportSubjectCode) {
+		this.exportSubjectCode = exportSubjectCode;
 	}
 
 	public String getNationalRecordId() {

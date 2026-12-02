@@ -249,6 +249,19 @@ final class CommonFields {
 			.addAll(fields, AGE, AGE_MONTH, GENDER, CASE_CLASSIFICATION, DATE_OF_NOTIFICATION, PLACE_OF_RESIDENCE, PLACE_OF_NOTIFICATION, OUTCOME);
 	}
 
+	/**
+	 * Fills the two subject codes of a row (#14472). The {@code subject_code} column holds the code entered when the export
+	 * was created; it is written to the {@code SubjectCode} column as it is and may be a code SORMAS does not know. How the
+	 * row is built (disease, reported classifications, test type codes) follows the subject code the export was created for,
+	 * taken from the export context and never from the entered text.
+	 * <p>
+	 * Example: export created for SYPH with the entered code {@code "SYPH-NEW"} → the row is a SYPH row with
+	 * {@code SubjectCode = "SYPH-NEW"}; export created for SYPH with the entered code {@code "CONSYPH"} → still a SYPH row,
+	 * with {@code SubjectCode = "CONSYPH"}.
+	 *
+	 * @throws IllegalStateException
+	 *             if the row has no subject code, or the export context has none (internal errors)
+	 */
 	private static void readSubjectCode(EpipulseDiseaseExportEntryDto dto, EpipulseRow row) {
 
 		String subjectCodeFromDb = (String) row.get("subject_code");
@@ -256,6 +269,12 @@ final class CommonFields {
 			throw new IllegalStateException("Subject code is missing for Epipulse export row");
 		}
 
-		dto.setSubjectCode(EpipulseSubjectCode.valueOf(subjectCodeFromDb));
+		EpipulseSubjectCode selectedSubjectCode = row.context() != null ? row.context().getSubjectCode() : null;
+		if (selectedSubjectCode == null) {
+			throw new IllegalStateException("The subject code the Epipulse export was created for is missing");
+		}
+
+		dto.setSubjectCode(selectedSubjectCode);
+		dto.setExportSubjectCode(subjectCodeFromDb.trim());
 	}
 }

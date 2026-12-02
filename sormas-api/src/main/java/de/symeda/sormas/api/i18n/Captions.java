@@ -3727,7 +3727,6 @@ public interface Captions {
 	String Symptoms_ocularManifestations = "Symptoms.ocularManifestations";
 	String Symptoms_oedemaFaceNeck = "Symptoms.oedemaFaceNeck";
 	String Symptoms_oedemaLowerExtremity = "Symptoms.oedemaLowerExtremity";
-	String Symptoms_offsetDate = "Symptoms.offsetDate";
 	String Symptoms_onsetDate = "Symptoms.onsetDate";
 	String Symptoms_onsetSymptom = "Symptoms.onsetSymptom";
 	String Symptoms_opisthotonus = "Symptoms.opisthotonus";
