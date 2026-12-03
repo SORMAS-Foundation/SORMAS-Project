@@ -42,6 +42,7 @@ import de.symeda.sormas.api.sample.SampleDto;
 import de.symeda.sormas.api.sample.SamplePurpose;
 import de.symeda.sormas.api.utils.fieldvisibility.FieldVisibilityCheckers;
 import de.symeda.sormas.ui.samples.components.AdditionalTestInfoComponent;
+import de.symeda.sormas.ui.samples.components.AntibodyTitreComponent;
 import de.symeda.sormas.ui.samples.components.DeletionComponent;
 import de.symeda.sormas.ui.samples.components.DiseaseSelectionComponent;
 import de.symeda.sormas.ui.samples.components.DiseaseVariantComponent;
@@ -215,6 +216,10 @@ public class PathogenTestForm extends AbstractEditForm<PathogenTestDto> {
 		activeSection.setVisibilityCallback(visible -> diseaseSectionSlot.setVisible(visible));
 		diseaseSectionSlot.addComponent(activeSection);
 		attachPreResultComponent(activeSection);
+
+		AntibodyTitreComponent antibodyTitreComponent = new AntibodyTitreComponent(eventBus);
+		formComponents.add(antibodyTitreComponent);
+		container.addComponent(antibodyTitreComponent);
 
 		AdditionalTestInfoComponent additionalTestInfoComponent = new AdditionalTestInfoComponent(eventBus, disease);
 		formComponents.add(additionalTestInfoComponent);

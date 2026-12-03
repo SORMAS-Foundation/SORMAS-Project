@@ -46,7 +46,6 @@ public class DengueSectionComponent extends AbstractDiseaseSectionComponent {
 	private ComboBox<Serotype> serotypeField;
 	private TextField serotypeTextField;
 	private Label serotypeTextSpacer;
-	private TextField antibodyTitreField;
 
 	private PathogenTestType currentTestType;
 	private PathogenTestResultType currentResult;
@@ -64,13 +63,8 @@ public class DengueSectionComponent extends AbstractDiseaseSectionComponent {
 		serotypeTextSpacer = createSpacer();
 		addToggleRow(serotypeField, serotypeTextField, serotypeTextSpacer);
 
-		antibodyTitreField = createTextField(PathogenTestDto.ANTIBODY_TITRE);
-		antibodyTitreField.setVisible(false);
-		addRow(antibodyTitreField, createSpacer());
-
 		binder.forField(serotypeField).bind(PathogenTestDto::getSerotype, PathogenTestDto::setSerotype);
 		binder.forField(serotypeTextField).bind(PathogenTestDto::getSerotypeText, PathogenTestDto::setSerotypeText);
-		binder.forField(antibodyTitreField).bind(PathogenTestDto::getAntibodyTitre, PathogenTestDto::setAntibodyTitre);
 	}
 
 	@Override
@@ -111,12 +105,6 @@ public class DengueSectionComponent extends AbstractDiseaseSectionComponent {
 			serotypeTextField.clear();
 		}
 
-		boolean showAntibodyTitre = currentTestType == PathogenTestType.NEUTRALIZING_ANTIBODIES;
-		antibodyTitreField.setVisible(showAntibodyTitre);
-		if (!showAntibodyTitre) {
-			antibodyTitreField.clear();
-		}
-
 		updateRowAndSelfVisibility();
 	}
 
@@ -128,6 +116,5 @@ public class DengueSectionComponent extends AbstractDiseaseSectionComponent {
 		}
 		dto.setSerotype(null);
 		dto.setSerotypeText(null);
-		dto.setAntibodyTitre(null);
 	}
 }
