@@ -102,6 +102,7 @@ public class PathogenTestForm extends AbstractEditForm<PathogenTestDto> {
 	private DeletionComponent deletionComponent;
 
 	private AbstractDiseaseSectionComponent activeSection;
+	private boolean loadingValue;
 	private VerticalLayout diseaseSectionSlot;
 	private VerticalLayout preResultSlot;
 
@@ -318,7 +319,7 @@ public class PathogenTestForm extends AbstractEditForm<PathogenTestDto> {
 		diseaseSectionSlot.addComponent(activeSection);
 		attachPreResultComponent(activeSection);
 		PathogenTestDto dto = getValue();
-		if (dto != null) {
+		if (dto != null && !loadingValue) {
 			activeSection.setDto(dto);
 		}
 
@@ -388,8 +389,13 @@ public class PathogenTestForm extends AbstractEditForm<PathogenTestDto> {
 	public void setValue(PathogenTestDto newFieldValue) throws ReadOnlyException, Converter.ConversionException {
 		super.setValue(newFieldValue);
 
-		for (FormComponent<PathogenTestDto> comp : formComponents) {
-			comp.setDto(newFieldValue);
+		loadingValue = true;
+		try {
+			for (FormComponent<PathogenTestDto> comp : formComponents) {
+				comp.setDto(newFieldValue);
+			}
+		} finally {
+			loadingValue = false;
 		}
 
 		if (activeSection != null) {
