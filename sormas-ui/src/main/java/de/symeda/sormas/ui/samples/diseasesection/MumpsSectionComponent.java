@@ -25,6 +25,7 @@ import de.symeda.sormas.api.sample.GenoType;
 import de.symeda.sormas.api.sample.PathogenTestDto;
 import de.symeda.sormas.api.sample.PathogenTestResultType;
 import de.symeda.sormas.api.sample.PathogenTestType;
+import de.symeda.sormas.api.sample.Serotype;
 import de.symeda.sormas.ui.samples.events.SetTestResultEvent;
 import de.symeda.sormas.ui.samples.events.TestResultChangedEvent;
 import de.symeda.sormas.ui.samples.events.TestTypeChangedEvent;
@@ -35,6 +36,10 @@ public class MumpsSectionComponent extends AbstractDiseaseSectionComponent {
 	private Label genoTypeTextSpacer;
 	private TextField genoTypeTextField;
 	private TextField sequenceIdTextField;
+
+	private ComboBox<Serotype> serotypeField;
+	private TextField serotypeTextField;
+	private Label serotypeTextSpacer;
 
 	private PathogenTestType currentTestType;
 	private PathogenTestResultType currentResult;
@@ -53,6 +58,16 @@ public class MumpsSectionComponent extends AbstractDiseaseSectionComponent {
 
 		addToggleRow(genoTypeField, genoTypeTextField, genoTypeTextSpacer);
 
+		serotypeField = createComboBox(PathogenTestDto.SEROTYPE);
+		serotypeField.setItemCaptionGenerator(Serotype::toString);
+		serotypeField.setVisible(false);
+		updateComboBoxByDisease(serotypeField, Serotype.class, disease);
+
+		serotypeTextField = createTextField(PathogenTestDto.SEROTYPE_TEXT);
+		serotypeTextField.setVisible(false);
+		serotypeTextSpacer = createSpacer();
+		addToggleRow(serotypeField, serotypeTextField, serotypeTextSpacer);
+
 		sequenceIdTextField = createTextField(PathogenTestDto.SEQUENCE_ID);
 		sequenceIdTextField.setVisible(false);
 
@@ -60,6 +75,8 @@ public class MumpsSectionComponent extends AbstractDiseaseSectionComponent {
 
 		binder.forField(genoTypeField).bind(PathogenTestDto::getGenoType, PathogenTestDto::setGenoType);
 		binder.forField(genoTypeTextField).bind(PathogenTestDto::getGenoTypeText, PathogenTestDto::setGenoTypeText);
+		binder.forField(serotypeField).bind(PathogenTestDto::getSerotype, PathogenTestDto::setSerotype);
+		binder.forField(serotypeTextField).bind(PathogenTestDto::getSerotypeText, PathogenTestDto::setSerotypeText);
 		binder.forField(sequenceIdTextField).bind(PathogenTestDto::getSequenceId, PathogenTestDto::setSequenceId);
 	}
 
@@ -73,6 +90,16 @@ public class MumpsSectionComponent extends AbstractDiseaseSectionComponent {
 			if (!showText) {
 				genoTypeTextField.clear();
 			}
+		}));
+
+		track(serotypeField.addValueChangeListener(e -> {
+			boolean showText = e.getValue() == Serotype.OTHER && serotypeField.isVisible();
+			serotypeTextField.setVisible(showText);
+			serotypeTextSpacer.setVisible(!showText);
+			if (!showText) {
+				serotypeTextField.clear();
+			}
+			updateRowAndSelfVisibility();
 		}));
 
 		track(eventBus.on(TestTypeChangedEvent.class, event -> {
@@ -103,6 +130,20 @@ public class MumpsSectionComponent extends AbstractDiseaseSectionComponent {
 		dto.setGenoType(null);
 		dto.setGenoTypeText(null);
 		dto.setSequenceId(null);
+		dto.setSerotype(null);
+		dto.setSerotypeText(null);
+	}
+
+	ComboBox<Serotype> serotypeField() {
+		return serotypeField;
+	}
+
+	TextField serotypeTextField() {
+		return serotypeTextField;
+	}
+
+	ComboBox<GenoType> genoTypeField() {
+		return genoTypeField;
 	}
 
 	private void updateGenoTypeItems() {
@@ -115,6 +156,13 @@ public class MumpsSectionComponent extends AbstractDiseaseSectionComponent {
 		sequenceIdTextField.setVisible(visible);
 		if (!visible) {
 			setVisibleClear(visible, genoTypeField, genoTypeTextField, sequenceIdTextField);
+		}
+		boolean showSerotype = currentTestType == PathogenTestType.NEUTRALIZING_ANTIBODIES && currentResult == PathogenTestResultType.POSITIVE;
+		serotypeField.setVisible(showSerotype);
+		if (!showSerotype) {
+			serotypeField.clear();
+			serotypeTextField.setVisible(false);
+			serotypeTextField.clear();
 		}
 		updateRowAndSelfVisibility();
 	}
