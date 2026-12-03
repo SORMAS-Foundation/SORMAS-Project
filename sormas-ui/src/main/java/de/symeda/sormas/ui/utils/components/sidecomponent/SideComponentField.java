@@ -148,7 +148,9 @@ public class SideComponentField extends HorizontalLayout {
 				PathogenTestType.BEIJINGGENOTYPING,
 				PathogenTestType.SPOLIGOTYPING,
 				PathogenTestType.MIRU_PATTERN_CODE));
-		map.put(Disease.MUMPS, Arrays.asList(PathogenTestType.GENOTYPING));
+		map.put(Disease.MUMPS, Arrays.asList(PathogenTestType.GENOTYPING, PathogenTestType.NEUTRALIZING_ANTIBODIES));
+		map.put(Disease.RUBELLA, Arrays.asList(PathogenTestType.NEUTRALIZING_ANTIBODIES));
+		map.put(Disease.CONGENITAL_RUBELLA, Arrays.asList(PathogenTestType.NEUTRALIZING_ANTIBODIES));
 		map.put(Disease.DIPHTHERIA, Arrays.asList(PathogenTestType.ELEK_TEST, PathogenTestType.CULTURE, PathogenTestType.PCR_RT_PCR));
 		map.replaceAll((disease, testTypes) -> Collections.unmodifiableList(testTypes));
 		VARIANT_MAP = Collections.unmodifiableMap(map);
@@ -162,8 +164,10 @@ public class SideComponentField extends HorizontalLayout {
 		extractors.put(Disease.MALARIA, SideComponentField::determineSpecieVariant);
 		extractors.put(Disease.SHIGELLOSIS, SideComponentField::determineSpecieVariant);
 		extractors.put(Disease.INVASIVE_PNEUMOCOCCAL_INFECTION, SideComponentField::determineSerotypeVariant);
-		extractors.put(Disease.DENGUE, SideComponentField::determineDengueVariant);
-		extractors.put(Disease.MUMPS, SideComponentField::determineGenoTypeVariant);
+		extractors.put(Disease.DENGUE, SideComponentField::determineOtherAwareSerotypeVariant);
+		extractors.put(Disease.MUMPS, SideComponentField::determineMumpsVariant);
+		extractors.put(Disease.RUBELLA, SideComponentField::determineOtherAwareSerotypeVariant);
+		extractors.put(Disease.CONGENITAL_RUBELLA, SideComponentField::determineOtherAwareSerotypeVariant);
 		extractors.put(Disease.DIPHTHERIA, SideComponentField::determineDiphtheriaVariant);
 		VARIANT_EXTRACTORS = Collections.unmodifiableMap(extractors);
 	}
@@ -221,8 +225,15 @@ public class SideComponentField extends HorizontalLayout {
 	}
 
 	// handling other serotypes
-	private static String determineDengueVariant(PathogenTestDto pathogenTest) {
+	private static String determineOtherAwareSerotypeVariant(PathogenTestDto pathogenTest) {
 		return abbreviateOtherAware(pathogenTest.getSerotype(), Serotype.OTHER, pathogenTest.getSerotypeText());
+	}
+
+	private static String determineMumpsVariant(PathogenTestDto pathogenTest) {
+		if (pathogenTest.getTestType() == PathogenTestType.NEUTRALIZING_ANTIBODIES) {
+			return determineOtherAwareSerotypeVariant(pathogenTest);
+		}
+		return determineGenoTypeVariant(pathogenTest);
 	}
 
 	private static String determineGenoTypeVariant(PathogenTestDto pathogenTest) {
