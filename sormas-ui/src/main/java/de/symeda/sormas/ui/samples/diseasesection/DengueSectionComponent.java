@@ -41,7 +41,6 @@ public class DengueSectionComponent extends AbstractDiseaseSectionComponent {
 
 	private static final List<PathogenTestType> AUTO_POSITIVE_TYPES = Arrays.asList(
 		PathogenTestType.NAAT,
-		PathogenTestType.NEUTRALIZING_ANTIBODIES,
 		PathogenTestType.PCR_RT_PCR);
 
 	private ComboBox<Serotype> serotypeField;

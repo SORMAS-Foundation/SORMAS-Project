@@ -51,6 +51,7 @@ import de.symeda.sormas.ui.utils.FormEventBus;
 public class TestResultComponent extends FormComponent<PathogenTestDto> {
 
 	private static final long serialVersionUID = 1L;
+	private static final PathogenTestType ALWAYS_POSITIVE_TYPE = PathogenTestType.NEUTRALIZING_ANTIBODIES;
 
 	private final FormEventBus eventBus;
 	private final boolean isLuxembourg;
@@ -186,6 +187,8 @@ public class TestResultComponent extends FormComponent<PathogenTestDto> {
 		track(eventBus.on(SetTestResultEvent.class, event -> {
 			if (event.getTestResult() != null) {
 				testResultField.setValue(event.getTestResult());
+			} else if (currentTestType == ALWAYS_POSITIVE_TYPE) {
+				testResultField.setValue(PathogenTestResultType.POSITIVE);
 			} else if (!hasQualitativeResult(currentTestType)) {
 				// The method has no Positive/Negative result and the selector is hidden, but testResult is
 				// mandatory — default it to Not applicable rather than clearing it to an unsaveable null.
@@ -348,6 +351,10 @@ public class TestResultComponent extends FormComponent<PathogenTestDto> {
 		// QUALITATIVE in their @ResultValueTypeRel (WESTERN_BLOT, BACTERIAL_CULTURE, typing methods, ...)
 		// keep their stored qualitative result so its historical Positive/Negative information is preserved
 		// and the related disease sections continue to render their typing fields.
+		if (dto != null && dto.getTestType() == ALWAYS_POSITIVE_TYPE
+			&& testResultField.getValue() == PathogenTestResultType.NOT_APPLICABLE) {
+			testResultField.setValue(PathogenTestResultType.POSITIVE);
+		}
 		if (dto != null && dto.getTestType() == PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY) {
 			PathogenTestResultType current = testResultField.getValue();
 			if (current != null && current != PathogenTestResultType.NOT_APPLICABLE) {

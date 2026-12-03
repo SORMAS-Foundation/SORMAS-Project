@@ -55,6 +55,41 @@ class DiseaseSectionTestResultTest extends AbstractUiBeanTest {
 		assertTrue(unsaveable.isEmpty(), "Hidden result selector left empty for: " + unsaveable);
 	}
 
+	@Test
+	void everyDiseaseOfferingNeutralizationGetsPositive() {
+		List<String> notPositive = new ArrayList<>();
+		for (Disease disease : Disease.values()) {
+			if (Diseases.DiseasesConfiguration.getVisibleValues(PathogenTestType.class, disease).contains(PathogenTestType.NEUTRALIZING_ANTIBODIES)
+				&& resultAfterSelecting(disease, PathogenTestType.NEUTRALIZING_ANTIBODIES) != PathogenTestResultType.POSITIVE) {
+				notPositive.add(disease.name());
+			}
+		}
+		assertTrue(notPositive.isEmpty(), "Neutralization not Positive for: " + notPositive);
+	}
+
+	@Test
+	void savedNotApplicableNeutralizationLoadsAsPositive() {
+		assertEquals(
+			PathogenTestResultType.POSITIVE,
+			resultAfterLoading(Disease.MUMPS, PathogenTestType.NEUTRALIZING_ANTIBODIES, PathogenTestResultType.NOT_APPLICABLE));
+	}
+
+	@Test
+	void savedNotApplicableSequencingStaysNotApplicable() {
+		assertEquals(
+			PathogenTestResultType.NOT_APPLICABLE,
+			resultAfterLoading(Disease.RESPIRATORY_SYNCYTIAL_VIRUS, PathogenTestType.SANGER_SEQUENCING, PathogenTestResultType.NOT_APPLICABLE));
+	}
+
+	private PathogenTestResultType resultAfterLoading(Disease disease, PathogenTestType testType, PathogenTestResultType stored) {
+		PathogenTestDto saved = PathogenTestDto.build(new SampleReferenceDto(DataHelper.createUuid()), null);
+		saved.setTestedDisease(disease);
+		saved.setTestType(testType);
+		saved.setTestResult(stored);
+		new TestResultComponent(new FormEventBus(), false, disease, true).setDto(saved);
+		return saved.getTestResult();
+	}
+
 	private PathogenTestResultType resultAfterSelecting(Disease disease, PathogenTestType testType) {
 		PathogenTestDto pathogenTest = PathogenTestDto.build(new SampleReferenceDto(DataHelper.createUuid()), null);
 		pathogenTest.setTestResult(PathogenTestResultType.PENDING);
