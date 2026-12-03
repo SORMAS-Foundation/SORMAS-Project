@@ -153,6 +153,13 @@ public class SideComponentFieldTest {
 	// --- INVASIVE_PNEUMOCOCCAL_INFECTION: determineSerotypeVariant ---
 
 	@Test
+	public void ipiSerotypingShowsSerotypeText() {
+		PathogenTestDto dto = test(Disease.INVASIVE_PNEUMOCOCCAL_INFECTION, PathogenTestType.SEROTYPING);
+		dto.setSerotypeText("19A");
+		assertEquals("19A", sideComponentField.determineSideComponentVariant(dto));
+	}
+
+	@Test
 	public void ipiSerotypeTextPresentTakesPriorityOverSerotype() {
 		PathogenTestDto dto = test(Disease.INVASIVE_PNEUMOCOCCAL_INFECTION, PathogenTestType.SEROGROUPING);
 		dto.setSerotype(Serotype.UNKNOWN);

@@ -40,10 +40,14 @@ public class IpiSectionComponent extends AbstractDiseaseSectionComponent {
 		PathogenTestType.WHOLE_GENOME_SEQUENCING,
 		PathogenTestType.SLIDE_AGGLUTINATION,
 		PathogenTestType.MULTILOCUS_SEQUENCE_TYPING,
-		PathogenTestType.SEROGROUPING);
+		PathogenTestType.SEROGROUPING,
+		PathogenTestType.SEROTYPING);
+
+	private static final List<PathogenTestType> SEROTYPING_METHOD_TYPES = Arrays.asList(PathogenTestType.SEROGROUPING, PathogenTestType.SEROTYPING);
 
 	private static final List<PathogenTestType> AUTO_POSITIVE_TYPES = Arrays.asList(
 		PathogenTestType.SEROGROUPING,
+		PathogenTestType.SEROTYPING,
 		PathogenTestType.MULTILOCUS_SEQUENCE_TYPING,
 		PathogenTestType.SLIDE_AGGLUTINATION,
 		PathogenTestType.WHOLE_GENOME_SEQUENCING,
@@ -65,7 +69,6 @@ public class IpiSectionComponent extends AbstractDiseaseSectionComponent {
 		serotypeField.setVisible(false);
 
 		serotypingMethodField = createComboBox(PathogenTestDto.SEROTYPING_METHOD);
-		serotypingMethodField.setItems(SerotypingMethod.values());
 		serotypingMethodField.setItemCaptionGenerator(SerotypingMethod::toString);
 		// IPI-specific caption: "Serotyping Method"
 		serotypingMethodField.setCaption(I18nProperties.getCaption(Captions.PathogenTest_seroTypingMethod_INVASIVE_PNEUMOCOCCAL_INFECTION));
@@ -97,6 +100,7 @@ public class IpiSectionComponent extends AbstractDiseaseSectionComponent {
 
 		track(eventBus.on(TestTypeChangedEvent.class, event -> {
 			currentTestType = event.getTestType();
+			updateComboBoxByDiseaseAndTestType(serotypingMethodField, SerotypingMethod.class, disease, currentTestType);
 			updateVisibility();
 
 			// Drug susceptibility visibility
@@ -131,8 +135,8 @@ public class IpiSectionComponent extends AbstractDiseaseSectionComponent {
 			serotypeField.clear();
 		}
 
-		// Serotyping method visible on SEROGROUPING + positive
-		boolean showMethod = isPositive && currentTestType == PathogenTestType.SEROGROUPING;
+		// Serotyping method visible on SEROGROUPING or SEROTYPING + positive
+		boolean showMethod = isPositive && SEROTYPING_METHOD_TYPES.contains(currentTestType);
 		serotypingMethodField.setVisible(showMethod);
 		if (!showMethod) {
 			serotypingMethodField.clear();
@@ -152,5 +156,17 @@ public class IpiSectionComponent extends AbstractDiseaseSectionComponent {
 		dto.setSeroTypingMethod(null);
 		dto.setSeroTypingMethodText(null);
 		dto.setDrugSusceptibility(null);
+	}
+
+	TextField serotypeField() {
+		return serotypeField;
+	}
+
+	ComboBox<SerotypingMethod> serotypingMethodField() {
+		return serotypingMethodField;
+	}
+
+	TextField serotypingMethodTextField() {
+		return serotypingMethodTextField;
 	}
 }
