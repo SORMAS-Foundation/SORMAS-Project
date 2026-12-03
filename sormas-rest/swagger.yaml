@@ -24368,6 +24368,33 @@ components:
           - YERSINIOSIS_5_27
           - YERSINIOSIS_8
           - YERSINIOSIS_9
+          - MUMPV_A
+          - MUMPV_B
+          - MUMPV_C
+          - MUMPV_D
+          - MUMPV_F
+          - MUMPV_G
+          - MUMPV_H
+          - MUMPV_I
+          - MUMPV_J
+          - MUMPV_K
+          - MUMPV_L
+          - MUMPV_N
+          - RUBV_1A
+          - RUBV_1B
+          - RUBV_1C
+          - RUBV_1D
+          - RUBV_1E
+          - RUBV_1F
+          - RUBV_1G
+          - RUBV_1H
+          - RUBV_1I
+          - RUBV_1J
+          - RUBV_2A
+          - RUBV_2B
+          - RUBV_2C
+          - RUBV_NA
+          - RUBV_UNK
           - UNKNOWN
           - OTHER
         serotypeText:
@@ -31027,6 +31054,33 @@ components:
           - YERSINIOSIS_5_27
           - YERSINIOSIS_8
           - YERSINIOSIS_9
+          - MUMPV_A
+          - MUMPV_B
+          - MUMPV_C
+          - MUMPV_D
+          - MUMPV_F
+          - MUMPV_G
+          - MUMPV_H
+          - MUMPV_I
+          - MUMPV_J
+          - MUMPV_K
+          - MUMPV_L
+          - MUMPV_N
+          - RUBV_1A
+          - RUBV_1B
+          - RUBV_1C
+          - RUBV_1D
+          - RUBV_1E
+          - RUBV_1F
+          - RUBV_1G
+          - RUBV_1H
+          - RUBV_1I
+          - RUBV_1J
+          - RUBV_2A
+          - RUBV_2B
+          - RUBV_2C
+          - RUBV_NA
+          - RUBV_UNK
           - UNKNOWN
           - OTHER
         serotypeText:
