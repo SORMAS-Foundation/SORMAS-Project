@@ -2304,17 +2304,7 @@
     "symptom": "otherClinicalPresentation",
     "oldSymptomGroup": "Other",
     "proposedSymptomGroup": "Other",
-    "diseases": [
-      "INVASIVE_PNEUMOCOCCAL_INFECTION",
-      "INVASIVE_MENINGOCOCCAL_INFECTION",
-      "MEASLES",
-      "GIARDIASIS",
-      "CRYPTOSPORIDIOSIS",
-      "MALARIA",
-      "DENGUE",
-      "SYPHILIS",
-      "SHIGELLOSIS"
-    ]
+    "diseases": []
   },
   {
     "symptom": "overnightStayRequired",
@@ -3026,18 +3016,7 @@
     "symptom": "otherClinicalPresentationText",
     "oldSymptomGroup": "Other",
     "proposedSymptomGroup": "Other",
-    "diseases": [
-      "INVASIVE_PNEUMOCOCCAL_INFECTION",
-      "INVASIVE_MENINGOCOCCAL_INFECTION",
-      "MEASLES",
-      "GIARDIASIS",
-      "CRYPTOSPORIDIOSIS",
-      "MALARIA",
-      "DENGUE",
-      "SYPHILIS",
-      "SHIGELLOSIS",
-      "TUBERCULOSIS"
-    ]
+    "diseases": []
   },
   {
     "symptom": "splenomegaly",

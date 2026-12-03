@@ -170,7 +170,8 @@ public class SymptomsForm extends AbstractEditForm<SymptomsDto> {
 			JAUNDICE_WITHIN_24_HOURS_OF_BIRTH,
 			DATE_OF_ONSET_KNOWN,
 			OTHER_NEUROLOGICAL_SYMPTOMS,
-			OTHER_GENERAL_SYMPTOMS,
+			// #14575 - deprecated, replaced by OTHER_CLINICAL_PRESENTATION
+			// OTHER_GENERAL_SYMPTOMS,
 			UNKNOWN_COMPLICATIONS,
 			NO_COMPLICATIONS,
 			// Diphtheria clinical criteria
@@ -638,8 +639,9 @@ public class SymptomsForm extends AbstractEditForm<SymptomsDto> {
 			UNKNOWN_COMPLICATIONS,
 			ORCHITIS,
 			PANCREATITIS,
-			OTHER_GENERAL_SYMPTOMS,
-			OTHER_GENERAL_SYMPTOMS_TEXT,
+			// #14575 - deprecated, replaced by OTHER_CLINICAL_PRESENTATION
+			// OTHER_GENERAL_SYMPTOMS,
+			// OTHER_GENERAL_SYMPTOMS_TEXT,
 			CERVICITIS,
 			NEWBORN_CONJUNCTIVITIS,
 			EPIDIDYMITIS,
@@ -1601,9 +1603,7 @@ public class SymptomsForm extends AbstractEditForm<SymptomsDto> {
 
 		for (String complicationFieldId : getComplicationFieldIds()) {
 			Field<?> complicationField = getField(complicationFieldId);
-			if (complicationField != null
-				&& complicationField.isVisible()
-				&& isYes(FieldHelper.getNullableSourceFieldValue(complicationField))) {
+			if (complicationField != null && complicationField.isVisible() && isYes(FieldHelper.getNullableSourceFieldValue(complicationField))) {
 				contradictingCaptions.add(StringUtils.defaultIfBlank(complicationField.getCaption(), complicationFieldId));
 			}
 		}

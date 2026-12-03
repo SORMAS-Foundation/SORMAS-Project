@@ -18709,4 +18709,10 @@ ALTER TABLE symptoms_history DROP COLUMN IF EXISTS offsetdate;
 
 INSERT INTO schema_version (version_number, comment) VALUES (699, '#14538 - Move the symptom offset date into the date of symptom resolution');
 
+-- Other symptoms consolidation: "Other symptoms" takes over the other free text symptoms
+ALTER TABLE symptoms ALTER COLUMN otherclinicalpresentationtext TYPE varchar(512);
+ALTER TABLE symptoms_history ALTER COLUMN otherclinicalpresentationtext TYPE varchar(512);
+
+INSERT INTO schema_version (version_number, comment) VALUES (700, '#14575 - Extending field to accomodate potential migration');
+
 -- *** Insert new sql commands BEFORE this line. Remember to always consider _history tables. ***

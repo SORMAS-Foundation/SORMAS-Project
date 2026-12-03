@@ -368,6 +368,7 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setPancreatitis(source.getPancreatitis());
 		target.setNoComplications(source.getNoComplications());
 		target.setUnknownComplications(source.getUnknownComplications());
+		// #14575 - deprecated, replaced by otherClinicalPresentation
 		target.setOtherGeneralSymptoms(source.getOtherGeneralSymptoms());
 		target.setOtherGeneralSymptomsText(source.getOtherGeneralSymptomsText());
 		target.setConjunctivalPresentation(source.getConjunctivalPresentation());
@@ -738,6 +739,7 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setPancreatitis(source.getPancreatitis());
 		target.setNoComplications(source.getNoComplications());
 		target.setUnknownComplications(source.getUnknownComplications());
+		// #14575 - deprecated, replaced by otherClinicalPresentation
 		target.setOtherGeneralSymptoms(source.getOtherGeneralSymptoms());
 		target.setOtherGeneralSymptomsText(source.getOtherGeneralSymptomsText());
 		target.setConjunctivalPresentation(source.getConjunctivalPresentation());

@@ -342,7 +342,7 @@ public class SymptomsDtoHelper extends AdoDtoHelper<Symptoms, SymptomsDto> {
 		target.setOtherClinicalPresentationText(source.getOtherClinicalPresentationText());
 		target.setOtherComplicationDiagnosis(source.getOtherComplicationDiagnosis());
 		target.setOtherComplicationDiagnosisText(source.getOtherComplicationDiagnosisText());
-		target.setOtherGeneralSymptoms(source.getOtherGeneralSymptoms());
+		target.setOtherGeneralSymptoms(source.getOtherGeneralSymptoms()); // deprecated, replaced by otherClinicalPresentation; still synced so that the stored value is kept
 		target.setOtherGeneralSymptomsText(source.getOtherGeneralSymptomsText());
 		target.setOtherMajorSiteDetails(source.getOtherMajorSiteDetails());
 		target.setOtherMinorSiteDetails(source.getOtherMinorSiteDetails());
@@ -693,7 +693,7 @@ public class SymptomsDtoHelper extends AdoDtoHelper<Symptoms, SymptomsDto> {
 		target.setOtherClinicalPresentationText(source.getOtherClinicalPresentationText());
 		target.setOtherComplicationDiagnosis(source.getOtherComplicationDiagnosis());
 		target.setOtherComplicationDiagnosisText(source.getOtherComplicationDiagnosisText());
-		target.setOtherGeneralSymptoms(source.getOtherGeneralSymptoms());
+		target.setOtherGeneralSymptoms(source.getOtherGeneralSymptoms()); // deprecated, replaced by otherClinicalPresentation; still synced so that the stored value is kept
 		target.setOtherGeneralSymptomsText(source.getOtherGeneralSymptomsText());
 		target.setOtherMajorSiteDetails(source.getOtherMajorSiteDetails());
 		target.setOtherMinorSiteDetails(source.getOtherMinorSiteDetails());

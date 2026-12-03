@@ -362,7 +362,20 @@ public class Symptoms extends AbstractDomainObject {
 	private SymptomState pancreatitis;
 	private YesNoUnknown noComplications;
 	private YesNoUnknown unknownComplications;
+	/**
+	 * Replaced by otherClinicalPresentation.
+	 * 
+	 * @deprecated replaced by otherClinicalPresentation
+	 */
+	@Deprecated(forRemoval = true)
 	private YesNoUnknown otherGeneralSymptoms;
+
+	/**
+	 * Replaced by otherClinicalPresentationText.
+	 * 
+	 * @deprecated replaced by otherClinicalPresentationText
+	 */
+	@Deprecated(forRemoval = true)
 	private String otherGeneralSymptomsText;
 
 	// Diphtheria clinical criteria
@@ -2247,6 +2260,7 @@ public class Symptoms extends AbstractDomainObject {
 		this.otherClinicalPresentation = otherClinicalPresentation;
 	}
 
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
 	public String getOtherClinicalPresentationText() {
 		return otherClinicalPresentationText;
 	}
@@ -3124,19 +3138,44 @@ public class Symptoms extends AbstractDomainObject {
 		this.pancreatitis = pancreatitis;
 	}
 
+	/**
+	 * Replaced by getOtherClinicalPresentation.
+	 * 
+	 * @deprecated replaced by getOtherClinicalPresentation
+	 */
+	@Deprecated(forRemoval = true)
 	@Enumerated(EnumType.STRING)
 	public YesNoUnknown getOtherGeneralSymptoms() {
 		return otherGeneralSymptoms;
 	}
 
+	/**
+	 * Replaced by setOtherClinicalPresentation.
+	 * 
+	 * @deprecated replaced by setOtherClinicalPresentation
+	 */
+	@Deprecated(forRemoval = true)
 	public void setOtherGeneralSymptoms(YesNoUnknown otherGeneralSymptoms) {
 		this.otherGeneralSymptoms = otherGeneralSymptoms;
 	}
 
+	/**
+	 * Replaced by getOtherClinicalPresentationText.
+	 * 
+	 * @deprecated replaced by getOtherClinicalPresentationText
+	 */
+	@Deprecated(forRemoval = true)
 	@Column(length = CHARACTER_LIMIT_DEFAULT)
 	public String getOtherGeneralSymptomsText() {
 		return otherGeneralSymptomsText;
 	}
+
+	/**
+	 * Replaced by setOtherClinicalPresentationText.
+	 * 
+	 * @deprecated replaced by setOtherClinicalPresentationText
+	 */
+	@Deprecated(forRemoval = true)
 
 	public void setOtherGeneralSymptomsText(String otherGeneralSymptomsText) {
 		this.otherGeneralSymptomsText = otherGeneralSymptomsText;

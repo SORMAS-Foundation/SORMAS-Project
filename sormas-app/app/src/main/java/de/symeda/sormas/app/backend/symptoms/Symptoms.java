@@ -3252,6 +3252,12 @@ public class Symptoms extends PseudonymizableAdo {
 		this.otherComplicationDiagnosisText = otherComplicationDiagnosisText;
 	}
 
+	/**
+	 * Replaced by otherClinicalPresentation.
+	 * 
+	 * @deprecated replaced by otherClinicalPresentation
+	 */
+	@Deprecated(forRemoval = true)
 	@Enumerated(EnumType.STRING)
 	private YesNoUnknown otherGeneralSymptoms;
 
@@ -3263,6 +3269,12 @@ public class Symptoms extends PseudonymizableAdo {
 		this.otherGeneralSymptoms = otherGeneralSymptoms;
 	}
 
+	/**
+	 * Replaced by otherClinicalPresentationText.
+	 * 
+	 * @deprecated replaced by otherClinicalPresentationText
+	 */
+	@Deprecated(forRemoval = true)
 	@Column(length = CHARACTER_LIMIT_DEFAULT)
 	private String otherGeneralSymptomsText;
 
