@@ -96,6 +96,7 @@ public class IpiSectionComponent extends AbstractDiseaseSectionComponent {
 			if (!showText) {
 				serotypingMethodTextField.clear();
 			}
+			updateRowAndSelfVisibility();
 		}));
 
 		track(eventBus.on(TestTypeChangedEvent.class, event -> {

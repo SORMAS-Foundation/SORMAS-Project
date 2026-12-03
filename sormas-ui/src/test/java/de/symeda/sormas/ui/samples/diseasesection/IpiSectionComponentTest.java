@@ -94,9 +94,11 @@ class IpiSectionComponentTest extends AbstractUiBeanTest {
 
 		section.serotypingMethodField().setValue(OTHER);
 		assertTrue(section.serotypingMethodTextField().isVisible());
+		assertTrue(section.serotypingMethodTextField().getParent().isVisible());
 
 		section.serotypingMethodField().setValue(QUELLUNG_REACTION);
 		assertFalse(section.serotypingMethodTextField().isVisible());
+		assertFalse(section.serotypingMethodTextField().getParent().isVisible());
 	}
 
 	@Test
