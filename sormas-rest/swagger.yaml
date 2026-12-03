@@ -29378,6 +29378,8 @@ components:
           - UNKNOWN
         otherClinicalPresentationText:
           type: string
+          maxLength: 512
+          minLength: 0
         otherComplicationDiagnosis:
           type: string
           enum:

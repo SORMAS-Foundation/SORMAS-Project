@@ -27022,7 +27022,9 @@
             "enum" : [ "YES", "NO", "UNKNOWN" ]
           },
           "otherClinicalPresentationText" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 512,
+            "minLength" : 0
           },
           "otherComplicationDiagnosis" : {
             "type" : "string",
