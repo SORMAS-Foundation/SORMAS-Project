@@ -304,7 +304,8 @@ public abstract class FormComponent<T> extends VerticalLayout {
 	/**
 	 * Updates a ComboBox's items to only those enum values visible for the given disease
 	 * AND applicable to the given pathogen test type (based on {@link Diseases} and
-	 * {@link ApplicableToPathogenTests} annotations). Preserves the current selection if still valid.
+	 * {@link ApplicableToPathogenTests} annotations). Always keeps the current selection, adding it back to the
+	 * items when the filter would drop it, so a saved value is never blanked.
 	 */
 	protected static <E extends Enum<E>> void updateComboBoxByDiseaseAndTestType(
 		ComboBox<E> comboBox,
@@ -324,9 +325,12 @@ public abstract class FormComponent<T> extends VerticalLayout {
 			} catch (NoSuchFieldException e) {
 				return true;
 			}
-		}).sorted(Comparator.comparing(Object::toString, String.CASE_INSENSITIVE_ORDER)).collect(Collectors.toList());
+		}).sorted(Comparator.comparing(Object::toString, String.CASE_INSENSITIVE_ORDER)).collect(Collectors.toCollection(ArrayList::new));
+		if (currentValue != null && !filtered.contains(currentValue)) {
+			filtered.add(currentValue);
+		}
 		comboBox.setItems(filtered);
-		if (currentValue != null && filtered.contains(currentValue)) {
+		if (currentValue != null) {
 			comboBox.setValue(currentValue);
 		}
 	}
