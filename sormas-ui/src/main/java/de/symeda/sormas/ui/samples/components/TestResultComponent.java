@@ -345,16 +345,16 @@ public class TestResultComponent extends FormComponent<PathogenTestDto> {
 	public void setDto(PathogenTestDto dto) {
 		super.setDto(dto);
 
+		if (dto != null && dto.getTestType() == ALWAYS_POSITIVE_TYPE
+			&& testResultField.getValue() == PathogenTestResultType.NOT_APPLICABLE) {
+			testResultField.setValue(PathogenTestResultType.POSITIVE);
+		}
 		// Backwards compatibility for Antibiotic Susceptibility Testing only: AST's real result is the
 		// drug-susceptibility grid, never a qualitative selector — but old records may carry a stale
 		// qualitative value (e.g. POSITIVE). Coerce only AST to NOT_APPLICABLE on load. Other methods without
 		// QUALITATIVE in their @ResultValueTypeRel (WESTERN_BLOT, BACTERIAL_CULTURE, typing methods, ...)
 		// keep their stored qualitative result so its historical Positive/Negative information is preserved
 		// and the related disease sections continue to render their typing fields.
-		if (dto != null && dto.getTestType() == ALWAYS_POSITIVE_TYPE
-			&& testResultField.getValue() == PathogenTestResultType.NOT_APPLICABLE) {
-			testResultField.setValue(PathogenTestResultType.POSITIVE);
-		}
 		if (dto != null && dto.getTestType() == PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY) {
 			PathogenTestResultType current = testResultField.getValue();
 			if (current != null && current != PathogenTestResultType.NOT_APPLICABLE) {
