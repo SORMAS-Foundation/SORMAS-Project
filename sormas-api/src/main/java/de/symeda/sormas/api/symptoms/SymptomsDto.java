@@ -77,6 +77,7 @@ import de.symeda.sormas.api.utils.Diseases;
 import de.symeda.sormas.api.utils.FieldConstraints;
 import de.symeda.sormas.api.utils.HideForCountries;
 import de.symeda.sormas.api.utils.HideForCountriesExcept;
+import de.symeda.sormas.api.utils.HideForDiseasesInCountries;
 import de.symeda.sormas.api.utils.Order;
 import de.symeda.sormas.api.utils.Outbreaks;
 import de.symeda.sormas.api.utils.SensitiveData;
@@ -396,7 +397,19 @@ public class SymptomsDto extends PseudonymizableDto {
 	public static final String UNKNOWN_COMPLICATIONS = "unknownComplications";
 	public static final String ORCHITIS = "orchitis";
 	public static final String PANCREATITIS = "pancreatitis";
+
+	/**
+	 * @deprecated replaced by OTHER_CLINICAL_PRESENTATION
+	 */
+	@Deprecated(forRemoval = true)
 	public static final String OTHER_GENERAL_SYMPTOMS = "otherGeneralSymptoms";
+
+	/**
+	 * Replaced by OTHER_CLINICAL_PRESENTATION_TEXT.
+	 * 
+	 * @deprecated replaced by OTHER_CLINICAL_PRESENTATION_TEXT
+	 */
+	@Deprecated(forRemoval = true)
 	public static final String OTHER_GENERAL_SYMPTOMS_TEXT = "otherGeneralSymptomsText";
 
 	// Diphtheria clinical criteria
@@ -1634,6 +1647,30 @@ public class SymptomsDto extends PseudonymizableDto {
 		SALMONELLOSIS,
 		UNDEFINED,
 		OTHER })
+	// Luxembourg records these under "Other symptoms" (otherClinicalPresentation) for every disease except Dengue
+	@HideForDiseasesInCountries(diseases = {
+		AFP,
+		EVD,
+		GUINEA_WORM,
+		LASSA,
+		NEW_INFLUENZA,
+		CSM,
+		CHOLERA,
+		MEASLES,
+		MONKEYPOX,
+		PLAGUE,
+		UNSPECIFIED_VHF,
+		CONGENITAL_RUBELLA,
+		CRYPTOSPORIDIOSIS,
+		GIARDIASIS,
+		RESPIRATORY_SYNCYTIAL_VIRUS,
+		POLIO,
+		RABIES,
+		CORONAVIRUS,
+		PERTUSSIS,
+		SALMONELLOSIS,
+		UNDEFINED,
+		OTHER }, countries = COUNTRY_CODE_LUXEMBOURG)
 	@Outbreaks
 	@SymptomGrouping(SymptomGroup.OTHER)
 	private SymptomState otherNonHemorrhagicSymptoms;
@@ -1658,6 +1695,25 @@ public class SymptomsDto extends PseudonymizableDto {
 		SALMONELLOSIS,
 		UNDEFINED,
 		OTHER })
+	@HideForDiseasesInCountries(diseases = {
+		AFP,
+		EVD,
+		GUINEA_WORM,
+		LASSA,
+		NEW_INFLUENZA,
+		CSM,
+		CHOLERA,
+		MEASLES,
+		MONKEYPOX,
+		PLAGUE,
+		POLIO,
+		UNSPECIFIED_VHF,
+		CONGENITAL_RUBELLA,
+		CORONAVIRUS,
+		PERTUSSIS,
+		SALMONELLOSIS,
+		UNDEFINED,
+		OTHER }, countries = COUNTRY_CODE_LUXEMBOURG)
 	@Outbreaks
 	@DependantOn(OTHER_NON_HEMORRHAGIC_SYMPTOMS)
 	@SensitiveData
@@ -2925,36 +2981,19 @@ public class SymptomsDto extends PseudonymizableDto {
 	@SymptomGrouping(SymptomGroup.OTHER)
 	private SymptomState septicaemia;
 
-	@Diseases({
-		INVASIVE_PNEUMOCOCCAL_INFECTION,
-		INVASIVE_MENINGOCOCCAL_INFECTION,
-		MEASLES,
-		GIARDIASIS,
-		CRYPTOSPORIDIOSIS,
-		MALARIA,
-		DENGUE,
-		SYPHILIS,
-		SHIGELLOSIS,
-		GONOCOCCAL_INFECTION,
-		CONGENITAL_RUBELLA })
+	/**
+	 * Shown for every disease except Tuberculosis, which records the other clinical presentation as free text only (#14029)
+	 */
+	@Diseases(value = {
+		TUBERCULOSIS }, hide = true)
+	@Outbreaks
 	@SymptomGrouping(SymptomGroup.OTHER)
 	private SymptomState otherClinicalPresentation;
 
-	@Diseases({
-		INVASIVE_PNEUMOCOCCAL_INFECTION,
-		INVASIVE_MENINGOCOCCAL_INFECTION,
-		MEASLES,
-		GIARDIASIS,
-		CRYPTOSPORIDIOSIS,
-		MALARIA,
-		DENGUE,
-		SYPHILIS,
-		SHIGELLOSIS,
-		TUBERCULOSIS,
-		GONOCOCCAL_INFECTION,
-		CONGENITAL_RUBELLA })
+	@Outbreaks
 	@SymptomGrouping(SymptomGroup.OTHER)
 	@DependantOn(OTHER_CLINICAL_PRESENTATION)
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
 	private String otherClinicalPresentationText;
 
 	@Diseases({
@@ -3644,17 +3683,22 @@ public class SymptomsDto extends PseudonymizableDto {
 		MUMPS })
 	private SymptomState pancreatitis;
 
-	@Diseases({
-		MUMPS,
-		RUBELLA })
-	@SymptomGrouping(SymptomGroup.GENERAL)
+	/**
+	 * Replaced by otherClinicalPresentation.
+	 * 
+	 * @deprecated replaced by otherClinicalPresentation
+	 */
+	@Deprecated(forRemoval = true)
+	@Diseases({})
 	private YesNoUnknown otherGeneralSymptoms;
 
-	@Diseases({
-		MUMPS,
-		RUBELLA })
-	@DependantOn(OTHER_GENERAL_SYMPTOMS)
-	@SymptomGrouping(SymptomGroup.GENERAL)
+	/**
+	 * Replaced by otherClinicalPresentationText.
+	 * 
+	 * @deprecated replaced by otherClinicalPresentationText
+	 */
+	@Deprecated(forRemoval = true)
+	@Diseases({})
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
 	private String otherGeneralSymptomsText;
 
@@ -5500,20 +5544,44 @@ public class SymptomsDto extends PseudonymizableDto {
 		this.pancreatitis = pancreatitis;
 	}
 
+	/**
+	 * Replaced by getOtherClinicalPresentation.
+	 * 
+	 * @deprecated replaced by getOtherClinicalPresentation
+	 */
+	@Deprecated(forRemoval = true)
 	@Order(375)
 	public YesNoUnknown getOtherGeneralSymptoms() {
 		return otherGeneralSymptoms;
 	}
 
+	/**
+	 * Replaced by setOtherClinicalPresentation.
+	 * 
+	 * @deprecated replaced by setOtherClinicalPresentation
+	 */
+	@Deprecated(forRemoval = true)
 	public void setOtherGeneralSymptoms(YesNoUnknown otherGeneralSymptoms) {
 		this.otherGeneralSymptoms = otherGeneralSymptoms;
 	}
 
+	/**
+	 * Replaced by getOtherClinicalPresentationText.
+	 * 
+	 * @deprecated replaced by getOtherClinicalPresentationText
+	 */
+	@Deprecated(forRemoval = true)
 	@Order(376)
 	public String getOtherGeneralSymptomsText() {
 		return otherGeneralSymptomsText;
 	}
 
+	/**
+	 * Replaced by setOtherClinicalPresentationText.
+	 * 
+	 * @deprecated replaced by setOtherClinicalPresentationText
+	 */
+	@Deprecated(forRemoval = true)
 	public void setOtherGeneralSymptomsText(String otherGeneralSymptomsText) {
 		this.otherGeneralSymptomsText = otherGeneralSymptomsText;
 	}
