@@ -95,7 +95,6 @@ public enum PathogenTestType {
 		Disease.CORONAVIRUS,
 		Disease.TUBERCULOSIS,
 		Disease.LATENT_TUBERCULOSIS,
-		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
 		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
 		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
         Disease.DIPHTHERIA,
@@ -111,7 +110,6 @@ public enum PathogenTestType {
 		Disease.CORONAVIRUS,
 		Disease.TUBERCULOSIS,
 		Disease.LATENT_TUBERCULOSIS,
-		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
 		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
 		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
         Disease.DIPHTHERIA,
@@ -520,7 +518,8 @@ public enum PathogenTestType {
 
 	@Diseases(value = {
 		Disease.SALMONELLOSIS,
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION })
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@RevealsTestTypeText(diseases = {
 		Disease.SALMONELLOSIS,
@@ -665,7 +664,6 @@ public enum PathogenTestType {
 		Disease.LATENT_TUBERCULOSIS,
 		Disease.PERTUSSIS,
 		Disease.INFLUENZA,
-		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
 		Disease.YERSINIOSIS,
         Disease.DIPHTHERIA,
 		Disease.GONOCOCCAL_INFECTION }, hide = true)
@@ -693,6 +691,7 @@ public enum PathogenTestType {
 		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
 		Disease.SYPHILIS,
 		Disease.NEW_INFLUENZA,
+		Disease.INFLUENZA,
 		Disease.GIARDIASIS,
 		Disease.CRYPTOSPORIDIOSIS,
 		Disease.MEASLES })

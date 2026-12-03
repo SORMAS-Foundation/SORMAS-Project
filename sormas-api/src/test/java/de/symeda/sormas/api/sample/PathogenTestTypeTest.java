@@ -4,6 +4,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -25,6 +26,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
 
 import de.symeda.sormas.api.Disease;
+import de.symeda.sormas.api.utils.Diseases;
 import de.symeda.sormas.api.utils.LegacyEnumNames;
 
 public class PathogenTestTypeTest {
@@ -313,7 +315,7 @@ public class PathogenTestTypeTest {
 	}
 
 	@Test
-	public void serogroupingIsSelectableForInvasivePneumococcalInfectionUnderItsOwnName() {
+	public void serogroupingAndSerotypingAreBothSelectableForInvasivePneumococcalInfection() {
 		List<PathogenTestType> visibleForIpi = de.symeda.sormas.api.utils.Diseases.DiseasesConfiguration
 			.getVisibleValues(PathogenTestType.class, Disease.INVASIVE_PNEUMOCOCCAL_INFECTION);
 
@@ -322,7 +324,18 @@ public class PathogenTestTypeTest {
 		assertThat(PathogenTestType.getCategory(PathogenTestType.SEROGROUPING), is(PathogenTestCategory.MOLECULAR_ASSAYS));
 		assertThat(PathogenTestType.SEROGROUPING.toString(), is("Serogrouping"));
 
-		assertThat(visibleForIpi, not(hasItem(PathogenTestType.SEROTYPING)));
+		assertThat(visibleForIpi, hasItem(PathogenTestType.SEROTYPING));
+	}
+
+	@Test
+	public void matrix14572TestsAreVisible() {
+		List<PathogenTestType> rsv = Diseases.DiseasesConfiguration.getVisibleValues(PathogenTestType.class, Disease.RESPIRATORY_SYNCYTIAL_VIRUS);
+		assertThat(
+			rsv,
+			hasItems(PathogenTestType.IGG_SERUM_ANTIBODY, PathogenTestType.IGM_SERUM_ANTIBODY, PathogenTestType.NEUTRALIZING_ANTIBODIES));
+		assertThat(
+			Diseases.DiseasesConfiguration.getVisibleValues(PathogenTestType.class, Disease.INFLUENZA),
+			hasItem(PathogenTestType.DIRECT_FLUORESCENT_ANTIBODY));
 	}
 
 	@Test
