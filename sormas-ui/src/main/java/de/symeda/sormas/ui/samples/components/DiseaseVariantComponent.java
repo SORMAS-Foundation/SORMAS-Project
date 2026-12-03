@@ -60,6 +60,7 @@ public class DiseaseVariantComponent extends FormComponent<PathogenTestDto> {
 			PathogenTestType.WHOLE_GENOME_SEQUENCING,
 			PathogenTestType.PCR_RT_PCR,
 			PathogenTestType.ISOLATION,
+			PathogenTestType.NEUTRALIZING_ANTIBODIES,
 			PathogenTestType.OTHER));
 
 	private final FormEventBus eventBus;
@@ -142,14 +143,18 @@ public class DiseaseVariantComponent extends FormComponent<PathogenTestDto> {
 		diseaseVariantField.setItems(currentVariants);
 	}
 
+	static boolean showsVariant(Disease disease, PathogenTestType testType, PathogenTestResultType result, boolean hasVariants) {
+		return disease != null
+			&& result == PathogenTestResultType.POSITIVE
+			&& DiseaseHelper.SUBTYPE_ALLOWED_DISEASES.contains(disease)
+			&& VARIANT_ALLOWED_TEST_TYPES.contains(testType)
+			&& hasVariants;
+	}
+
 	private void updateVisibility() {
 		// Subtype/variant is only meaningful for a positive result; any other result
 		// (pending, negative, indeterminate, not done, or none) hides and clears it.
-		boolean visible = currentDisease != null
-			&& currentResult == PathogenTestResultType.POSITIVE
-			&& DiseaseHelper.SUBTYPE_ALLOWED_DISEASES.contains(currentDisease)
-			&& VARIANT_ALLOWED_TEST_TYPES.contains(currentTestType)
-			&& CollectionUtils.isNotEmpty(currentVariants);
+		boolean visible = showsVariant(currentDisease, currentTestType, currentResult, CollectionUtils.isNotEmpty(currentVariants));
 		diseaseVariantField.setVisible(visible);
 		if (!visible) {
 			diseaseVariantField.clear();

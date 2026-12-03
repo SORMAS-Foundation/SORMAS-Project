@@ -404,9 +404,7 @@ public class PathogenTestDto extends PseudonymizableDto {
 		Disease.TUBERCULOSIS,
 		Disease.LATENT_TUBERCULOSIS })
 	private Boolean tubeMitogeneGT10;
-	// Dengue and Malaria changes
-	@Diseases(value = {
-		Disease.DENGUE })
+	// Antibody titre of Dengue, Malaria and neutralization tests
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
 	private String antibodyTitre;
 	private Boolean performedByReferenceLaboratory;

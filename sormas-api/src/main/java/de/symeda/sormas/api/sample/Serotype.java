@@ -69,6 +69,102 @@ public enum Serotype {
 	@Diseases({
 		Disease.YERSINIOSIS })
 	YERSINIOSIS_9,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_A,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_B,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_C,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_D,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_F,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_G,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_H,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_I,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_J,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_K,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_L,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_N,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	RUBV_1A,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	RUBV_1B,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	RUBV_1C,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	RUBV_1D,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	RUBV_1E,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	RUBV_1F,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	RUBV_1G,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	RUBV_1H,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	RUBV_1I,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	RUBV_1J,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	RUBV_2A,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	RUBV_2B,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	RUBV_2C,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	RUBV_NA,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	RUBV_UNK,
 	UNKNOWN,
 	OTHER;
 

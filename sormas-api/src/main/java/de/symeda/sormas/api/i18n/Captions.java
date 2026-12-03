@@ -2892,6 +2892,7 @@ public interface Captions {
 	String PathogenTest_testedPathogenDetails = "PathogenTest.testedPathogenDetails";
 	String PathogenTest_testResult = "PathogenTest.testResult";
 	String PathogenTest_testResultText = "PathogenTest.testResultText";
+	String PathogenTest_testResultText_GRAM_STAIN = "PathogenTest.testResultText.GRAM_STAIN";
 	String PathogenTest_testResultVerified = "PathogenTest.testResultVerified";
 	String PathogenTest_testRunStatus = "PathogenTest.testRunStatus";
 	String PathogenTest_testScale = "PathogenTest.testScale";

@@ -218,6 +218,35 @@ public class SideComponentFieldTest {
 		assertNull(sideComponentField.determineSideComponentVariant(test(Disease.MUMPS, PathogenTestType.GENOTYPING)));
 	}
 
+	@Test
+	public void mumpsNeutralizationShowsSerotype() {
+		PathogenTestDto dto = test(Disease.MUMPS, PathogenTestType.NEUTRALIZING_ANTIBODIES);
+		dto.setSerotype(Serotype.MUMPV_C);
+		assertEquals("MUMPV C", sideComponentField.determineSideComponentVariant(dto));
+	}
+
+	@Test
+	public void mumpsGenotypingStillShowsGenotype() {
+		PathogenTestDto dto = test(Disease.MUMPS, PathogenTestType.GENOTYPING);
+		dto.setGenoType(GenoType.GENOTYPE_A);
+		assertEquals(GenoType.GENOTYPE_A.toString(), sideComponentField.determineSideComponentVariant(dto));
+	}
+
+	@Test
+	public void rubellaNeutralizationShowsSerotype() {
+		PathogenTestDto dto = test(Disease.RUBELLA, PathogenTestType.NEUTRALIZING_ANTIBODIES);
+		dto.setSerotype(Serotype.RUBV_1E);
+		assertEquals("1E", sideComponentField.determineSideComponentVariant(dto));
+	}
+
+	@Test
+	public void congenitalRubellaOtherSerotypeShowsText() {
+		PathogenTestDto dto = test(Disease.CONGENITAL_RUBELLA, PathogenTestType.NEUTRALIZING_ANTIBODIES);
+		dto.setSerotype(Serotype.OTHER);
+		dto.setSerotypeText("2B-like");
+		assertEquals("2B-like", sideComponentField.determineSideComponentVariant(dto));
+	}
+
 	// --- DIPHTHERIA: determineDiphtheriaVariant + its per-test-type helpers ---
 
 	@Test

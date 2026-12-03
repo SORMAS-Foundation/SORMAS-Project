@@ -42,6 +42,7 @@ import de.symeda.sormas.api.sample.SampleDto;
 import de.symeda.sormas.api.sample.SamplePurpose;
 import de.symeda.sormas.api.utils.fieldvisibility.FieldVisibilityCheckers;
 import de.symeda.sormas.ui.samples.components.AdditionalTestInfoComponent;
+import de.symeda.sormas.ui.samples.components.AntibodyTitreComponent;
 import de.symeda.sormas.ui.samples.components.DeletionComponent;
 import de.symeda.sormas.ui.samples.components.DiseaseSelectionComponent;
 import de.symeda.sormas.ui.samples.components.DiseaseVariantComponent;
@@ -101,6 +102,7 @@ public class PathogenTestForm extends AbstractEditForm<PathogenTestDto> {
 	private DeletionComponent deletionComponent;
 
 	private AbstractDiseaseSectionComponent activeSection;
+	private boolean loadingValue;
 	private VerticalLayout diseaseSectionSlot;
 	private VerticalLayout preResultSlot;
 
@@ -216,6 +218,10 @@ public class PathogenTestForm extends AbstractEditForm<PathogenTestDto> {
 		diseaseSectionSlot.addComponent(activeSection);
 		attachPreResultComponent(activeSection);
 
+		AntibodyTitreComponent antibodyTitreComponent = new AntibodyTitreComponent(eventBus);
+		formComponents.add(antibodyTitreComponent);
+		container.addComponent(antibodyTitreComponent);
+
 		AdditionalTestInfoComponent additionalTestInfoComponent = new AdditionalTestInfoComponent(eventBus, disease);
 		formComponents.add(additionalTestInfoComponent);
 		container.addComponent(additionalTestInfoComponent);
@@ -313,7 +319,7 @@ public class PathogenTestForm extends AbstractEditForm<PathogenTestDto> {
 		diseaseSectionSlot.addComponent(activeSection);
 		attachPreResultComponent(activeSection);
 		PathogenTestDto dto = getValue();
-		if (dto != null) {
+		if (dto != null && !loadingValue) {
 			activeSection.setDto(dto);
 		}
 
@@ -383,8 +389,13 @@ public class PathogenTestForm extends AbstractEditForm<PathogenTestDto> {
 	public void setValue(PathogenTestDto newFieldValue) throws ReadOnlyException, Converter.ConversionException {
 		super.setValue(newFieldValue);
 
-		for (FormComponent<PathogenTestDto> comp : formComponents) {
-			comp.setDto(newFieldValue);
+		loadingValue = true;
+		try {
+			for (FormComponent<PathogenTestDto> comp : formComponents) {
+				comp.setDto(newFieldValue);
+			}
+		} finally {
+			loadingValue = false;
 		}
 
 		if (activeSection != null) {

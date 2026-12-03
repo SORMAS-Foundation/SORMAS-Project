@@ -27,6 +27,7 @@ import de.symeda.sormas.api.sample.GenoType;
 import de.symeda.sormas.api.sample.PathogenTestDto;
 import de.symeda.sormas.api.sample.PathogenTestResultType;
 import de.symeda.sormas.api.sample.PathogenTestType;
+import de.symeda.sormas.api.sample.Serotype;
 import de.symeda.sormas.ui.samples.events.SetTestResultEvent;
 import de.symeda.sormas.ui.samples.events.TestResultChangedEvent;
 import de.symeda.sormas.ui.samples.events.TestTypeChangedEvent;
@@ -38,6 +39,9 @@ public class RubellaSectionComponent extends AbstractDiseaseSectionComponent {
 	private TextField genoTypeTextField;
 	private Label genoTypeTextSpacer;
 	private TextField sequenceIdTextField;
+	private ComboBox<Serotype> serotypeField;
+	private TextField serotypeTextField;
+	private Label serotypeTextSpacer;
 	private CheckBox avidityPerformedCheckBox;
 	private TextField avidityIndexTextField;
 	private ComboBox<AvidityInterpretation> avidityInterpretationComboBox;
@@ -58,6 +62,16 @@ public class RubellaSectionComponent extends AbstractDiseaseSectionComponent {
 		genoTypeTextSpacer = createSpacer();
 		addToggleRow(genoTypeField, genoTypeTextField, genoTypeTextSpacer);
 
+		serotypeField = createComboBox(PathogenTestDto.SEROTYPE);
+		serotypeField.setItemCaptionGenerator(Serotype::toString);
+		serotypeField.setVisible(false);
+		updateComboBoxByDisease(serotypeField, Serotype.class, disease);
+
+		serotypeTextField = createTextField(PathogenTestDto.SEROTYPE_TEXT);
+		serotypeTextField.setVisible(false);
+		serotypeTextSpacer = createSpacer();
+		addToggleRow(serotypeField, serotypeTextField, serotypeTextSpacer);
+
 		sequenceIdTextField = createTextField(PathogenTestDto.SEQUENCE_ID);
 		sequenceIdTextField.setVisible(false);
 		addRow(sequenceIdTextField);
@@ -74,6 +88,8 @@ public class RubellaSectionComponent extends AbstractDiseaseSectionComponent {
 
 		binder.forField(genoTypeField).bind(PathogenTestDto::getGenoType, PathogenTestDto::setGenoType);
 		binder.forField(genoTypeTextField).bind(PathogenTestDto::getGenoTypeText, PathogenTestDto::setGenoTypeText);
+		binder.forField(serotypeField).bind(PathogenTestDto::getSerotype, PathogenTestDto::setSerotype);
+		binder.forField(serotypeTextField).bind(PathogenTestDto::getSerotypeText, PathogenTestDto::setSerotypeText);
 		binder.forField(sequenceIdTextField).bind(PathogenTestDto::getSequenceId, PathogenTestDto::setSequenceId);
 		binder.forField(avidityPerformedCheckBox).bind(PathogenTestDto::getAvidityPerformed, PathogenTestDto::setAvidityPerformed);
 		binder.forField(avidityIndexTextField)
@@ -92,6 +108,16 @@ public class RubellaSectionComponent extends AbstractDiseaseSectionComponent {
 			if (!showText) {
 				genoTypeTextField.clear();
 			}
+		}));
+
+		track(serotypeField.addValueChangeListener(e -> {
+			boolean showText = e.getValue() == Serotype.OTHER && serotypeField.isVisible();
+			serotypeTextField.setVisible(showText);
+			serotypeTextSpacer.setVisible(!showText);
+			if (!showText) {
+				serotypeTextField.clear();
+			}
+			updateRowAndSelfVisibility();
 		}));
 
 		track(avidityPerformedCheckBox.addValueChangeListener(e -> updateAvidityDetailsVisibility()));
@@ -123,6 +149,14 @@ public class RubellaSectionComponent extends AbstractDiseaseSectionComponent {
 			setVisibleClear(false, genoTypeField, genoTypeTextField, sequenceIdTextField);
 		}
 
+		boolean showSerotype = currentTestType == PathogenTestType.NEUTRALIZING_ANTIBODIES && currentResult == PathogenTestResultType.POSITIVE;
+		serotypeField.setVisible(showSerotype);
+		if (!showSerotype) {
+			serotypeField.clear();
+			serotypeTextField.setVisible(false);
+			serotypeTextField.clear();
+		}
+
 		boolean positiveIgg = currentTestType == PathogenTestType.IGG_SERUM_ANTIBODY && currentResult == PathogenTestResultType.POSITIVE;
 		avidityPerformedCheckBox.setVisible(positiveIgg);
 		if (!positiveIgg) {
@@ -150,9 +184,23 @@ public class RubellaSectionComponent extends AbstractDiseaseSectionComponent {
 		dto.setGenoType(null);
 		dto.setGenoTypeText(null);
 		dto.setSequenceId(null);
+		dto.setSerotype(null);
+		dto.setSerotypeText(null);
 		dto.setAvidityPerformed(null);
 		dto.setAvidityIndex(null);
 		dto.setAvidityInterpretation(null);
+	}
+
+	ComboBox<Serotype> serotypeField() {
+		return serotypeField;
+	}
+
+	TextField serotypeTextField() {
+		return serotypeTextField;
+	}
+
+	ComboBox<GenoType> genoTypeField() {
+		return genoTypeField;
 	}
 
 	TextField sequenceIdField() {

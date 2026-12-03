@@ -51,6 +51,7 @@ import de.symeda.sormas.ui.utils.FormEventBus;
 public class TestResultComponent extends FormComponent<PathogenTestDto> {
 
 	private static final long serialVersionUID = 1L;
+	private static final PathogenTestType ALWAYS_POSITIVE_TYPE = PathogenTestType.NEUTRALIZING_ANTIBODIES;
 
 	private final FormEventBus eventBus;
 	private final boolean isLuxembourg;
@@ -186,6 +187,8 @@ public class TestResultComponent extends FormComponent<PathogenTestDto> {
 		track(eventBus.on(SetTestResultEvent.class, event -> {
 			if (event.getTestResult() != null) {
 				testResultField.setValue(event.getTestResult());
+			} else if (currentTestType == ALWAYS_POSITIVE_TYPE) {
+				testResultField.setValue(PathogenTestResultType.POSITIVE);
 			} else if (!hasQualitativeResult(currentTestType)) {
 				// The method has no Positive/Negative result and the selector is hidden, but testResult is
 				// mandatory — default it to Not applicable rather than clearing it to an unsaveable null.
@@ -342,6 +345,10 @@ public class TestResultComponent extends FormComponent<PathogenTestDto> {
 	public void setDto(PathogenTestDto dto) {
 		super.setDto(dto);
 
+		if (dto != null && dto.getTestType() == ALWAYS_POSITIVE_TYPE
+			&& testResultField.getValue() == PathogenTestResultType.NOT_APPLICABLE) {
+			testResultField.setValue(PathogenTestResultType.POSITIVE);
+		}
 		// Backwards compatibility for Antibiotic Susceptibility Testing only: AST's real result is the
 		// drug-susceptibility grid, never a qualitative selector — but old records may carry a stale
 		// qualitative value (e.g. POSITIVE). Coerce only AST to NOT_APPLICABLE on load. Other methods without
