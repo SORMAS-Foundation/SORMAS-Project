@@ -777,6 +777,7 @@ public class UserFacadeEjb implements UserFacade {
 					break;
 				case UserDto.USER_NAME:
 				case UserDto.USER_EMAIL:
+				case UserDto.EXTERNAL_ID:
 					order = orderBuilder.build(cb.lower(user.get(sortProperty.propertyName)));
 					break;
 				case UserDto.NAME:
@@ -1099,6 +1100,13 @@ public class UserFacadeEjb implements UserFacade {
 	public boolean isSyncEnabled() {
 		AuthProvider authProvider = AuthProvider.getProvider(configFacade);
 		return KEYCLOAK.equalsIgnoreCase(authProvider.getName());
+	}
+
+	@Override
+	@PermitAll
+	@AuditIgnore
+	public String getCurrentAccessToken() {
+		return currentUserService.getCurrentAccessToken().orElse(null);
 	}
 
 	@Override

@@ -319,10 +319,10 @@ public class SynchronizeDataAsync extends AsyncTask<Void, Void, Void> {
 		new EventParticipantDtoHelper().pushEntities(true, syncCallbacks);
 		new EnvironmentDtoHelper().pushEntities(true, syncCallbacks);
 		new EnvironmentSampleDtoHelper().pushEntities(true, syncCallbacks);
+		new ContactDtoHelper().pushEntities(true, syncCallbacks);
 		new SampleDtoHelper().pushEntities(true, syncCallbacks);
 		new PathogenTestDtoHelper().pushEntities(true, syncCallbacks);
 		new AdditionalTestDtoHelper().pushEntities(true, syncCallbacks);
-		new ContactDtoHelper().pushEntities(true, syncCallbacks);
 		new VisitDtoHelper().pushEntities(true, syncCallbacks);
 		new TaskDtoHelper().pushEntities(true, syncCallbacks);
 		new WeeklyReportDtoHelper().pushEntities(true, syncCallbacks);
@@ -371,10 +371,10 @@ public class SynchronizeDataAsync extends AsyncTask<Void, Void, Void> {
 		boolean eventParticipantsNeedPull = eventParticipantDtoHelper.pullAndPushEntities(context, syncCallbacks);
 		boolean environmentsNeedPull = environmentDtoHelper.pullAndPushEntities(context, syncCallbacks);
 		boolean environmentSamplesNeedPull = environmentSampleDtoHelper.pullAndPushEntities(context, syncCallbacks);
+		boolean contactsNeedPull = contactDtoHelper.pullAndPushEntities(context, syncCallbacks);
 		boolean samplesNeedPull = sampleDtoHelper.pullAndPushEntities(context, syncCallbacks);
 		boolean sampleTestsNeedPull = pathogenTestDtoHelper.pullAndPushEntities(context, syncCallbacks);
 		boolean additionalTestsNeedPull = additionalTestDtoHelper.pullAndPushEntities(context, syncCallbacks);
-		boolean contactsNeedPull = contactDtoHelper.pullAndPushEntities(context, syncCallbacks);
 		boolean visitsNeedPull = visitDtoHelper.pullAndPushEntities(context, syncCallbacks);
 		boolean tasksNeedPull = taskDtoHelper.pullAndPushEntities(context, syncCallbacks);
 		boolean weeklyReportsNeedPull = weeklyReportDtoHelper.pullAndPushEntities(context, syncCallbacks);
@@ -455,6 +455,12 @@ public class SynchronizeDataAsync extends AsyncTask<Void, Void, Void> {
 				environmentSampleDtoHelper.pullEntities(true, context, syncCallbacks, false);
 			}
 		}
+		if (contactsVisible) {
+			syncCallbacks.ifPresent(c -> c.getLoadNextCallback().run());
+			if (contactsNeedPull) {
+				contactDtoHelper.pullEntities(true, context, syncCallbacks, false);
+			}
+		}
 		if (samplesVisible) {
 			syncCallbacks.ifPresent(c -> c.getLoadNextCallback().run());
 			if (samplesNeedPull) {
@@ -471,12 +477,6 @@ public class SynchronizeDataAsync extends AsyncTask<Void, Void, Void> {
 			syncCallbacks.ifPresent(c -> c.getLoadNextCallback().run());
 			if (additionalTestsNeedPull) {
 				additionalTestDtoHelper.pullEntities(true, context, syncCallbacks, false);
-			}
-		}
-		if (contactsVisible) {
-			syncCallbacks.ifPresent(c -> c.getLoadNextCallback().run());
-			if (contactsNeedPull) {
-				contactDtoHelper.pullEntities(true, context, syncCallbacks, false);
 			}
 		}
 		if (visitsVisible) {
@@ -581,10 +581,10 @@ public class SynchronizeDataAsync extends AsyncTask<Void, Void, Void> {
 		eventParticipantDtoHelper.repullEntities(context, syncCallbacks);
 		environmentDtoHelper.repullEntities(context, syncCallbacks);
 		environmentSampleDtoHelper.repullEntities(context, syncCallbacks);
+		contactDtoHelper.repullEntities(context, syncCallbacks);
 		sampleDtoHelper.repullEntities(context, syncCallbacks);
 		pathogenTestDtoHelper.repullEntities(context, syncCallbacks);
 		additionalTestDtoHelper.repullEntities(context, syncCallbacks);
-		contactDtoHelper.repullEntities(context, syncCallbacks);
 		visitDtoHelper.repullEntities(context, syncCallbacks);
 		taskDtoHelper.repullEntities(context, syncCallbacks);
 		weeklyReportDtoHelper.repullEntities(context, syncCallbacks);
@@ -863,10 +863,6 @@ public class SynchronizeDataAsync extends AsyncTask<Void, Void, Void> {
 		viewAllowed = DtoUserRightsHelper.isViewAllowed(VisitDto.class);
 		List<String> visitUuids = viewAllowed ? executeUuidCall(RetroProvider.getVisitFacade().pullUuids()) : new ArrayList<>();
 		DatabaseHelper.getVisitDao().deleteInvalid(visitUuids, syncCallbacks);
-		// contacts
-		viewAllowed = DtoUserRightsHelper.isViewAllowed(ContactDto.class);
-		List<String> contactUuids = viewAllowed ? executeUuidCall(RetroProvider.getContactFacade().pullUuids()) : new ArrayList<>();
-		DatabaseHelper.getContactDao().deleteInvalid(contactUuids, syncCallbacks);
 		// additional tests
 		viewAllowed = DtoUserRightsHelper.isViewAllowed(AdditionalTestDto.class);
 		List<String> additionalTestUuids = viewAllowed ? executeUuidCall(RetroProvider.getAdditionalTestFacade().pullUuids()) : new ArrayList<>();
@@ -879,6 +875,10 @@ public class SynchronizeDataAsync extends AsyncTask<Void, Void, Void> {
 		viewAllowed = DtoUserRightsHelper.isViewAllowed(SampleDto.class);
 		List<String> sampleUuids = viewAllowed ? executeUuidCall(RetroProvider.getSampleFacade().pullUuids()) : new ArrayList<>();
 		DatabaseHelper.getSampleDao().deleteInvalid(sampleUuids, syncCallbacks);
+		// contacts
+		viewAllowed = DtoUserRightsHelper.isViewAllowed(ContactDto.class);
+		List<String> contactUuids = viewAllowed ? executeUuidCall(RetroProvider.getContactFacade().pullUuids()) : new ArrayList<>();
+		DatabaseHelper.getContactDao().deleteInvalid(contactUuids, syncCallbacks);
 		//environments
 		viewAllowed = DtoUserRightsHelper.isViewAllowed(EnvironmentDto.class);
 		List<String> environmentUuids = viewAllowed ? executeUuidCall(RetroProvider.getEnvironmentFacade().pullUuids()) : new ArrayList<>();
@@ -941,10 +941,10 @@ public class SynchronizeDataAsync extends AsyncTask<Void, Void, Void> {
 		new EventParticipantDtoHelper().pullMissing(eventParticipantUuids, syncCallbacks);
 		new EnvironmentDtoHelper().pullMissing(environmentUuids, syncCallbacks);
 		new EnvironmentSampleDtoHelper().pullMissing(environmentSampleUuids, syncCallbacks);
+		new ContactDtoHelper().pullMissing(contactUuids, syncCallbacks);
 		new SampleDtoHelper().pullMissing(sampleUuids, syncCallbacks);
 		new PathogenTestDtoHelper().pullMissing(sampleTestUuids, syncCallbacks);
 		new AdditionalTestDtoHelper().pullMissing(additionalTestUuids, syncCallbacks);
-		new ContactDtoHelper().pullMissing(contactUuids, syncCallbacks);
 		new VisitDtoHelper().pullMissing(visitUuids, syncCallbacks);
 		new TaskDtoHelper().pullMissing(taskUuids, syncCallbacks);
 		new WeeklyReportDtoHelper().pullMissing(weeklyReportUuids, syncCallbacks);

@@ -23,6 +23,7 @@ import de.symeda.sormas.api.sample.PathogenTestDto;
 import de.symeda.sormas.api.sample.PathogenTestResultType;
 import de.symeda.sormas.api.sample.PathogenTestType;
 import de.symeda.sormas.api.sample.RsvSubtype;
+import de.symeda.sormas.ui.samples.events.SetTestResultEvent;
 import de.symeda.sormas.ui.samples.events.TestResultChangedEvent;
 import de.symeda.sormas.ui.samples.events.TestTypeChangedEvent;
 
@@ -54,6 +55,9 @@ public class RsvSectionComponent extends AbstractDiseaseSectionComponent {
 			currentTestType = event.getTestType();
 			updateVisibility();
 			updateRsvSubtypeItems();
+			if (currentTestType != null) {
+				eventBus.fire(new SetTestResultEvent(DefaultSectionComponent.defaultTestResult(disease, currentTestType)));
+			}
 		}));
 
 		track(eventBus.on(TestResultChangedEvent.class, event -> {

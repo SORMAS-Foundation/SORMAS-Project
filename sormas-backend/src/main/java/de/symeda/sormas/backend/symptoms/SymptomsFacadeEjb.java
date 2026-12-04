@@ -59,6 +59,7 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setHearingloss(source.getHearingloss());
 		target.setHiccups(source.getHiccups());
 		target.setInjectionSiteBleeding(source.getInjectionSiteBleeding());
+		// #13399 - deprecated, replaced by arthralgia
 		target.setJointPain(source.getJointPain());
 		target.setKopliksSpots(source.getKopliksSpots());
 		target.setMusclePain(source.getMusclePain());
@@ -67,7 +68,6 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setNoseBleeding(source.getNoseBleeding());
 		target.setOnsetDate(source.getOnsetDate());
 		target.setOnsetSymptom(source.getOnsetSymptom());
-		target.setOffsetDate(source.getOffsetDate());
 		target.setOtherHemorrhagicSymptoms(source.getOtherHemorrhagicSymptoms());
 		target.setOtherHemorrhagicSymptomsText(source.getOtherHemorrhagicSymptomsText());
 		target.setOtherNonHemorrhagicSymptoms(source.getOtherNonHemorrhagicSymptoms());
@@ -115,6 +115,20 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setLymphadenopathyInguinal(source.getLymphadenopathyInguinal());
 		target.setLymphadenopathyAxillary(source.getLymphadenopathyAxillary());
 		target.setLymphadenopathyCervical(source.getLymphadenopathyCervical());
+		target.setBronchitis(source.getBronchitis());
+		target.setMyocarditis(source.getMyocarditis());
+		target.setPericarditis(source.getPericarditis());
+		target.setThrombocytopenia(source.getThrombocytopenia());
+		target.setLymphadenopathySuboccipital(source.getLymphadenopathySuboccipital());
+		target.setLymphadenopathyRetroauricular(source.getLymphadenopathyRetroauricular());
+		target.setStillbornInfant(source.getStillbornInfant());
+		target.setUnknownClinicalPresentation(source.getUnknownClinicalPresentation());
+		target.setNeurologicalComplications(source.getNeurologicalComplications());
+		target.setLowBirthWeight(source.getLowBirthWeight());
+		target.setHepatitis(source.getHepatitis());
+		target.setThrombocytopenicPurpura(source.getThrombocytopenicPurpura());
+		target.setRubellaArthritis(source.getRubellaArthritis());
+		target.setGreggsTriad(source.getGreggsTriad());
 		target.setMeningealSigns(source.getMeningealSigns());
 		target.setChillsSweats(source.getChillsSweats());
 		target.setLesionsThatItch(source.getLesionsThatItch());
@@ -133,7 +147,9 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setOedemaFaceNeck(source.getOedemaFaceNeck());
 		target.setOedemaLowerExtremity(source.getOedemaLowerExtremity());
 		target.setLossSkinTurgor(source.getLossSkinTurgor());
+		// #13399 - deprecated, replaced by hepatomegaly
 		target.setPalpableLiver(source.getPalpableLiver());
+		// #13399 - deprecated, replaced by splenomegaly
 		target.setPalpableSpleen(source.getPalpableSpleen());
 		target.setMalaise(source.getMalaise());
 		target.setSunkenEyesFontanelle(source.getSunkenEyesFontanelle());
@@ -181,16 +197,19 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setAscendingFlaccidParalysis(source.getAscendingFlaccidParalysis());
 		target.setErraticBehaviour(source.getErraticBehaviour());
 		target.setComa(source.getComa());
+		// #13399 - deprecated, replaced by seizures
 		target.setConvulsion(source.getConvulsion());
 		target.setFluidInLungCavityAuscultation(source.getFluidInLungCavityAuscultation());
 		target.setFluidInLungCavityXray(source.getFluidInLungCavityXray());
 		target.setAbnormalLungXrayFindings(source.getAbnormalLungXrayFindings());
+		// #13399 - deprecated, replaced by conjunctivitis
 		target.setConjunctivalInjection(source.getConjunctivalInjection());
 		target.setAcuteRespiratoryDistressSyndrome(source.getAcuteRespiratoryDistressSyndrome());
 		target.setPneumoniaClinicalOrRadiologic(source.getPneumoniaClinicalOrRadiologic());
 		target.setLossOfTaste(source.getLossOfTaste());
 		target.setLossOfSmell(source.getLossOfSmell());
 		target.setCoughWithSputum(source.getCoughWithSputum());
+		// #13399 - deprecated, replaced by coughingBlood
 		target.setCoughWithHeamoptysis(source.getCoughWithHeamoptysis());
 		target.setLymphadenopathy(source.getLymphadenopathy());
 		target.setWheezing(source.getWheezing());
@@ -201,6 +220,7 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setOtherComplications(source.getOtherComplications());
 		target.setOtherComplicationsText(source.getOtherComplicationsText());
 		target.setRespiratoryDiseaseVentilation(source.getRespiratoryDiseaseVentilation());
+		// #13399 - deprecated, replaced by malaise
 		target.setFeelingIll(source.getFeelingIll());
 		target.setShivering(source.getShivering());
 		target.setFastHeartRate(source.getFastHeartRate());
@@ -239,6 +259,7 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setTimeOffWorkDays(source.getTimeOffWorkDays());
 		target.setNocturnalCough(source.getNocturnalCough());
 		target.setSkinRashOnsetDate(source.getSkinRashOnsetDate());
+		// #13399 - deprecated, replaced by encephalitis
 		target.setAcuteEncephalitis(source.getAcuteEncephalitis());
 		target.setEggyBurps(source.getEggyBurps());
 		target.setSymptomCurrentStatus(source.getSymptomCurrentStatus());
@@ -253,6 +274,7 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setEncephalitis(source.getEncephalitis());
 		target.setGuillainBarreSyndrome(source.getGuillainBarreSyndrome());
 		target.setLethargy(source.getLethargy());
+		// #13399 - deprecated, replaced by confusedDisoriented
 		target.setConfusion(source.getConfusion());
 		target.setPersistentVomiting(source.getPersistentVomiting());
 		target.setRestlessness(source.getRestlessness());
@@ -262,6 +284,7 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setPolydipsia(source.getPolydipsia());
 		target.setSyndromicFlu(source.getSyndromicFlu());
 		target.setAnemia(source.getAnemia());
+		// #13399 - deprecated, replaced by alteredConsciousness
 		target.setAlteredLevelOfConsciousness(source.getAlteredLevelOfConsciousness());
 		target.setSevereAnemia(source.getSevereAnemia());
 		target.setMetabolicAcidosis(source.getMetabolicAcidosis());
@@ -281,6 +304,90 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setHaemolyticUremicSyndrome(source.getHaemolyticUremicSyndrome());
 		target.setBloodyDiarrhea(source.getBloodyDiarrhea());
 		target.setWateryDiarrhea(source.getWateryDiarrhea());
+		target.setPatchyAlopecia(source.getPatchyAlopecia());
+		target.setChancre(source.getChancre());
+		target.setCondylomaVenereum(source.getCondylomaVenereum());
+		target.setMucousPatches(source.getMucousPatches());
+		target.setGeneralizedLymphadenopathy(source.getGeneralizedLymphadenopathy());
+		target.setOcularManifestations(source.getOcularManifestations());
+		target.setNeurologicalManifestations(source.getNeurologicalManifestations());
+		target.setCondylomaLata(source.getCondylomaLata());
+		target.setBonyAbnormalities(source.getBonyAbnormalities());
+		target.setPseudoparalysis(source.getPseudoparalysis());
+		target.setRefractoryRhinitis(source.getRefractoryRhinitis());
+		target.setCentralNervousSystemDamage(source.getCentralNervousSystemDamage());
+		target.setMalnutrition(source.getMalnutrition());
+		target.setNephroticSyndrome(source.getNephroticSyndrome());
+		target.setSyphilisInfectionSites(source.getSyphilisInfectionSites());
+		target.setSyphilisInfectionSiteOther(source.getSyphilisInfectionSiteOther());
+		target.setSyphilisStage(source.getSyphilisStage());
+		target.setSyphilisInfectiousness(source.getSyphilisInfectiousness());
+		target.setClinicalCriteriaMet(source.getClinicalCriteriaMet());
+		target.setArthralgia(source.getArthralgia());
+		target.setHepatomegaly(source.getHepatomegaly());
+		target.setHepatosplenomegaly(source.getHepatosplenomegaly());
+		target.setLowGradeFever(source.getLowGradeFever());
+		target.setMucocutaneousLesion(source.getMucocutaneousLesion());
+		// #13399 - deprecated, replaced by skinRash
+		target.setMaculopapularRash(source.getMaculopapularRash());
+		target.setCervicitis(source.getCervicitis());
+		target.setNewbornConjunctivitis(source.getNewbornConjunctivitis());
+		target.setEpididymitis(source.getEpididymitis());
+		target.setPelvicInflammatoryDisease(source.getPelvicInflammatoryDisease());
+		target.setProctitis(source.getProctitis());
+		target.setAcuteSalpingitis(source.getAcuteSalpingitis());
+		target.setUrethritis(source.getUrethritis());
+		target.setGonococcalInfectionSiteAnorectal(source.getGonococcalInfectionSiteAnorectal());
+		target.setGonococcalInfectionSiteBlood(source.getGonococcalInfectionSiteBlood());
+		target.setGonococcalInfectionSiteCerebrospinalFluid(source.getGonococcalInfectionSiteCerebrospinalFluid());
+		target.setGonococcalInfectionSiteEye(source.getGonococcalInfectionSiteEye());
+		target.setGonococcalInfectionSiteGenital(source.getGonococcalInfectionSiteGenital());
+		target.setGonococcalInfectionSiteJointFluid(source.getGonococcalInfectionSiteJointFluid());
+		target.setGonococcalInfectionSitePharyngeal(source.getGonococcalInfectionSitePharyngeal());
+		target.setGonococcalInfectionSiteUnknown(source.getGonococcalInfectionSiteUnknown());
+		target.setGonococcalInfectionSiteOther(source.getGonococcalInfectionSiteOther());
+		target.setGonococcalInfectionSiteOtherText(source.getGonococcalInfectionSiteOtherText());
+		target.setNoConcurrentSti(source.getNoConcurrentSti());
+		target.setConcurrentStiChlamydia(source.getConcurrentStiChlamydia());
+		target.setConcurrentStiGenitalHerpes(source.getConcurrentStiGenitalHerpes());
+		target.setConcurrentStiLgv(source.getConcurrentStiLgv());
+		target.setConcurrentStiMycoplasmaGenitalium(source.getConcurrentStiMycoplasmaGenitalium());
+		target.setConcurrentStiInfectiousSyphilis(source.getConcurrentStiInfectiousSyphilis());
+		target.setConcurrentStiTrichomonasVaginalis(source.getConcurrentStiTrichomonasVaginalis());
+		target.setConcurrentStiGenitalWarts(source.getConcurrentStiGenitalWarts());
+		target.setConcurrentStiOther(source.getConcurrentStiOther());
+		target.setConcurrentStiOtherText(source.getConcurrentStiOtherText());
+		target.setConcurrentStiUnknown(source.getConcurrentStiUnknown());
+		target.setPseudoAppendicularSyndrome(source.getPseudoAppendicularSyndrome());
+		target.setNecrotizingEnterocolitis(source.getNecrotizingEnterocolitis());
+		target.setReactiveArthritis(source.getReactiveArthritis());
+		target.setErythemaNodosum(source.getErythemaNodosum());
+		target.setSymptomEndDate(source.getSymptomEndDate());
+		target.setSalivarySwelling(source.getSalivarySwelling());
+		target.setOrchitis(source.getOrchitis());
+		target.setPancreatitis(source.getPancreatitis());
+		target.setNoComplications(source.getNoComplications());
+		target.setUnknownComplications(source.getUnknownComplications());
+		// #14575 - deprecated, replaced by otherClinicalPresentation
+		target.setOtherGeneralSymptoms(source.getOtherGeneralSymptoms());
+		target.setOtherGeneralSymptomsText(source.getOtherGeneralSymptomsText());
+		target.setConjunctivalPresentation(source.getConjunctivalPresentation());
+		target.setCutaneousPresentation(source.getCutaneousPresentation());
+		target.setGenitalPresentation(source.getGenitalPresentation());
+		target.setNasalDischargeClearToBloody(source.getNasalDischargeClearToBloody());
+		target.setOtherClinicalCriteria(source.getOtherClinicalCriteria());
+		target.setOtherClinicalCriteriaText(source.getOtherClinicalCriteriaText());
+		target.setRespiratoryAndCutaneousPresentation(source.getRespiratoryAndCutaneousPresentation());
+		target.setRespiratoryWithMembrane(source.getRespiratoryWithMembrane());
+		target.setRespiratoryWithoutMembrane(source.getRespiratoryWithoutMembrane());
+		target.setUnknownClinicalCriteria(source.getUnknownClinicalCriteria());
+		target.setNoComplicationDiagnosis(source.getNoComplicationDiagnosis());
+		target.setCardiacDisorder(source.getCardiacDisorder());
+		target.setNeurologicalComplicationDiagnosis(source.getNeurologicalComplicationDiagnosis());
+		target.setNeurologicalAndCardiacDisorder(source.getNeurologicalAndCardiacDisorder());
+		target.setOtherComplicationDiagnosis(source.getOtherComplicationDiagnosis());
+		target.setOtherComplicationDiagnosisText(source.getOtherComplicationDiagnosisText());
+		target.setUnknownComplicationDiagnosis(source.getUnknownComplicationDiagnosis());
 		return target;
 	}
 
@@ -322,6 +429,7 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setHearingloss(source.getHearingloss());
 		target.setHiccups(source.getHiccups());
 		target.setInjectionSiteBleeding(source.getInjectionSiteBleeding());
+		// #13399 - deprecated, replaced by arthralgia
 		target.setJointPain(source.getJointPain());
 		target.setKopliksSpots(source.getKopliksSpots());
 		target.setMusclePain(source.getMusclePain());
@@ -330,7 +438,6 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setNoseBleeding(source.getNoseBleeding());
 		target.setOnsetDate(source.getOnsetDate());
 		target.setOnsetSymptom(source.getOnsetSymptom());
-		target.setOffsetDate(source.getOffsetDate());
 		target.setOtherHemorrhagicSymptoms(source.getOtherHemorrhagicSymptoms());
 		target.setOtherHemorrhagicSymptomsText(source.getOtherHemorrhagicSymptomsText());
 		target.setOtherNonHemorrhagicSymptoms(source.getOtherNonHemorrhagicSymptoms());
@@ -378,6 +485,20 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setLymphadenopathyInguinal(source.getLymphadenopathyInguinal());
 		target.setLymphadenopathyAxillary(source.getLymphadenopathyAxillary());
 		target.setLymphadenopathyCervical(source.getLymphadenopathyCervical());
+		target.setBronchitis(source.getBronchitis());
+		target.setMyocarditis(source.getMyocarditis());
+		target.setPericarditis(source.getPericarditis());
+		target.setThrombocytopenia(source.getThrombocytopenia());
+		target.setLymphadenopathySuboccipital(source.getLymphadenopathySuboccipital());
+		target.setLymphadenopathyRetroauricular(source.getLymphadenopathyRetroauricular());
+		target.setStillbornInfant(source.getStillbornInfant());
+		target.setUnknownClinicalPresentation(source.getUnknownClinicalPresentation());
+		target.setNeurologicalComplications(source.getNeurologicalComplications());
+		target.setLowBirthWeight(source.getLowBirthWeight());
+		target.setHepatitis(source.getHepatitis());
+		target.setThrombocytopenicPurpura(source.getThrombocytopenicPurpura());
+		target.setRubellaArthritis(source.getRubellaArthritis());
+		target.setGreggsTriad(source.getGreggsTriad());
 		target.setMeningealSigns(source.getMeningealSigns());
 		target.setChillsSweats(source.getChillsSweats());
 		target.setLesionsThatItch(source.getLesionsThatItch());
@@ -396,7 +517,9 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setOedemaFaceNeck(source.getOedemaFaceNeck());
 		target.setOedemaLowerExtremity(source.getOedemaLowerExtremity());
 		target.setLossSkinTurgor(source.getLossSkinTurgor());
+		// #13399 - deprecated, replaced by hepatomegaly
 		target.setPalpableLiver(source.getPalpableLiver());
+		// #13399 - deprecated, replaced by splenomegaly
 		target.setPalpableSpleen(source.getPalpableSpleen());
 		target.setMalaise(source.getMalaise());
 		target.setSunkenEyesFontanelle(source.getSunkenEyesFontanelle());
@@ -444,16 +567,19 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setAscendingFlaccidParalysis(source.getAscendingFlaccidParalysis());
 		target.setErraticBehaviour(source.getErraticBehaviour());
 		target.setComa(source.getComa());
+		// #13399 - deprecated, replaced by seizures
 		target.setConvulsion(source.getConvulsion());
 		target.setFluidInLungCavityAuscultation(source.getFluidInLungCavityAuscultation());
 		target.setFluidInLungCavityXray(source.getFluidInLungCavityXray());
 		target.setAbnormalLungXrayFindings(source.getAbnormalLungXrayFindings());
+		// #13399 - deprecated, replaced by conjunctivitis
 		target.setConjunctivalInjection(source.getConjunctivalInjection());
 		target.setAcuteRespiratoryDistressSyndrome(source.getAcuteRespiratoryDistressSyndrome());
 		target.setPneumoniaClinicalOrRadiologic(source.getPneumoniaClinicalOrRadiologic());
 		target.setLossOfTaste(source.getLossOfTaste());
 		target.setLossOfSmell(source.getLossOfSmell());
 		target.setCoughWithSputum(source.getCoughWithSputum());
+		// #13399 - deprecated, replaced by coughingBlood
 		target.setCoughWithHeamoptysis(source.getCoughWithHeamoptysis());
 		target.setLymphadenopathy(source.getLymphadenopathy());
 		target.setWheezing(source.getWheezing());
@@ -464,6 +590,7 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setOtherComplications(source.getOtherComplications());
 		target.setOtherComplicationsText(source.getOtherComplicationsText());
 		target.setRespiratoryDiseaseVentilation(source.getRespiratoryDiseaseVentilation());
+		// #13399 - deprecated, replaced by malaise
 		target.setFeelingIll(source.getFeelingIll());
 		target.setShivering(source.getShivering());
 		target.setFastHeartRate(source.getFastHeartRate());
@@ -503,6 +630,7 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 
 		target.setNocturnalCough(source.getNocturnalCough());
 		target.setSkinRashOnsetDate(source.getSkinRashOnsetDate());
+		// #13399 - deprecated, replaced by encephalitis
 		target.setAcuteEncephalitis(source.getAcuteEncephalitis());
 		target.setEggyBurps(source.getEggyBurps());
 		target.setReoccurrence(source.getReoccurrence());
@@ -517,6 +645,7 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setEncephalitis(source.getEncephalitis());
 		target.setGuillainBarreSyndrome(source.getGuillainBarreSyndrome());
 		target.setLethargy(source.getLethargy());
+		// #13399 - deprecated, replaced by confusedDisoriented
 		target.setConfusion(source.getConfusion());
 		target.setPersistentVomiting(source.getPersistentVomiting());
 		target.setRestlessness(source.getRestlessness());
@@ -526,6 +655,7 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setPolydipsia(source.getPolydipsia());
 		target.setSyndromicFlu(source.getSyndromicFlu());
 		target.setAnemia(source.getAnemia());
+		// #13399 - deprecated, replaced by alteredConsciousness
 		target.setAlteredLevelOfConsciousness(source.getAlteredLevelOfConsciousness());
 		target.setSevereAnemia(source.getSevereAnemia());
 		target.setMetabolicAcidosis(source.getMetabolicAcidosis());
@@ -545,6 +675,90 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setHaemolyticUremicSyndrome(source.getHaemolyticUremicSyndrome());
 		target.setBloodyDiarrhea(source.getBloodyDiarrhea());
 		target.setWateryDiarrhea(source.getWateryDiarrhea());
+		target.setPatchyAlopecia(source.getPatchyAlopecia());
+		target.setChancre(source.getChancre());
+		target.setCondylomaVenereum(source.getCondylomaVenereum());
+		target.setMucousPatches(source.getMucousPatches());
+		target.setGeneralizedLymphadenopathy(source.getGeneralizedLymphadenopathy());
+		target.setOcularManifestations(source.getOcularManifestations());
+		target.setNeurologicalManifestations(source.getNeurologicalManifestations());
+		target.setCondylomaLata(source.getCondylomaLata());
+		target.setBonyAbnormalities(source.getBonyAbnormalities());
+		target.setPseudoparalysis(source.getPseudoparalysis());
+		target.setRefractoryRhinitis(source.getRefractoryRhinitis());
+		target.setCentralNervousSystemDamage(source.getCentralNervousSystemDamage());
+		target.setMalnutrition(source.getMalnutrition());
+		target.setNephroticSyndrome(source.getNephroticSyndrome());
+		target.setSyphilisInfectionSites(source.getSyphilisInfectionSites());
+		target.setSyphilisInfectionSiteOther(source.getSyphilisInfectionSiteOther());
+		target.setSyphilisStage(source.getSyphilisStage());
+		target.setSyphilisInfectiousness(source.getSyphilisInfectiousness());
+		target.setClinicalCriteriaMet(source.getClinicalCriteriaMet());
+		target.setArthralgia(source.getArthralgia());
+		target.setHepatomegaly(source.getHepatomegaly());
+		target.setHepatosplenomegaly(source.getHepatosplenomegaly());
+		target.setLowGradeFever(source.getLowGradeFever());
+		target.setMucocutaneousLesion(source.getMucocutaneousLesion());
+		// #13399 - deprecated, replaced by skinRash
+		target.setMaculopapularRash(source.getMaculopapularRash());
+		target.setCervicitis(source.getCervicitis());
+		target.setNewbornConjunctivitis(source.getNewbornConjunctivitis());
+		target.setEpididymitis(source.getEpididymitis());
+		target.setPelvicInflammatoryDisease(source.getPelvicInflammatoryDisease());
+		target.setProctitis(source.getProctitis());
+		target.setAcuteSalpingitis(source.getAcuteSalpingitis());
+		target.setUrethritis(source.getUrethritis());
+		target.setGonococcalInfectionSiteAnorectal(source.getGonococcalInfectionSiteAnorectal());
+		target.setGonococcalInfectionSiteBlood(source.getGonococcalInfectionSiteBlood());
+		target.setGonococcalInfectionSiteCerebrospinalFluid(source.getGonococcalInfectionSiteCerebrospinalFluid());
+		target.setGonococcalInfectionSiteEye(source.getGonococcalInfectionSiteEye());
+		target.setGonococcalInfectionSiteGenital(source.getGonococcalInfectionSiteGenital());
+		target.setGonococcalInfectionSiteJointFluid(source.getGonococcalInfectionSiteJointFluid());
+		target.setGonococcalInfectionSitePharyngeal(source.getGonococcalInfectionSitePharyngeal());
+		target.setGonococcalInfectionSiteUnknown(source.getGonococcalInfectionSiteUnknown());
+		target.setGonococcalInfectionSiteOther(source.getGonococcalInfectionSiteOther());
+		target.setGonococcalInfectionSiteOtherText(source.getGonococcalInfectionSiteOtherText());
+		target.setNoConcurrentSti(source.getNoConcurrentSti());
+		target.setConcurrentStiChlamydia(source.getConcurrentStiChlamydia());
+		target.setConcurrentStiGenitalHerpes(source.getConcurrentStiGenitalHerpes());
+		target.setConcurrentStiLgv(source.getConcurrentStiLgv());
+		target.setConcurrentStiMycoplasmaGenitalium(source.getConcurrentStiMycoplasmaGenitalium());
+		target.setConcurrentStiInfectiousSyphilis(source.getConcurrentStiInfectiousSyphilis());
+		target.setConcurrentStiTrichomonasVaginalis(source.getConcurrentStiTrichomonasVaginalis());
+		target.setConcurrentStiGenitalWarts(source.getConcurrentStiGenitalWarts());
+		target.setConcurrentStiOther(source.getConcurrentStiOther());
+		target.setConcurrentStiOtherText(source.getConcurrentStiOtherText());
+		target.setConcurrentStiUnknown(source.getConcurrentStiUnknown());
+		target.setPseudoAppendicularSyndrome(source.getPseudoAppendicularSyndrome());
+		target.setNecrotizingEnterocolitis(source.getNecrotizingEnterocolitis());
+		target.setReactiveArthritis(source.getReactiveArthritis());
+		target.setErythemaNodosum(source.getErythemaNodosum());
+		target.setSymptomEndDate(source.getSymptomEndDate());
+		target.setSalivarySwelling(source.getSalivarySwelling());
+		target.setOrchitis(source.getOrchitis());
+		target.setPancreatitis(source.getPancreatitis());
+		target.setNoComplications(source.getNoComplications());
+		target.setUnknownComplications(source.getUnknownComplications());
+		// #14575 - deprecated, replaced by otherClinicalPresentation
+		target.setOtherGeneralSymptoms(source.getOtherGeneralSymptoms());
+		target.setOtherGeneralSymptomsText(source.getOtherGeneralSymptomsText());
+		target.setConjunctivalPresentation(source.getConjunctivalPresentation());
+		target.setCutaneousPresentation(source.getCutaneousPresentation());
+		target.setGenitalPresentation(source.getGenitalPresentation());
+		target.setNasalDischargeClearToBloody(source.getNasalDischargeClearToBloody());
+		target.setOtherClinicalCriteria(source.getOtherClinicalCriteria());
+		target.setOtherClinicalCriteriaText(source.getOtherClinicalCriteriaText());
+		target.setRespiratoryAndCutaneousPresentation(source.getRespiratoryAndCutaneousPresentation());
+		target.setRespiratoryWithMembrane(source.getRespiratoryWithMembrane());
+		target.setRespiratoryWithoutMembrane(source.getRespiratoryWithoutMembrane());
+		target.setUnknownClinicalCriteria(source.getUnknownClinicalCriteria());
+		target.setNoComplicationDiagnosis(source.getNoComplicationDiagnosis());
+		target.setCardiacDisorder(source.getCardiacDisorder());
+		target.setNeurologicalComplicationDiagnosis(source.getNeurologicalComplicationDiagnosis());
+		target.setNeurologicalAndCardiacDisorder(source.getNeurologicalAndCardiacDisorder());
+		target.setOtherComplicationDiagnosis(source.getOtherComplicationDiagnosis());
+		target.setOtherComplicationDiagnosisText(source.getOtherComplicationDiagnosisText());
+		target.setUnknownComplicationDiagnosis(source.getUnknownComplicationDiagnosis());
 		return target;
 	}
 

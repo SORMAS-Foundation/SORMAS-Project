@@ -62,6 +62,7 @@ public class VaccinationEditForm extends AbstractEditForm<VaccinationDto> {
 		+ fluidRowLocs(VaccinationDto.PREGNANT, VaccinationDto.TRIMESTER);
 
 	private final Sex personSex;
+	private Vaccine selectedVaccine;
 
 	public VaccinationEditForm(boolean create, Disease disease, Sex personSex, UiFieldAccessCheckers fieldAccessCheckers) {
 		super(
@@ -110,6 +111,11 @@ public class VaccinationEditForm extends AbstractEditForm<VaccinationDto> {
 		// Disable the manufacturer and type fields if the vaccine has its values.
 		vaccineName.addValueChangeListener(e -> {
 			Vaccine vaccine = (Vaccine) e.getProperty().getValue();
+			if (selectedVaccine != null && selectedVaccine != vaccine) {
+				getField(VaccinationDto.VACCINE_BATCH_NUMBER).setValue(null);
+				getField(VaccinationDto.VACCINE_DOSE).setValue(null);
+			}
+			selectedVaccine = vaccine;
 			if (vaccine != null) {
 				vaccineManufacturer.setValue(vaccine.getManufacturer().isEmpty() ? null : vaccine.getManufacturer().get());
 

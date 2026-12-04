@@ -80,6 +80,11 @@ public class EnvironmentSampleDtoHelper extends AdoDtoHelper<EnvironmentSample, 
 		target.setSpecimenCondition(source.getSpecimenCondition());
 		target.setLocation(locationHelper.fillOrCreateFromDto(target.getLocation(), source.getLocation()));
 		target.setGeneralComment(source.getGeneralComment());
+
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setVectorType(source.getVectorType());
 	}
 
 	@Override
@@ -99,9 +104,9 @@ public class EnvironmentSampleDtoHelper extends AdoDtoHelper<EnvironmentSample, 
 		Facility lab = DatabaseHelper.getFacilityDao().queryForId(source.getLaboratory().getId());
 		target.setLaboratory(lab != null ? FacilityDtoHelper.toReferenceDto(lab) : null);
 		target.setLaboratoryDetails(source.getLaboratoryDetails());
-		target.setRequestedPathogenTests(source.getRequestedPathogenTests());
+		target.setRequestedPathogenTests(noneWhenUnstored(source.getRequestedPathogenTestsJson(), source.getRequestedPathogenTests()));
 		target.setOtherRequestedPathogenTests(source.getOtherRequestedPathogenTests());
-		target.setWeatherConditions(source.getWeatherConditions());
+		target.setWeatherConditions(noneWhenUnstored(source.getWeatherConditionsJson(), source.getWeatherConditions()));
 		target.setHeavyRain(source.getHeavyRain());
 		target.setDispatched(source.isDispatched());
 		target.setDispatchDate(source.getDispatchDate());
@@ -112,6 +117,11 @@ public class EnvironmentSampleDtoHelper extends AdoDtoHelper<EnvironmentSample, 
 		target.setSpecimenCondition(source.getSpecimenCondition());
 		target.setLocation(locationHelper.adoToDto(DatabaseHelper.getLocationDao().queryForId(source.getLocation().getId())));
 		target.setGeneralComment(source.getGeneralComment());
+
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setVectorType(source.getVectorType());
 	}
 
 	@Override

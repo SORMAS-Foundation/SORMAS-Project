@@ -56,6 +56,7 @@ import de.symeda.sormas.backend.infrastructure.facility.FacilityService;
 import de.symeda.sormas.backend.sample.Sample;
 import de.symeda.sormas.backend.symptoms.Symptoms;
 import de.symeda.sormas.backend.symptoms.SymptomsFacadeEjb;
+import de.symeda.sormas.backend.therapy.TreatmentService;
 import de.symeda.sormas.backend.user.User;
 import de.symeda.sormas.backend.user.UserService;
 
@@ -70,6 +71,8 @@ public class ExternalMessageFacadeEjbMappingTest {
 	private UserService userservice;
 	@Mock
 	private SurveillanceReportService surveillanceReportService;
+	@Mock
+	private TreatmentService treatmentService;
 	@Mock
 	private CountryService countryService;
 	@Mock
@@ -146,9 +149,14 @@ public class ExternalMessageFacadeEjbMappingTest {
 		source.setTreatmentNotApplicable(true);
 		source.setTreatmentStartedDate(new Date());
 		source.setDiagnosticDate(new Date());
+		source.setPersonCitizenship(new CountryReferenceDto(country.getUuid(), country.getIsoCode()));
+		source.setPersonBirthCountry(new CountryReferenceDto(country.getUuid(), country.getIsoCode()));
 
 		when(countryService.getByReferenceDto(source.getPersonCountry())).thenReturn(country);
 		when(facilityService.getByReferenceDto(source.getPersonFacility())).thenReturn(facility);
+
+		when(countryService.getByReferenceDto(source.getPersonBirthCountry())).thenReturn(country);
+		when(countryService.getByReferenceDto(source.getPersonCitizenship())).thenReturn(country);
 
 		final SymptomsDto symptomsDto = new SymptomsDto();
 		source.setCaseSymptoms(symptomsDto);

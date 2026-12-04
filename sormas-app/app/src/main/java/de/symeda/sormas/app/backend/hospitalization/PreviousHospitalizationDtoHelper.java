@@ -104,6 +104,11 @@ public class PreviousHospitalizationDtoHelper extends AdoDtoHelper<PreviousHospi
 		a.setIntensiveCareUnitEnd(b.getIntensiveCareUnitEnd());
 
 		a.setPseudonymized(b.isPseudonymized());
+
+		a.setHealthFacilityDepartment(b.getHealthFacilityDepartment());
+		a.setIcuLengthOfStay(b.getIcuLengthOfStay());
+		a.setOxygenPrescribed(b.getOxygenPrescribed());
+		a.setStillHospitalized(b.getStillHospitalized());
 	}
 
 	@Override
@@ -152,6 +157,11 @@ public class PreviousHospitalizationDtoHelper extends AdoDtoHelper<PreviousHospi
 		a.setIntensiveCareUnitEnd(b.getIntensiveCareUnitEnd());
 
 		a.setPseudonymized(b.isPseudonymized());
+
+		a.setHealthFacilityDepartment(b.getHealthFacilityDepartment());
+		a.setIcuLengthOfStay(b.getIcuLengthOfStay());
+		a.setOxygenPrescribed(b.getOxygenPrescribed());
+		a.setStillHospitalized(b.getStillHospitalized());
 	}
 
     @Override

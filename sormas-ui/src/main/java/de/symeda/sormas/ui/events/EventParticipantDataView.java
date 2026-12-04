@@ -1,6 +1,6 @@
 /*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2021 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -17,6 +17,7 @@ package de.symeda.sormas.ui.events;
 import static de.symeda.sormas.ui.docgeneration.QuarantineOrderDocumentsComponent.QUARANTINE_LOC;
 
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -85,7 +86,8 @@ public class EventParticipantDataView extends AbstractEventParticipantView imple
 		Disease.GIARDIASIS, 
 		Disease.CRYPTOSPORIDIOSIS, 
 		Disease.SALMONELLOSIS, 
-		Disease.SHIGELLOSIS));
+		Disease.SHIGELLOSIS,
+		Disease.YERSINIOSIS));
 	//@formatter:on
 
 	public EventParticipantDataView() {
@@ -184,17 +186,14 @@ public class EventParticipantDataView extends AbstractEventParticipantView imple
 			}
 			if (!FacadeProvider.getFeatureConfigurationFacade()
 				.isPropertyValueTrue(FeatureType.IMMUNIZATION_MANAGEMENT, FeatureTypeProperty.REDUCED)) {
-				layout.addSidePanelComponent(
-					new SideComponentLayout(
-						new ImmunizationListComponent(
-							() -> new ImmunizationListCriteria.Builder(eventParticipant.getPerson().toReference()).withDisease(event.getDisease())
-								.withDiseaseDetails(event.getDiseaseDetails())
-								.build(),
-							null,
-							this::showUnsavedChangesPopup,
-							editAllowed,
-							vaccinationStatusPanel,
-							SormasUI::refreshView)),
+				layout.addSidePanelComponent(new SideComponentLayout(new ImmunizationListComponent(() -> {
+					Date referencePeriodFrom = event.getStartDate() != null ? event.getStartDate() : event.getReportDateTime();
+					Date referencePeriodTo = event.getEndDate() != null ? event.getEndDate() : referencePeriodFrom;
+					return new ImmunizationListCriteria.Builder(eventParticipant.getPerson().toReference()).withDisease(event.getDisease())
+						.withDiseaseDetails(event.getDiseaseDetails())
+						.withReferencePeriod(referencePeriodFrom, referencePeriodTo)
+						.build();
+				}, null, this::showUnsavedChangesPopup, editAllowed, vaccinationStatusPanel, SormasUI::refreshView, getReference())),
 					IMMUNIZATION_LOC);
 			} else {
 				layout.addSidePanelComponent(new SideComponentLayout(new VaccinationListComponent(() -> {

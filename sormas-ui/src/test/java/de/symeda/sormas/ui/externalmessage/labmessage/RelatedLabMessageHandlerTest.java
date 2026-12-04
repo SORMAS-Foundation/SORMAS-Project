@@ -43,6 +43,7 @@ import de.symeda.sormas.api.caze.CaseClassification;
 import de.symeda.sormas.api.caze.CaseReferenceDto;
 import de.symeda.sormas.api.caze.InvestigationStatus;
 import de.symeda.sormas.api.contact.ContactReferenceDto;
+import de.symeda.sormas.api.customizableenum.CustomizableEnumFacade;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageStatus;
 import de.symeda.sormas.api.externalmessage.labmessage.SampleReportDto;
@@ -505,8 +506,9 @@ public class RelatedLabMessageHandlerTest extends AbstractUiBeanTest {
 			assertThat(originalTest.getUuid(), is(updatedTest.getUuid()));
 
 			List<String[]> changedFields = invocation.getArgument(3);
-			assertThat(changedFields, hasSize(1));
+			assertThat(changedFields, hasSize(2));
 			assertThat(changedFields.get(0), arrayContaining(PathogenTestDto.TEST_TYPE));
+			assertThat(changedFields.get(1), arrayContaining(PathogenTestDto.LAB));
 
 			((RelatedLabMessageHandlerChain) invocation.getArgument(4)).next(true);
 
@@ -586,8 +588,9 @@ public class RelatedLabMessageHandlerTest extends AbstractUiBeanTest {
 
 				assertThat(updatedTest.getTestType(), is(testReport1.getTestType()));
 
-				assertThat(changedFields, hasSize(1));
+				assertThat(changedFields, hasSize(2));
 				assertThat(changedFields.get(0), arrayContaining(PathogenTestDto.TEST_TYPE));
+				assertThat(changedFields.get(1), arrayContaining(PathogenTestDto.LAB));
 			} else if (originalTest.getUuid().equals(pathogenTest2.getUuid())) {
 				assertThat(originalTest.getExternalId(), is("test-external-id-2"));
 				assertThat(originalTest.getTestType(), is(pathogenTest2.getTestType()));
@@ -595,8 +598,9 @@ public class RelatedLabMessageHandlerTest extends AbstractUiBeanTest {
 				assertThat(updatedTest.getTestType(), is(testReport2.getTestType()));
 				assertThat(updatedTest.getTestResult(), is(testReport2.getTestResult()));
 
-				assertThat(changedFields, hasSize(1));
+				assertThat(changedFields, hasSize(2));
 				assertThat(changedFields.get(0), arrayContaining(PathogenTestDto.TEST_RESULT));
+				assertThat(changedFields.get(1), arrayContaining(PathogenTestDto.LAB));
 			}
 
 			((RelatedLabMessageHandlerChain) invocation.getArgument(4)).next(true);
@@ -634,7 +638,6 @@ public class RelatedLabMessageHandlerTest extends AbstractUiBeanTest {
 		labMessageToProcess.setPersonLastName(person.getLastName());
 		labMessageToProcess.setPersonSex(person.getSex());
 		labMessageToProcess.getSampleReports().get(0).setSampleMaterial(sample.getSampleMaterial());
-		labMessageToProcess.setReporterExternalIds(Collections.singletonList(sample.getLab().getExternalId()));
 		labMessageToProcess.getSampleReports().get(0).setSampleDateTime(sample.getSampleDateTime());
 		labMessageToProcess.getSampleReports().get(0).setSpecimenCondition(sample.getSpecimenCondition());
 
@@ -1120,7 +1123,10 @@ public class RelatedLabMessageHandlerTest extends AbstractUiBeanTest {
 		public ShortcutHandler shortcutHandler;
 
 		public RelatedLabMessageTestHandler(ExternalMessageDto labMessage, ExternalMessageProcessingFacade processingFacade, UserDto user) {
-			super(user, processingFacade, new ExternalMessageMapper(labMessage, processingFacade));
+			super(
+				user,
+				processingFacade,
+				new ExternalMessageMapper(labMessage, processingFacade, org.mockito.Mockito.mock(CustomizableEnumFacade.class)));
 
 			personChangesHandler = Mockito.mock(CorrectedPersonHandler.class);
 			Mockito.doAnswer(invocation -> {

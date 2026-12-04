@@ -10,7 +10,7 @@ info:
     name: GPL v3
     url: https://www.gnu.org/licenses/gpl-3.0.html
   title: SORMAS REST API
-  version: 1.104.0-SNAPSHOT
+  version: 1.105.0-SNAPSHOT
 servers:
 - url: /sormas-rest
 paths:
@@ -1179,6 +1179,23 @@ paths:
           description: default response
       tags:
       - Classification Controller
+  /climateobservations/push:
+    post:
+      operationId: postClimateObservations
+      requestBody:
+        content:
+          application/json; charset=UTF-8:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/ClimateObservationEntryDto'
+      responses:
+        default:
+          content:
+            application/json; charset=UTF-8: {}
+          description: default response
+      tags:
+      - Climate Observation Controller
   /clinicalvisits/all/{since}:
     get:
       operationId: getAllVisits
@@ -2829,7 +2846,7 @@ paths:
                   - PERTUSSIS
                   - NEONATAL_TETANUS
                   - ONCHOCERCIASIS
-                  - DIPHTERIA
+                  - DIPHTHERIA
                   - TRACHOMA
                   - YAWS_ENDEMIC_SYPHILIS
                   - MATERNAL_DEATHS
@@ -2856,6 +2873,10 @@ paths:
                   - CRYPTOSPORIDIOSIS
                   - SHIGELLOSIS
                   - SALMONELLOSIS
+                  - SYPHILIS
+                  - YERSINIOSIS
+                  - MUMPS
+                  - GONOCOCCAL_INFECTION
                   - OTHER
                   - UNDEFINED
           description: default response
@@ -4509,7 +4530,7 @@ paths:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -4536,6 +4557,10 @@ paths:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
       requestBody:
@@ -4842,7 +4867,7 @@ paths:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -4869,6 +4894,10 @@ paths:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
       responses:
@@ -7522,6 +7551,8 @@ paths:
                   - EVENT_IMPORT
                   - EVENT_EXPORT
                   - EVENT_RESPONSIBLE
+                  - EVENT_717_ASSESSMENT_VIEW
+                  - EVENT_717_ASSESSMENT_EDIT
                   - EVENTPARTICIPANT_VIEW
                   - EVENTPARTICIPANT_CREATE
                   - EVENTPARTICIPANT_EDIT
@@ -7619,6 +7650,12 @@ paths:
                   - ENVIRONMENT_PATHOGEN_TEST_CREATE
                   - ENVIRONMENT_PATHOGEN_TEST_EDIT
                   - ENVIRONMENT_PATHOGEN_TEST_DELETE
+                  - CLIMATE_VIEW
+                  - CLIMATE_EDIT
+                  - CLIMATE_IMPORT
+                  - CLIMATE_EXPORT
+                  - CLIMATE_MANAGE_SOURCES
+                  - DASHBOARD_CLIMATE_VIEW
                   - SELF_REPORT_VIEW
                   - SELF_REPORT_CREATE
                   - SELF_REPORT_EDIT
@@ -7657,6 +7694,7 @@ paths:
                   - EXTERNAL_MESSAGE_LABORATORY_DELETE
                   - EXTERNAL_MESSAGE_DOCTOR_DECLARATION_DELETE
                   - EXTERNAL_MESSAGE_SURVEY_RESPONSE_DELETE
+                  - EXTERNAL_PERSON_DATA_PROVIDER_ACCESS
                   - SURVEY_VIEW
                   - SURVEY_CREATE
                   - SURVEY_EDIT
@@ -7790,6 +7828,8 @@ paths:
                   - EVENT_IMPORT
                   - EVENT_EXPORT
                   - EVENT_RESPONSIBLE
+                  - EVENT_717_ASSESSMENT_VIEW
+                  - EVENT_717_ASSESSMENT_EDIT
                   - EVENTPARTICIPANT_VIEW
                   - EVENTPARTICIPANT_CREATE
                   - EVENTPARTICIPANT_EDIT
@@ -7887,6 +7927,12 @@ paths:
                   - ENVIRONMENT_PATHOGEN_TEST_CREATE
                   - ENVIRONMENT_PATHOGEN_TEST_EDIT
                   - ENVIRONMENT_PATHOGEN_TEST_DELETE
+                  - CLIMATE_VIEW
+                  - CLIMATE_EDIT
+                  - CLIMATE_IMPORT
+                  - CLIMATE_EXPORT
+                  - CLIMATE_MANAGE_SOURCES
+                  - DASHBOARD_CLIMATE_VIEW
                   - SELF_REPORT_VIEW
                   - SELF_REPORT_CREATE
                   - SELF_REPORT_EDIT
@@ -7925,6 +7971,7 @@ paths:
                   - EXTERNAL_MESSAGE_LABORATORY_DELETE
                   - EXTERNAL_MESSAGE_DOCTOR_DECLARATION_DELETE
                   - EXTERNAL_MESSAGE_SURVEY_RESPONSE_DELETE
+                  - EXTERNAL_PERSON_DATA_PROVIDER_ACCESS
                   - SURVEY_VIEW
                   - SURVEY_CREATE
                   - SURVEY_EDIT
@@ -8842,7 +8889,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -8869,6 +8916,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         districtId:
@@ -8972,7 +9023,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -8999,6 +9050,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         district:
@@ -9076,7 +9131,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -9103,6 +9158,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         district:
@@ -9490,7 +9549,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -9517,6 +9576,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseVariant:
@@ -9623,6 +9686,8 @@ components:
         followUpVisitsTo:
           type: string
           format: date-time
+        hasDoctorDeclaration:
+          type: boolean
         healthFacility:
           $ref: '#/components/schemas/FacilityReferenceDto'
         includeCasesFromOtherJurisdictions:
@@ -9655,6 +9720,10 @@ components:
           format: date-time
         newCaseDateType:
           $ref: '#/components/schemas/CriteriaDateType'
+        onlyCasesExcludedFromReporting:
+          type: boolean
+        onlyCasesNotExcludedFromReporting:
+          type: boolean
         onlyCasesWithDontShareWithExternalSurvTool:
           type: boolean
         onlyCasesWithEvents:
@@ -9779,6 +9848,8 @@ components:
         withOwnership:
           type: boolean
         withReducedQuarantine:
+          type: boolean
+        withoutDoctorDeclaration:
           type: boolean
         withoutResponsibleOfficer:
           type: boolean
@@ -9953,7 +10024,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -9980,12 +10051,48 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseDetails:
           type: string
           maxLength: 512
           minLength: 0
+        diseaseSpecies:
+          type: string
+          enum:
+          - MYCOBATERIUM_AFRICANUM
+          - MYCOBATERIUM_BOVIS
+          - MYCOBATERIUM_TUBERCULOSIS
+          - OTHER_MTBC_MEMBER
+          - SPP
+          - FALCIPARUM
+          - VIVAX
+          - MALARIAE
+          - OVALE
+          - KNOWLESI
+          - CYNOMOLGI
+          - NOT_SPECIFIED
+          - COINFECTION
+          - BOYDII
+          - DYSENTERIAE
+          - FLEXNERI
+          - SONNEI
+          - SHIGELLA_SPP
+          - YERSINIA_ENTEROCOLITICA
+          - YERSINIA_PSEUDOTUBERCULOSIS
+          - YERSINIA_SPP
+          - DIPH_CORY_DIPH
+          - NOT_UNDER_SURVEILLANCE
+          - DIPH_NOT_SPECIFIED
+          - DIPH_CORY_PSEU
+          - DIPH_CORY_ULC
+          - OTHER
+          - UNKNOWN
+          - NOT_APPLICABLE
         diseaseVariant:
           $ref: '#/components/schemas/DiseaseVariant'
         diseaseVariantDetails:
@@ -10022,6 +10129,8 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        excludeFromReporting:
+          type: boolean
         externalComments:
           type: string
           maxLength: 1000000
@@ -10470,6 +10579,11 @@ components:
           $ref: '#/components/schemas/UserReferenceDto'
         symptoms:
           $ref: '#/components/schemas/SymptomsDto'
+        syphilisPresentation:
+          type: string
+          enum:
+          - ACQUIRED
+          - CONGENITAL
         therapy:
           $ref: '#/components/schemas/TherapyDto'
         treatmentNotApplicable:
@@ -10490,6 +10604,8 @@ components:
           - SECOND
           - THIRD
           - UNKNOWN
+        unreferredPortHealthCase:
+          type: boolean
         uuid:
           type: string
           maxLength: 36
@@ -10621,7 +10737,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -10648,6 +10764,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseVariant:
@@ -10754,6 +10874,8 @@ components:
         followUpVisitsTo:
           type: string
           format: date-time
+        hasDoctorDeclaration:
+          type: boolean
         healthFacility:
           $ref: '#/components/schemas/FacilityReferenceDto'
         includeCasesFromOtherJurisdictions:
@@ -10789,6 +10911,10 @@ components:
           format: date-time
         newCaseDateType:
           $ref: '#/components/schemas/CriteriaDateType'
+        onlyCasesExcludedFromReporting:
+          type: boolean
+        onlyCasesNotExcludedFromReporting:
+          type: boolean
         onlyCasesWithDontShareWithExternalSurvTool:
           type: boolean
         onlyCasesWithEvents:
@@ -10917,6 +11043,8 @@ components:
           type: boolean
         withReducedQuarantine:
           type: boolean
+        withoutDoctorDeclaration:
+          type: boolean
         withoutResponsibleOfficer:
           type: boolean
     CaseFollowUpDto:
@@ -10967,7 +11095,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -10994,6 +11122,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         firstName:
@@ -11111,7 +11243,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -11138,6 +11270,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseDetails:
@@ -11389,7 +11525,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -11416,6 +11552,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseDetails:
@@ -11666,6 +11806,7 @@ components:
               - WHOLE_GENOME_SEQUENCING
               - DNA_MICROARRAY
               - NAAT
+              - NON_AMPLIFIED_NUCLEIC_ACID_PROBE_TEST
               - MULTILOCUS_SEQUENCE_TYPING
               - CGMLST
               - SNP_TYPING
@@ -11677,11 +11818,14 @@ components:
               - SPOLIGOTYPING
               - MIRU_PATTERN_CODE
               - ANTIBODY_DETECTION
+              - ELEK_TEST
               - ENZYME_LINKED_IMMUNOSORBENT_ASSAY
               - WESTERN_BLOT
               - NEUTRALIZING_ANTIBODIES
               - INDIRECT_FLUORESCENT_ANTIBODY
               - DIRECT_FLUORESCENT_ANTIBODY
+              - NON_TREPONEMAL_TESTS
+              - TREPONEMAL_TESTS
               - LATERAL_FLOW_ASSAY
               - IMMUNOFLUORESCENCE_ASSAY
               - SLIDE_AGGLUTINATION
@@ -11703,6 +11847,7 @@ components:
               - QUANTITATIVE_BUFFY_COAT
               - THICK_BLOOD_SMEAR
               - THIN_BLOOD_SMEAR
+              - PENICILLINASE_ACTIVITY
               - ANTIBIOTIC_SUSCEPTIBILITY
               - GENOTYPIC_RESISTANCE_TEST
               - IGRA
@@ -11753,6 +11898,7 @@ components:
               - WHOLE_GENOME_SEQUENCING
               - DNA_MICROARRAY
               - NAAT
+              - NON_AMPLIFIED_NUCLEIC_ACID_PROBE_TEST
               - MULTILOCUS_SEQUENCE_TYPING
               - CGMLST
               - SNP_TYPING
@@ -11764,11 +11910,14 @@ components:
               - SPOLIGOTYPING
               - MIRU_PATTERN_CODE
               - ANTIBODY_DETECTION
+              - ELEK_TEST
               - ENZYME_LINKED_IMMUNOSORBENT_ASSAY
               - WESTERN_BLOT
               - NEUTRALIZING_ANTIBODIES
               - INDIRECT_FLUORESCENT_ANTIBODY
               - DIRECT_FLUORESCENT_ANTIBODY
+              - NON_TREPONEMAL_TESTS
+              - TREPONEMAL_TESTS
               - LATERAL_FLOW_ASSAY
               - IMMUNOFLUORESCENCE_ASSAY
               - SLIDE_AGGLUTINATION
@@ -11790,6 +11939,7 @@ components:
               - QUANTITATIVE_BUFFY_COAT
               - THICK_BLOOD_SMEAR
               - THIN_BLOOD_SMEAR
+              - PENICILLINASE_ACTIVITY
               - ANTIBIOTIC_SUSCEPTIBILITY
               - GENOTYPIC_RESISTANCE_TEST
               - IGRA
@@ -11826,6 +11976,7 @@ components:
               - WHOLE_GENOME_SEQUENCING
               - DNA_MICROARRAY
               - NAAT
+              - NON_AMPLIFIED_NUCLEIC_ACID_PROBE_TEST
               - MULTILOCUS_SEQUENCE_TYPING
               - CGMLST
               - SNP_TYPING
@@ -11837,11 +11988,14 @@ components:
               - SPOLIGOTYPING
               - MIRU_PATTERN_CODE
               - ANTIBODY_DETECTION
+              - ELEK_TEST
               - ENZYME_LINKED_IMMUNOSORBENT_ASSAY
               - WESTERN_BLOT
               - NEUTRALIZING_ANTIBODIES
               - INDIRECT_FLUORESCENT_ANTIBODY
               - DIRECT_FLUORESCENT_ANTIBODY
+              - NON_TREPONEMAL_TESTS
+              - TREPONEMAL_TESTS
               - LATERAL_FLOW_ASSAY
               - IMMUNOFLUORESCENCE_ASSAY
               - SLIDE_AGGLUTINATION
@@ -11863,6 +12017,7 @@ components:
               - QUANTITATIVE_BUFFY_COAT
               - THICK_BLOOD_SMEAR
               - THIN_BLOOD_SMEAR
+              - PENICILLINASE_ACTIVITY
               - ANTIBIOTIC_SUSCEPTIBILITY
               - GENOTYPIC_RESISTANCE_TEST
               - IGRA
@@ -11914,6 +12069,42 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/ClassificationCriteriaDto'
+    ClimateObservationEntryDto:
+      type: object
+      properties:
+        climateLocationUuid:
+          type: string
+        date:
+          type: string
+        districtExternalId:
+          type: string
+        districtUuid:
+          type: string
+        environmentUuid:
+          type: string
+        humidityMeasure:
+          type: string
+          enum:
+          - DAILY_MEAN
+          - NOON_READING
+          - OTHER
+        rainfall:
+          type: number
+          format: double
+        relativeHumidity:
+          type: number
+          format: double
+        sourceDetail:
+          type: string
+        temperatureMax:
+          type: number
+          format: double
+        temperatureMean:
+          type: number
+          format: double
+        temperatureMin:
+          type: number
+          format: double
     ClinicalCourseDto:
       type: object
       properties:
@@ -11997,7 +12188,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -12024,6 +12215,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         inJurisdiction:
@@ -12261,7 +12456,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -12288,6 +12483,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseVariant:
@@ -12372,10 +12571,21 @@ components:
           - PENICILLIN
           - ERYTHROMYCIN
           - AZITHROMYCIN
+          - CEFIXIME
+          - TETRACYCLINE
+          - GENTAMICIN
+          - SPECTINOMYCIN
           - CEFTAZIDIME
           - CEFOTAXIME
           - AMPICILLIN
           - TRIMETHOPRIM_SULFAMETHOXAZOLE
+          - CLINDAMYCIN
+          - LINEZOLID
+          - MEROPENEM
+          - CLOFAZIMINE
+          - ETHIONAMIDE
+          - PRETOMANID
+          - PYRAZINAMIDE
           - OTHER
         prescribedDrugText:
           type: string
@@ -12620,7 +12830,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -12647,6 +12857,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseDetails:
@@ -12747,6 +12961,18 @@ components:
           type: boolean
         person:
           $ref: '#/components/schemas/PersonReferenceDto'
+        postpartum:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        pregnant:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         prescribedDrug:
           type: string
           enum:
@@ -12768,10 +12994,21 @@ components:
           - PENICILLIN
           - ERYTHROMYCIN
           - AZITHROMYCIN
+          - CEFIXIME
+          - TETRACYCLINE
+          - GENTAMICIN
+          - SPECTINOMYCIN
           - CEFTAZIDIME
           - CEFOTAXIME
           - AMPICILLIN
           - TRIMETHOPRIM_SULFAMETHOXAZOLE
+          - CLINDAMYCIN
+          - LINEZOLID
+          - MEROPENEM
+          - CLOFAZIMINE
+          - ETHIONAMIDE
+          - PRETOMANID
+          - PYRAZINAMIDE
           - OTHER
         prescribedDrugText:
           type: string
@@ -12918,6 +13155,13 @@ components:
           type: string
           maxLength: 512
           minLength: 0
+        trimester:
+          type: string
+          enum:
+          - FIRST
+          - SECOND
+          - THIRD
+          - UNKNOWN
         uuid:
           type: string
           maxLength: 36
@@ -13079,7 +13323,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -13106,6 +13350,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseDetails:
@@ -13186,10 +13434,21 @@ components:
           - PENICILLIN
           - ERYTHROMYCIN
           - AZITHROMYCIN
+          - CEFIXIME
+          - TETRACYCLINE
+          - GENTAMICIN
+          - SPECTINOMYCIN
           - CEFTAZIDIME
           - CEFOTAXIME
           - AMPICILLIN
           - TRIMETHOPRIM_SULFAMETHOXAZOLE
+          - CLINDAMYCIN
+          - LINEZOLID
+          - MEROPENEM
+          - CLOFAZIMINE
+          - ETHIONAMIDE
+          - PRETOMANID
+          - PYRAZINAMIDE
           - OTHER
         prescribedDrugText:
           type: string
@@ -13368,7 +13627,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -13395,6 +13654,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseDetails:
@@ -13462,10 +13725,21 @@ components:
           - PENICILLIN
           - ERYTHROMYCIN
           - AZITHROMYCIN
+          - CEFIXIME
+          - TETRACYCLINE
+          - GENTAMICIN
+          - SPECTINOMYCIN
           - CEFTAZIDIME
           - CEFOTAXIME
           - AMPICILLIN
           - TRIMETHOPRIM_SULFAMETHOXAZOLE
+          - CLINDAMYCIN
+          - LINEZOLID
+          - MEROPENEM
+          - CLOFAZIMINE
+          - ETHIONAMIDE
+          - PRETOMANID
+          - PYRAZINAMIDE
           - OTHER
         prescribedDrugText:
           type: string
@@ -13670,14 +13944,26 @@ components:
           type: string
           maxLength: 255
           minLength: 0
+        epipulseLocationCode:
+          type: string
+          maxLength: 10
+          minLength: 0
         externalId:
           type: string
           maxLength: 255
           minLength: 0
+        iso2Code:
+          type: string
+          maxLength: 2
+          minLength: 2
         isoCode:
           type: string
           maxLength: 3
           minLength: 2
+        isoNumericCode:
+          type: string
+          maxLength: 3
+          minLength: 3
         nutsCode:
           type: string
         subcontinent:
@@ -13706,9 +13992,15 @@ components:
           type: string
         displayName:
           type: string
+        epipulseLocationCode:
+          type: string
         externalId:
           type: string
+        iso2Code:
+          type: string
         isoCode:
+          type: string
+        isoNumericCode:
           type: string
         nutsCode:
           type: string
@@ -14191,7 +14483,7 @@ components:
             - PERTUSSIS
             - NEONATAL_TETANUS
             - ONCHOCERCIASIS
-            - DIPHTERIA
+            - DIPHTHERIA
             - TRACHOMA
             - YAWS_ENDEMIC_SYPHILIS
             - MATERNAL_DEATHS
@@ -14218,6 +14510,10 @@ components:
             - CRYPTOSPORIDIOSIS
             - SHIGELLOSIS
             - SALMONELLOSIS
+            - SYPHILIS
+            - YERSINIOSIS
+            - MUMPS
+            - GONOCOCCAL_INFECTION
             - OTHER
             - UNDEFINED
           uniqueItems: true
@@ -14450,7 +14746,7 @@ components:
             - PERTUSSIS
             - NEONATAL_TETANUS
             - ONCHOCERCIASIS
-            - DIPHTERIA
+            - DIPHTHERIA
             - TRACHOMA
             - YAWS_ENDEMIC_SYPHILIS
             - MATERNAL_DEATHS
@@ -14477,6 +14773,10 @@ components:
             - CRYPTOSPORIDIOSIS
             - SHIGELLOSIS
             - SALMONELLOSIS
+            - SYPHILIS
+            - YERSINIOSIS
+            - MUMPS
+            - GONOCOCCAL_INFECTION
             - OTHER
             - UNDEFINED
     DashboardCaseMeasureDto:
@@ -14746,7 +15046,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -14773,6 +15073,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         district:
@@ -14843,7 +15147,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -14870,6 +15174,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseDetails:
@@ -15025,7 +15333,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -15052,6 +15360,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         eventCount:
@@ -15123,7 +15435,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -15150,6 +15462,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         notACaseCriteria:
@@ -15233,7 +15549,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -15260,8 +15576,20 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
+        epipulseDatasource:
+          type: string
+          maxLength: 512
+          minLength: 0
+        epipulseSubjectCode:
+          type: string
+          maxLength: 512
+          minLength: 0
         eventParticipantFollowUpDuration:
           type: integer
           format: int32
@@ -15271,15 +15599,22 @@ components:
             type: string
             enum:
             - AIR_BORNE
-            - ANIMAL_CONTACT
             - DIRECT_CONTACT
+            - MEDICAL_CARE
+            - LAB
+            - RESPIRATORY_DROPLET
+            - ANIMAL_CONTACT
             - FOMITE_TRANSMISSION
             - FOOD_BORNE
             - VECTOR_BORNE
             - VERTICAL_TRANSMISSION
             - WATER_BORNE
-            - MEDICAL_CARE
-            - LAB
+            - RESPIRATORY
+            - PERSON_TO_PERSON
+            - ENVIRONMENTAL
+            - BLOOD_PARENTERAL
+            - SEXUAL
+            - UNKNOWN
             - OTHER
           uniqueItems: true
         extendedClassification:
@@ -15309,11 +15644,36 @@ components:
           format: int32
         primaryDisease:
           type: boolean
+        recoveryProtectionDurationDays:
+          type: integer
+          format: int32
+        recoveryProtectionLifelong:
+          type: boolean
+        recoveryProtectionStartOffsetDays:
+          type: integer
+          format: int32
+        usualRangeExcludedYears:
+          type: array
+          items:
+            type: integer
+            format: int32
+          uniqueItems: true
         uuid:
           type: string
           maxLength: 36
           minLength: 20
           pattern: "^[0-9a-zA-Z-]*$"
+        vaccinationProtectionDurationDays:
+          type: integer
+          format: int32
+        vaccinationProtectionLifelong:
+          type: boolean
+        vaccinationProtectionRequiredDoses:
+          type: integer
+          format: int32
+        vaccinationProtectionStartOffsetDays:
+          type: integer
+          format: int32
     DiseaseVariant:
       type: object
       properties:
@@ -15356,6 +15716,16 @@ components:
         changeDate:
           type: string
           format: date-time
+        climateLatitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        climateLongitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
         creationDate:
           type: string
           format: date-time
@@ -15493,7 +15863,9 @@ components:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15513,7 +15885,9 @@ components:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15533,7 +15907,9 @@ components:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15553,7 +15929,9 @@ components:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15573,7 +15951,9 @@ components:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15587,13 +15967,37 @@ components:
           - SUSCEPTIBLE
           - INTERMEDIATE
           - UNKNOWN
+        cefiximeMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        cefiximeMic:
+          type: string
+        cefiximeSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
         cefotaximeMethod:
           type: string
           enum:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15613,7 +16017,9 @@ components:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15633,7 +16039,9 @@ components:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15656,13 +16064,59 @@ components:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
         ciprofloxacinMic:
           type: string
         ciprofloxacinSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
+        clindamycinMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        clindamycinMic:
+          type: string
+        clindamycinSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
+        clofazimineMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        clofazimineMic:
+          type: string
+        clofazimineSusceptibility:
           type: string
           enum:
           - NOT_APPLICABLE
@@ -15679,7 +16133,9 @@ components:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15699,7 +16155,9 @@ components:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15719,7 +16177,9 @@ components:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15733,19 +16193,65 @@ components:
           - SUSCEPTIBLE
           - INTERMEDIATE
           - UNKNOWN
+        ethionamideMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        ethionamideMic:
+          type: string
+        ethionamideSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
         gatifloxacinMethod:
           type: string
           enum:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
         gatifloxacinMic:
           type: string
         gatifloxacinSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
+        gentamicinMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        gentamicinMic:
+          type: string
+        gentamicinSusceptibility:
           type: string
           enum:
           - NOT_APPLICABLE
@@ -15761,7 +16267,9 @@ components:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15781,7 +16289,9 @@ components:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15801,7 +16311,9 @@ components:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15815,13 +16327,59 @@ components:
           - SUSCEPTIBLE
           - INTERMEDIATE
           - UNKNOWN
+        linezolidMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        linezolidMic:
+          type: string
+        linezolidSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
+        meropenemMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        meropenemMic:
+          type: string
+        meropenemSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
         moxifloxacinMethod:
           type: string
           enum:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15841,7 +16399,9 @@ components:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15861,7 +16421,9 @@ components:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15875,15 +16437,61 @@ components:
           - SUSCEPTIBLE
           - INTERMEDIATE
           - UNKNOWN
+        pretomanidMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        pretomanidMic:
+          type: string
+        pretomanidSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
         pseudonymized:
           type: boolean
+        pyrazinamideMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        pyrazinamideMic:
+          type: string
+        pyrazinamideSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
         rifampicinMethod:
           type: string
           enum:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15897,13 +16505,37 @@ components:
           - SUSCEPTIBLE
           - INTERMEDIATE
           - UNKNOWN
+        spectinomycinMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        spectinomycinMic:
+          type: string
+        spectinomycinSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
         streptomycinMethod:
           type: string
           enum:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -15917,13 +16549,37 @@ components:
           - SUSCEPTIBLE
           - INTERMEDIATE
           - UNKNOWN
+        tetracyclineMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        tetracyclineMic:
+          type: string
+        tetracyclineSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
         trimethoprimSulfamethoxazoleMethod:
           type: string
           enum:
           - BROTH_MICRODILUTION
           - AGAR_DILUTION
           - DISK_DIFFUSION
+          - BREAKPOINT
           - ETEST
+          - MIC
           - AUTOMATED_MIC
           - GENOTYPIC_WGS
           - OTHER
@@ -16264,6 +16920,10 @@ components:
         changeDate:
           type: string
           format: date-time
+        clusterIdentifier:
+          type: string
+          maxLength: 512
+          minLength: 0
         clusterRelated:
           type: boolean
         clusterType:
@@ -16276,9 +16936,22 @@ components:
           - SCHOOL
           - SPORTS_TEAM
           - UNIVERSITY
+          - NOT_APPLICABLE
+          - UNKNOWN
           - OTHER
         clusterTypeText:
           type: string
+        contactWithSexWorker:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+          - OTHER
+        contactWithSexWorkerOther:
+          type: string
+          maxLength: 512
+          minLength: 0
         contactWithSourceCaseKnown:
           type: string
           enum:
@@ -16321,49 +16994,56 @@ components:
         inJurisdiction:
           type: boolean
         infectionSource:
-          type: string
-          enum:
-          - FOOD
-          - ANIMAL
-          - BAKERY_PRODUCTS
-          - BATS_CONTACT
-          - BOVINE_MEAT_PRODUCTS
-          - BROILER_MEAT_PRODUCTS
-          - CANNED_FOOD_PRODUCTS
-          - CATS_CONTACT
-          - CEREAL_PRODUCTS
-          - CHEESE
-          - NON_CHEESES_DAIRY_PRODUCTS
-          - DOGS_CONTACT
-          - DRINKS_BOTTLED_WATER
-          - EGG_PRODUCTS
-          - EXOTIC_PET_CONTACT
-          - FARM_ANIMAL_CONTACT
-          - FISH_PRODUCTS
-          - FOX_CONTACT
-          - FRUITS_AND_JUICES
-          - GAME_MEAT_NOT_WILD_BOAR
-          - HERBS_AND_SPICES
-          - MILK
-          - BUFFET_MEALS
-          - MIXED_MEAT_PRODUCTS
-          - OTHER_FOODS
-          - OTHER_MEAT_PRODUCTS
-          - OTHER_PET_CONTACT
-          - UNSPECIFIED_POULTRY
-          - OTHER_WILD_ANIMAL_CONTACT
-          - PORK_PRODUCTS
-          - SHEEP_MEAT_PRODUCTS
-          - SHELLFISH_PRODUCTS
-          - Sprouts
-          - confectionery
-          - TAP_AND_WELL_WATER
-          - TURKEY_MEAT_PRODUCTS
-          - JUICE_AND_VEGETABLE_PRODUCTS
-          - WILD_BOAR_MEAT_PRODUCTS
-          - UNKNOWN
-          - NOT_APPLICABLE
-          - OTHER
+          type: array
+          items:
+            type: string
+            enum:
+            - FOOD
+            - ANIMAL
+            - BAKERY_PRODUCTS
+            - BATS_CONTACT
+            - BOVINE_MEAT_PRODUCTS
+            - BROILER_MEAT_PRODUCTS
+            - CANNED_FOOD_PRODUCTS
+            - CATS_CONTACT
+            - CEREAL_PRODUCTS
+            - CHEESE
+            - NON_CHEESES_DAIRY_PRODUCTS
+            - DOGS_CONTACT
+            - DRINKS_BOTTLED_WATER
+            - EGG_PRODUCTS
+            - EXOTIC_PET_CONTACT
+            - DOMESTIC_PET_CONTACT
+            - FARM_ANIMAL_CONTACT
+            - OTHER_ANIMAL_CONTACT
+            - RAW_MILK_PRODUCTS
+            - FISH_PRODUCTS
+            - FOX_CONTACT
+            - FRUITS_AND_JUICES
+            - GAME_MEAT_NOT_WILD_BOAR
+            - HERBS_AND_SPICES
+            - MILK
+            - BUFFET_MEALS
+            - MIXED_MEAT_PRODUCTS
+            - OTHER_FOODS
+            - OTHER_MEAT_PRODUCTS
+            - OTHER_PET_CONTACT
+            - UNSPECIFIED_POULTRY
+            - OTHER_WILD_ANIMAL_CONTACT
+            - PORK_PRODUCTS
+            - SHEEP_MEAT_PRODUCTS
+            - SHELLFISH_PRODUCTS
+            - Sprouts
+            - confectionery
+            - TAP_AND_WELL_WATER
+            - TURKEY_MEAT_PRODUCTS
+            - JUICE_AND_VEGETABLE_PRODUCTS
+            - WILD_BOAR_MEAT_PRODUCTS
+            - UNKNOWN
+            - NOT_UND_SURV
+            - NOT_APPLICABLE
+            - OTHER
+          uniqueItems: true
         infectionSourceText:
           type: string
         largeOutbreaksArea:
@@ -16400,11 +17080,31 @@ components:
           type: string
           maxLength: 512
           minLength: 0
+        motherCitizenship:
+          $ref: '#/components/schemas/CountryReferenceDto'
+        motherCountryOfBirth:
+          $ref: '#/components/schemas/CountryReferenceDto'
         otherDetails:
           type: string
+        patientIllLocation:
+          type: string
+          maxLength: 512
+          minLength: 0
         placeOfInfection:
           type: string
           maxLength: 255
+          minLength: 0
+        probableRouteOfTransmission:
+          type: string
+          enum:
+          - HETEROSEXUAL_CONTACT
+          - MSM_HOMO_OR_BISEXUAL_MALE
+          - MOTHER_TO_CHILD_TRANSMISSION
+          - OTHER
+          - UNKNOWN
+        probableRouteOfTransmissionOther:
+          type: string
+          maxLength: 512
           minLength: 0
         pseudonymized:
           type: boolean
@@ -16412,6 +17112,35 @@ components:
           type: string
           maxLength: 255
           minLength: 0
+        residenceAtOnsetCountry:
+          $ref: '#/components/schemas/CountryReferenceDto'
+        sexWorker:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+          - OTHER
+        sexWorkerOther:
+          type: string
+          maxLength: 512
+          minLength: 0
+        typeOfClinicalService:
+          type: string
+          enum:
+          - INFECTIOUS_DISEASE_CLINIC
+          - GENERAL_PRACTITIONER
+          - DERMATOLOGY_VENEREOLOGY_CLINIC
+          - GYNAECOLOGY_CLINIC
+          - DEDICATED_STI_CLINIC
+          - UROLOGY
+          - ANTENATAL_CARE
+          - FAMILY_PLANNING_CLINIC
+          - HOSPITAL_EMERGENCY_DEPARTMENT
+          - YOUTH_CLINIC
+          - COMBINED_SERVICE
+          - OTHER_PRIMARY_CARE
+          - OTHER
         uuid:
           type: string
           maxLength: 36
@@ -16508,7 +17237,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -16535,6 +17264,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         eventDiseaseDetails:
@@ -16680,7 +17413,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -16707,6 +17440,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseVariant:
@@ -16715,6 +17452,46 @@ components:
           $ref: '#/components/schemas/DistrictReferenceDto'
         environment:
           $ref: '#/components/schemas/EnvironmentReferenceDto'
+        event717AssessedEventStatus:
+          type: string
+          enum:
+          - SIGNAL
+          - EVENT
+          - SCREENING
+          - CLUSTER
+          - DROPPED
+        event717DetectionStatus:
+          type: string
+          enum:
+          - WITHIN_TARGET
+          - OVER_TARGET
+          - MISSING
+          - INCOMPLETE
+          - DATA_ERROR
+        event717NotificationStatus:
+          type: string
+          enum:
+          - WITHIN_TARGET
+          - OVER_TARGET
+          - MISSING
+          - INCOMPLETE
+          - DATA_ERROR
+        event717ResponseStatus:
+          type: string
+          enum:
+          - WITHIN_TARGET
+          - OVER_TARGET
+          - MISSING
+          - INCOMPLETE
+          - DATA_ERROR
+        event717Status:
+          type: string
+          enum:
+          - WITHIN_TARGET
+          - OVER_TARGET
+          - MISSING
+          - INCOMPLETE
+          - DATA_ERROR
         eventDateFrom:
           type: string
           format: date-time
@@ -16969,7 +17746,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -16996,6 +17773,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseDetails:
@@ -17471,7 +18252,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -17498,6 +18279,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseDetails:
@@ -17689,7 +18474,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -17716,6 +18501,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         event:
@@ -18027,12 +18816,22 @@ components:
             - PROXIMITY_AND_DURATION
             - WIND_AND_AIRFLOW
             - DENSITY_OF_PEOPLE
+            - CLOSE_CONTACT
+            - PROLONGED_CONTACT
+            - SKIN_TO_SKIN_CONTACT
+            - CONTACT_WITH_SECRETIONS_BODY_FLUIDS
+            - SHARED_ACCOMMODATION_ACTIVITIES
             - SKIN_CONTACT
             - BODY_FLUIDS
+            - CLOSE_OR_PROLONGED_CONTACT
+            - SHARED_ACCOMMODATION_ACTIVITIES_PERSON
             - BUTCHERING
             - COOKING
             - TOUCHING_CONTACT_WITH_FLUIDS
             - SCRATCHES_BITES_LICKING
+            - HANDLING
+            - FEEDING
+            - CLEANING_PROVIDING_CARE
             - SHARED_SURFACES
             - OUTDOOR_ACTIVITIES
             - STANDING_WATER_PROXIMITY
@@ -18042,16 +18841,60 @@ components:
             - CLOTHING_COVERAGE
             - DURATION_OUTDOORS
             - EXPOSED_SKIN
+            - REPEATED_BITES
+            - INDOOR_EXPOSURE
+            - OUTDOOR_EXPOSURE
+            - NIGHT_TIME_EXPOSURE
+            - VEGETATION
+            - PROLONGED_FREQUENT_EXPOSURE
+            - AREA_HIGH_RISK_TRANSMISSION
             - DRINKING_CONTAMINATED_WATER
             - ICE_AND_FOOD_PREPARATION
             - SWALLOWING_WATER
             - CONTACT_WITH_OPEN_WOUNDS
+            - CONTACT_WITH_WASTEWATER
+            - CONTACT_WITH_FLOODWATER
+            - IMMERSION
+            - ACCIDENTAL_INGESTION
+            - SWIMMING_BATHING
+            - WATER_SPORTS
             - EGG
             - MEAT
             - FISH_SEAFOOD
             - DAIRY
             - FRUIT
             - RAW_VEGETABLES
+            - CONSUMED
+            - TASTED
+            - HANDLED
+            - PREPARED
+            - SHARED_MEAL
+            - RAW_UNDERCOOKED_CONSUMPTION
+            - INADEQUATE_STORAGE_TEMPERATURE
+            - SKIN_CONTACT_ENV
+            - INHALATION
+            - OUTDOOR_EXPOSURE_ENV
+            - WOUND_CONTAMINATION
+            - HANDLING_ENV
+            - OCCUPATIONAL_EXPOSURE_ENV
+            - INJECTION
+            - NEEDLESTICK
+            - TRANSFUSION_EXPOSURE
+            - TRANSPLANTATION
+            - SHARING_NEEDLES_SYRINGES
+            - INVASIVE_PROCEDURE
+            - PERCUTANEOUS_EXPOSURE
+            - MUCOSAL
+            - VAGINAL
+            - ANAL
+            - ORAL
+            - GENITAL_CONTACT
+            - SKIN_TO_SKIN
+            - MULTIPLE_PARTNERS
+            - ANONYMOUS_PARTNER
+            - TRANSACTIONAL_SEX
+            - BEING_A_SEX_WORKER
+            - CONTACT_WITH_SEX_WORKER
             - UNKNOWN
             - OTHER
           uniqueItems: true
@@ -18103,15 +18946,22 @@ components:
           type: string
           enum:
           - AIR_BORNE
-          - ANIMAL_CONTACT
           - DIRECT_CONTACT
+          - MEDICAL_CARE
+          - LAB
+          - RESPIRATORY_DROPLET
+          - ANIMAL_CONTACT
           - FOMITE_TRANSMISSION
           - FOOD_BORNE
           - VECTOR_BORNE
           - VERTICAL_TRANSMISSION
           - WATER_BORNE
-          - MEDICAL_CARE
-          - LAB
+          - RESPIRATORY
+          - PERSON_TO_PERSON
+          - ENVIRONMENTAL
+          - BLOOD_PARENTERAL
+          - SEXUAL
+          - UNKNOWN
           - OTHER
         exposureComment:
           type: string
@@ -18144,9 +18994,40 @@ components:
           - OTHER_DIRECT_CONTACT
           - MOSQUITO_BORNE
           - TICK_BORNE
+          - HOUSEHOLD_SHARED_ACCOMMODATION
+          - SCHOOL_CHILDCARE
+          - WORKPLACE
+          - GATHERING_EVENT
+          - HEALTHCARE
+          - TRANSPORT
+          - HEALTHCARE_INSTITUTIONAL
+          - URBAN_RESIDENTIAL
+          - RURAL_AGRICULTURAL
+          - FOREST_NATURAL
+          - WORKING_AT_AN_AIRPORT
           - DRINKING_WATER
           - RECREATIONAL_WATER
+          - HOUSEHOLD
+          - OCCUPATIONAL_ENVIRONMENTAL
+          - EATING_OUTSIDE
+          - HOTEL
+          - CAMPING_SITE
+          - RENTED_APARTMENT_HOUSE
+          - FRIENDS_FAMILY
           - PREGNANCY_OR_DELIVERY
+          - BREASTFEEDING
+          - NATURAL_ENVIRONMENT
+          - OCCUPATIONAL_ENVIRONMENT
+          - CONTAMINATED_PREMISES
+          - TRANSFUSION
+          - ORGAN_TISSUE_TRANSPLANTATION
+          - INJECTION_DRUG_USE
+          - HEALTHCARE_PROCEDURE
+          - OCCUPATIONAL_EXPOSURE
+          - HOUSEHOLD_PRIVATE_RESIDENCE
+          - HOUSEHOLD_OTHER_COUNTRY
+          - GATHERING_SOCIAL_SETTING
+          - LARGE_EVENT_WITH_SEXUAL_CONTACT
           - OTHER
           - UNKNOWN
         exposureSettingDetails:
@@ -18219,6 +19100,12 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        healthcareAssociatedExposure:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         inJurisdiction:
           type: boolean
         indoors:
@@ -18228,6 +19115,12 @@ components:
           - "NO"
           - UNKNOWN
         internationalSwimming:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        laboratoryAssociatedExposure:
           type: string
           enum:
           - "YES"
@@ -18323,6 +19216,7 @@ components:
             enum:
             - WEARING_MASK
             - DISTANCE_1_5M
+            - PHYSICAL_DISTANCING
             - FACE_TO_FACE_15MIN
             - VENTILATION_HEPA
             - HAND_HYGIENE
@@ -18330,8 +19224,13 @@ components:
             - SAFE_SEX
             - WEARING_PPE
             - VACCINATION
+            - CLEANING
+            - DISINFECTION
+            - VACCINATION_ANIMAL
+            - VACCINATION_CASE
             - HAND_WASHING
             - WOUND_WASHING
+            - HAND_OR_WOUND_HYGIENE
             - INSECT_REPELLENT
             - HERBS
             - COILS
@@ -18349,11 +19248,25 @@ components:
             - SHOWER_AFTER_SWIMMING
             - WOUND_COVERAGE
             - BATHING_CONTAMINATED_WATER
+            - AVOIDING_INGESTION
+            - HYGIENE
             - WELL_COOKED
             - COLD_HOT_CHAIN
             - WASHED
+            - EXCLUSION_DIET_YERSINIOSIS
             - MEDICATION
             - C_SECTION
+            - SAFE_DELIVERY
+            - BREASTFEEDING_PRECAUTIONS
+            - AVOIDANCE
+            - GLOVES
+            - SAFE_INJECTION
+            - SHARPS_SAFETY
+            - BLOOD_SCREENING
+            - CONDOM_BARRIER
+            - PARTNER_NOTIFICATION
+            - STI_PREVENTION
+            - UNKNOWN
             - OTHER
           uniqueItems: true
         protectiveMeasuresDetails:
@@ -18432,6 +19345,22 @@ components:
             - TRAVELED_ABROAD
             - FORESTED_GRASSY_RURAL
             - WILDLIFE_RESERVOIR_AREAS
+            - SYMPTOMATIC_RESPIRATORY_CASE
+            - RESPIRATORY_SECRETIONS_DROPLETS
+            - AEROSOLS
+            - SHARED_INDOOR_ENVIRONMENT
+            - SYMPTOMATIC_CONFIRMED_CASE
+            - ASYMPTOMATIC_PERSON
+            - HOUSEHOLD_MEMBER
+            - COLLEAGUE_CLASSMATE
+            - CAREGIVER
+            - OTHER_PERSON
+            - PUBLIC_POOL
+            - PRIVATE_POOL
+            - LAKE
+            - RIVER
+            - OCEAN
+            - WATER_PARK
             - EATING_AT_HOME
             - EATING_OUTSIDE
             - HOUSEHOLD_CONTACT
@@ -18651,7 +19580,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -18678,6 +19607,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseVariant:
@@ -18750,11 +19683,24 @@ components:
           type: string
           maxLength: 1000000
           minLength: 0
+        casePregnant:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         caseReportDate:
           type: string
           format: date-time
         caseSymptoms:
           $ref: '#/components/schemas/SymptomsDto'
+        caseTrimester:
+          type: string
+          enum:
+          - FIRST
+          - SECOND
+          - THIRD
+          - UNKNOWN
         causeOfDeath:
           type: string
           enum:
@@ -18807,7 +19753,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -18834,11 +19780,38 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         changeDate:
           type: string
           format: date-time
+        clusterIdentifier:
+          type: string
+          maxLength: 255
+          minLength: 0
+        clusterRelated:
+          type: boolean
+        clusterType:
+          type: string
+          enum:
+          - KINDERGARTEN_OR_CHILDCARE
+          - FAMILY
+          - MILITARY
+          - NOSOCOMIAL
+          - SCHOOL
+          - SPORTS_TEAM
+          - UNIVERSITY
+          - NOT_APPLICABLE
+          - UNKNOWN
+          - OTHER
+        clusterTypeText:
+          type: string
+          maxLength: 255
+          minLength: 0
         complianceWithTreatment:
           type: string
           enum:
@@ -18848,6 +19821,17 @@ components:
           - TREATMENT_NOT_COMPLETED
           - UNKNOWN
           - NOT_APPLICABLE
+        contactWithSexWorker:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+          - OTHER
+        contactWithSexWorkerOther:
+          type: string
+          maxLength: 512
+          minLength: 0
         creationDate:
           type: string
           format: date-time
@@ -18900,7 +19884,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -18927,6 +19911,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseVariant:
@@ -18959,6 +19947,14 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        hivStatus:
+          type: string
+          enum:
+          - NEGATIVE
+          - POSITIVE
+          - KNOWN_POSITIVE
+          - NEW_DIAGNOSIS
+          - UNKNOWN
         hospitalizationAdmissionDate:
           type: string
           format: date-time
@@ -18979,6 +19975,61 @@ components:
           minLength: 0
         inJurisdiction:
           type: boolean
+        infectionSource:
+          type: array
+          items:
+            type: string
+            enum:
+            - FOOD
+            - ANIMAL
+            - BAKERY_PRODUCTS
+            - BATS_CONTACT
+            - BOVINE_MEAT_PRODUCTS
+            - BROILER_MEAT_PRODUCTS
+            - CANNED_FOOD_PRODUCTS
+            - CATS_CONTACT
+            - CEREAL_PRODUCTS
+            - CHEESE
+            - NON_CHEESES_DAIRY_PRODUCTS
+            - DOGS_CONTACT
+            - DRINKS_BOTTLED_WATER
+            - EGG_PRODUCTS
+            - EXOTIC_PET_CONTACT
+            - DOMESTIC_PET_CONTACT
+            - FARM_ANIMAL_CONTACT
+            - OTHER_ANIMAL_CONTACT
+            - RAW_MILK_PRODUCTS
+            - FISH_PRODUCTS
+            - FOX_CONTACT
+            - FRUITS_AND_JUICES
+            - GAME_MEAT_NOT_WILD_BOAR
+            - HERBS_AND_SPICES
+            - MILK
+            - BUFFET_MEALS
+            - MIXED_MEAT_PRODUCTS
+            - OTHER_FOODS
+            - OTHER_MEAT_PRODUCTS
+            - OTHER_PET_CONTACT
+            - UNSPECIFIED_POULTRY
+            - OTHER_WILD_ANIMAL_CONTACT
+            - PORK_PRODUCTS
+            - SHEEP_MEAT_PRODUCTS
+            - SHELLFISH_PRODUCTS
+            - Sprouts
+            - confectionery
+            - TAP_AND_WELL_WATER
+            - TURKEY_MEAT_PRODUCTS
+            - JUICE_AND_VEGETABLE_PRODUCTS
+            - WILD_BOAR_MEAT_PRODUCTS
+            - UNKNOWN
+            - NOT_UND_SURV
+            - NOT_APPLICABLE
+            - OTHER
+          uniqueItems: true
+        infectionSourceText:
+          type: string
+          maxLength: 255
+          minLength: 0
         malaria:
           type: string
           enum:
@@ -19017,6 +20068,10 @@ components:
           - UNKNOWN
         modeOfTransmissionType:
           type: string
+        motherCitizenship:
+          $ref: '#/components/schemas/CountryReferenceDto'
+        motherCountryOfBirth:
+          $ref: '#/components/schemas/CountryReferenceDto'
         notifierAddress:
           type: string
           maxLength: 1000000
@@ -19051,6 +20106,8 @@ components:
           type: string
           maxLength: 1000000
           minLength: 0
+        personBirthCountry:
+          $ref: '#/components/schemas/CountryReferenceDto'
         personBirthDateDD:
           type: integer
           format: int32
@@ -19060,6 +20117,8 @@ components:
         personBirthDateYYYY:
           type: integer
           format: int32
+        personCitizenship:
+          $ref: '#/components/schemas/CountryReferenceDto'
         personCity:
           type: string
           maxLength: 255
@@ -19155,6 +20214,18 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        probableRouteOfTransmission:
+          type: string
+          enum:
+          - HETEROSEXUAL_CONTACT
+          - MSM_HOMO_OR_BISEXUAL_MALE
+          - MOTHER_TO_CHILD_TRANSMISSION
+          - OTHER
+          - UNKNOWN
+        probableRouteOfTransmissionOther:
+          type: string
+          maxLength: 512
+          minLength: 0
         pseudonymized:
           type: boolean
         radiographyCompatibility:
@@ -19196,6 +20267,17 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SampleReportDto'
+        sexWorker:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+          - OTHER
+        sexWorkerOther:
+          type: string
+          maxLength: 512
+          minLength: 0
         sormasToSormasOriginInfo:
           $ref: '#/components/schemas/SormasToSormasOriginInfoDto'
         status:
@@ -19205,10 +20287,23 @@ components:
           - PROCESSED
           - FORWARDED
           - UNCLEAR
+        stiProphylaxis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         surveillanceReport:
           $ref: '#/components/schemas/SurveillanceReportReferenceDto'
         surveyResponseData:
           $ref: '#/components/schemas/ExternalSurveyResponseData'
+        syphilisPresentation:
+          type: string
+          enum:
+          - ACQUIRED
+          - CONGENITAL
+        treatment:
+          $ref: '#/components/schemas/TreatmentReferenceDto'
         treatmentNotApplicable:
           type: boolean
         treatmentStarted:
@@ -19220,6 +20315,8 @@ components:
         treatmentStartedDate:
           type: string
           format: date-time
+        treatments:
+          type: string
         tuberculosis:
           type: string
           enum:
@@ -19303,7 +20400,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -19330,6 +20427,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseVariant:
@@ -19517,7 +20618,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -19544,6 +20645,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         personUuid:
@@ -19985,7 +21090,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -20012,6 +21117,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         district:
@@ -20044,6 +21153,7 @@ components:
             - DASHBOARD_SAMPLES
             - LIMITED_SYNCHRONIZATION
             - ENVIRONMENT_MANAGEMENT
+            - CLIMATE_MANAGEMENT
             - SELF_REPORTING
             - SURVEYS
             - ASSIGN_TASKS_TO_HIGHER_LEVEL
@@ -20052,6 +21162,7 @@ components:
             - DOCUMENTS_MULTI_UPLOAD
             - EVENT_GROUPS
             - EVENT_HIERARCHIES
+            - EVENT_717_ASSESSMENT
             - EXTERNAL_MESSAGES
             - MANUAL_EXTERNAL_MESSAGES
             - NATIONAL_CASE_SHARING
@@ -20149,7 +21260,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -20176,6 +21287,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         district:
@@ -20209,6 +21324,7 @@ components:
           - DASHBOARD_SAMPLES
           - LIMITED_SYNCHRONIZATION
           - ENVIRONMENT_MANAGEMENT
+          - CLIMATE_MANAGEMENT
           - SELF_REPORTING
           - SURVEYS
           - ASSIGN_TASKS_TO_HIGHER_LEVEL
@@ -20217,6 +21333,7 @@ components:
           - DOCUMENTS_MULTI_UPLOAD
           - EVENT_GROUPS
           - EVENT_HIERARCHIES
+          - EVENT_717_ASSESSMENT
           - EXTERNAL_MESSAGES
           - MANUAL_EXTERNAL_MESSAGES
           - NATIONAL_CASE_SHARING
@@ -20315,7 +21432,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -20342,6 +21459,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         districtName:
@@ -20486,6 +21607,12 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        highIronLevel:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         hiv:
           type: string
           enum:
@@ -20497,6 +21624,20 @@ components:
           enum:
           - "YES"
           - "NO"
+          - UNKNOWN
+        hivPrep:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        hivStatus:
+          type: string
+          enum:
+          - NEGATIVE
+          - POSITIVE
+          - KNOWN_POSITIVE
+          - NEW_DIAGNOSIS
           - UNKNOWN
         immunodeficiencyIncludingHiv:
           type: string
@@ -20531,6 +21672,12 @@ components:
           - UNKNOWN
         medicationDetails:
           type: string
+        mentalHealthDisorder:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         obesity:
           type: string
           enum:
@@ -20547,6 +21694,12 @@ components:
           type: string
           maxLength: 4096
           minLength: 0
+        previousGonorrhoea:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         previousTuberculosisTreatment:
           type: string
           enum:
@@ -20562,6 +21715,40 @@ components:
           - "NO"
           - UNKNOWN
         sickleCellDisease:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        stiProphylaxis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        substanceUseDisorder:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        substanceUseDisorderDetails:
+          type: string
+        syphilisDateOfFirstDose:
+          type: string
+          format: date-time
+        syphilisDrugUsed:
+          type: string
+        syphilisNumberOfDoses:
+          type: integer
+          format: int32
+        syphilisOrOtherStis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        treatedForSyphilis:
           type: string
           enum:
           - "YES"
@@ -20751,7 +21938,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -20778,6 +21965,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         district:
@@ -20986,7 +22177,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -21013,6 +22204,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseDetails:
@@ -21190,6 +22385,7 @@ components:
           - VACCINATION_REGISTRY
           - VACCINATION_CARD
           - ORAL_COMMUNICATION
+          - HEALTH_SERVICES
           - NO_EVIDENCE
           - UNKNOWN
         vaccinations:
@@ -21268,7 +22464,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -21295,6 +22491,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         district:
@@ -21358,6 +22558,12 @@ components:
           maxLength: 36
           minLength: 20
           pattern: "^[0-9a-zA-Z-]*$"
+        validFrom:
+          type: string
+          format: date-time
+        validUntil:
+          type: string
+          format: date-time
     ImmunizationReferenceDto:
       type: object
       properties:
@@ -21765,7 +22971,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -21792,6 +22998,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         healthFacilityLat:
@@ -22073,7 +23283,7 @@ components:
             - PERTUSSIS
             - NEONATAL_TETANUS
             - ONCHOCERCIASIS
-            - DIPHTERIA
+            - DIPHTHERIA
             - TRACHOMA
             - YAWS_ENDEMIC_SYPHILIS
             - MATERNAL_DEATHS
@@ -22100,6 +23310,10 @@ components:
             - CRYPTOSPORIDIOSIS
             - SHIGELLOSIS
             - SALMONELLOSIS
+            - SYPHILIS
+            - YERSINIOSIS
+            - MUMPS
+            - GONOCOCCAL_INFECTION
             - OTHER
             - UNDEFINED
           uniqueItems: true
@@ -22165,7 +23379,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -22192,6 +23406,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         district:
@@ -22821,7 +24039,48 @@ components:
     PathogenTestDto:
       type: object
       properties:
+        accessionNumber:
+          type: string
+          maxLength: 512
+          minLength: 0
         antibodyTitre:
+          type: string
+          maxLength: 512
+          minLength: 0
+        avidityIndex:
+          type: number
+          format: float
+        avidityInterpretation:
+          type: string
+          enum:
+          - LOW
+          - INTERMEDIATE
+          - HIGH
+        avidityPerformed:
+          type: boolean
+        biotype:
+          type: string
+          enum:
+          - YERSINIOSIS_1
+          - YERSINIOSIS_1A
+          - YERSINIOSIS_1B
+          - YERSINIOSIS_2
+          - YERSINIOSIS_3
+          - YERSINIOSIS_4
+          - YERSINIOSIS_5
+          - NOT_APP
+          - NOT_UND_SUR
+          - OTHER
+          - VAR_BELF
+          - VAR_GRAV
+          - VAR_INTE
+          - VAR_MITI
+          - UNKNOWN
+        biotypeText:
+          type: string
+          maxLength: 512
+          minLength: 0
+        cgMlstCluster:
           type: string
           maxLength: 512
           minLength: 0
@@ -22881,7 +24140,7 @@ components:
           type: string
           enum:
           - GENOTYPE_A
-          - GENOTYPE_B
+          - GENOTYPE_B1
           - GENOTYPE_B2
           - GENOTYPE_B3
           - GENOTYPE_C1
@@ -22907,10 +24166,41 @@ components:
           - CRYPTOSPORIDIUM_HOMINIS
           - CRYPTOSPORIDIUM_PARVUM
           - CRYPTOSPORIDIUM_SPECIES
+          - MUMPV_A
+          - MUMPV_B
+          - MUMPV_C
+          - MUMPV_D
+          - MUMPV_F
+          - MUMPV_G
+          - MUMPV_H
+          - MUMPV_I
+          - MUMPV_J
+          - MUMPV_K
+          - MUMPV_L
+          - MUMPV_N
+          - GENOTYPE_1A
+          - GENOTYPE_1B
+          - GENOTYPE_1C
+          - GENOTYPE_1D
+          - GENOTYPE_1E
+          - GENOTYPE_1F
+          - GENOTYPE_1G
+          - GENOTYPE_1H
+          - GENOTYPE_1I
+          - GENOTYPE_1J
+          - GENOTYPE_2A
+          - GENOTYPE_2B
+          - GENOTYPE_2C
+          - GENOTYPE_NA
+          - GENOTYPE_UNK
           - OTHER
           - UNKNOWN
         genoTypeText:
           type: string
+        genogroup:
+          type: string
+          maxLength: 512
+          minLength: 0
         inJurisdiction:
           type: boolean
         isoniazidResistant:
@@ -22927,6 +24217,10 @@ components:
           minLength: 0
         labUser:
           $ref: '#/components/schemas/UserReferenceDto'
+        mlstSequenceType:
+          type: string
+          maxLength: 512
+          minLength: 0
         otherDeletionReason:
           type: string
           maxLength: 1000000
@@ -22940,6 +24234,10 @@ components:
           - N501Y_MUTATION_DETECTION
         performedByReferenceLaboratory:
           type: boolean
+        porBAllele:
+          type: string
+          maxLength: 512
+          minLength: 0
         preliminary:
           type: boolean
         prescriberAddress:
@@ -23007,6 +24305,22 @@ components:
           - INDETERMINATE
         sample:
           $ref: '#/components/schemas/SampleReferenceDto'
+        sequenceDataUploadedToPublicRepository:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        sequenceId:
+          type: string
+          maxLength: 255
+          minLength: 0
+        sequenceType:
+          type: string
+          maxLength: 512
+          minLength: 0
+        seroConversion:
+          type: boolean
         seroGroupSpecification:
           type: string
           enum:
@@ -23046,6 +24360,41 @@ components:
           - DENV_2
           - DENV_3
           - DENV_4
+          - YERSINIOSIS_1
+          - YERSINIOSIS_2
+          - YERSINIOSIS_3
+          - YERSINIOSIS_4
+          - YERSINIOSIS_5
+          - YERSINIOSIS_5_27
+          - YERSINIOSIS_8
+          - YERSINIOSIS_9
+          - MUMPV_A
+          - MUMPV_B
+          - MUMPV_C
+          - MUMPV_D
+          - MUMPV_F
+          - MUMPV_G
+          - MUMPV_H
+          - MUMPV_I
+          - MUMPV_J
+          - MUMPV_K
+          - MUMPV_L
+          - MUMPV_N
+          - RUBV_1A
+          - RUBV_1B
+          - RUBV_1C
+          - RUBV_1D
+          - RUBV_1E
+          - RUBV_1F
+          - RUBV_1G
+          - RUBV_1H
+          - RUBV_1I
+          - RUBV_1J
+          - RUBV_2A
+          - RUBV_2B
+          - RUBV_2C
+          - RUBV_NA
+          - RUBV_UNK
           - UNKNOWN
           - OTHER
         serotypeText:
@@ -23081,10 +24430,22 @@ components:
           - FLEXNERI
           - SONNEI
           - SHIGELLA_SPP
+          - YERSINIA_ENTEROCOLITICA
+          - YERSINIA_PSEUDOTUBERCULOSIS
+          - YERSINIA_SPP
+          - DIPH_CORY_DIPH
+          - NOT_UNDER_SURVEILLANCE
+          - DIPH_NOT_SPECIFIED
+          - DIPH_CORY_PSEU
+          - DIPH_CORY_ULC
           - OTHER
           - UNKNOWN
           - NOT_APPLICABLE
         specieText:
+          type: string
+          maxLength: 512
+          minLength: 0
+        sraRunId:
           type: string
           maxLength: 512
           minLength: 0
@@ -23095,6 +24456,36 @@ components:
           - NOBEIJING
           - POSSBEIJING
           - UNKNOWN
+        syphilisSerologyMethod:
+          type: string
+          enum:
+          - VDRL
+          - RPR
+          - TRUST
+          - TPPA_TPHA
+          - FTA_ABS
+          - EIA
+          - CLIA
+          - RDT
+          - OTHER
+        syphilisSerologyMethodText:
+          type: string
+          maxLength: 255
+          minLength: 0
+        targetTest:
+          type: string
+          enum:
+          - SPECIES_IDENTIFICATION
+          - TOXIN_PRODUCTION
+          - OTHER
+        targetTestText:
+          type: string
+          maxLength: 512
+          minLength: 0
+        tbpBAllele:
+          type: string
+          maxLength: 512
+          minLength: 0
         testDateTime:
           type: string
           format: date-time
@@ -23113,6 +24504,13 @@ components:
           minLength: 0
         testResultVerified:
           type: boolean
+        testRunStatus:
+          type: string
+          enum:
+          - PENDING
+          - COMPLETED
+          - FAILED
+          - INDETERMINATE
         testScale:
           type: string
           enum:
@@ -23147,6 +24545,7 @@ components:
           - WHOLE_GENOME_SEQUENCING
           - DNA_MICROARRAY
           - NAAT
+          - NON_AMPLIFIED_NUCLEIC_ACID_PROBE_TEST
           - MULTILOCUS_SEQUENCE_TYPING
           - CGMLST
           - SNP_TYPING
@@ -23158,11 +24557,14 @@ components:
           - SPOLIGOTYPING
           - MIRU_PATTERN_CODE
           - ANTIBODY_DETECTION
+          - ELEK_TEST
           - ENZYME_LINKED_IMMUNOSORBENT_ASSAY
           - WESTERN_BLOT
           - NEUTRALIZING_ANTIBODIES
           - INDIRECT_FLUORESCENT_ANTIBODY
           - DIRECT_FLUORESCENT_ANTIBODY
+          - NON_TREPONEMAL_TESTS
+          - TREPONEMAL_TESTS
           - LATERAL_FLOW_ASSAY
           - IMMUNOFLUORESCENCE_ASSAY
           - SLIDE_AGGLUTINATION
@@ -23184,6 +24586,7 @@ components:
           - QUANTITATIVE_BUFFY_COAT
           - THICK_BLOOD_SMEAR
           - THIN_BLOOD_SMEAR
+          - PENICILLINASE_ACTIVITY
           - ANTIBIOTIC_SUSCEPTIBILITY
           - GENOTYPIC_RESISTANCE_TEST
           - IGRA
@@ -23237,7 +24640,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -23264,6 +24667,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         testedDiseaseDetails:
@@ -23313,12 +24720,24 @@ components:
           pattern: "^[0-9a-zA-Z-]*$"
         viaLims:
           type: boolean
+        virulenceGenesDetected:
+          type: boolean
         westernBlotInterpretation:
           type: string
           enum:
           - POSITIVE
           - NEGATIVE
           - INDETERMINATE
+        wgsClusterId:
+          type: string
+          maxLength: 512
+          minLength: 0
+        wgsPerformed:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
       required:
       - lab
       - testResult
@@ -23557,7 +24976,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -23584,6 +25003,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         changeDate:
@@ -24631,7 +26054,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -24658,6 +26081,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         district:
@@ -24868,6 +26295,7 @@ components:
             - WHOLE_GENOME_SEQUENCING
             - DNA_MICROARRAY
             - NAAT
+            - NON_AMPLIFIED_NUCLEIC_ACID_PROBE_TEST
             - MULTILOCUS_SEQUENCE_TYPING
             - CGMLST
             - SNP_TYPING
@@ -24879,11 +26307,14 @@ components:
             - SPOLIGOTYPING
             - MIRU_PATTERN_CODE
             - ANTIBODY_DETECTION
+            - ELEK_TEST
             - ENZYME_LINKED_IMMUNOSORBENT_ASSAY
             - WESTERN_BLOT
             - NEUTRALIZING_ANTIBODIES
             - INDIRECT_FLUORESCENT_ANTIBODY
             - DIRECT_FLUORESCENT_ANTIBODY
+            - NON_TREPONEMAL_TESTS
+            - TREPONEMAL_TESTS
             - LATERAL_FLOW_ASSAY
             - IMMUNOFLUORESCENCE_ASSAY
             - SLIDE_AGGLUTINATION
@@ -24905,6 +26336,7 @@ components:
             - QUANTITATIVE_BUFFY_COAT
             - THICK_BLOOD_SMEAR
             - THIN_BLOOD_SMEAR
+            - PENICILLINASE_ACTIVITY
             - ANTIBIOTIC_SUSCEPTIBILITY
             - GENOTYPIC_RESISTANCE_TEST
             - IGRA
@@ -25110,7 +26542,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -25137,6 +26569,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseDetails:
@@ -25308,6 +26744,7 @@ components:
           - WHOLE_GENOME_SEQUENCING
           - DNA_MICROARRAY
           - NAAT
+          - NON_AMPLIFIED_NUCLEIC_ACID_PROBE_TEST
           - MULTILOCUS_SEQUENCE_TYPING
           - CGMLST
           - SNP_TYPING
@@ -25319,11 +26756,14 @@ components:
           - SPOLIGOTYPING
           - MIRU_PATTERN_CODE
           - ANTIBODY_DETECTION
+          - ELEK_TEST
           - ENZYME_LINKED_IMMUNOSORBENT_ASSAY
           - WESTERN_BLOT
           - NEUTRALIZING_ANTIBODIES
           - INDIRECT_FLUORESCENT_ANTIBODY
           - DIRECT_FLUORESCENT_ANTIBODY
+          - NON_TREPONEMAL_TESTS
+          - TREPONEMAL_TESTS
           - LATERAL_FLOW_ASSAY
           - IMMUNOFLUORESCENCE_ASSAY
           - SLIDE_AGGLUTINATION
@@ -25345,6 +26785,7 @@ components:
           - QUANTITATIVE_BUFFY_COAT
           - THICK_BLOOD_SMEAR
           - THIN_BLOOD_SMEAR
+          - PENICILLINASE_ACTIVITY
           - ANTIBIOTIC_SUSCEPTIBILITY
           - GENOTYPIC_RESISTANCE_TEST
           - IGRA
@@ -25670,7 +27111,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -25697,6 +27138,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseDetails:
@@ -25890,7 +27335,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -25917,6 +27362,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseDetails:
@@ -26030,7 +27479,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -26057,6 +27506,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseDetails:
@@ -26390,7 +27843,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -26417,6 +27870,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         district:
@@ -26643,6 +28100,12 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        acuteSalpingitis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         aerophobia:
           type: string
           enum:
@@ -26686,6 +28149,12 @@ components:
           - "NO"
           - UNKNOWN
         apnoea:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        arthralgia:
           type: string
           enum:
           - "YES"
@@ -26787,7 +28256,19 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        bonyAbnormalities:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         breathlessness:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        bronchitis:
           type: string
           enum:
           - "YES"
@@ -26805,7 +28286,31 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        cardiacDisorder:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        centralNervousSystemDamage:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         cerebralMalaria:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        cervicitis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        chancre:
           type: string
           enum:
           - "YES"
@@ -26838,6 +28343,12 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        clinicalCriteriaMet:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         clinicalManifestation:
           type: string
           enum:
@@ -26861,6 +28372,74 @@ components:
           - "NO"
           - UNKNOWN
         coma:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        concurrentStiChlamydia:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        concurrentStiGenitalHerpes:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        concurrentStiGenitalWarts:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        concurrentStiInfectiousSyphilis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        concurrentStiLgv:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        concurrentStiMycoplasmaGenitalium:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        concurrentStiOther:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        concurrentStiOtherText:
+          type: string
+        concurrentStiTrichomonasVaginalis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        concurrentStiUnknown:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        condylomaLata:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        condylomaVenereum:
           type: string
           enum:
           - "YES"
@@ -26902,6 +28481,12 @@ components:
           - VSD
           - OTHER
         conjunctivalInjection:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        conjunctivalPresentation:
           type: string
           enum:
           - "YES"
@@ -26970,6 +28555,12 @@ components:
         creationDate:
           type: string
           format: date-time
+        cutaneousPresentation:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         darkUrine:
           type: string
           enum:
@@ -27068,7 +28659,19 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        epididymitis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         erraticBehaviour:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        erythemaNodosum:
           type: string
           enum:
           - "YES"
@@ -27164,9 +28767,83 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        generalizedLymphadenopathy:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        genitalPresentation:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         glasgowComaScale:
           type: integer
           format: int32
+        gonococcalInfectionSiteAnorectal:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        gonococcalInfectionSiteBlood:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        gonococcalInfectionSiteCerebrospinalFluid:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        gonococcalInfectionSiteEye:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        gonococcalInfectionSiteGenital:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        gonococcalInfectionSiteJointFluid:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        gonococcalInfectionSiteOther:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        gonococcalInfectionSiteOtherText:
+          type: string
+        gonococcalInfectionSitePharyngeal:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        gonococcalInfectionSiteUnknown:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        greggsTriad:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         guillainBarreSyndrome:
           type: string
           enum:
@@ -27210,6 +28887,24 @@ components:
           - "NO"
           - UNKNOWN
         hemorrhagicSyndrome:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        hepatitis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        hepatomegaly:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        hepatosplenomegaly:
           type: string
           enum:
           - "YES"
@@ -27398,6 +29093,18 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        lowBirthWeight:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        lowGradeFever:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         lymphadenopathy:
           type: string
           enum:
@@ -27417,6 +29124,24 @@ components:
           - "NO"
           - UNKNOWN
         lymphadenopathyInguinal:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        lymphadenopathyRetroauricular:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        lymphadenopathySuboccipital:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        maculopapularRash:
           type: string
           enum:
           - "YES"
@@ -27442,6 +29167,12 @@ components:
           - UNKNOWN
           - OTHER
         malaise:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        malnutrition:
           type: string
           enum:
           - "YES"
@@ -27499,7 +29230,31 @@ components:
           - VERTEBRAE
           - UNKNOWN
           - OTHER
+        mucocutaneousLesion:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        mucousPatches:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         musclePain:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        myocarditis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        nasalDischargeClearToBloody:
           type: string
           enum:
           - "YES"
@@ -27517,6 +29272,66 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        necrotizingEnterocolitis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        nephroticSyndrome:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        neurologicalAndCardiacDisorder:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        neurologicalComplicationDiagnosis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        neurologicalComplications:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        neurologicalManifestations:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        newbornConjunctivitis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        noComplicationDiagnosis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        noComplications:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        noConcurrentSti:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         nocturnalCough:
           type: string
           enum:
@@ -27524,6 +29339,12 @@ components:
           - "NO"
           - UNKNOWN
         noseBleeding:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        ocularManifestations:
           type: string
           enum:
           - "YES"
@@ -27541,9 +29362,6 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
-        offsetDate:
-          type: string
-          format: date-time
         onsetDate:
           type: string
           format: date-time
@@ -27563,6 +29381,22 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        orchitis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        otherClinicalCriteria:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        otherClinicalCriteriaText:
+          type: string
+          maxLength: 512
+          minLength: 0
         otherClinicalPresentation:
           type: string
           enum:
@@ -27571,6 +29405,18 @@ components:
           - UNKNOWN
         otherClinicalPresentationText:
           type: string
+          maxLength: 512
+          minLength: 0
+        otherComplicationDiagnosis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        otherComplicationDiagnosisText:
+          type: string
+          maxLength: 512
+          minLength: 0
         otherComplications:
           type: string
           enum:
@@ -27578,6 +29424,16 @@ components:
           - "NO"
           - UNKNOWN
         otherComplicationsText:
+          type: string
+          maxLength: 512
+          minLength: 0
+        otherGeneralSymptoms:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        otherGeneralSymptomsText:
           type: string
           maxLength: 512
           minLength: 0
@@ -27655,6 +29511,12 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        pancreatitis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         paradoxicalBreathing:
           type: string
           enum:
@@ -27685,10 +29547,28 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        patchyAlopecia:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         patientIllLocation:
           type: string
           maxLength: 512
           minLength: 0
+        pelvicInflammatoryDisease:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        pericarditis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         persistentVomiting:
           type: string
           enum:
@@ -27731,8 +29611,26 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        proctitis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        pseudoAppendicularSyndrome:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         pseudonymized:
           type: boolean
+        pseudoparalysis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         purpuricRash:
           type: string
           enum:
@@ -27751,7 +29649,19 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        reactiveArthritis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         redBloodVomit:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        refractoryRhinitis:
           type: string
           enum:
           - "YES"
@@ -27764,6 +29674,12 @@ components:
           - "NO"
           - UNKNOWN
         reoccurrence:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        respiratoryAndCutaneousPresentation:
           type: string
           enum:
           - "YES"
@@ -27784,13 +29700,37 @@ components:
         respiratoryRate:
           type: integer
           format: int32
+        respiratoryWithMembrane:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        respiratoryWithoutMembrane:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         restlessness:
           type: string
           enum:
           - "YES"
           - "NO"
           - UNKNOWN
+        rubellaArthritis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         runnyNose:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        salivarySwelling:
           type: string
           enum:
           - "YES"
@@ -27883,6 +29823,12 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        stillbornInfant:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         stomachBleeding:
           type: string
           enum:
@@ -27907,6 +29853,9 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        symptomEndDate:
+          type: string
+          format: date-time
         symptomatic:
           type: boolean
         symptomsComments:
@@ -27918,6 +29867,37 @@ components:
           enum:
           - "YES"
           - "NO"
+          - UNKNOWN
+        syphilisInfectionSiteOther:
+          type: string
+          maxLength: 512
+          minLength: 0
+        syphilisInfectionSites:
+          type: array
+          items:
+            type: string
+            enum:
+            - GENITAL
+            - ANORECTAL
+            - PHARYNGEAL
+            - UNKNOWN
+            - OTHER
+          uniqueItems: true
+        syphilisInfectiousness:
+          type: string
+          enum:
+          - INFECTIOUS
+          - NOT_INFECTIOUS
+          - UNKNOWN
+        syphilisStage:
+          type: string
+          enum:
+          - PRIMARY_SYPHILIS
+          - SECONDARY_SYPHILIS
+          - EARLY_LATENT_SYPHILIS
+          - LATE_LATENT_SYPHILIS
+          - TERTIARY_SYPHILIS
+          - NEUROLOGICAL_SYPHILIS
           - UNKNOWN
         temperature:
           type: number
@@ -27936,6 +29916,18 @@ components:
           - "NO"
           - UNKNOWN
         throbocytopenia:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        thrombocytopenia:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        thrombocytopenicPurpura:
           type: string
           enum:
           - "YES"
@@ -27962,6 +29954,30 @@ components:
           - "YES"
           - "NO"
           - UNKNOWN
+        unknownClinicalCriteria:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        unknownClinicalPresentation:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        unknownComplicationDiagnosis:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        unknownComplications:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
         unknownSymptom:
           type: string
           enum:
@@ -27969,6 +29985,12 @@ components:
           - "NO"
           - UNKNOWN
         uproariousness:
+          type: string
+          enum:
+          - "YES"
+          - "NO"
+          - UNKNOWN
+        urethritis:
           type: string
           enum:
           - "YES"
@@ -28347,7 +30369,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -28374,6 +30396,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         district:
@@ -28501,9 +30527,49 @@ components:
           - SUSCEPTIBLE
           - INTERMEDIATE
           - UNKNOWN
+        biotype:
+          type: string
+          enum:
+          - YERSINIOSIS_1
+          - YERSINIOSIS_1A
+          - YERSINIOSIS_1B
+          - YERSINIOSIS_2
+          - YERSINIOSIS_3
+          - YERSINIOSIS_4
+          - YERSINIOSIS_5
+          - NOT_APP
+          - NOT_UND_SUR
+          - OTHER
+          - VAR_BELF
+          - VAR_GRAV
+          - VAR_INTE
+          - VAR_MITI
+          - UNKNOWN
         capreomycinMic:
           type: string
         capreomycinSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
+        cefiximeMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        cefiximeMic:
+          type: string
+        cefiximeSusceptibility:
           type: string
           enum:
           - NOT_APPLICABLE
@@ -28527,6 +30593,28 @@ components:
         ciprofloxacinMic:
           type: string
         ciprofloxacinSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
+        clofazimineMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        clofazimineMic:
+          type: string
+        clofazimineSusceptibility:
           type: string
           enum:
           - NOT_APPLICABLE
@@ -28591,6 +30679,28 @@ components:
           - SUSCEPTIBLE
           - INTERMEDIATE
           - UNKNOWN
+        ethionamideMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        ethionamideMic:
+          type: string
+        ethionamideSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
         externalId:
           type: string
           maxLength: 512
@@ -28615,7 +30725,7 @@ components:
           type: string
           enum:
           - GENOTYPE_A
-          - GENOTYPE_B
+          - GENOTYPE_B1
           - GENOTYPE_B2
           - GENOTYPE_B3
           - GENOTYPE_C1
@@ -28641,7 +30751,60 @@ components:
           - CRYPTOSPORIDIUM_HOMINIS
           - CRYPTOSPORIDIUM_PARVUM
           - CRYPTOSPORIDIUM_SPECIES
+          - MUMPV_A
+          - MUMPV_B
+          - MUMPV_C
+          - MUMPV_D
+          - MUMPV_F
+          - MUMPV_G
+          - MUMPV_H
+          - MUMPV_I
+          - MUMPV_J
+          - MUMPV_K
+          - MUMPV_L
+          - MUMPV_N
+          - GENOTYPE_1A
+          - GENOTYPE_1B
+          - GENOTYPE_1C
+          - GENOTYPE_1D
+          - GENOTYPE_1E
+          - GENOTYPE_1F
+          - GENOTYPE_1G
+          - GENOTYPE_1H
+          - GENOTYPE_1I
+          - GENOTYPE_1J
+          - GENOTYPE_2A
+          - GENOTYPE_2B
+          - GENOTYPE_2C
+          - GENOTYPE_NA
+          - GENOTYPE_UNK
           - OTHER
+          - UNKNOWN
+        genogroup:
+          type: string
+          maxLength: 512
+          minLength: 0
+        gentamicinMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        gentamicinMic:
+          type: string
+        gentamicinSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
           - UNKNOWN
         isoniazidMic:
           type: string
@@ -28666,6 +30829,28 @@ components:
         levofloxacinMic:
           type: string
         levofloxacinSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
+        linezolidMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        linezolidMic:
+          type: string
+        linezolidSusceptibility:
           type: string
           enum:
           - NOT_APPLICABLE
@@ -28703,6 +30888,8 @@ components:
           - MICROSCOPY_AND_STAINING
           - ANTIMICROBIAL_SUSCEPTIBILITY_TESTING
           - FUNCTIONAL_IMMUNE_ASSAYS
+          - PHENOTYPIC_CHARACTERIZATION
+          - OTHER
         penicillinMic:
           type: string
         penicillinSusceptibility:
@@ -28715,6 +30902,10 @@ components:
           - UNKNOWN
         performedByReferenceLaboratory:
           type: boolean
+        porBAllele:
+          type: string
+          maxLength: 512
+          minLength: 0
         preliminary:
           type: boolean
         prescriberAddress:
@@ -28747,6 +30938,50 @@ components:
           type: string
           maxLength: 1000000
           minLength: 0
+        pretomanidMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        pretomanidMic:
+          type: string
+        pretomanidSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
+        pyrazinamideMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        pyrazinamideMic:
+          type: string
+        pyrazinamideSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
         rifampicinMic:
           type: string
         rifampicinSusceptibility:
@@ -28766,6 +31001,12 @@ components:
           - INDETERMINATE
         sampleReport:
           $ref: '#/components/schemas/SampleReportReferenceDto'
+        sequenceType:
+          type: string
+          maxLength: 512
+          minLength: 0
+        seroConversion:
+          type: boolean
         seroGroupSpecification:
           type: string
           enum:
@@ -28805,6 +31046,41 @@ components:
           - DENV_2
           - DENV_3
           - DENV_4
+          - YERSINIOSIS_1
+          - YERSINIOSIS_2
+          - YERSINIOSIS_3
+          - YERSINIOSIS_4
+          - YERSINIOSIS_5
+          - YERSINIOSIS_5_27
+          - YERSINIOSIS_8
+          - YERSINIOSIS_9
+          - MUMPV_A
+          - MUMPV_B
+          - MUMPV_C
+          - MUMPV_D
+          - MUMPV_F
+          - MUMPV_G
+          - MUMPV_H
+          - MUMPV_I
+          - MUMPV_J
+          - MUMPV_K
+          - MUMPV_L
+          - MUMPV_N
+          - RUBV_1A
+          - RUBV_1B
+          - RUBV_1C
+          - RUBV_1D
+          - RUBV_1E
+          - RUBV_1F
+          - RUBV_1G
+          - RUBV_1H
+          - RUBV_1I
+          - RUBV_1J
+          - RUBV_2A
+          - RUBV_2B
+          - RUBV_2C
+          - RUBV_NA
+          - RUBV_UNK
           - UNKNOWN
           - OTHER
         serotypeText:
@@ -28832,9 +31108,39 @@ components:
           - FLEXNERI
           - SONNEI
           - SHIGELLA_SPP
+          - YERSINIA_ENTEROCOLITICA
+          - YERSINIA_PSEUDOTUBERCULOSIS
+          - YERSINIA_SPP
+          - DIPH_CORY_DIPH
+          - NOT_UNDER_SURVEILLANCE
+          - DIPH_NOT_SPECIFIED
+          - DIPH_CORY_PSEU
+          - DIPH_CORY_ULC
           - OTHER
           - UNKNOWN
           - NOT_APPLICABLE
+        spectinomycinMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        spectinomycinMic:
+          type: string
+        spectinomycinSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
         strainCallStatus:
           type: string
           enum:
@@ -28852,6 +31158,26 @@ components:
           - SUSCEPTIBLE
           - INTERMEDIATE
           - UNKNOWN
+        syphilisSerologyMethod:
+          type: string
+          enum:
+          - VDRL
+          - RPR
+          - TRUST
+          - TPPA_TPHA
+          - FTA_ABS
+          - EIA
+          - CLIA
+          - RDT
+          - OTHER
+        syphilisSerologyMethodText:
+          type: string
+          maxLength: 255
+          minLength: 0
+        tbpBAllele:
+          type: string
+          maxLength: 512
+          minLength: 0
         testDateTime:
           type: string
           format: date-time
@@ -28919,6 +31245,7 @@ components:
           - WHOLE_GENOME_SEQUENCING
           - DNA_MICROARRAY
           - NAAT
+          - NON_AMPLIFIED_NUCLEIC_ACID_PROBE_TEST
           - MULTILOCUS_SEQUENCE_TYPING
           - CGMLST
           - SNP_TYPING
@@ -28930,11 +31257,14 @@ components:
           - SPOLIGOTYPING
           - MIRU_PATTERN_CODE
           - ANTIBODY_DETECTION
+          - ELEK_TEST
           - ENZYME_LINKED_IMMUNOSORBENT_ASSAY
           - WESTERN_BLOT
           - NEUTRALIZING_ANTIBODIES
           - INDIRECT_FLUORESCENT_ANTIBODY
           - DIRECT_FLUORESCENT_ANTIBODY
+          - NON_TREPONEMAL_TESTS
+          - TREPONEMAL_TESTS
           - LATERAL_FLOW_ASSAY
           - IMMUNOFLUORESCENCE_ASSAY
           - SLIDE_AGGLUTINATION
@@ -28956,6 +31286,7 @@ components:
           - QUANTITATIVE_BUFFY_COAT
           - THICK_BLOOD_SMEAR
           - THIN_BLOOD_SMEAR
+          - PENICILLINASE_ACTIVITY
           - ANTIBIOTIC_SUSCEPTIBILITY
           - GENOTYPIC_RESISTANCE_TEST
           - IGRA
@@ -28974,6 +31305,28 @@ components:
           type: string
           maxLength: 255
           minLength: 0
+        tetracyclineMethod:
+          type: string
+          enum:
+          - BROTH_MICRODILUTION
+          - AGAR_DILUTION
+          - DISK_DIFFUSION
+          - BREAKPOINT
+          - ETEST
+          - MIC
+          - AUTOMATED_MIC
+          - GENOTYPIC_WGS
+          - OTHER
+        tetracyclineMic:
+          type: string
+        tetracyclineSusceptibility:
+          type: string
+          enum:
+          - NOT_APPLICABLE
+          - RESISTANT
+          - SUSCEPTIBLE
+          - INTERMEDIATE
+          - UNKNOWN
         tubeAgTb1:
           type: number
           format: float
@@ -29003,6 +31356,8 @@ components:
           maxLength: 36
           minLength: 20
           pattern: "^[0-9a-zA-Z-]*$"
+        virulenceGenesDetected:
+          type: boolean
       required:
       - sampleReport
     TherapyDto:
@@ -29153,7 +31508,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -29180,6 +31535,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         diseaseDetails:
@@ -29503,6 +31862,16 @@ components:
           - ANTIVIRAL
           - ANTIBIOTIC
           - OTHER
+    TreatmentReferenceDto:
+      type: object
+      properties:
+        caption:
+          type: string
+        uuid:
+          type: string
+          pattern: "^[0-9a-zA-Z-]*$"
+      required:
+      - uuid
     UserCriteria:
       type: object
       properties:
@@ -29639,7 +32008,7 @@ components:
             - PERTUSSIS
             - NEONATAL_TETANUS
             - ONCHOCERCIASIS
-            - DIPHTERIA
+            - DIPHTHERIA
             - TRACHOMA
             - YAWS_ENDEMIC_SYPHILIS
             - MATERNAL_DEATHS
@@ -29666,6 +32035,10 @@ components:
             - CRYPTOSPORIDIOSIS
             - SHIGELLOSIS
             - SALMONELLOSIS
+            - SYPHILIS
+            - YERSINIOSIS
+            - MUMPS
+            - GONOCOCCAL_INFECTION
             - OTHER
             - UNDEFINED
           uniqueItems: true
@@ -29934,6 +32307,8 @@ components:
             - EVENT_IMPORT
             - EVENT_EXPORT
             - EVENT_RESPONSIBLE
+            - EVENT_717_ASSESSMENT_VIEW
+            - EVENT_717_ASSESSMENT_EDIT
             - EVENTPARTICIPANT_VIEW
             - EVENTPARTICIPANT_CREATE
             - EVENTPARTICIPANT_EDIT
@@ -30031,6 +32406,12 @@ components:
             - ENVIRONMENT_PATHOGEN_TEST_CREATE
             - ENVIRONMENT_PATHOGEN_TEST_EDIT
             - ENVIRONMENT_PATHOGEN_TEST_DELETE
+            - CLIMATE_VIEW
+            - CLIMATE_EDIT
+            - CLIMATE_IMPORT
+            - CLIMATE_EXPORT
+            - CLIMATE_MANAGE_SOURCES
+            - DASHBOARD_CLIMATE_VIEW
             - SELF_REPORT_VIEW
             - SELF_REPORT_CREATE
             - SELF_REPORT_EDIT
@@ -30069,6 +32450,7 @@ components:
             - EXTERNAL_MESSAGE_LABORATORY_DELETE
             - EXTERNAL_MESSAGE_DOCTOR_DECLARATION_DELETE
             - EXTERNAL_MESSAGE_SURVEY_RESPONSE_DELETE
+            - EXTERNAL_PERSON_DATA_PROVIDER_ACCESS
             - SURVEY_VIEW
             - SURVEY_CREATE
             - SURVEY_EDIT
@@ -30168,6 +32550,7 @@ components:
           - VACCINATION_REGISTRY
           - VACCINATION_CARD
           - ORAL_COMMUNICATION
+          - HEALTH_SERVICES
           - NO_EVIDENCE
           - UNKNOWN
         vaccineAtcCode:
@@ -30307,7 +32690,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -30334,6 +32717,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         inJurisdiction:
@@ -30433,7 +32820,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -30460,6 +32847,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         id:
@@ -30612,7 +33003,7 @@ components:
           - PERTUSSIS
           - NEONATAL_TETANUS
           - ONCHOCERCIASIS
-          - DIPHTERIA
+          - DIPHTHERIA
           - TRACHOMA
           - YAWS_ENDEMIC_SYPHILIS
           - MATERNAL_DEATHS
@@ -30639,6 +33030,10 @@ components:
           - CRYPTOSPORIDIOSIS
           - SHIGELLOSIS
           - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
           - OTHER
           - UNDEFINED
         numberOfCases:

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE glassfish-web-app PUBLIC "-//GlassFish.org//DTD GlassFish Application Server 3.1 Servlet 3.0//EN" "http://glassfish.org/dtds/glassfish-web-app_3_0-1.dtd">
+<!DOCTYPE glassfish-web-app PUBLIC "-//GlassFish.org//DTD GlassFish Application Server 3.1 Servlet 3.0//EN"
+        "http://glassfish.org/dtds/glassfish-web-app_3_0-1.dtd">
 <glassfish-web-app>
     <!-- @see https://docs.oracle.com/cd/E18930_01/html/821-2418/beacr.html -->
 
@@ -471,6 +472,16 @@
     <security-role-mapping>
         <role-name>EVENTGROUP_LINK</role-name>
         <group-name>EVENTGROUP_LINK</group-name>
+    </security-role-mapping>
+
+    <security-role-mapping>
+        <role-name>EVENT_717_ASSESSMENT_VIEW</role-name>
+        <group-name>EVENT_717_ASSESSMENT_VIEW</group-name>
+    </security-role-mapping>
+
+    <security-role-mapping>
+        <role-name>EVENT_717_ASSESSMENT_EDIT</role-name>
+        <group-name>EVENT_717_ASSESSMENT_EDIT</group-name>
     </security-role-mapping>
 
     <security-role-mapping>
@@ -1030,6 +1041,36 @@
     </security-role-mapping>
 
     <security-role-mapping>
+        <role-name>CLIMATE_VIEW</role-name>
+        <group-name>CLIMATE_VIEW</group-name>
+    </security-role-mapping>
+
+    <security-role-mapping>
+        <role-name>CLIMATE_EDIT</role-name>
+        <group-name>CLIMATE_EDIT</group-name>
+    </security-role-mapping>
+
+    <security-role-mapping>
+        <role-name>CLIMATE_IMPORT</role-name>
+        <group-name>CLIMATE_IMPORT</group-name>
+    </security-role-mapping>
+
+    <security-role-mapping>
+        <role-name>CLIMATE_EXPORT</role-name>
+        <group-name>CLIMATE_EXPORT</group-name>
+    </security-role-mapping>
+
+    <security-role-mapping>
+        <role-name>CLIMATE_MANAGE_SOURCES</role-name>
+        <group-name>CLIMATE_MANAGE_SOURCES</group-name>
+    </security-role-mapping>
+
+    <security-role-mapping>
+        <role-name>DASHBOARD_CLIMATE_VIEW</role-name>
+        <group-name>DASHBOARD_CLIMATE_VIEW</group-name>
+    </security-role-mapping>
+
+    <security-role-mapping>
         <role-name>SELF_REPORT_VIEW</role-name>
         <group-name>SELF_REPORT_VIEW</group-name>
     </security-role-mapping>
@@ -1238,6 +1279,11 @@
     <security-role-mapping>
         <role-name>CUSTOMIZABLE_FIELD_MANAGEMENT</role-name>
         <group-name>CUSTOMIZABLE_FIELD_MANAGEMENT</group-name>
+    </security-role-mapping>
+
+    <security-role-mapping>
+        <role-name>EXTERNAL_PERSON_DATA_PROVIDER_ACCESS</role-name>
+        <group-name>EXTERNAL_PERSON_DATA_PROVIDER_ACCESS</group-name>
     </security-role-mapping>
 
 </glassfish-web-app>

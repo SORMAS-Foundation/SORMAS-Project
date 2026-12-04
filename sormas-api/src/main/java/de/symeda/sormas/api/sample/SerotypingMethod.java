@@ -29,17 +29,20 @@ public enum SerotypingMethod {
 		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
 		Disease.SHIGELLOSIS })
 	@ApplicableToPathogenTests(value = {
+		PathogenTestType.SEROGROUPING,
 		PathogenTestType.SEROTYPING })
 	MULTIPLEX_PCR,
 	@Diseases(value = {
 		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION })
 	@ApplicableToPathogenTests(value = {
-		PathogenTestType.SEROGROUPING })
+		PathogenTestType.SEROGROUPING,
+		PathogenTestType.SEROTYPING })
 	QUELLUNG_REACTION,
 	@Diseases(value = {
 		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION })
 	@ApplicableToPathogenTests(value = {
-		PathogenTestType.SEROGROUPING })
+		PathogenTestType.SEROGROUPING,
+		PathogenTestType.SEROTYPING })
 	COAGGLUTINATION,
 	@Diseases(value = {
 		Disease.SHIGELLOSIS })
@@ -49,17 +52,20 @@ public enum SerotypingMethod {
 	@Diseases(value = {
 		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION })
 	@ApplicableToPathogenTests(value = {
-		PathogenTestType.SEROGROUPING })
+		PathogenTestType.SEROGROUPING,
+		PathogenTestType.SEROTYPING })
 	GEL_DIFFUSION,
 	@Diseases(value = {
 		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION })
 	@ApplicableToPathogenTests(value = {
-		PathogenTestType.SEROGROUPING })
+		PathogenTestType.SEROGROUPING,
+		PathogenTestType.SEROTYPING })
 	PNEUMOTEST,
 	@Diseases(value = {
 		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION })
 	@ApplicableToPathogenTests(value = {
-		PathogenTestType.SEROGROUPING })
+		PathogenTestType.SEROGROUPING,
+		PathogenTestType.SEROTYPING })
 	SLIDE_AGGLUTINATION,
 	@Diseases(value = {
 		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION })
@@ -73,8 +79,6 @@ public enum SerotypingMethod {
 		PathogenTestType.SEROTYPING })
 	WGS_PREDICTION,
 	// OTHER is mostly applicable for all diseases and pathogen tests, so we don't specify them as applicable to specific diseases or tests
-	@Diseases
-	@ApplicableToPathogenTests
 	OTHER;
 
 	@Override

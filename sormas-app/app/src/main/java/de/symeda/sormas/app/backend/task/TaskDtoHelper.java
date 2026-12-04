@@ -16,9 +16,12 @@
 package de.symeda.sormas.app.backend.task;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import de.symeda.sormas.api.PostResponse;
 import de.symeda.sormas.api.task.TaskDto;
+import de.symeda.sormas.api.travelentry.TravelEntryReferenceDto;
+import de.symeda.sormas.api.user.UserReferenceDto;
 import de.symeda.sormas.app.backend.caze.Case;
 import de.symeda.sormas.app.backend.caze.CaseDtoHelper;
 import de.symeda.sormas.app.backend.common.AdoDtoHelper;
@@ -73,6 +76,7 @@ public class TaskDtoHelper extends AdoDtoHelper<Task, TaskDto> {
 		target.setContact(DatabaseHelper.getContactDao().getByReferenceDto(source.getContact()));
 		target.setEvent(DatabaseHelper.getEventDao().getByReferenceDto(source.getEvent()));
 		target.setEnvironment(DatabaseHelper.getEnvironmentDao().getByReferenceDto(source.getEnvironment()));
+		target.setTravelEntryUuid(source.getTravelEntry() != null ? source.getTravelEntry().getUuid() : null);
 
 		target.setTaskType(source.getTaskType());
 		target.setTaskStatus(source.getTaskStatus());
@@ -91,6 +95,11 @@ public class TaskDtoHelper extends AdoDtoHelper<Task, TaskDto> {
 		target.setClosedLat(source.getClosedLat());
 		target.setClosedLon(source.getClosedLon());
 		target.setClosedLatLonAccuracy(source.getClosedLatLonAccuracy());
+
+		target.setObserverUserUuids(
+			source.getObserverUsers() != null
+				? source.getObserverUsers().stream().map(UserReferenceDto::getUuid).collect(Collectors.toList())
+				: null);
 	}
 
 	@Override
@@ -121,6 +130,7 @@ public class TaskDtoHelper extends AdoDtoHelper<Task, TaskDto> {
 		} else {
 			target.setEnvironment(null);
 		}
+		target.setTravelEntry(source.getTravelEntryUuid() != null ? new TravelEntryReferenceDto(source.getTravelEntryUuid()) : null);
 
 		target.setTaskType(source.getTaskType());
 		target.setTaskStatus(source.getTaskStatus());
@@ -155,6 +165,11 @@ public class TaskDtoHelper extends AdoDtoHelper<Task, TaskDto> {
 		target.setClosedLat(source.getClosedLat());
 		target.setClosedLon(source.getClosedLon());
 		target.setClosedLatLonAccuracy(source.getClosedLatLonAccuracy());
+
+		// Unresolved uuids are sent too, so users not on this device stay observers
+		List<String> observerUserUuids = source.getObserverUserUuids();
+		target.setObserverUsers(
+			observerUserUuids != null ? observerUserUuids.stream().map(UserReferenceDto::new).collect(Collectors.toSet()) : null);
 	}
 
 	@Override

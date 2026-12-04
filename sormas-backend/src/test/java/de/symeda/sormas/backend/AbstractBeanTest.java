@@ -101,7 +101,6 @@ import de.symeda.sormas.api.outbreak.OutbreakFacade;
 import de.symeda.sormas.api.patch.DataPatcher;
 import de.symeda.sormas.api.patch.partial_retrieval.PartialRetriever;
 import de.symeda.sormas.api.person.notifier.NotifierFacade;
-import de.symeda.sormas.api.referencedata.ReferenceDataValueInstanceProvider;
 import de.symeda.sormas.api.report.AggregateReportFacade;
 import de.symeda.sormas.api.report.WeeklyReportFacade;
 import de.symeda.sormas.api.sample.AdditionalTestFacade;
@@ -179,6 +178,8 @@ import de.symeda.sormas.backend.event.EventFacadeEjb.EventFacadeEjbLocal;
 import de.symeda.sormas.backend.event.EventParticipantFacadeEjb.EventParticipantFacadeEjbLocal;
 import de.symeda.sormas.backend.event.EventParticipantService;
 import de.symeda.sormas.backend.event.EventService;
+import de.symeda.sormas.backend.event.sevenoneseven.Event717AssessmentFacadeEjb.Event717AssessmentFacadeEjbLocal;
+import de.symeda.sormas.backend.event.sevenoneseven.Event717AssessmentService;
 import de.symeda.sormas.backend.externalemail.ExternalEmailFacadeEjb.ExternalEmailFacadeEjbLocal;
 import de.symeda.sormas.backend.externaljournal.ExternalJournalService;
 import de.symeda.sormas.backend.externalmessage.ExternalMessageFacadeEjb.ExternalMessageFacadeEjbLocal;
@@ -360,6 +361,14 @@ public abstract class AbstractBeanTest {
 	}
 
 	protected void initH2Functions() {
+
+		// These are H2 replacements for functions PostgreSQL provides natively, and CREATE ALIAS is
+		// H2 syntax that PostgreSQL rejects outright. init() runs before every test, so without
+		// this guard no test could run against the PostgreSQL persistence unit.
+		if (EntityManagerTestProducer.isPostgres()) {
+			return;
+		}
+
 		executeInTransaction(em -> {
 			Query nativeQuery = em.createNativeQuery("CREATE ALIAS similarity FOR \"de.symeda.sormas.backend.H2Function.similarity\"");
 			nativeQuery.executeUpdate();
@@ -575,6 +584,14 @@ public abstract class AbstractBeanTest {
 
 	public ActionFacade getActionFacade() {
 		return getBean(ActionFacadeEjb.ActionFacadeEjbLocal.class);
+	}
+
+	public Event717AssessmentFacadeEjbLocal getEvent717AssessmentFacade() {
+		return getBean(Event717AssessmentFacadeEjbLocal.class);
+	}
+
+	public Event717AssessmentService getEvent717AssessmentService() {
+		return getBean(Event717AssessmentService.class);
 	}
 
 	public AggregateReportFacade getAggregateReportFacade() {
@@ -1163,10 +1180,6 @@ public abstract class AbstractBeanTest {
 
 	public PartialRetriever getPartialRetriever() {
 		return getBean(PartialRetrieverImpl.class);
-	}
-
-	public ReferenceDataValueInstanceProvider getReferenceDataValueInstanceProvider() {
-		return getBean(ReferenceDataValueInstanceProviderImpl.class);
 	}
 
 	/**

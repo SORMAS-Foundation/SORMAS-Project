@@ -400,8 +400,10 @@ public final class SymptomsHelper {
 		appendYesSymptom(string, symptomsDto.getRefusalFeedorDrink(), SymptomsDto.REFUSAL_FEEDOR_DRINK);
 		appendYesSymptom(string, symptomsDto.getJointPain(), SymptomsDto.JOINT_PAIN);
 		appendYesSymptom(string, symptomsDto.getHiccups(), SymptomsDto.HICCUPS);
-		// otherNonHemorrhagicSymptoms
+		// otherNonHemorrhagicSymptoms 
 		appendNotNullValue(string, symptomsDto.getOtherNonHemorrhagicSymptomsText(), SymptomsDto.OTHER_NON_HEMORRHAGIC_SYMPTOMS_TEXT);
+		// otherClinicalPresentation
+		appendNotNullValue(string, symptomsDto.getOtherClinicalPresentationText(), SymptomsDto.OTHER_CLINICAL_PRESENTATION_TEXT);
 		appendYesSymptom(string, symptomsDto.getBackache(), SymptomsDto.BACKACHE);
 		appendYesSymptom(string, symptomsDto.getEyesBleeding(), SymptomsDto.EYES_BLEEDING);
 		appendYesSymptom(string, symptomsDto.getJaundice(), SymptomsDto.JAUNDICE);
@@ -424,10 +426,10 @@ public final class SymptomsHelper {
 		appendTrue(string, symptomsDto.getLesionsGenitals(), SymptomsDto.LESIONS_GENITALS);
 		appendTrue(string, symptomsDto.getLesionsAllOverBody(), SymptomsDto.LESIONS_ALL_OVER_BODY);
 		// TODO images should have more specific caption to be included here
-//		appendYesSymptom(string, lesionsResembleImg1, SymptomsDto.LESIONS_RESEMBLE_IMG1);
-//		appendYesSymptom(string, lesionsResembleImg2, SymptomsDto.LESIONS_RESEMBLE_IMG2);
-//		appendYesSymptom(string, lesionsResembleImg3, SymptomsDto.LESIONS_RESEMBLE_IMG3);
-//		appendYesSymptom(string, lesionsResembleImg4, SymptomsDto.LESIONS_RESEMBLE_IMG4);
+		//		appendYesSymptom(string, lesionsResembleImg1, SymptomsDto.LESIONS_RESEMBLE_IMG1);
+		//		appendYesSymptom(string, lesionsResembleImg2, SymptomsDto.LESIONS_RESEMBLE_IMG2);
+		//		appendYesSymptom(string, lesionsResembleImg3, SymptomsDto.LESIONS_RESEMBLE_IMG3);
+		//		appendYesSymptom(string, lesionsResembleImg4, SymptomsDto.LESIONS_RESEMBLE_IMG4);
 		appendNotNullDateValue(string, symptomsDto.getLesionsOnsetDate(), SymptomsDto.LESIONS_ONSET_DATE, language);
 		appendYesSymptom(string, symptomsDto.getLymphadenopathy(), SymptomsDto.LYMPHADENOPATHY);
 		appendYesSymptom(string, symptomsDto.getLymphadenopathyInguinal(), SymptomsDto.LYMPHADENOPATHY_INGUINAL);

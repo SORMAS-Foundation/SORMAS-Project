@@ -40,12 +40,14 @@ public interface Descriptions {
 	String descCaseFilterCasesWithCaseManagementData = "descCaseFilterCasesWithCaseManagementData";
 	String descCaseFilterCasesWithReinfection = "descCaseFilterCasesWithReinfection";
 	String descCaseFilterExcludeSharedCases = "descCaseFilterExcludeSharedCases";
+	String descCaseFilterHasDoctorDeclaration = "descCaseFilterHasDoctorDeclaration";
 	String descCaseFilterIncludeCasesFromOtherJurisdictions = "descCaseFilterIncludeCasesFromOtherJurisdictions";
 	String descCaseFilterOnlyCasesWithFulfilledReferenceDefinition = "descCaseFilterOnlyCasesWithFulfilledReferenceDefinition";
 	String descCaseFilterOnlyFromOtherInstances = "descCaseFilterOnlyFromOtherInstances";
 	String descCaseFilterPortHealthWithoutFacility = "descCaseFilterPortHealthWithoutFacility";
 	String descCaseFilterRelatedToEvent = "descCaseFilterRelatedToEvent";
 	String descCaseFilterWithExtendedQuarantine = "descCaseFilterWithExtendedQuarantine";
+	String descCaseFilterWithoutDoctorDeclaration = "descCaseFilterWithoutDoctorDeclaration";
 	String descCaseFilterWithoutGeo = "descCaseFilterWithoutGeo";
 	String descCaseFilterWithoutResponsibleUser = "descCaseFilterWithoutResponsibleUser";
 	String descCaseFilterWithReducedQuarantine = "descCaseFilterWithReducedQuarantine";
@@ -65,6 +67,7 @@ public interface Descriptions {
 	String descGdpr = "descGdpr";
 	String descPointOfEntryFilter = "descPointOfEntryFilter";
 	String discardDescription = "discardDescription";
+	String DiseaseConfiguration_minContagiousPeriod = "DiseaseConfiguration.minContagiousPeriod";
 	String EpiData_bats = "EpiData.bats";
 	String EpiData_birds = "EpiData.birds";
 	String EpiData_burialAttended = "EpiData.burialAttended";

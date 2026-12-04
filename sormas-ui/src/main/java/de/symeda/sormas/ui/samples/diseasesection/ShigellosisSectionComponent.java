@@ -22,14 +22,11 @@ import java.util.Arrays;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.TextField;
 
-import de.symeda.sormas.api.FacadeProvider;
 import de.symeda.sormas.api.sample.PathogenSpecie;
 import de.symeda.sormas.api.sample.PathogenTestDto;
 import de.symeda.sormas.api.sample.PathogenTestResultType;
 import de.symeda.sormas.api.sample.PathogenTestType;
 import de.symeda.sormas.api.sample.SerotypingMethod;
-import de.symeda.sormas.api.utils.fieldaccess.UiFieldAccessCheckers;
-import de.symeda.sormas.api.utils.fieldvisibility.FieldVisibilityCheckers;
 import de.symeda.sormas.ui.samples.events.SetTestResultEvent;
 import de.symeda.sormas.ui.samples.events.TestResultChangedEvent;
 import de.symeda.sormas.ui.samples.events.TestTypeChangedEvent;
@@ -82,15 +79,7 @@ public class ShigellosisSectionComponent extends AbstractDiseaseSectionComponent
 		binder.forField(specieTextField).bind(PathogenTestDto::getSpecieText, PathogenTestDto::setSpecieText);
 		binder.forField(serotypeTF).bind(PathogenTestDto::getSerotypeText, PathogenTestDto::setSerotypeText);
 
-		// DrugSusceptibilityForm
-		drugSusceptibilityField = new DrugSusceptibilityForm(
-			FieldVisibilityCheckers.getNoop(),
-			UiFieldAccessCheckers.getDefault(true, FacadeProvider.getConfigFacade().getCountryLocale()));
-		drugSusceptibilityField.setCaption(null);
-
-		fieldGroup.bind(drugSusceptibilityField, PathogenTestDto.DRUG_SUSCEPTIBILITY);
-
-		addDrugSusceptibilityField(drugSusceptibilityField);
+		drugSusceptibilityField = addDrugSusceptibilityField();
 	}
 
 	@Override
@@ -157,32 +146,19 @@ public class ShigellosisSectionComponent extends AbstractDiseaseSectionComponent
 		boolean showDrugSusceptibilityForm = currentTestType != null && currentTestType == PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY;
 
 		if (!isSerogrouping && !isSerotype) {
-			setVisibleClear(specie, specieTextField);
+			setVisibleClear(false, specie, specieTextField);
 		}
 		if (!isSerotype) {
-			setVisibleClear(serotypeTF);
+			setVisibleClear(false, serotypeTF);
 		}
-		if (!isSerotype && !showDrugSusceptibilityForm) {
-			setVisibleClear(serotypingMethodCBF, serotypingMethodTF);
+		if (!isSerotype) {
+			setVisibleClear(false, serotypingMethodCBF, serotypingMethodTF);
 		}
 
 		serotypingMethodCBF.setVisible(isSerotype);
 		specie.setVisible(isSerotype || isSerogrouping);
 		serotypeTF.setVisible(isSerotype);
 		updateRowAndSelfVisibility();
-	}
-
-	@Override
-	public void cleanup() {
-		PathogenTestDto dto = binder.getBean();
-		if (dto == null) {
-			return;
-		}
-		dto.setDrugSusceptibility(null);
-		dto.setSeroTypingMethod(null);
-		dto.setSeroTypingMethodText(null);
-		dto.setSpecie(null);
-		dto.setSpecieText(null);
 	}
 
 	@Override
@@ -196,14 +172,5 @@ public class ShigellosisSectionComponent extends AbstractDiseaseSectionComponent
 		dto.setSeroTypingMethodText(null);
 		dto.setSpecie(null);
 		dto.setSpecieText(null);
-
-	}
-
-	@Override
-	protected void unbindLegacyFields() {
-		if (drugSusceptibilityField != null) {
-			fieldGroup.unbind(drugSusceptibilityField);
-			drugSusceptibilityField = null;
-		}
 	}
 }

@@ -15,6 +15,7 @@
 
 package de.symeda.sormas.ui.caze;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +35,7 @@ import de.symeda.sormas.api.i18n.I18nProperties;
 import de.symeda.sormas.api.symptoms.SymptomState;
 import de.symeda.sormas.api.symptoms.SymptomsDto;
 import de.symeda.sormas.api.utils.AnnotationFieldHelper;
+import de.symeda.sormas.api.utils.YesNoUnknown;
 import de.symeda.sormas.ui.utils.CssStyles;
 import de.symeda.sormas.ui.utils.FieldHelper;
 import de.symeda.sormas.ui.utils.components.sidecomponent.SideComponent;
@@ -46,10 +48,10 @@ public class CaseSymptomSideViewComponent extends SideComponent {
 
 	private static final long serialVersionUID = -1L;
 	private HorizontalLayout topLayout = new HorizontalLayout();
-	private final Label noComplicationsLabel;
 	private VerticalLayout layout = new VerticalLayout();
 	private Map<String, Component> componentMap = new LinkedHashMap<>();
 	private final List<String> complicatedSymptoms;
+	private final Disease disease;
 
 	public CaseSymptomSideViewComponent(Disease disease) {
 		super(I18nProperties.getCaption(String.format(Disease.DENGUE == disease ? Captions.titleComplications_DENG : Captions.titleComplications)));
@@ -57,10 +59,11 @@ public class CaseSymptomSideViewComponent extends SideComponent {
 		topLayout.setMargin(false);
 		topLayout.setSpacing(false);
 		addComponent(topLayout);
-		noComplicationsLabel =
-			new Label(I18nProperties.getCaption(Disease.DENGUE == disease ? Captions.titleNoComplications_DENG : Captions.titleNoComplications));
-		topLayout.addComponents(noComplicationsLabel, layout);
+		topLayout.addComponent(layout);
 		complicatedSymptoms = AnnotationFieldHelper.getComplicatedSymptomsWithDiseases(SymptomsDto.class, disease);
+		this.disease = disease;
+		// hidden until the first complication is selected, see refreshLayout()
+		setVisible(false);
 	}
 
 	/**
@@ -79,8 +82,7 @@ public class CaseSymptomSideViewComponent extends SideComponent {
 		// if the source field value is NO, UNKNOWN or deselect Yes and the value will be empty (in case of other complications symptoms data),
 		// and a map has it, remove it from the layout and map
 		if ((sourceFieldObj == null
-			|| sourceFieldObj == SymptomState.NO
-			|| sourceFieldObj == SymptomState.UNKNOWN
+			|| Arrays.asList(SymptomState.NO, SymptomState.UNKNOWN, YesNoUnknown.NO, YesNoUnknown.UNKNOWN).contains(sourceFieldObj)
 			|| StringUtils.isBlank(sourceFieldObj.toString())) && componentMap.containsKey(sourceField.getId())) {
 			layout.removeComponent(componentMap.get(sourceField.getId()));
 			componentMap.entrySet().removeIf(entry -> entry.getKey().equals(sourceField.getId()));
@@ -90,10 +92,12 @@ public class CaseSymptomSideViewComponent extends SideComponent {
 
 		// if the sourceField value YES and map does not have it, and it's a complicated symptom,
 		// add it to the layout and map
-		if ((sourceFieldObj == SymptomState.YES)
+		if (Arrays.asList(SymptomState.YES, YesNoUnknown.YES).contains(sourceFieldObj)
 			&& !componentMap.containsKey(sourceField.getId())
 			&& complicatedSymptoms.contains(sourceField.getId())) {
-			Label label = new Label(I18nProperties.getCaption(Captions.Symptoms + "." + sourceField.getId()));
+			String captionKey = Captions.Symptoms + "." + sourceField.getId();
+			Label label = new Label(
+				I18nProperties.getCaption(captionKey, I18nProperties.getCaption(captionKey), disease != null ? disease.name() : null));
 			componentMap.put(sourceField.getId(), label);
 			return;
 		}
@@ -152,10 +156,7 @@ public class CaseSymptomSideViewComponent extends SideComponent {
 			comp.addStyleNames(CssStyles.LABEL_PRIMARY, CssStyles.LABEL_BOLD);
 			layout.addComponent(comp);
 		});
-		if (componentMap.isEmpty()) {
-			noComplicationsLabel.setVisible(true);
-		} else {
-			noComplicationsLabel.setVisible(false);
-		}
+		// the side panel is only shown while at least one complication is selected
+		setVisible(!componentMap.isEmpty());
 	}
 }

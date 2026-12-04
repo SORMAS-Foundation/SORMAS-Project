@@ -85,6 +85,12 @@ public class HospitalizationDtoHelper extends AdoDtoHelper<Hospitalization, Hosp
 			}
 		}
 		a.setPreviousHospitalizations(previousHospitalizations);
+
+		a.setCurrentlyHospitalized(b.getCurrentlyHospitalized());
+		a.setDurationOfHospitalization(b.getDurationOfHospitalization());
+		a.setIcuLengthOfStay(b.getIcuLengthOfStay());
+		a.setOxygenPrescribed(b.getOxygenPrescribed());
+		a.setStillHospitalized(b.getStillHospitalized());
 	}
 
 	@Override
@@ -110,6 +116,12 @@ public class HospitalizationDtoHelper extends AdoDtoHelper<Hospitalization, Hosp
 			previousHospitalizationDtos.add(prevHospDto);
 		}
 		a.setPreviousHospitalizations(previousHospitalizationDtos);
+
+		a.setCurrentlyHospitalized(b.getCurrentlyHospitalized());
+		a.setDurationOfHospitalization(b.getDurationOfHospitalization());
+		a.setIcuLengthOfStay(b.getIcuLengthOfStay());
+		a.setOxygenPrescribed(b.getOxygenPrescribed());
+		a.setStillHospitalized(b.getStillHospitalized());
 	}
 
     @Override

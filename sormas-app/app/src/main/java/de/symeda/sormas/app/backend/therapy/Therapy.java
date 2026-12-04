@@ -17,6 +17,7 @@ package de.symeda.sormas.app.backend.therapy;
 
 import javax.persistence.Entity;
 
+import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
 import de.symeda.sormas.app.backend.common.AbstractDomainObject;
@@ -35,5 +36,38 @@ public class Therapy extends AbstractDomainObject {
 	@Override
 	public String getI18nPrefix() {
 		return I18N_PREFIX;
+	}
+
+	@DatabaseField
+	private boolean beijingLineage;
+
+	public boolean isBeijingLineage() {
+		return beijingLineage;
+	}
+
+	public void setBeijingLineage(boolean beijingLineage) {
+		this.beijingLineage = beijingLineage;
+	}
+
+	@DatabaseField
+	private boolean directlyObservedTreatment;
+
+	public boolean isDirectlyObservedTreatment() {
+		return directlyObservedTreatment;
+	}
+
+	public void setDirectlyObservedTreatment(boolean directlyObservedTreatment) {
+		this.directlyObservedTreatment = directlyObservedTreatment;
+	}
+
+	@DatabaseField
+	private boolean mdrXdrTuberculosis;
+
+	public boolean isMdrXdrTuberculosis() {
+		return mdrXdrTuberculosis;
+	}
+
+	public void setMdrXdrTuberculosis(boolean mdrXdrTuberculosis) {
+		this.mdrXdrTuberculosis = mdrXdrTuberculosis;
 	}
 }

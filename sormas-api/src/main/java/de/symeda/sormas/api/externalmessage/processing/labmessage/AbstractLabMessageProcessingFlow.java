@@ -17,8 +17,10 @@ package de.symeda.sormas.api.externalmessage.processing.labmessage;
 
 import java.util.Collection;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CompletionStage;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -35,6 +37,8 @@ import de.symeda.sormas.api.caze.CaseSelectionDto;
 import de.symeda.sormas.api.caze.InvestigationStatus;
 import de.symeda.sormas.api.caze.surveillancereport.SurveillanceReportDto;
 import de.symeda.sormas.api.contact.SimilarContactDto;
+import de.symeda.sormas.api.epidata.EpiDataDto;
+import de.symeda.sormas.api.exposure.InfectionSource;
 import de.symeda.sormas.api.event.SimilarEventParticipantDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageStatus;
@@ -173,17 +177,15 @@ public abstract class AbstractLabMessageProcessingFlow extends AbstractMessagePr
 		getExternalMessageProcessingFacade().saveExternalMessage(externalMessage);
 	}
 
-	/**
-	 * Post-processes a case after it has been created or updated based on the external message.
-	 * This method has a special case for Pertusis in case of Luxembourg.
-	 * 
-	 * @param caseDto
-	 *            The case data transfer object that has been created or updated.
-	 * @param externalMessageDto
-	 *            The external message data transfer object containing the lab message details.
-	 */
 	@Override
 	protected void postBuildCase(CaseDataDto caseDto, ExternalMessageDto externalMessageDto) {
+		if (externalMessageDto.getHivStatus() != null) {
+			caseDto.getHealthConditions().setHivStatus(externalMessageDto.getHivStatus());
+		}
+		if (externalMessageDto.getDisease() == Disease.GONOCOCCAL_INFECTION) {
+			caseDto.setCaseClassification(
+				externalMessageDto.getCaseClassification() != null ? externalMessageDto.getCaseClassification() : CaseClassification.CONFIRMED);
+		}
 		if (getExternalMessageProcessingFacade().isConfiguredCountry(CountryHelper.COUNTRY_CODE_LUXEMBOURG)) {
 			postBuildCaseLuxembourg(caseDto, externalMessageDto);
 		}
@@ -219,6 +221,8 @@ public abstract class AbstractLabMessageProcessingFlow extends AbstractMessagePr
 
 			// for regular tuberculosis the case classification should be handled in the external message pre-processing
 			break;
+		case GONOCOCCAL_INFECTION:
+			break;
 		case CORONAVIRUS:
 			// case classification is handled in the external message pre-processing
 			break;
@@ -236,6 +240,35 @@ public abstract class AbstractLabMessageProcessingFlow extends AbstractMessagePr
 				caseClassification = CaseClassification.CONFIRMED;
 			}
 			break;
+		}
+		EpiDataDto epiDataDto = caseDto.getEpiData();
+		// cluster related boolean flag is setting true if it has true value or any of the cluster fields are not null
+		// It's possible to get the cluster data without cluster related flag being set to true, so we need to check the other fields as well,
+		// If any of the cluster fields are not null, we consider the case as cluster related
+		boolean hasClusterUpdate = externalMessageDto.getClusterRelated() != null
+			|| externalMessageDto.getClusterType() != null
+			|| externalMessageDto.getClusterIdentifier() != null
+			|| externalMessageDto.getClusterTypeText() != null;
+		if (hasClusterUpdate) {
+			epiDataDto.setClusterIdentifier(externalMessageDto.getClusterIdentifier());
+			epiDataDto.setClusterType(externalMessageDto.getClusterType());
+			epiDataDto.setClusterTypeText(externalMessageDto.getClusterTypeText());
+			epiDataDto.setClusterRelated(
+				Boolean.TRUE.equals(externalMessageDto.getClusterRelated())
+					|| externalMessageDto.getClusterType() != null
+					|| externalMessageDto.getClusterIdentifier() != null
+					|| externalMessageDto.getClusterTypeText() != null);
+		}
+
+		// infection sources from the message are added to the ones already present on the case
+		if (externalMessageDto.getInfectionSource() != null && !externalMessageDto.getInfectionSource().isEmpty()) {
+			Set<InfectionSource> infectionSources =
+				epiDataDto.getInfectionSource() != null ? new HashSet<>(epiDataDto.getInfectionSource()) : new HashSet<>();
+			infectionSources.addAll(externalMessageDto.getInfectionSource());
+			epiDataDto.setInfectionSource(infectionSources);
+		}
+		if (externalMessageDto.getInfectionSourceText() != null) {
+			epiDataDto.setInfectionSourceText(externalMessageDto.getInfectionSourceText());
 		}
 
 		caseDto.setCaseClassification(caseClassification);

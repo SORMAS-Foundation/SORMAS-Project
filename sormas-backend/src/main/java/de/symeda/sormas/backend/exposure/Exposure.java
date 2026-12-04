@@ -88,6 +88,8 @@ public class Exposure extends AbstractDomainObject {
 	public static final String CONDITION_OF_ANIMAL = "conditionOfAnimal";
 	public static final String ANIMAL_CATEGORY = "animalCategory";
 	public static final String ANIMAL_CATEGORY_DETAILS = "animalCategoryDetails";
+	public static final String ANIMAL_LOCATION = "animalLocation";
+	public static final String ANIMAL_LOCATION_DETAILS = "animalLocationText";
 	public static final String FOMITE_TRANSMISSION_LOCATION = "fomiteTransmissionLocation";
 	public static final String SUB_SETTINGS = "subSettings";
 	public static final String CONTACT_FACTORS = "contactFactors";
@@ -201,6 +203,8 @@ public class Exposure extends AbstractDomainObject {
 
 	private String shoppingForFoodDetails;
 	private SexualContact sexualContact;
+	private YesNoUnknown healthcareAssociatedExposure;
+	private YesNoUnknown laboratoryAssociatedExposure;
 
 	@ManyToOne
 	@JoinColumn(nullable = false)
@@ -1006,5 +1010,23 @@ public class Exposure extends AbstractDomainObject {
 
 	public void setSexualContact(SexualContact sexualContact) {
 		this.sexualContact = sexualContact;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public YesNoUnknown getHealthcareAssociatedExposure() {
+		return healthcareAssociatedExposure;
+	}
+
+	public void setHealthcareAssociatedExposure(YesNoUnknown healthcareAssociatedExposure) {
+		this.healthcareAssociatedExposure = healthcareAssociatedExposure;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public YesNoUnknown getLaboratoryAssociatedExposure() {
+		return laboratoryAssociatedExposure;
+	}
+
+	public void setLaboratoryAssociatedExposure(YesNoUnknown laboratoryAssociatedExposure) {
+		this.laboratoryAssociatedExposure = laboratoryAssociatedExposure;
 	}
 }

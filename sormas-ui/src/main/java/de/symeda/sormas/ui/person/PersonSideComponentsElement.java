@@ -108,7 +108,11 @@ public interface PersonSideComponentsElement {
 			layout.addComponent(new SideComponentLayout(caseListComponent), CASES_LOC);
 		}
 
-		if (UiUtil.permitted(FeatureType.CONTACT_TRACING, UserRight.CONTACT_VIEW)) {
+		// For cases only follw-up enabled diseases allow contact list to be displayed
+		boolean contactsApplyToCase =
+			entityType != DeletableEntityType.CASE || disease == null || FacadeProvider.getDiseaseConfigurationFacade().hasFollowUp(disease);
+
+		if (UiUtil.permitted(FeatureType.CONTACT_TRACING, UserRight.CONTACT_VIEW) && contactsApplyToCase) {
 			contactListComponent = new ContactListComponent(
 				person,
 				entityType == DeletableEntityType.CONTACT ? entityUuid : null,

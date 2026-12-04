@@ -53,6 +53,22 @@ public final class DiseaseSectionFactory {
 			return new ShigellosisSectionComponent();
 		case RESPIRATORY_SYNCYTIAL_VIRUS:
 			return new RsvSectionComponent();
+		case MUMPS:
+			return new MumpsSectionComponent();
+		case SYPHILIS:
+			return new SyphilisSectionComponent();
+		case GONOCOCCAL_INFECTION:
+			return new GonococcalInfectionSectionComponent();
+		// Shared because the GenoType sets match; swapDiseaseSection skips re-init.
+		case RUBELLA:
+		case CONGENITAL_RUBELLA:
+			return new RubellaSectionComponent();
+		case YERSINIOSIS:
+			return new YersiniosisSectionComponent();
+		case SALMONELLOSIS:
+			return new SalmonellosisSectionComponent();
+		case DIPHTHERIA:
+			return new DiphtheriaSectionComponent();
 		default:
 			return new DefaultSectionComponent();
 		}

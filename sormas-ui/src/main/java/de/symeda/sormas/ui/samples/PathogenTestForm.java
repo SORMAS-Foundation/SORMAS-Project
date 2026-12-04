@@ -1,20 +1,17 @@
-/*******************************************************************************
+/*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2018 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
- *
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
- *
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
- *******************************************************************************/
+ */
 package de.symeda.sormas.ui.samples;
 
 import static de.symeda.sormas.ui.utils.CssStyles.H3;
@@ -45,6 +42,7 @@ import de.symeda.sormas.api.sample.SampleDto;
 import de.symeda.sormas.api.sample.SamplePurpose;
 import de.symeda.sormas.api.utils.fieldvisibility.FieldVisibilityCheckers;
 import de.symeda.sormas.ui.samples.components.AdditionalTestInfoComponent;
+import de.symeda.sormas.ui.samples.components.AntibodyTitreComponent;
 import de.symeda.sormas.ui.samples.components.DeletionComponent;
 import de.symeda.sormas.ui.samples.components.DiseaseSelectionComponent;
 import de.symeda.sormas.ui.samples.components.DiseaseVariantComponent;
@@ -104,7 +102,9 @@ public class PathogenTestForm extends AbstractEditForm<PathogenTestDto> {
 	private DeletionComponent deletionComponent;
 
 	private AbstractDiseaseSectionComponent activeSection;
+	private boolean loadingValue;
 	private VerticalLayout diseaseSectionSlot;
+	private VerticalLayout preResultSlot;
 
 	public PathogenTestForm(
 		AbstractSampleForm sampleForm,
@@ -187,6 +187,13 @@ public class PathogenTestForm extends AbstractEditForm<PathogenTestDto> {
 		formComponents.add(testMethodComponent);
 		container.addComponent(testMethodComponent);
 
+		preResultSlot = new VerticalLayout();
+		preResultSlot.setWidth(100, Unit.PERCENTAGE);
+		preResultSlot.setMargin(false);
+		preResultSlot.setSpacing(false);
+		preResultSlot.setVisible(false);
+		container.addComponent(preResultSlot);
+
 		testResultComponent = new TestResultComponent(eventBus, formConfig.isLuxembourg, disease, formConfig.resultRequired);
 		formComponents.add(testResultComponent);
 		container.addComponent(testResultComponent);
@@ -209,12 +216,17 @@ public class PathogenTestForm extends AbstractEditForm<PathogenTestDto> {
 		activeSection.initialize(getFieldGroup(), eventBus, formConfig, disease);
 		activeSection.setVisibilityCallback(visible -> diseaseSectionSlot.setVisible(visible));
 		diseaseSectionSlot.addComponent(activeSection);
+		attachPreResultComponent(activeSection);
 
-		AdditionalTestInfoComponent additionalTestInfoComponent = new AdditionalTestInfoComponent();
+		AntibodyTitreComponent antibodyTitreComponent = new AntibodyTitreComponent(eventBus);
+		formComponents.add(antibodyTitreComponent);
+		container.addComponent(antibodyTitreComponent);
+
+		AdditionalTestInfoComponent additionalTestInfoComponent = new AdditionalTestInfoComponent(eventBus, disease);
 		formComponents.add(additionalTestInfoComponent);
 		container.addComponent(additionalTestInfoComponent);
 
-		ResultTextComponent resultTextComponent = new ResultTextComponent();
+		ResultTextComponent resultTextComponent = new ResultTextComponent(eventBus);
 		formComponents.add(resultTextComponent);
 		container.addComponent(resultTextComponent);
 
@@ -249,6 +261,22 @@ public class PathogenTestForm extends AbstractEditForm<PathogenTestDto> {
 				eventBus.fire(new SetTestResultEvent(PathogenTestResultType.POSITIVE));
 			}
 		}));
+	}
+
+	/**
+	 * Attaches the preResultComponent to the preResultSlot.
+	 * 
+	 * @param section
+	 */
+	// Requirement is to add a row before the ResultTestComponent, for now its only for Diphtheria, if it's applicable for other diseases, then we need to change the approach to insert any row as pluggable.
+
+	private void attachPreResultComponent(AbstractDiseaseSectionComponent section) {
+		preResultSlot.removeAllComponents();
+		Component preResult = section.getPreResultComponent();
+		if (preResult != null) {
+			preResultSlot.addComponent(preResult);
+		}
+		preResultSlot.setVisible(preResult != null);
 	}
 
 	private void finalizeForm() {
@@ -289,9 +317,9 @@ public class PathogenTestForm extends AbstractEditForm<PathogenTestDto> {
 		activeSection.initialize(getFieldGroup(), eventBus, formConfig, newDisease);
 		activeSection.setVisibilityCallback(visible -> diseaseSectionSlot.setVisible(visible));
 		diseaseSectionSlot.addComponent(activeSection);
-
+		attachPreResultComponent(activeSection);
 		PathogenTestDto dto = getValue();
-		if (dto != null) {
+		if (dto != null && !loadingValue) {
 			activeSection.setDto(dto);
 		}
 
@@ -361,8 +389,13 @@ public class PathogenTestForm extends AbstractEditForm<PathogenTestDto> {
 	public void setValue(PathogenTestDto newFieldValue) throws ReadOnlyException, Converter.ConversionException {
 		super.setValue(newFieldValue);
 
-		for (FormComponent<PathogenTestDto> comp : formComponents) {
-			comp.setDto(newFieldValue);
+		loadingValue = true;
+		try {
+			for (FormComponent<PathogenTestDto> comp : formComponents) {
+				comp.setDto(newFieldValue);
+			}
+		} finally {
+			loadingValue = false;
 		}
 
 		if (activeSection != null) {
@@ -380,9 +413,25 @@ public class PathogenTestForm extends AbstractEditForm<PathogenTestDto> {
 	/** Sets initial field values for a newly created pathogen test. */
 	public void initializeForNewTest(Disease disease) {
 		testResultComponent.getTestResultField().setValue(PathogenTestResultType.PENDING);
-		if (disease != null) {
-			diseaseSelectionComponent.getDiseaseField().setValue(disease);
+		presetTestedDisease(disease);
+	}
+
+	/**
+	 * Presets the tested disease of a new pathogen test with the disease of the sample's case, contact or event, but only when it is
+	 * an active primary disease. Otherwise the field stays empty and the user has to choose a disease.
+	 * <p>
+	 * Example: the case has Measles (active, primary), so Measles is preselected. The case has Dengue, configured as non-primary
+	 * or inactive, so the field stays empty.
+	 *
+	 * @param disease
+	 *            the disease of the sample's case, contact or event; {@code null} is ignored
+	 */
+	public void presetTestedDisease(Disease disease) {
+		if (disease == null || diseaseSelectionComponent == null) {
+			return;
 		}
+
+		diseaseSelectionComponent.presetDiseaseForNewTest(disease);
 	}
 
 	/** Updates lab field required state (e.g. when sample purpose changes). */

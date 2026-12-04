@@ -1,6 +1,6 @@
 /*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2021 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -15,6 +15,7 @@
 package de.symeda.sormas.ui.contact;
 
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -107,7 +108,8 @@ public class ContactDataView extends AbstractContactView implements HasName {
 		Disease.GIARDIASIS, 
 		Disease.CRYPTOSPORIDIOSIS, 
 		Disease.SALMONELLOSIS, 
-		Disease.SHIGELLOSIS));
+		Disease.SHIGELLOSIS,
+		Disease.YERSINIOSIS));
 	//@formatter:on
 
 	public ContactDataView() {
@@ -175,7 +177,6 @@ public class ContactDataView extends AbstractContactView implements HasName {
 				CssStyles.VSPACE_2);
 			buttonsLayout.addComponent(chooseCaseButton);
 			Button removeCaseButton = ButtonHelper.createButton(Captions.contactRemoveCase, null, ValoTheme.BUTTON_LINK);
-
 			if (contactDto.getCaze() != null) {
 				buttonsLayout.addComponent(removeCaseButton);
 			}
@@ -278,6 +279,14 @@ public class ContactDataView extends AbstractContactView implements HasName {
 					ContactDto refreshedContact = FacadeProvider.getContactFacade().getByUuid(getContactRef().getUuid());
 					Disease criteriaDisease = refreshedContact.getDisease();
 					String criteriaDiseaseDetails = refreshedContact.getDiseaseDetails();
+					Date referencePeriodFrom = refreshedContact.getFirstContactDate();
+					if (referencePeriodFrom == null) {
+						referencePeriodFrom = refreshedContact.getLastContactDate() != null
+							? refreshedContact.getLastContactDate()
+							: refreshedContact.getReportDateTime();
+					}
+					Date referencePeriodTo =
+						refreshedContact.getLastContactDate() != null ? refreshedContact.getLastContactDate() : referencePeriodFrom;
 					if (criteriaDisease == null && refreshedContact.getCaze() != null) {
 						CaseDataDto refreshedCase = FacadeProvider.getCaseFacade().getCaseDataByUuid(refreshedContact.getCaze().getUuid());
 						criteriaDisease = refreshedCase != null ? refreshedCase.getDisease() : null;
@@ -285,8 +294,10 @@ public class ContactDataView extends AbstractContactView implements HasName {
 					}
 					return new ImmunizationListCriteria.Builder(refreshedContact.getPerson()).withDisease(criteriaDisease)
 						.withDiseaseDetails(criteriaDiseaseDetails)
+						.withReferencePeriod(referencePeriodFrom, referencePeriodTo)
 						.build();
-				}, null, this::showUnsavedChangesPopup, editAllowed, vaccinationStatusPanel, SormasUI::refreshView)), IMMUNIZATION_LOC);
+				}, null, this::showUnsavedChangesPopup, editAllowed, vaccinationStatusPanel, SormasUI::refreshView, getContactRef())),
+					IMMUNIZATION_LOC);
 			} else {
 				layout.addSidePanelComponent(new SideComponentLayout(new VaccinationListComponent(() -> {
 					ContactDto refreshedContact = FacadeProvider.getContactFacade().getByUuid(getContactRef().getUuid());

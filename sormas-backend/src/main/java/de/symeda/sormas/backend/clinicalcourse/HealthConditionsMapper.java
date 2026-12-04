@@ -47,6 +47,7 @@ public class HealthConditionsMapper {
 		target.setMalignancyChemotherapy(source.getMalignancyChemotherapy());
 		target.setTuberculosis(source.getTuberculosis());
 		target.setDownSyndrome(source.getDownSyndrome());
+		target.setHighIronLevel(source.getHighIronLevel());
 		target.setCongenitalSyphilis(source.getCongenitalSyphilis());
 		target.setOtherConditions(source.getOtherConditions());
 		target.setImmunodeficiencyOtherThanHiv(source.getImmunodeficiencyOtherThanHiv());
@@ -72,6 +73,18 @@ public class HealthConditionsMapper {
 		target.setMedicationDetails(source.getMedicationDetails());
 		target.setChronicDisease(source.getChronicDisease());
 		target.setChronicDiseaseDetails(source.getChronicDiseaseDetails());
+		target.setHivStatus(source.getHivStatus());
+		target.setMentalHealthDisorder(source.getMentalHealthDisorder());
+		target.setSubstanceUseDisorder(source.getSubstanceUseDisorder());
+		target.setSubstanceUseDisorderDetails(source.getSubstanceUseDisorderDetails());
+		target.setStiProphylaxis(source.getStiProphylaxis());
+		target.setHivPrep(source.getHivPrep());
+		target.setTreatedForSyphilis(source.getTreatedForSyphilis());
+		target.setSyphilisDrugUsed(source.getSyphilisDrugUsed());
+		target.setSyphilisNumberOfDoses(source.getSyphilisNumberOfDoses());
+		target.setSyphilisDateOfFirstDose(source.getSyphilisDateOfFirstDose());
+		target.setSyphilisOrOtherStis(source.getSyphilisOrOtherStis());
+		target.setPreviousGonorrhoea(source.getPreviousGonorrhoea());
 		return target;
 	}
 
@@ -95,6 +108,7 @@ public class HealthConditionsMapper {
 		target.setMalignancyChemotherapy(source.getMalignancyChemotherapy());
 		target.setTuberculosis(source.getTuberculosis());
 		target.setDownSyndrome(source.getDownSyndrome());
+		target.setHighIronLevel(source.getHighIronLevel());
 		target.setCongenitalSyphilis(source.getCongenitalSyphilis());
 		target.setOtherConditions(source.getOtherConditions());
 		target.setImmunodeficiencyOtherThanHiv(source.getImmunodeficiencyOtherThanHiv());
@@ -119,6 +133,18 @@ public class HealthConditionsMapper {
 		target.setMedicationDetails(source.getMedicationDetails());
 		target.setChronicDisease(source.getChronicDisease());
 		target.setChronicDiseaseDetails(source.getChronicDiseaseDetails());
+		target.setHivStatus(source.getHivStatus());
+		target.setMentalHealthDisorder(source.getMentalHealthDisorder());
+		target.setSubstanceUseDisorder(source.getSubstanceUseDisorder());
+		target.setSubstanceUseDisorderDetails(source.getSubstanceUseDisorderDetails());
+		target.setStiProphylaxis(source.getStiProphylaxis());
+		target.setHivPrep(source.getHivPrep());
+		target.setTreatedForSyphilis(source.getTreatedForSyphilis());
+		target.setSyphilisDrugUsed(source.getSyphilisDrugUsed());
+		target.setSyphilisNumberOfDoses(source.getSyphilisNumberOfDoses());
+		target.setSyphilisDateOfFirstDose(source.getSyphilisDateOfFirstDose());
+		target.setSyphilisOrOtherStis(source.getSyphilisOrOtherStis());
+		target.setPreviousGonorrhoea(source.getPreviousGonorrhoea());
 		return target;
 	}
 }

@@ -20,8 +20,10 @@ package de.symeda.sormas.backend.symptoms;
 import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_DEFAULT;
 
 import java.util.Date;
+import java.util.Set;
 
 import javax.persistence.Column;
+import javax.persistence.Convert;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
@@ -35,6 +37,9 @@ import de.symeda.sormas.api.symptoms.DiagnosisType;
 import de.symeda.sormas.api.symptoms.InfectionSite;
 import de.symeda.sormas.api.symptoms.SymptomState;
 import de.symeda.sormas.api.symptoms.TemperatureSource;
+import de.symeda.sormas.api.symptoms.syphilis.SyphilisInfectionSite;
+import de.symeda.sormas.api.symptoms.syphilis.SyphilisInfectiousness;
+import de.symeda.sormas.api.symptoms.syphilis.SyphilisStage;
 import de.symeda.sormas.api.utils.YesNoUnknown;
 import de.symeda.sormas.backend.common.AbstractDomainObject;
 
@@ -98,6 +103,8 @@ public class Symptoms extends AbstractDomainObject {
 	private SymptomState apnoea;
 	private SymptomState cough;
 	private SymptomState coughWithSputum;
+	// #13399 - deprecated, replaced by coughingBlood
+	@Deprecated
 	private SymptomState coughWithHeamoptysis;
 	private SymptomState coughingBouts;
 	private SymptomState coughsProvokeVomiting;
@@ -113,6 +120,8 @@ public class Symptoms extends AbstractDomainObject {
 	private SymptomState dehydration;
 	private SymptomState anorexiaAppetiteLoss;
 	private SymptomState refusalFeedorDrink;
+	// #13399 - deprecated, replaced by arthralgia
+	@Deprecated
 	private SymptomState jointPain;
 	private SymptomState hiccups;
 	private SymptomState otherNonHemorrhagicSymptoms;
@@ -146,6 +155,20 @@ public class Symptoms extends AbstractDomainObject {
 	private SymptomState lymphadenopathyInguinal;
 	private SymptomState lymphadenopathyAxillary;
 	private SymptomState lymphadenopathyCervical;
+	private SymptomState bronchitis;
+	private SymptomState myocarditis;
+	private SymptomState pericarditis;
+	private SymptomState thrombocytopenia;
+	private SymptomState lymphadenopathySuboccipital;
+	private SymptomState lymphadenopathyRetroauricular;
+	private SymptomState stillbornInfant;
+	private SymptomState unknownClinicalPresentation;
+	private SymptomState neurologicalComplications;
+	private SymptomState lowBirthWeight;
+	private SymptomState hepatitis;
+	private SymptomState thrombocytopenicPurpura;
+	private SymptomState rubellaArthritis;
+	private SymptomState greggsTriad;
 	private SymptomState chillsSweats;
 	private SymptomState bedridden;
 	private SymptomState oralUlcers;
@@ -158,7 +181,11 @@ public class Symptoms extends AbstractDomainObject {
 	private SymptomState oedemaFaceNeck;
 	private SymptomState oedemaLowerExtremity;
 	private SymptomState lossSkinTurgor;
+	// #13399 - deprecated, replaced by hepatomegaly
+	@Deprecated
 	private SymptomState palpableLiver;
+	// #13399 - deprecated, replaced by splenomegaly
+	@Deprecated
 	private SymptomState palpableSpleen;
 	private SymptomState malaise;
 	private SymptomState sunkenEyesFontanelle;
@@ -198,6 +225,8 @@ public class Symptoms extends AbstractDomainObject {
 	private SymptomState coma;
 	private String otherNonHemorrhagicSymptomsText;
 	private String symptomsComments;
+	// #13399 - deprecated, replaced by seizures
+	@Deprecated
 	private SymptomState convulsion;
 	private SymptomState lossOfTaste;
 	private SymptomState lossOfSmell;
@@ -207,6 +236,8 @@ public class Symptoms extends AbstractDomainObject {
 	private SymptomState inabilityToWalk;
 	private SymptomState inDrawingOfChestWall;
 	private SymptomState respiratoryDiseaseVentilation;
+	// #13399 - deprecated, replaced by malaise
+	@Deprecated
 	private SymptomState feelingIll;
 	private SymptomState shivering;
 	private SymptomState fastHeartRate;
@@ -239,6 +270,8 @@ public class Symptoms extends AbstractDomainObject {
 	private SymptomState fluidInLungCavityAuscultation;
 	private SymptomState fluidInLungCavityXray;
 	private SymptomState abnormalLungXrayFindings;
+	// #13399 - deprecated, replaced by conjunctivitis
+	@Deprecated
 	private SymptomState conjunctivalInjection;
 	private SymptomState acuteRespiratoryDistressSyndrome;
 	private SymptomState pneumoniaClinicalOrRadiologic;
@@ -262,8 +295,11 @@ public class Symptoms extends AbstractDomainObject {
 	private String otherMinorSiteDetails;
 	private YesNoUnknown dateOfOnsetKnown;
 	private ClinicalPresentationStatus clinicalPresentationStatus;
-	// Added in case, enrolling person is not known about the symptoms, but sure of the case.
+	// Added in case, enrolling person is not known about the symptoms, but sure of
+	// the case.
 	private SymptomState unknownSymptom;
+	// #13399 - deprecated, replaced by encephalitis
+	@Deprecated
 	private SymptomState acuteEncephalitis;
 
 	// RSV-specific symptoms
@@ -288,6 +324,8 @@ public class Symptoms extends AbstractDomainObject {
 	private SymptomState encephalitis;
 	private SymptomState guillainBarreSyndrome;
 	private SymptomState lethargy;
+	// #13399 - deprecated, replaced by confusedDisoriented
+	@Deprecated
 	private SymptomState confusion;
 	private SymptomState persistentVomiting;
 	private SymptomState restlessness;
@@ -297,11 +335,12 @@ public class Symptoms extends AbstractDomainObject {
 	private SymptomState polydipsia;
 	private SymptomState syndromicFlu;
 	private SymptomState anemia;
+	// #13399 - deprecated, replaced by alteredConsciousness
+	@Deprecated
 	private SymptomState alteredLevelOfConsciousness;
 	private SymptomState severeAnemia;
 	private SymptomState metabolicAcidosis;
 	private SymptomState acuteKidneyFailure;
-	private Date offsetDate;
 	private ClinicalManifestation clinicalManifestation;
 	private String clinicalManifestationText;
 	private SymptomState cerebralMalaria;
@@ -317,6 +356,112 @@ public class Symptoms extends AbstractDomainObject {
 	private SymptomState haemolyticUremicSyndrome;
 	private SymptomState bloodyDiarrhea;
 	private SymptomState wateryDiarrhea;
+	// Unilateral or bilateral swelling of the parotid gland or other salivary glands
+	private SymptomState salivarySwelling;
+	private SymptomState orchitis;
+	private SymptomState pancreatitis;
+	private YesNoUnknown noComplications;
+	private YesNoUnknown unknownComplications;
+	/**
+	 * Replaced by otherClinicalPresentation.
+	 * 
+	 * @deprecated replaced by otherClinicalPresentation
+	 */
+	@Deprecated(forRemoval = true)
+	private YesNoUnknown otherGeneralSymptoms;
+
+	/**
+	 * Replaced by otherClinicalPresentationText.
+	 * 
+	 * @deprecated replaced by otherClinicalPresentationText
+	 */
+	@Deprecated(forRemoval = true)
+	private String otherGeneralSymptomsText;
+
+	// Diphtheria clinical criteria
+	private SymptomState conjunctivalPresentation;
+	private SymptomState cutaneousPresentation;
+	private SymptomState genitalPresentation;
+	private SymptomState nasalDischargeClearToBloody;
+	private SymptomState otherClinicalCriteria;
+	private String otherClinicalCriteriaText;
+	private SymptomState respiratoryAndCutaneousPresentation;
+	private SymptomState respiratoryWithMembrane;
+	private SymptomState respiratoryWithoutMembrane;
+	private SymptomState unknownClinicalCriteria;
+
+	// Diphtheria complication diagnosis
+	private SymptomState noComplicationDiagnosis;
+	private SymptomState cardiacDisorder;
+	private SymptomState neurologicalComplicationDiagnosis;
+	private SymptomState neurologicalAndCardiacDisorder;
+	private SymptomState otherComplicationDiagnosis;
+	private String otherComplicationDiagnosisText;
+	private SymptomState unknownComplicationDiagnosis;
+
+	// Syphilis-specific symptoms
+	private SymptomState patchyAlopecia;
+	private SymptomState chancre;
+	private SymptomState condylomaVenereum;
+	private SymptomState mucousPatches;
+	private SymptomState generalizedLymphadenopathy;
+	private SymptomState ocularManifestations;
+	private SymptomState neurologicalManifestations;
+	private SymptomState condylomaLata;
+	private SymptomState bonyAbnormalities;
+	private SymptomState pseudoparalysis;
+	private SymptomState refractoryRhinitis;
+	private SymptomState centralNervousSystemDamage;
+	private SymptomState malnutrition;
+	private SymptomState nephroticSyndrome;
+	private SymptomState arthralgia;
+	private SymptomState hepatomegaly;
+	private SymptomState hepatosplenomegaly;
+	private SymptomState lowGradeFever;
+	private SymptomState mucocutaneousLesion;
+	// #13399 - deprecated, replaced by skinRash
+	@Deprecated
+	private SymptomState maculopapularRash;
+	private Set<SyphilisInfectionSite> syphilisInfectionSites;
+	private String syphilisInfectionSiteOther;
+	private SyphilisStage syphilisStage;
+	private SyphilisInfectiousness syphilisInfectiousness;
+	private YesNoUnknown clinicalCriteriaMet;
+	private SymptomState cervicitis;
+	private SymptomState newbornConjunctivitis;
+	private SymptomState epididymitis;
+	private SymptomState pelvicInflammatoryDisease;
+	private SymptomState proctitis;
+	private SymptomState acuteSalpingitis;
+	private SymptomState urethritis;
+	private SymptomState gonococcalInfectionSiteAnorectal;
+	private SymptomState gonococcalInfectionSiteBlood;
+	private SymptomState gonococcalInfectionSiteCerebrospinalFluid;
+	private SymptomState gonococcalInfectionSiteEye;
+	private SymptomState gonococcalInfectionSiteGenital;
+	private SymptomState gonococcalInfectionSiteJointFluid;
+	private SymptomState gonococcalInfectionSitePharyngeal;
+	private SymptomState gonococcalInfectionSiteUnknown;
+	private SymptomState gonococcalInfectionSiteOther;
+	private String gonococcalInfectionSiteOtherText;
+	private SymptomState noConcurrentSti;
+	private SymptomState concurrentStiChlamydia;
+	private SymptomState concurrentStiGenitalHerpes;
+	private SymptomState concurrentStiLgv;
+	private SymptomState concurrentStiMycoplasmaGenitalium;
+	private SymptomState concurrentStiInfectiousSyphilis;
+	private SymptomState concurrentStiTrichomonasVaginalis;
+	private SymptomState concurrentStiGenitalWarts;
+	private SymptomState concurrentStiOther;
+	private String concurrentStiOtherText;
+	private SymptomState concurrentStiUnknown;
+
+	// Yersiniosis-specific symptoms
+	private SymptomState pseudoAppendicularSyndrome;
+	private SymptomState necrotizingEnterocolitis;
+	private SymptomState reactiveArthritis;
+	private SymptomState erythemaNodosum;
+	private Date symptomEndDate;
 
 	// when adding new fields make sure to extend toHumanString
 
@@ -327,15 +472,6 @@ public class Symptoms extends AbstractDomainObject {
 
 	public void setOnsetDate(Date onsetDate) {
 		this.onsetDate = onsetDate;
-	}
-
-	@Temporal(TemporalType.TIMESTAMP)
-	public Date getOffsetDate() {
-		return offsetDate;
-	}
-
-	public void setOffsetDate(Date offsetDate) {
-		this.offsetDate = offsetDate;
 	}
 
 	@Column(length = CHARACTER_LIMIT_DEFAULT)
@@ -443,11 +579,14 @@ public class Symptoms extends AbstractDomainObject {
 		this.musclePain = musclePain;
 	}
 
+	// #13399 - deprecated, replaced by arthralgia
+	@Deprecated
 	@Enumerated(EnumType.STRING)
 	public SymptomState getJointPain() {
 		return jointPain;
 	}
 
+	@Deprecated
 	public void setJointPain(SymptomState jointPain) {
 		this.jointPain = jointPain;
 	}
@@ -1060,6 +1199,132 @@ public class Symptoms extends AbstractDomainObject {
 	}
 
 	@Enumerated(EnumType.STRING)
+	public SymptomState getBronchitis() {
+		return bronchitis;
+	}
+
+	public void setBronchitis(SymptomState bronchitis) {
+		this.bronchitis = bronchitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getMyocarditis() {
+		return myocarditis;
+	}
+
+	public void setMyocarditis(SymptomState myocarditis) {
+		this.myocarditis = myocarditis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getPericarditis() {
+		return pericarditis;
+	}
+
+	public void setPericarditis(SymptomState pericarditis) {
+		this.pericarditis = pericarditis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getThrombocytopenia() {
+		return thrombocytopenia;
+	}
+
+	public void setThrombocytopenia(SymptomState thrombocytopenia) {
+		this.thrombocytopenia = thrombocytopenia;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getLymphadenopathySuboccipital() {
+		return lymphadenopathySuboccipital;
+	}
+
+	public void setLymphadenopathySuboccipital(SymptomState lymphadenopathySuboccipital) {
+		this.lymphadenopathySuboccipital = lymphadenopathySuboccipital;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getLymphadenopathyRetroauricular() {
+		return lymphadenopathyRetroauricular;
+	}
+
+	public void setLymphadenopathyRetroauricular(SymptomState lymphadenopathyRetroauricular) {
+		this.lymphadenopathyRetroauricular = lymphadenopathyRetroauricular;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getStillbornInfant() {
+		return stillbornInfant;
+	}
+
+	public void setStillbornInfant(SymptomState stillbornInfant) {
+		this.stillbornInfant = stillbornInfant;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getUnknownClinicalPresentation() {
+		return unknownClinicalPresentation;
+	}
+
+	public void setUnknownClinicalPresentation(SymptomState unknownClinicalPresentation) {
+		this.unknownClinicalPresentation = unknownClinicalPresentation;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getNeurologicalComplications() {
+		return neurologicalComplications;
+	}
+
+	public void setNeurologicalComplications(SymptomState neurologicalComplications) {
+		this.neurologicalComplications = neurologicalComplications;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getLowBirthWeight() {
+		return lowBirthWeight;
+	}
+
+	public void setLowBirthWeight(SymptomState lowBirthWeight) {
+		this.lowBirthWeight = lowBirthWeight;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getHepatitis() {
+		return hepatitis;
+	}
+
+	public void setHepatitis(SymptomState hepatitis) {
+		this.hepatitis = hepatitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getThrombocytopenicPurpura() {
+		return thrombocytopenicPurpura;
+	}
+
+	public void setThrombocytopenicPurpura(SymptomState thrombocytopenicPurpura) {
+		this.thrombocytopenicPurpura = thrombocytopenicPurpura;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getRubellaArthritis() {
+		return rubellaArthritis;
+	}
+
+	public void setRubellaArthritis(SymptomState rubellaArthritis) {
+		this.rubellaArthritis = rubellaArthritis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getGreggsTriad() {
+		return greggsTriad;
+	}
+
+	public void setGreggsTriad(SymptomState greggsTriad) {
+		this.greggsTriad = greggsTriad;
+	}
+
+	@Enumerated(EnumType.STRING)
 	public SymptomState getMeningealSigns() {
 		return meningealSigns;
 	}
@@ -1185,20 +1450,26 @@ public class Symptoms extends AbstractDomainObject {
 		this.lossSkinTurgor = lossSkinTurgor;
 	}
 
+	// #13399 - deprecated, replaced by hepatomegaly
+	@Deprecated
 	@Enumerated(EnumType.STRING)
 	public SymptomState getPalpableLiver() {
 		return palpableLiver;
 	}
 
+	@Deprecated
 	public void setPalpableLiver(SymptomState palpableLiver) {
 		this.palpableLiver = palpableLiver;
 	}
 
+	// #13399 - deprecated, replaced by splenomegaly
+	@Deprecated
 	@Enumerated(EnumType.STRING)
 	public SymptomState getPalpableSpleen() {
 		return palpableSpleen;
 	}
 
+	@Deprecated
 	public void setPalpableSpleen(SymptomState palpableSpleen) {
 		this.palpableSpleen = palpableSpleen;
 	}
@@ -1256,10 +1527,14 @@ public class Symptoms extends AbstractDomainObject {
 		this.midUpperArmCircumference = midUpperArmCircumference;
 	}
 
+	// #13399 - deprecated, replaced by seizures
+	@Deprecated
+	@Enumerated(EnumType.STRING)
 	public SymptomState getConvulsion() {
 		return convulsion;
 	}
 
+	@Deprecated
 	public void setConvulsion(SymptomState convulsion) {
 		this.convulsion = convulsion;
 	}
@@ -1647,11 +1922,14 @@ public class Symptoms extends AbstractDomainObject {
 		this.abnormalLungXrayFindings = abnormalLungXrayFindings;
 	}
 
+	// #13399 - deprecated, replaced by conjunctivitis
+	@Deprecated
 	@Enumerated(EnumType.STRING)
 	public SymptomState getConjunctivalInjection() {
 		return conjunctivalInjection;
 	}
 
+	@Deprecated
 	public void setConjunctivalInjection(SymptomState conjunctivalInjection) {
 		this.conjunctivalInjection = conjunctivalInjection;
 	}
@@ -1751,11 +2029,14 @@ public class Symptoms extends AbstractDomainObject {
 		this.coughWithSputum = coughWithSputum;
 	}
 
+	// #13399 - deprecated, replaced by coughingBlood
+	@Deprecated
 	@Enumerated(EnumType.STRING)
 	public SymptomState getCoughWithHeamoptysis() {
 		return coughWithHeamoptysis;
 	}
 
+	@Deprecated
 	public void setCoughWithHeamoptysis(SymptomState coughWithHeamoptysis) {
 		this.coughWithHeamoptysis = coughWithHeamoptysis;
 	}
@@ -1769,11 +2050,14 @@ public class Symptoms extends AbstractDomainObject {
 		this.respiratoryDiseaseVentilation = respiratoryDiseaseVentilation;
 	}
 
+	// #13399 - deprecated, replaced by malaise
+	@Deprecated
 	@Enumerated(EnumType.STRING)
 	public SymptomState getFeelingIll() {
 		return feelingIll;
 	}
 
+	@Deprecated
 	public void setFeelingIll(SymptomState feelingIll) {
 		this.feelingIll = feelingIll;
 	}
@@ -1913,7 +2197,7 @@ public class Symptoms extends AbstractDomainObject {
 		this.urinaryRetention = urinaryRetention;
 	}
 
-	@Enumerated
+	@Enumerated(EnumType.STRING)
 	public SymptomState getOtherComplications() {
 		return otherComplications;
 	}
@@ -1931,6 +2215,7 @@ public class Symptoms extends AbstractDomainObject {
 		this.otherComplicationsText = otherComplicationsText;
 	}
 
+	@Enumerated(EnumType.STRING)
 	public SymptomState getAsymptomatic() {
 		return asymptomatic;
 	}
@@ -1939,6 +2224,7 @@ public class Symptoms extends AbstractDomainObject {
 		this.asymptomatic = asymptomatic;
 	}
 
+	@Enumerated(EnumType.STRING)
 	public SymptomState getHemorrhagicRash() {
 		return hemorrhagicRash;
 	}
@@ -1947,6 +2233,7 @@ public class Symptoms extends AbstractDomainObject {
 		this.hemorrhagicRash = hemorrhagicRash;
 	}
 
+	@Enumerated(EnumType.STRING)
 	public SymptomState getArthritis() {
 		return arthritis;
 	}
@@ -1955,6 +2242,7 @@ public class Symptoms extends AbstractDomainObject {
 		this.arthritis = arthritis;
 	}
 
+	@Enumerated(EnumType.STRING)
 	public SymptomState getMeningitis() {
 		return meningitis;
 	}
@@ -1963,6 +2251,7 @@ public class Symptoms extends AbstractDomainObject {
 		this.meningitis = meningitis;
 	}
 
+	@Enumerated(EnumType.STRING)
 	public SymptomState getOtherClinicalPresentation() {
 		return otherClinicalPresentation;
 	}
@@ -1971,6 +2260,7 @@ public class Symptoms extends AbstractDomainObject {
 		this.otherClinicalPresentation = otherClinicalPresentation;
 	}
 
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
 	public String getOtherClinicalPresentationText() {
 		return otherClinicalPresentationText;
 	}
@@ -1979,6 +2269,7 @@ public class Symptoms extends AbstractDomainObject {
 		this.otherClinicalPresentationText = otherClinicalPresentationText;
 	}
 
+	@Enumerated(EnumType.STRING)
 	public SymptomState getSepticaemia() {
 		return septicaemia;
 	}
@@ -2093,6 +2384,7 @@ public class Symptoms extends AbstractDomainObject {
 		this.nocturnalCough = nocturnalCough;
 	}
 
+	@Enumerated(EnumType.STRING)
 	public SymptomState getUnknownSymptom() {
 		return unknownSymptom;
 	}
@@ -2153,11 +2445,14 @@ public class Symptoms extends AbstractDomainObject {
 		this.skinRashOnsetDate = skinRashOnsetDate;
 	}
 
+	// #13399 - deprecated, replaced by encephalitis
+	@Deprecated
 	@Enumerated(EnumType.STRING)
 	public SymptomState getAcuteEncephalitis() {
 		return acuteEncephalitis;
 	}
 
+	@Deprecated
 	public void setAcuteEncephalitis(SymptomState acuteEncephalitis) {
 		this.acuteEncephalitis = acuteEncephalitis;
 	}
@@ -2277,11 +2572,14 @@ public class Symptoms extends AbstractDomainObject {
 		this.lethargy = lethargy;
 	}
 
+	// #13399 - deprecated, replaced by confusedDisoriented
+	@Deprecated
 	@Enumerated(EnumType.STRING)
 	public SymptomState getConfusion() {
 		return confusion;
 	}
 
+	@Deprecated
 	public void setConfusion(SymptomState confusion) {
 		this.confusion = confusion;
 	}
@@ -2358,11 +2656,14 @@ public class Symptoms extends AbstractDomainObject {
 		this.anemia = anemia;
 	}
 
+	// #13399 - deprecated, replaced by alteredConsciousness
+	@Deprecated
 	@Enumerated(EnumType.STRING)
 	public SymptomState getAlteredLevelOfConsciousness() {
 		return alteredLevelOfConsciousness;
 	}
 
+	@Deprecated
 	public void setAlteredLevelOfConsciousness(SymptomState alteredLevelOfConsciousness) {
 		this.alteredLevelOfConsciousness = alteredLevelOfConsciousness;
 	}
@@ -2528,4 +2829,769 @@ public class Symptoms extends AbstractDomainObject {
 		this.wateryDiarrhea = wateryDiarrhea;
 	}
 
+	@Enumerated(EnumType.STRING)
+	public SymptomState getPatchyAlopecia() {
+		return patchyAlopecia;
+	}
+
+	public void setPatchyAlopecia(SymptomState patchyAlopecia) {
+		this.patchyAlopecia = patchyAlopecia;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getChancre() {
+		return chancre;
+	}
+
+	public void setChancre(SymptomState chancre) {
+		this.chancre = chancre;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getCondylomaVenereum() {
+		return condylomaVenereum;
+	}
+
+	public void setCondylomaVenereum(SymptomState condylomaVenereum) {
+		this.condylomaVenereum = condylomaVenereum;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getMucousPatches() {
+		return mucousPatches;
+	}
+
+	public void setMucousPatches(SymptomState mucousPatches) {
+		this.mucousPatches = mucousPatches;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getGeneralizedLymphadenopathy() {
+		return generalizedLymphadenopathy;
+	}
+
+	public void setGeneralizedLymphadenopathy(SymptomState generalizedLymphadenopathy) {
+		this.generalizedLymphadenopathy = generalizedLymphadenopathy;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getOcularManifestations() {
+		return ocularManifestations;
+	}
+
+	public void setOcularManifestations(SymptomState ocularManifestations) {
+		this.ocularManifestations = ocularManifestations;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getNeurologicalManifestations() {
+		return neurologicalManifestations;
+	}
+
+	public void setNeurologicalManifestations(SymptomState neurologicalManifestations) {
+		this.neurologicalManifestations = neurologicalManifestations;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getCondylomaLata() {
+		return condylomaLata;
+	}
+
+	public void setCondylomaLata(SymptomState condylomaLata) {
+		this.condylomaLata = condylomaLata;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getBonyAbnormalities() {
+		return bonyAbnormalities;
+	}
+
+	public void setBonyAbnormalities(SymptomState bonyAbnormalities) {
+		this.bonyAbnormalities = bonyAbnormalities;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getPseudoparalysis() {
+		return pseudoparalysis;
+	}
+
+	public void setPseudoparalysis(SymptomState pseudoparalysis) {
+		this.pseudoparalysis = pseudoparalysis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getRefractoryRhinitis() {
+		return refractoryRhinitis;
+	}
+
+	public void setRefractoryRhinitis(SymptomState refractoryRhinitis) {
+		this.refractoryRhinitis = refractoryRhinitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getCentralNervousSystemDamage() {
+		return centralNervousSystemDamage;
+	}
+
+	public void setCentralNervousSystemDamage(SymptomState centralNervousSystemDamage) {
+		this.centralNervousSystemDamage = centralNervousSystemDamage;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getMalnutrition() {
+		return malnutrition;
+	}
+
+	public void setMalnutrition(SymptomState malnutrition) {
+		this.malnutrition = malnutrition;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getNephroticSyndrome() {
+		return nephroticSyndrome;
+	}
+
+	public void setNephroticSyndrome(SymptomState nephroticSyndrome) {
+		this.nephroticSyndrome = nephroticSyndrome;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getArthralgia() {
+		return arthralgia;
+	}
+
+	public void setArthralgia(SymptomState arthralgia) {
+		this.arthralgia = arthralgia;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getHepatomegaly() {
+		return hepatomegaly;
+	}
+
+	public void setHepatomegaly(SymptomState hepatomegaly) {
+		this.hepatomegaly = hepatomegaly;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getHepatosplenomegaly() {
+		return hepatosplenomegaly;
+	}
+
+	public void setHepatosplenomegaly(SymptomState hepatosplenomegaly) {
+		this.hepatosplenomegaly = hepatosplenomegaly;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getLowGradeFever() {
+		return lowGradeFever;
+	}
+
+	public void setLowGradeFever(SymptomState lowGradeFever) {
+		this.lowGradeFever = lowGradeFever;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getMucocutaneousLesion() {
+		return mucocutaneousLesion;
+	}
+
+	public void setMucocutaneousLesion(SymptomState mucocutaneousLesion) {
+		this.mucocutaneousLesion = mucocutaneousLesion;
+	}
+
+	// #13399 - deprecated, replaced by skinRash
+	@Deprecated
+	@Enumerated(EnumType.STRING)
+	public SymptomState getMaculopapularRash() {
+		return maculopapularRash;
+	}
+
+	@Deprecated
+	public void setMaculopapularRash(SymptomState maculopapularRash) {
+		this.maculopapularRash = maculopapularRash;
+	}
+
+	@Convert(converter = SyphilisInfectionSiteSetConverter.class)
+	public Set<SyphilisInfectionSite> getSyphilisInfectionSites() {
+		return syphilisInfectionSites;
+	}
+
+	public void setSyphilisInfectionSites(Set<SyphilisInfectionSite> syphilisInfectionSites) {
+		this.syphilisInfectionSites = syphilisInfectionSites;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SyphilisStage getSyphilisStage() {
+		return syphilisStage;
+	}
+
+	public void setSyphilisStage(SyphilisStage syphilisStage) {
+		this.syphilisStage = syphilisStage;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SyphilisInfectiousness getSyphilisInfectiousness() {
+		return syphilisInfectiousness;
+	}
+
+	public void setSyphilisInfectiousness(SyphilisInfectiousness syphilisInfectiousness) {
+		this.syphilisInfectiousness = syphilisInfectiousness;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public YesNoUnknown getClinicalCriteriaMet() {
+		return clinicalCriteriaMet;
+	}
+
+	public void setClinicalCriteriaMet(YesNoUnknown clinicalCriteriaMet) {
+		this.clinicalCriteriaMet = clinicalCriteriaMet;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getPseudoAppendicularSyndrome() {
+		return pseudoAppendicularSyndrome;
+	}
+
+	public void setPseudoAppendicularSyndrome(SymptomState pseudoAppendicularSyndrome) {
+		this.pseudoAppendicularSyndrome = pseudoAppendicularSyndrome;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getNecrotizingEnterocolitis() {
+		return necrotizingEnterocolitis;
+	}
+
+	public void setNecrotizingEnterocolitis(SymptomState necrotizingEnterocolitis) {
+		this.necrotizingEnterocolitis = necrotizingEnterocolitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getReactiveArthritis() {
+		return reactiveArthritis;
+	}
+
+	public void setReactiveArthritis(SymptomState reactiveArthritis) {
+		this.reactiveArthritis = reactiveArthritis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getErythemaNodosum() {
+		return erythemaNodosum;
+	}
+
+	public void setErythemaNodosum(SymptomState erythemaNodosum) {
+		this.erythemaNodosum = erythemaNodosum;
+	}
+
+	@Temporal(TemporalType.TIMESTAMP)
+	public Date getSymptomEndDate() {
+		return symptomEndDate;
+	}
+
+	public void setSymptomEndDate(Date symptomEndDate) {
+		this.symptomEndDate = symptomEndDate;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getSalivarySwelling() {
+		return salivarySwelling;
+	}
+
+	public void setSalivarySwelling(SymptomState salivarySwelling) {
+		this.salivarySwelling = salivarySwelling;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getOrchitis() {
+		return orchitis;
+	}
+
+	public void setOrchitis(SymptomState orchitis) {
+		this.orchitis = orchitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public YesNoUnknown getNoComplications() {
+		return noComplications;
+	}
+
+	public void setNoComplications(YesNoUnknown noComplications) {
+		this.noComplications = noComplications;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public YesNoUnknown getUnknownComplications() {
+		return unknownComplications;
+	}
+
+	public void setUnknownComplications(YesNoUnknown unknownComplications) {
+		this.unknownComplications = unknownComplications;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getPancreatitis() {
+		return pancreatitis;
+	}
+
+	public void setPancreatitis(SymptomState pancreatitis) {
+		this.pancreatitis = pancreatitis;
+	}
+
+	/**
+	 * Replaced by getOtherClinicalPresentation.
+	 * 
+	 * @deprecated replaced by getOtherClinicalPresentation
+	 */
+	@Deprecated(forRemoval = true)
+	@Enumerated(EnumType.STRING)
+	public YesNoUnknown getOtherGeneralSymptoms() {
+		return otherGeneralSymptoms;
+	}
+
+	/**
+	 * Replaced by setOtherClinicalPresentation.
+	 * 
+	 * @deprecated replaced by setOtherClinicalPresentation
+	 */
+	@Deprecated(forRemoval = true)
+	public void setOtherGeneralSymptoms(YesNoUnknown otherGeneralSymptoms) {
+		this.otherGeneralSymptoms = otherGeneralSymptoms;
+	}
+
+	/**
+	 * Replaced by getOtherClinicalPresentationText.
+	 * 
+	 * @deprecated replaced by getOtherClinicalPresentationText
+	 */
+	@Deprecated(forRemoval = true)
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getOtherGeneralSymptomsText() {
+		return otherGeneralSymptomsText;
+	}
+
+	/**
+	 * Replaced by setOtherClinicalPresentationText.
+	 * 
+	 * @deprecated replaced by setOtherClinicalPresentationText
+	 */
+	@Deprecated(forRemoval = true)
+
+	public void setOtherGeneralSymptomsText(String otherGeneralSymptomsText) {
+		this.otherGeneralSymptomsText = otherGeneralSymptomsText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getConjunctivalPresentation() {
+		return conjunctivalPresentation;
+	}
+
+	public void setConjunctivalPresentation(SymptomState conjunctivalPresentation) {
+		this.conjunctivalPresentation = conjunctivalPresentation;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getCutaneousPresentation() {
+		return cutaneousPresentation;
+	}
+
+	public void setCutaneousPresentation(SymptomState cutaneousPresentation) {
+		this.cutaneousPresentation = cutaneousPresentation;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getGenitalPresentation() {
+		return genitalPresentation;
+	}
+
+	public void setGenitalPresentation(SymptomState genitalPresentation) {
+		this.genitalPresentation = genitalPresentation;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getNasalDischargeClearToBloody() {
+		return nasalDischargeClearToBloody;
+	}
+
+	public void setNasalDischargeClearToBloody(SymptomState nasalDischargeClearToBloody) {
+		this.nasalDischargeClearToBloody = nasalDischargeClearToBloody;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getOtherClinicalCriteria() {
+		return otherClinicalCriteria;
+	}
+
+	public void setOtherClinicalCriteria(SymptomState otherClinicalCriteria) {
+		this.otherClinicalCriteria = otherClinicalCriteria;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getOtherClinicalCriteriaText() {
+		return otherClinicalCriteriaText;
+	}
+
+	public void setOtherClinicalCriteriaText(String otherClinicalCriteriaText) {
+		this.otherClinicalCriteriaText = otherClinicalCriteriaText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getRespiratoryAndCutaneousPresentation() {
+		return respiratoryAndCutaneousPresentation;
+	}
+
+	public void setRespiratoryAndCutaneousPresentation(SymptomState respiratoryAndCutaneousPresentation) {
+		this.respiratoryAndCutaneousPresentation = respiratoryAndCutaneousPresentation;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getRespiratoryWithMembrane() {
+		return respiratoryWithMembrane;
+	}
+
+	public void setRespiratoryWithMembrane(SymptomState respiratoryWithMembrane) {
+		this.respiratoryWithMembrane = respiratoryWithMembrane;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getRespiratoryWithoutMembrane() {
+		return respiratoryWithoutMembrane;
+	}
+
+	public void setRespiratoryWithoutMembrane(SymptomState respiratoryWithoutMembrane) {
+		this.respiratoryWithoutMembrane = respiratoryWithoutMembrane;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getUnknownClinicalCriteria() {
+		return unknownClinicalCriteria;
+	}
+
+	public void setUnknownClinicalCriteria(SymptomState unknownClinicalCriteria) {
+		this.unknownClinicalCriteria = unknownClinicalCriteria;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getNoComplicationDiagnosis() {
+		return noComplicationDiagnosis;
+	}
+
+	public void setNoComplicationDiagnosis(SymptomState noComplicationDiagnosis) {
+		this.noComplicationDiagnosis = noComplicationDiagnosis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getCardiacDisorder() {
+		return cardiacDisorder;
+	}
+
+	public void setCardiacDisorder(SymptomState cardiacDisorder) {
+		this.cardiacDisorder = cardiacDisorder;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getNeurologicalComplicationDiagnosis() {
+		return neurologicalComplicationDiagnosis;
+	}
+
+	public void setNeurologicalComplicationDiagnosis(SymptomState neurologicalComplicationDiagnosis) {
+		this.neurologicalComplicationDiagnosis = neurologicalComplicationDiagnosis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getNeurologicalAndCardiacDisorder() {
+		return neurologicalAndCardiacDisorder;
+	}
+
+	public void setNeurologicalAndCardiacDisorder(SymptomState neurologicalAndCardiacDisorder) {
+		this.neurologicalAndCardiacDisorder = neurologicalAndCardiacDisorder;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getOtherComplicationDiagnosis() {
+		return otherComplicationDiagnosis;
+	}
+
+	public void setOtherComplicationDiagnosis(SymptomState otherComplicationDiagnosis) {
+		this.otherComplicationDiagnosis = otherComplicationDiagnosis;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getOtherComplicationDiagnosisText() {
+		return otherComplicationDiagnosisText;
+	}
+
+	public void setOtherComplicationDiagnosisText(String otherComplicationDiagnosisText) {
+		this.otherComplicationDiagnosisText = otherComplicationDiagnosisText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getUnknownComplicationDiagnosis() {
+		return unknownComplicationDiagnosis;
+	}
+
+	public void setUnknownComplicationDiagnosis(SymptomState unknownComplicationDiagnosis) {
+		this.unknownComplicationDiagnosis = unknownComplicationDiagnosis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getCervicitis() {
+		return cervicitis;
+	}
+
+	public void setCervicitis(SymptomState cervicitis) {
+		this.cervicitis = cervicitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getNewbornConjunctivitis() {
+		return newbornConjunctivitis;
+	}
+
+	public void setNewbornConjunctivitis(SymptomState newbornConjunctivitis) {
+		this.newbornConjunctivitis = newbornConjunctivitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getEpididymitis() {
+		return epididymitis;
+	}
+
+	public void setEpididymitis(SymptomState epididymitis) {
+		this.epididymitis = epididymitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getPelvicInflammatoryDisease() {
+		return pelvicInflammatoryDisease;
+	}
+
+	public void setPelvicInflammatoryDisease(SymptomState pelvicInflammatoryDisease) {
+		this.pelvicInflammatoryDisease = pelvicInflammatoryDisease;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getProctitis() {
+		return proctitis;
+	}
+
+	public void setProctitis(SymptomState proctitis) {
+		this.proctitis = proctitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getAcuteSalpingitis() {
+		return acuteSalpingitis;
+	}
+
+	public void setAcuteSalpingitis(SymptomState acuteSalpingitis) {
+		this.acuteSalpingitis = acuteSalpingitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getUrethritis() {
+		return urethritis;
+	}
+
+	public void setUrethritis(SymptomState urethritis) {
+		this.urethritis = urethritis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getGonococcalInfectionSiteAnorectal() {
+		return gonococcalInfectionSiteAnorectal;
+	}
+
+	public void setGonococcalInfectionSiteAnorectal(SymptomState gonococcalInfectionSiteAnorectal) {
+		this.gonococcalInfectionSiteAnorectal = gonococcalInfectionSiteAnorectal;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getGonococcalInfectionSiteBlood() {
+		return gonococcalInfectionSiteBlood;
+	}
+
+	public void setGonococcalInfectionSiteBlood(SymptomState gonococcalInfectionSiteBlood) {
+		this.gonococcalInfectionSiteBlood = gonococcalInfectionSiteBlood;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getGonococcalInfectionSiteCerebrospinalFluid() {
+		return gonococcalInfectionSiteCerebrospinalFluid;
+	}
+
+	public void setGonococcalInfectionSiteCerebrospinalFluid(SymptomState gonococcalInfectionSiteCerebrospinalFluid) {
+		this.gonococcalInfectionSiteCerebrospinalFluid = gonococcalInfectionSiteCerebrospinalFluid;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getGonococcalInfectionSiteEye() {
+		return gonococcalInfectionSiteEye;
+	}
+
+	public void setGonococcalInfectionSiteEye(SymptomState gonococcalInfectionSiteEye) {
+		this.gonococcalInfectionSiteEye = gonococcalInfectionSiteEye;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getGonococcalInfectionSiteGenital() {
+		return gonococcalInfectionSiteGenital;
+	}
+
+	public void setGonococcalInfectionSiteGenital(SymptomState gonococcalInfectionSiteGenital) {
+		this.gonococcalInfectionSiteGenital = gonococcalInfectionSiteGenital;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getGonococcalInfectionSiteJointFluid() {
+		return gonococcalInfectionSiteJointFluid;
+	}
+
+	public void setGonococcalInfectionSiteJointFluid(SymptomState gonococcalInfectionSiteJointFluid) {
+		this.gonococcalInfectionSiteJointFluid = gonococcalInfectionSiteJointFluid;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getGonococcalInfectionSitePharyngeal() {
+		return gonococcalInfectionSitePharyngeal;
+	}
+
+	public void setGonococcalInfectionSitePharyngeal(SymptomState gonococcalInfectionSitePharyngeal) {
+		this.gonococcalInfectionSitePharyngeal = gonococcalInfectionSitePharyngeal;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getGonococcalInfectionSiteUnknown() {
+		return gonococcalInfectionSiteUnknown;
+	}
+
+	public void setGonococcalInfectionSiteUnknown(SymptomState gonococcalInfectionSiteUnknown) {
+		this.gonococcalInfectionSiteUnknown = gonococcalInfectionSiteUnknown;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getGonococcalInfectionSiteOther() {
+		return gonococcalInfectionSiteOther;
+	}
+
+	public void setGonococcalInfectionSiteOther(SymptomState gonococcalInfectionSiteOther) {
+		this.gonococcalInfectionSiteOther = gonococcalInfectionSiteOther;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getGonococcalInfectionSiteOtherText() {
+		return gonococcalInfectionSiteOtherText;
+	}
+
+	public void setGonococcalInfectionSiteOtherText(String gonococcalInfectionSiteOtherText) {
+		this.gonococcalInfectionSiteOtherText = gonococcalInfectionSiteOtherText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getNoConcurrentSti() {
+		return noConcurrentSti;
+	}
+
+	public void setNoConcurrentSti(SymptomState noConcurrentSti) {
+		this.noConcurrentSti = noConcurrentSti;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getConcurrentStiChlamydia() {
+		return concurrentStiChlamydia;
+	}
+
+	public void setConcurrentStiChlamydia(SymptomState concurrentStiChlamydia) {
+		this.concurrentStiChlamydia = concurrentStiChlamydia;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getConcurrentStiGenitalHerpes() {
+		return concurrentStiGenitalHerpes;
+	}
+
+	public void setConcurrentStiGenitalHerpes(SymptomState concurrentStiGenitalHerpes) {
+		this.concurrentStiGenitalHerpes = concurrentStiGenitalHerpes;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getConcurrentStiLgv() {
+		return concurrentStiLgv;
+	}
+
+	public void setConcurrentStiLgv(SymptomState concurrentStiLgv) {
+		this.concurrentStiLgv = concurrentStiLgv;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getConcurrentStiMycoplasmaGenitalium() {
+		return concurrentStiMycoplasmaGenitalium;
+	}
+
+	public void setConcurrentStiMycoplasmaGenitalium(SymptomState concurrentStiMycoplasmaGenitalium) {
+		this.concurrentStiMycoplasmaGenitalium = concurrentStiMycoplasmaGenitalium;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getConcurrentStiInfectiousSyphilis() {
+		return concurrentStiInfectiousSyphilis;
+	}
+
+	public void setConcurrentStiInfectiousSyphilis(SymptomState concurrentStiInfectiousSyphilis) {
+		this.concurrentStiInfectiousSyphilis = concurrentStiInfectiousSyphilis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getConcurrentStiTrichomonasVaginalis() {
+		return concurrentStiTrichomonasVaginalis;
+	}
+
+	public void setConcurrentStiTrichomonasVaginalis(SymptomState concurrentStiTrichomonasVaginalis) {
+		this.concurrentStiTrichomonasVaginalis = concurrentStiTrichomonasVaginalis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getConcurrentStiGenitalWarts() {
+		return concurrentStiGenitalWarts;
+	}
+
+	public void setConcurrentStiGenitalWarts(SymptomState concurrentStiGenitalWarts) {
+		this.concurrentStiGenitalWarts = concurrentStiGenitalWarts;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getConcurrentStiOther() {
+		return concurrentStiOther;
+	}
+
+	public void setConcurrentStiOther(SymptomState concurrentStiOther) {
+		this.concurrentStiOther = concurrentStiOther;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getConcurrentStiOtherText() {
+		return concurrentStiOtherText;
+	}
+
+	public void setConcurrentStiOtherText(String concurrentStiOtherText) {
+		this.concurrentStiOtherText = concurrentStiOtherText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SymptomState getConcurrentStiUnknown() {
+		return concurrentStiUnknown;
+	}
+
+	public void setConcurrentStiUnknown(SymptomState concurrentStiUnknown) {
+		this.concurrentStiUnknown = concurrentStiUnknown;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getSyphilisInfectionSiteOther() {
+		return syphilisInfectionSiteOther;
+	}
+
+	public void setSyphilisInfectionSiteOther(String syphilisInfectionSiteOther) {
+		this.syphilisInfectionSiteOther = syphilisInfectionSiteOther;
+	}
 }

@@ -1,5 +1,9 @@
 package de.symeda.sormas.patch;
 
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
+
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -7,6 +11,7 @@ import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -17,6 +22,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import de.symeda.sormas.api.Disease;
@@ -36,7 +42,10 @@ import de.symeda.sormas.api.customizablefield.CustomizableFieldMetadataFacade;
 import de.symeda.sormas.api.customizablefield.CustomizableFieldType;
 import de.symeda.sormas.api.customizablefield.CustomizableFieldValueDto;
 import de.symeda.sormas.api.epidata.EpiDataDto;
+import de.symeda.sormas.api.exposure.ExposureContactFactor;
 import de.symeda.sormas.api.exposure.ExposureDto;
+import de.symeda.sormas.api.exposure.ExposureProtectiveMeasure;
+import de.symeda.sormas.api.exposure.ExposureSubSetting;
 import de.symeda.sormas.api.exposure.ExposureType;
 import de.symeda.sormas.api.externalmessage.survey.PatchDictionary;
 import de.symeda.sormas.api.externalmessage.survey.PatchField;
@@ -47,6 +56,7 @@ import de.symeda.sormas.api.immunization.ImmunizationDto;
 import de.symeda.sormas.api.immunization.ImmunizationStatus;
 import de.symeda.sormas.api.immunization.MeansOfImmunization;
 import de.symeda.sormas.api.infrastructure.country.CountryDto;
+import de.symeda.sormas.api.infrastructure.country.CountryFacade;
 import de.symeda.sormas.api.infrastructure.country.CountryReferenceDto;
 import de.symeda.sormas.api.infrastructure.facility.FacilityDto;
 import de.symeda.sormas.api.patch.CaseDataPatchRequest;
@@ -77,6 +87,7 @@ import de.symeda.sormas.backend.customizablefield.CustomizableFieldValueFacadeEj
 import de.symeda.sormas.backend.patch.EqualValueOverrideHelper;
 import de.symeda.sormas.backend.systemconfiguration.SystemConfigurationCategory;
 import de.symeda.sormas.backend.systemconfiguration.SystemConfigurationCategoryService;
+import de.symeda.sormas.backend.util.InstanceProvider;
 
 class DataPatcherImplTest extends AbstractBeanTest {
 
@@ -458,37 +469,50 @@ class DataPatcherImplTest extends AbstractBeanTest {
 	}
 
 	@Test
-	void patch_referenceData_country() {
+	void patch_referenceData_country_external_id() {
 		// PREPARE
 		MockProducer.getProperties().setProperty(ConfigFacadeEjb.COUNTRY_LOCALE, "lu");
 
+		String germanyCountryUuid = "ABCD-1234-EFGH-5678-IJKL-MNOP";
 		CountryDto dto = new CountryDto();
 		dto.setIsoCode("DEU");
+		dto.setUuid(germanyCountryUuid);
+		dto.setExternalId("DE");
 		dto.setDefaultName("Germany");
 		CountryDto germanyReferenceDto = getCountryFacade().save(dto);
 
 		CaseDataDto originalCase = creator.createUnclassifiedCase(Disease.PERTUSSIS);
 
 		// must be able to ignore accents - whitespaces - case
-		Map<String, Object> patchDictionary = Map.of("Person.birthCountry", " Deutschländ    ");
+		Map<String, Object> patchDictionary = Map.of("Person.birthCountry", "DE");
 		CaseDataPatchRequest request = new CaseDataPatchRequest().setCaseUuid(originalCase.getUuid())
 			.setReplacementStrategy(DataReplacementStrategy.ALWAYS)
 			.setPatchDictionary(patchDictionary)
 			.setInputLanguages(List.of(Language.DE, Language.EN, Language.FR));
 
-		// EXECUTE
-		DataPatchResponse response = victim().patch(request);
+		CountryFacade mockFacade = mock(CountryFacade.class);
 
-		PersonDto actualPerson = getPersonFacade().getByUuid(originalCase.getPerson().getUuid());
+		CountryReferenceDto germany = new CountryReferenceDto(germanyCountryUuid, "Germany", "DEU");
+		germany.setExternalId("DE");
+		when(mockFacade.getAllActiveAsReference()).thenReturn(List.of(germany));
 
-		// CHECK
+		try (MockedStatic<InstanceProvider> mockedStatic = mockStatic(InstanceProvider.class)) {
+			mockedStatic.when(() -> InstanceProvider.getInstanceFor(CountryFacade.class)).thenReturn(mockFacade);
 
-		Assertions.assertAll(
-			() -> Assertions.assertTrue(response.getFailures().isEmpty(), "Failure found, but should be empty"),
+			// EXECUTE
+			DataPatchResponse response = victim().patch(request);
 
-			() -> Assertions.assertEquals(
-				new CountryReferenceDto(germanyReferenceDto.getUuid(), germanyReferenceDto.getIsoCode()),
-				actualPerson.getBirthCountry()));
+			PersonDto actualPerson = getPersonFacade().getByUuid(originalCase.getPerson().getUuid());
+
+			// CHECK
+			Assertions.assertAll(
+				() -> Assertions.assertTrue(response.getFailures().isEmpty(), "Failure found, but should be empty"),
+
+				() -> Assertions.assertEquals(
+					new CountryReferenceDto(germanyReferenceDto.getUuid(), germanyReferenceDto.getIsoCode()),
+					actualPerson.getBirthCountry()));
+		}
+
 	}
 
 	@Test
@@ -538,11 +562,13 @@ class DataPatcherImplTest extends AbstractBeanTest {
 	}
 
 	@Test
-	void patch_notSupportedForDisease_symptoms_offset() {
+	void patch_notSupportedForDisease_symptoms() {
 		// PREPARE
 		CaseDataDto originalCase = creator.createUnclassifiedCase(Disease.GIARDIASIS);
 
-		Map<String, Object> patchDictionary = Map.of("CaseData.symptoms.offsetDate", new java.util.Date());
+		// the date of symptom resolution is shown for every disease (#14366, #14538), so a symptom restricted to another disease only
+		// (@Diseases(GONOCOCCAL_INFECTION), no country restriction) is used
+		Map<String, Object> patchDictionary = Map.of("CaseData.symptoms.gonococcalInfectionSiteOther", SymptomState.YES.name());
 
 		// EXECUTE
 		DataPatchResponse response =
@@ -1091,6 +1117,68 @@ class DataPatcherImplTest extends AbstractBeanTest {
 			() -> Assertions.assertEquals(1, exposures.size()),
 			() -> Assertions.assertEquals(ExposureType.WORK, exposures.get(0).getExposureType()),
 			() -> Assertions.assertEquals("market visit", exposures.get(0).getDescription()));
+	}
+
+	@Test
+	void patch_exposure_collection_fields() {
+		// PREPARE
+		Disease disease = Disease.GIARDIASIS;
+		CaseDataDto originalCase = creator.createUnclassifiedCase(disease);
+
+		// EXECUTE
+		DataPatchResponse response = victim().patch(
+			new CaseDataPatchRequest().setCaseUuid(originalCase.getUuid())
+				.setPatchDictionary(
+					Map.of(
+						toFieldName(ExposureDto.I18N_PREFIX, ExposureDto.SUB_SETTINGS),
+						"CLOSED_POORLY_VENTILATED,,SHARED_HIGH_OCCUPANCY,EATING_AT_HOME",
+						toFieldName(ExposureDto.I18N_PREFIX, ExposureDto.PROTECTIVE_MEASURES),
+						"FACE_TO_FACE_15MIN,,WEARING_PPE,COILS",
+						toFieldName(ExposureDto.I18N_PREFIX, ExposureDto.CONTACT_FACTORS),
+						"DURATION_OF_EXPOSURE,PROXIMITY_AND_DURATION,EGG,")));
+
+		// CHECK
+		CaseDataDto actualCase = getCaseFacade().getByUuid(originalCase.getUuid());
+		List<ExposureDto> exposures = actualCase.getEpiData().getExposures();
+		Assertions.assertAll(
+			() -> Assertions.assertTrue(response.getFailures().isEmpty(), "Failures: " + response.getFailures()),
+			() -> Assertions.assertTrue(response.isApplied()),
+			() -> Assertions.assertEquals(1, exposures.size()),
+			() -> Assertions.assertEquals(
+				Set.of(ExposureSubSetting.CLOSED_POORLY_VENTILATED, ExposureSubSetting.SHARED_HIGH_OCCUPANCY, ExposureSubSetting.EATING_AT_HOME),
+				exposures.get(0).getSubSettings()),
+			() -> Assertions.assertEquals(
+				Set.of(ExposureProtectiveMeasure.FACE_TO_FACE_15MIN, ExposureProtectiveMeasure.WEARING_PPE, ExposureProtectiveMeasure.COILS),
+				exposures.get(0).getProtectiveMeasures()),
+			() -> Assertions.assertEquals(
+				Set.of(ExposureContactFactor.DURATION_OF_EXPOSURE, ExposureContactFactor.PROXIMITY_AND_DURATION, ExposureContactFactor.EGG),
+				exposures.get(0).getContactFactors()));
+	}
+
+	@Test
+	void patch_exposure_collection_field_directSetValue() {
+		// PREPARE
+		Disease disease = Disease.GIARDIASIS;
+		CaseDataDto originalCase = creator.createUnclassifiedCase(disease);
+
+		Set<ExposureSubSetting> expectedSubSettings =
+			Set.of(ExposureSubSetting.CLOSED_POORLY_VENTILATED, ExposureSubSetting.SHARED_HIGH_OCCUPANCY, ExposureSubSetting.EATING_AT_HOME);
+
+		// EXECUTE — the value is already a Set of the expected element type, not a comma-separated
+		// String: ValueMapperRegistry short-circuits on targetType.isInstance(value) and stores it
+		// as-is, without ever routing through CollectionPatchMapper.
+		DataPatchResponse response = victim().patch(
+			new CaseDataPatchRequest().setCaseUuid(originalCase.getUuid())
+				.setPatchDictionary(Map.of(toFieldName(ExposureDto.I18N_PREFIX, ExposureDto.SUB_SETTINGS), expectedSubSettings)));
+
+		// CHECK
+		CaseDataDto actualCase = getCaseFacade().getByUuid(originalCase.getUuid());
+		List<ExposureDto> exposures = actualCase.getEpiData().getExposures();
+		Assertions.assertAll(
+			() -> Assertions.assertTrue(response.getFailures().isEmpty(), "Failures: " + response.getFailures()),
+			() -> Assertions.assertTrue(response.isApplied()),
+			() -> Assertions.assertEquals(1, exposures.size()),
+			() -> Assertions.assertEquals(expectedSubSettings, exposures.get(0).getSubSettings()));
 	}
 
 	@Test

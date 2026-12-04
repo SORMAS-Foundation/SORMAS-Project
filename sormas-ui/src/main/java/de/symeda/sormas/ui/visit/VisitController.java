@@ -20,6 +20,7 @@ package de.symeda.sormas.ui.visit;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 import org.apache.commons.collections4.CollectionUtils;
@@ -34,6 +35,7 @@ import de.symeda.sormas.api.VisitOrigin;
 import de.symeda.sormas.api.caze.CaseDataDto;
 import de.symeda.sormas.api.caze.CaseLogic;
 import de.symeda.sormas.api.caze.CaseReferenceDto;
+import de.symeda.sormas.api.caze.SyphilisPresentation;
 import de.symeda.sormas.api.contact.ContactDto;
 import de.symeda.sormas.api.contact.ContactLogic;
 import de.symeda.sormas.api.contact.ContactReferenceDto;
@@ -76,7 +78,14 @@ public class VisitController {
 		if (contactRef != null) {
 			ContactDto contact = FacadeProvider.getContactFacade().getByUuid(contactRef.getUuid());
 			PersonDto visitPerson = FacadeProvider.getPersonFacade().getByUuid(visit.getPerson().getUuid());
-			editForm = new VisitEditForm(visit.getDisease(), contact, visitPerson, false, contact.isInJurisdiction());
+
+			editForm = new VisitEditForm(
+				visit.getDisease(),
+				getSourceCaseSyphilisPresentation(contact),
+				contact,
+				visitPerson,
+				false,
+				contact.isInJurisdiction());
 			startDate = ContactLogic.getStartDate(contact);
 			endDate = ContactLogic.getEndDate(contact);
 			inJurisdiction = contact.isInJurisdiction();
@@ -185,7 +194,13 @@ public class VisitController {
 		VisitDto visit = createNewVisit(contactRef);
 		ContactDto contact = FacadeProvider.getContactFacade().getByUuid(contactRef.getUuid());
 		PersonDto contactPerson = FacadeProvider.getPersonFacade().getByUuid(contact.getPerson().getUuid());
-		VisitEditForm createForm = new VisitEditForm(visit.getDisease(), contact, contactPerson, true, true); // Valid because jurisdiction doesn't matter for entities that are about to be created
+		VisitEditForm createForm = new VisitEditForm(
+			visit.getDisease(),
+			getSourceCaseSyphilisPresentation(contact),
+			contact,
+			contactPerson,
+			true,
+			true); // Valid because jurisdiction doesn't matter for entities that are about to be created
 		createForm.setValue(visit);
 
 		createVisit(
@@ -207,6 +222,16 @@ public class VisitController {
 			doneConsumer,
 			VisitLogic.getAllowedStartDate(CaseLogic.getStartDate(caze)),
 			VisitLogic.getAllowedEndDate(CaseLogic.getEndDate(caze)));
+	}
+
+	static SyphilisPresentation getSourceCaseSyphilisPresentation(ContactDto contact) {
+		if (contact.getDisease() != Disease.SYPHILIS) {
+			return null;
+		}
+		return Optional.ofNullable(contact.getCaze())
+			.map(caseRef -> FacadeProvider.getCaseFacade().getCaseDataByUuid(caseRef.getUuid()))
+			.map(CaseDataDto::getSyphilisPresentation)
+			.orElse(null);
 	}
 
 	private VisitDto createNewVisit(PersonReferenceDto personRef, Disease disease) {

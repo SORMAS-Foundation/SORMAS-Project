@@ -250,4 +250,48 @@ public class PreviousHospitalization extends PseudonymizableAdo {
 	public String buildCaption() {
 		return super.buildCaption() + " " + DateFormatHelper.formatLocalDate(getDischargeDate());
 	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String healthFacilityDepartment;
+
+	public String getHealthFacilityDepartment() {
+		return healthFacilityDepartment;
+	}
+
+	public void setHealthFacilityDepartment(String healthFacilityDepartment) {
+		this.healthFacilityDepartment = healthFacilityDepartment;
+	}
+
+	@DatabaseField
+	private Integer icuLengthOfStay;
+
+	public Integer getIcuLengthOfStay() {
+		return icuLengthOfStay;
+	}
+
+	public void setIcuLengthOfStay(Integer icuLengthOfStay) {
+		this.icuLengthOfStay = icuLengthOfStay;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown oxygenPrescribed;
+
+	public YesNoUnknown getOxygenPrescribed() {
+		return oxygenPrescribed;
+	}
+
+	public void setOxygenPrescribed(YesNoUnknown oxygenPrescribed) {
+		this.oxygenPrescribed = oxygenPrescribed;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown stillHospitalized;
+
+	public YesNoUnknown getStillHospitalized() {
+		return stillHospitalized;
+	}
+
+	public void setStillHospitalized(YesNoUnknown stillHospitalized) {
+		this.stillHospitalized = stillHospitalized;
+	}
 }

@@ -16,14 +16,21 @@
 package de.symeda.sormas.app.backend.clinicalcourse;
 
 import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_BIG;
+import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_DEFAULT;
+
+import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 
+import com.j256.ormlite.field.DataType;
+import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
+import de.symeda.sormas.api.clinicalcourse.ComplianceWithTreatment;
+import de.symeda.sormas.api.clinicalcourse.HivStatus;
 import de.symeda.sormas.api.utils.YesNoUnknown;
 import de.symeda.sormas.app.backend.common.EmbeddedAdo;
 import de.symeda.sormas.app.backend.common.PseudonymizableAdo;
@@ -274,4 +281,300 @@ public class HealthConditions extends PseudonymizableAdo {
 		return I18N_PREFIX;
 	}
 
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown chronicDisease;
+
+	public YesNoUnknown getChronicDisease() {
+		return chronicDisease;
+	}
+
+	public void setChronicDisease(YesNoUnknown chronicDisease) {
+		this.chronicDisease = chronicDisease;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String chronicDiseaseDetails;
+
+	public String getChronicDiseaseDetails() {
+		return chronicDiseaseDetails;
+	}
+
+	public void setChronicDiseaseDetails(String chronicDiseaseDetails) {
+		this.chronicDiseaseDetails = chronicDiseaseDetails;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private ComplianceWithTreatment complianceWithTreatment;
+
+	public ComplianceWithTreatment getComplianceWithTreatment() {
+		return complianceWithTreatment;
+	}
+
+	public void setComplianceWithTreatment(ComplianceWithTreatment complianceWithTreatment) {
+		this.complianceWithTreatment = complianceWithTreatment;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown exposedToMosquitoBorneViruses;
+
+	public YesNoUnknown getExposedToMosquitoBorneViruses() {
+		return exposedToMosquitoBorneViruses;
+	}
+
+	public void setExposedToMosquitoBorneViruses(YesNoUnknown exposedToMosquitoBorneViruses) {
+		this.exposedToMosquitoBorneViruses = exposedToMosquitoBorneViruses;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String exposedToMosquitoBorneVirusesText;
+
+	public String getExposedToMosquitoBorneVirusesText() {
+		return exposedToMosquitoBorneVirusesText;
+	}
+
+	public void setExposedToMosquitoBorneVirusesText(String exposedToMosquitoBorneVirusesText) {
+		this.exposedToMosquitoBorneVirusesText = exposedToMosquitoBorneVirusesText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown highIronLevel;
+
+	public YesNoUnknown getHighIronLevel() {
+		return highIronLevel;
+	}
+
+	public void setHighIronLevel(YesNoUnknown highIronLevel) {
+		this.highIronLevel = highIronLevel;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown hivPrep;
+
+	public YesNoUnknown getHivPrep() {
+		return hivPrep;
+	}
+
+	public void setHivPrep(YesNoUnknown hivPrep) {
+		this.hivPrep = hivPrep;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private HivStatus hivStatus;
+
+	public HivStatus getHivStatus() {
+		return hivStatus;
+	}
+
+	public void setHivStatus(HivStatus hivStatus) {
+		this.hivStatus = hivStatus;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String immunodeficiencyOtherThanHivText;
+
+	public String getImmunodeficiencyOtherThanHivText() {
+		return immunodeficiencyOtherThanHivText;
+	}
+
+	public void setImmunodeficiencyOtherThanHivText(String immunodeficiencyOtherThanHivText) {
+		this.immunodeficiencyOtherThanHivText = immunodeficiencyOtherThanHivText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown malaria;
+
+	public YesNoUnknown getMalaria() {
+		return malaria;
+	}
+
+	public void setMalaria(YesNoUnknown malaria) {
+		this.malaria = malaria;
+	}
+
+	@DatabaseField
+	private Integer malariaInfectedYear;
+
+	public Integer getMalariaInfectedYear() {
+		return malariaInfectedYear;
+	}
+
+	public void setMalariaInfectedYear(Integer malariaInfectedYear) {
+		this.malariaInfectedYear = malariaInfectedYear;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String medicationDetails;
+
+	public String getMedicationDetails() {
+		return medicationDetails;
+	}
+
+	public void setMedicationDetails(String medicationDetails) {
+		this.medicationDetails = medicationDetails;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown mentalHealthDisorder;
+
+	public YesNoUnknown getMentalHealthDisorder() {
+		return mentalHealthDisorder;
+	}
+
+	public void setMentalHealthDisorder(YesNoUnknown mentalHealthDisorder) {
+		this.mentalHealthDisorder = mentalHealthDisorder;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown onMedication;
+
+	public YesNoUnknown getOnMedication() {
+		return onMedication;
+	}
+
+	public void setOnMedication(YesNoUnknown onMedication) {
+		this.onMedication = onMedication;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown previousGonorrhoea;
+
+	public YesNoUnknown getPreviousGonorrhoea() {
+		return previousGonorrhoea;
+	}
+
+	public void setPreviousGonorrhoea(YesNoUnknown previousGonorrhoea) {
+		this.previousGonorrhoea = previousGonorrhoea;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown previousTuberculosisTreatment;
+
+	public YesNoUnknown getPreviousTuberculosisTreatment() {
+		return previousTuberculosisTreatment;
+	}
+
+	public void setPreviousTuberculosisTreatment(YesNoUnknown previousTuberculosisTreatment) {
+		this.previousTuberculosisTreatment = previousTuberculosisTreatment;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown recurrentBronchiolitis;
+
+	public YesNoUnknown getRecurrentBronchiolitis() {
+		return recurrentBronchiolitis;
+	}
+
+	public void setRecurrentBronchiolitis(YesNoUnknown recurrentBronchiolitis) {
+		this.recurrentBronchiolitis = recurrentBronchiolitis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown stiProphylaxis;
+
+	public YesNoUnknown getStiProphylaxis() {
+		return stiProphylaxis;
+	}
+
+	public void setStiProphylaxis(YesNoUnknown stiProphylaxis) {
+		this.stiProphylaxis = stiProphylaxis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown substanceUseDisorder;
+
+	public YesNoUnknown getSubstanceUseDisorder() {
+		return substanceUseDisorder;
+	}
+
+	public void setSubstanceUseDisorder(YesNoUnknown substanceUseDisorder) {
+		this.substanceUseDisorder = substanceUseDisorder;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String substanceUseDisorderDetails;
+
+	public String getSubstanceUseDisorderDetails() {
+		return substanceUseDisorderDetails;
+	}
+
+	public void setSubstanceUseDisorderDetails(String substanceUseDisorderDetails) {
+		this.substanceUseDisorderDetails = substanceUseDisorderDetails;
+	}
+
+	@DatabaseField(dataType = DataType.DATE_LONG)
+	private Date syphilisDateOfFirstDose;
+
+	public Date getSyphilisDateOfFirstDose() {
+		return syphilisDateOfFirstDose;
+	}
+
+	public void setSyphilisDateOfFirstDose(Date syphilisDateOfFirstDose) {
+		this.syphilisDateOfFirstDose = syphilisDateOfFirstDose;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	private String syphilisDrugUsed;
+
+	public String getSyphilisDrugUsed() {
+		return syphilisDrugUsed;
+	}
+
+	public void setSyphilisDrugUsed(String syphilisDrugUsed) {
+		this.syphilisDrugUsed = syphilisDrugUsed;
+	}
+
+	@DatabaseField
+	private Integer syphilisNumberOfDoses;
+
+	public Integer getSyphilisNumberOfDoses() {
+		return syphilisNumberOfDoses;
+	}
+
+	public void setSyphilisNumberOfDoses(Integer syphilisNumberOfDoses) {
+		this.syphilisNumberOfDoses = syphilisNumberOfDoses;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown syphilisOrOtherStis;
+
+	public YesNoUnknown getSyphilisOrOtherStis() {
+		return syphilisOrOtherStis;
+	}
+
+	public void setSyphilisOrOtherStis(YesNoUnknown syphilisOrOtherStis) {
+		this.syphilisOrOtherStis = syphilisOrOtherStis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown treatedForSyphilis;
+
+	public YesNoUnknown getTreatedForSyphilis() {
+		return treatedForSyphilis;
+	}
+
+	public void setTreatedForSyphilis(YesNoUnknown treatedForSyphilis) {
+		this.treatedForSyphilis = treatedForSyphilis;
+	}
+
+	@DatabaseField
+	private Integer tuberculosisInfectionYear;
+
+	public Integer getTuberculosisInfectionYear() {
+		return tuberculosisInfectionYear;
+	}
+
+	public void setTuberculosisInfectionYear(Integer tuberculosisInfectionYear) {
+		this.tuberculosisInfectionYear = tuberculosisInfectionYear;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown vaccinatedAgainstMosquitoBorneViruses;
+
+	public YesNoUnknown getVaccinatedAgainstMosquitoBorneViruses() {
+		return vaccinatedAgainstMosquitoBorneViruses;
+	}
+
+	public void setVaccinatedAgainstMosquitoBorneViruses(YesNoUnknown vaccinatedAgainstMosquitoBorneViruses) {
+		this.vaccinatedAgainstMosquitoBorneViruses = vaccinatedAgainstMosquitoBorneViruses;
+	}
 }

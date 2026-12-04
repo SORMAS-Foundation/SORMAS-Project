@@ -1,6 +1,6 @@
 /*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2022 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -147,6 +147,7 @@ import de.symeda.sormas.ui.symptoms.SymptomsForm;
 import de.symeda.sormas.ui.therapy.TherapyForm;
 import de.symeda.sormas.ui.therapy.TherapyView;
 import de.symeda.sormas.ui.utils.AbstractView;
+import de.symeda.sormas.ui.utils.AfterSaveAction;
 import de.symeda.sormas.ui.utils.ArchiveHandlers;
 import de.symeda.sormas.ui.utils.BulkOperationHandler;
 import de.symeda.sormas.ui.utils.ButtonHelper;
@@ -155,6 +156,7 @@ import de.symeda.sormas.ui.utils.CssStyles;
 import de.symeda.sormas.ui.utils.DeleteRestoreHandlers;
 import de.symeda.sormas.ui.utils.DetailSubComponentWrapper;
 import de.symeda.sormas.ui.utils.FieldAccessHelper;
+import de.symeda.sormas.ui.utils.NotificationHelper;
 import de.symeda.sormas.ui.utils.NullableOptionGroup;
 import de.symeda.sormas.ui.utils.VaadinUiUtil;
 import de.symeda.sormas.ui.utils.ViewMode;
@@ -203,6 +205,9 @@ public class CaseController {
 		}
 
 		navigator.addView(CaseExternalDataView.VIEW_NAME, CaseExternalDataView.class);
+		if (UiUtil.permitted(UserRight.EXTERNAL_PERSON_DATA_PROVIDER_ACCESS)) {
+			navigator.addView(CaseExternalPersonDataView.VIEW_NAME, CaseExternalPersonDataView.class);
+		}
 	}
 
 	public void create() {
@@ -577,6 +582,18 @@ public class CaseController {
 	}
 
 	protected CaseDataDto saveCase(CaseDataDto cazeDto) {
+		return saveCase(cazeDto, false, null);
+	}
+
+	private CaseDataDto saveCase(CaseDataDto cazeDto, Runnable afterSave) {
+		return saveCase(cazeDto, false, afterSave);
+	}
+
+	private CaseDataDto saveCase(CaseDataDto cazeDto, boolean fromExternalMessage) {
+		return saveCase(cazeDto, fromExternalMessage, null);
+	}
+
+	private CaseDataDto saveCase(CaseDataDto cazeDto, boolean fromExternalMessage, Runnable afterSave) {
 
 		if (cazeDto.getReInfection() == YesNoUnknown.NO || cazeDto.getReInfection() == YesNoUnknown.UNKNOWN) {
 			cazeDto.setPreviousInfectionDate(null);
@@ -586,7 +603,12 @@ public class CaseController {
 
 		// Compare old and new case
 		CaseDataDto existingDto = FacadeProvider.getCaseFacade().getCaseDataByUuid(cazeDto.getUuid());
-		CaseDataDto resultDto = FacadeProvider.getCaseFacade().save(cazeDto);
+		CaseDataDto resultDto =
+			fromExternalMessage ? FacadeProvider.getCaseFacade().saveFromExternalMessage(cazeDto) : FacadeProvider.getCaseFacade().save(cazeDto);
+
+		if (afterSave != null) {
+			afterSave.run();
+		}
 
 		if (resultDto.getPlagueType() != cazeDto.getPlagueType()) {
 			// TODO would be much better to have a notification for this triggered in the backend
@@ -668,10 +690,11 @@ public class CaseController {
 		assert (unrelatedDisease == null || (convertedEventParticipant == null && convertedTravelEntry == null));
 
 		final boolean createdByProcessing = createdFromLabMessage || createdFromSelfReport;
+		final boolean fromLabMessageOnly = createdFromLabMessage && !createdFromSelfReport;
 
 		CaseCreateForm createForm;
 		if (createdByProcessing) {
-			createForm = new CaseCreateForm(true, false, null);
+			createForm = fromLabMessageOnly ? CaseCreateForm.forProcessing() : CaseCreateForm.forSelfReport();
 		} else {
 			createForm = convertedContact == null && convertedEventParticipant == null && convertedTravelEntry == null && unrelatedDisease == null
 				? new CaseCreateForm()
@@ -857,12 +880,12 @@ public class CaseController {
 						FacadeProvider.getPersonFacade().save(personDto);
 						dto.getSymptoms().setOnsetDate(createForm.getOnsetDate());
 						dto.setPerson(personDto.toReference());
-						saveCase(dto);
+						saveCase(dto, fromLabMessageOnly);
 					} else {
 						transferDataToPerson(createForm, dbPerson);
 						FacadeProvider.getPersonFacade().save(dbPerson);
 						dto.getSymptoms().setOnsetDate(createForm.getOnsetDate());
-						saveCase(dto);
+						saveCase(dto, fromLabMessageOnly);
 					}
 				} else {
 					PersonDto searchedPerson = createForm.getSearchedPerson();
@@ -1004,6 +1027,8 @@ public class CaseController {
 		caseEditForm.setValue(caze);
 
 		CommitDiscardWrapperComponent<CaseDataForm> editView = new CommitDiscardWrapperComponent<>(caseEditForm, true, caseEditForm.getFieldGroup());
+		AfterSaveAction afterVaccinationSave = new AfterSaveAction();
+		caseEditForm.setVaccinationSaver(openPopup -> afterVaccinationSave.commitThen(editView::commitAndHandle, openPopup));
 
 		caseEditForm.addCustomizableFieldValueChangeListener(e -> editView.setDirty(true));
 		editView.addDiscardListener(caseEditForm::resetCustomizableFieldValues);
@@ -1019,33 +1044,23 @@ public class CaseController {
 		}
 
 		editView.setPreCommitListener(successCallback -> {
-			List<String> customizableFieldValidationErrors = caseEditForm.validateCustomizableFieldsAndCollectErrors()
-				.stream()
-				.filter(error -> error != null && !error.trim().isEmpty())
-				.distinct()
-				.collect(Collectors.toList());
-
-			if (customizableFieldValidationErrors.isEmpty()) {
+			if (caseEditForm.validateCustomizableFields()) {
 				successCallback.run();
-				return;
 			}
-
-			String errorMessage = customizableFieldValidationErrors.stream().collect(Collectors.joining("\n"));
-			Notification.show(
-				I18nProperties.getString(Strings.messageCheckInputData),
-				errorMessage,
-				Type.ERROR_MESSAGE);
 		});
 
 		editView.addCommitListener(() -> {
 			CaseDataDto oldCase = findCase(caseUuid);
 			CaseDataDto cazeDto = caseEditForm.getValue();
 			Map<CustomizableFieldMetadataDto, CustomizableFieldValueDto> updatedCaseFieldValues = caseEditForm.collectCurrentFieldValues();
-			saveCaseWithFacilityChangedPrompt(
-				cazeDto,
-				oldCase,
-				() -> FacadeProvider.getCustomizableFieldValueFacade()
-					.saveEntityCustomFields(cazeDto.getUuid(), CustomizableFieldContext.CASE, updatedCaseFieldValues));
+			Runnable openVaccinationPopup = afterVaccinationSave.takeOnSave();
+			saveCaseWithFacilityChangedPrompt(cazeDto, oldCase, () -> {
+				FacadeProvider.getCustomizableFieldValueFacade()
+					.saveEntityCustomFields(cazeDto.getUuid(), CustomizableFieldContext.CASE, updatedCaseFieldValues);
+				if (openVaccinationPopup != null) {
+					openVaccinationPopup.run();
+				}
+			});
 		});
 
 		editView.addDiscardListener(caseEditForm::onDiscard);
@@ -1402,6 +1417,7 @@ public class CaseController {
 		SymptomsForm symptomsForm = new SymptomsForm(
 			caseDataDto,
 			caseDataDto.getDisease(),
+			caseDataDto.getSyphilisPresentation(),
 			person,
 			SymptomsContext.CASE,
 			viewMode,
@@ -1411,6 +1427,15 @@ public class CaseController {
 
 		CommitDiscardWrapperComponent<SymptomsForm> editView =
 			new CommitDiscardWrapperComponent<>(symptomsForm, UiUtil.permitted(UserRight.CASE_EDIT), symptomsForm.getFieldGroup());
+
+		editView.setPreCommitListener(successCallback -> {
+			if (symptomsForm.hasContradictingComplications()) {
+				// #14457 - show "No complications" Yes together with a complication Yes as a warning and don't save
+				NotificationHelper.showNotification(symptomsForm.getContradictingComplicationsMessage(), Notification.Type.WARNING_MESSAGE, -1);
+			} else {
+				successCallback.run();
+			}
+		});
 
 		editView.addCommitListener(() -> {
 			CaseDataDto cazeDto = FacadeProvider.getCaseFacade().getCaseDataByUuid(caseUuid);
@@ -1460,16 +1485,25 @@ public class CaseController {
 		epiDataForm.addCustomizableFieldValueChangeListener(e -> editView.setDirty(true));
 		editView.addDiscardListener(epiDataForm::resetCustomizableFieldValues);
 
+		editView.setPreCommitListener(successCallback -> {
+			if (epiDataForm.validateCustomizableFields()) {
+				successCallback.run();
+			}
+		});
+
 		editView.addCommitListener(() -> {
 			CaseDataDto cazeDto = FacadeProvider.getCaseFacade().getCaseDataByUuid(caseUuid);
 			cazeDto.setEpiData(epiDataForm.getValue());
-			saveCase(cazeDto);
-			FacadeProvider.getCustomizableFieldValueFacade()
-				.saveEntityCustomFields(cazeDto.getEpiData().getUuid(), CustomizableFieldContext.EPIDATA, epiDataForm.collectCurrentFieldValues());
-			epiDataForm.collectExposureCustomizableFieldValues()
-				.forEach(
+			Map<CustomizableFieldMetadataDto, CustomizableFieldValueDto> epiDataCustomFieldValues = epiDataForm.collectCurrentFieldValues();
+			Map<String, Map<CustomizableFieldMetadataDto, CustomizableFieldValueDto>> exposureCustomFieldValues =
+				epiDataForm.collectExposureCustomizableFieldValues();
+			saveCase(cazeDto, () -> {
+				FacadeProvider.getCustomizableFieldValueFacade()
+					.saveEntityCustomFields(cazeDto.getEpiData().getUuid(), CustomizableFieldContext.EPIDATA, epiDataCustomFieldValues);
+				exposureCustomFieldValues.forEach(
 					(exposureUuid, fields) -> FacadeProvider.getCustomizableFieldValueFacade()
 						.saveEntityCustomFields(exposureUuid, CustomizableFieldContext.EXPOSURE, fields));
+			});
 		});
 
 		if (UiUtil.permitted(UserRight.CONTACT_VIEW)) {
@@ -1691,9 +1725,7 @@ public class CaseController {
 
 				// actions
 				warningComponent.addCommitListener(() -> {
-					saveCase(caze);
-					if (afterSave != null)
-						afterSave.run();
+					saveCase(caze, afterSave);
 					popupWindow.close();
 				});
 				warningComponent.addDiscardListener(popupWindow::close);
@@ -1705,9 +1737,7 @@ public class CaseController {
 				return;
 			}
 		}
-		saveCase(caze);
-		if (afterSave != null)
-			afterSave.run();
+		saveCase(caze, afterSave);
 	}
 
 	private PresentCondition getNewPresentConditionFromOutcome(CaseOutcome outcome) {

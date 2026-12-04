@@ -77,6 +77,34 @@ public class HealthConditionsDtoHelper extends AdoDtoHelper<HealthConditions, He
 		target.setImmunodeficiencyIncludingHiv(source.getImmunodeficiencyIncludingHiv());
 
 		target.setPseudonymized(source.isPseudonymized());
+
+		target.setChronicDisease(source.getChronicDisease());
+		target.setChronicDiseaseDetails(source.getChronicDiseaseDetails());
+		target.setComplianceWithTreatment(source.getComplianceWithTreatment());
+		target.setExposedToMosquitoBorneViruses(source.getExposedToMosquitoBorneViruses());
+		target.setExposedToMosquitoBorneVirusesText(source.getExposedToMosquitoBorneVirusesText());
+		target.setHighIronLevel(source.getHighIronLevel());
+		target.setHivPrep(source.getHivPrep());
+		target.setHivStatus(source.getHivStatus());
+		target.setImmunodeficiencyOtherThanHivText(source.getImmunodeficiencyOtherThanHivText());
+		target.setMalaria(source.getMalaria());
+		target.setMalariaInfectedYear(source.getMalariaInfectedYear());
+		target.setMedicationDetails(source.getMedicationDetails());
+		target.setMentalHealthDisorder(source.getMentalHealthDisorder());
+		target.setOnMedication(source.getOnMedication());
+		target.setPreviousGonorrhoea(source.getPreviousGonorrhoea());
+		target.setPreviousTuberculosisTreatment(source.getPreviousTuberculosisTreatment());
+		target.setRecurrentBronchiolitis(source.getRecurrentBronchiolitis());
+		target.setStiProphylaxis(source.getStiProphylaxis());
+		target.setSubstanceUseDisorder(source.getSubstanceUseDisorder());
+		target.setSubstanceUseDisorderDetails(source.getSubstanceUseDisorderDetails());
+		target.setSyphilisDateOfFirstDose(source.getSyphilisDateOfFirstDose());
+		target.setSyphilisDrugUsed(source.getSyphilisDrugUsed());
+		target.setSyphilisNumberOfDoses(source.getSyphilisNumberOfDoses());
+		target.setSyphilisOrOtherStis(source.getSyphilisOrOtherStis());
+		target.setTreatedForSyphilis(source.getTreatedForSyphilis());
+		target.setTuberculosisInfectionYear(source.getTuberculosisInfectionYear());
+		target.setVaccinatedAgainstMosquitoBorneViruses(source.getVaccinatedAgainstMosquitoBorneViruses());
 	}
 
 	@Override
@@ -106,6 +134,34 @@ public class HealthConditionsDtoHelper extends AdoDtoHelper<HealthConditions, He
 		target.setImmunodeficiencyIncludingHiv(source.getImmunodeficiencyIncludingHiv());
 
 		target.setPseudonymized(source.isPseudonymized());
+
+		target.setChronicDisease(source.getChronicDisease());
+		target.setChronicDiseaseDetails(source.getChronicDiseaseDetails());
+		target.setComplianceWithTreatment(source.getComplianceWithTreatment());
+		target.setExposedToMosquitoBorneViruses(source.getExposedToMosquitoBorneViruses());
+		target.setExposedToMosquitoBorneVirusesText(source.getExposedToMosquitoBorneVirusesText());
+		target.setHighIronLevel(source.getHighIronLevel());
+		target.setHivPrep(source.getHivPrep());
+		target.setHivStatus(source.getHivStatus());
+		target.setImmunodeficiencyOtherThanHivText(source.getImmunodeficiencyOtherThanHivText());
+		target.setMalaria(source.getMalaria());
+		target.setMalariaInfectedYear(source.getMalariaInfectedYear());
+		target.setMedicationDetails(source.getMedicationDetails());
+		target.setMentalHealthDisorder(source.getMentalHealthDisorder());
+		target.setOnMedication(source.getOnMedication());
+		target.setPreviousGonorrhoea(source.getPreviousGonorrhoea());
+		target.setPreviousTuberculosisTreatment(source.getPreviousTuberculosisTreatment());
+		target.setRecurrentBronchiolitis(source.getRecurrentBronchiolitis());
+		target.setStiProphylaxis(source.getStiProphylaxis());
+		target.setSubstanceUseDisorder(source.getSubstanceUseDisorder());
+		target.setSubstanceUseDisorderDetails(source.getSubstanceUseDisorderDetails());
+		target.setSyphilisDateOfFirstDose(source.getSyphilisDateOfFirstDose());
+		target.setSyphilisDrugUsed(source.getSyphilisDrugUsed());
+		target.setSyphilisNumberOfDoses(source.getSyphilisNumberOfDoses());
+		target.setSyphilisOrOtherStis(source.getSyphilisOrOtherStis());
+		target.setTreatedForSyphilis(source.getTreatedForSyphilis());
+		target.setTuberculosisInfectionYear(source.getTuberculosisInfectionYear());
+		target.setVaccinatedAgainstMosquitoBorneViruses(source.getVaccinatedAgainstMosquitoBorneViruses());
 	}
 
 	@Override

@@ -109,8 +109,28 @@ public enum Drug {
 	@DrugTypes(value = {
 		TypeOfDrug.ANTIBIOTIC })
 	@Diseases(value = {
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.DIPHTHERIA })
 	AZITHROMYCIN,
+	@DrugTypes(value = {
+		TypeOfDrug.ANTIBIOTIC })
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	CEFIXIME,
+	@DrugTypes(value = {
+		TypeOfDrug.ANTIBIOTIC })
+	@Diseases({
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.DIPHTHERIA })
+	TETRACYCLINE,
+	@DrugTypes(value = {
+		TypeOfDrug.ANTIBIOTIC })
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	GENTAMICIN,
+	@DrugTypes(value = {
+		TypeOfDrug.ANTIBIOTIC })
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	SPECTINOMYCIN,
 	@DrugTypes(value = {
 		TypeOfDrug.ANTIBIOTIC })
 	@Diseases(value = {
@@ -129,8 +149,53 @@ public enum Drug {
 	@DrugTypes(value = {
 		TypeOfDrug.ANTIBIOTIC })
 	@Diseases(value = {
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.DIPHTHERIA })
 	TRIMETHOPRIM_SULFAMETHOXAZOLE,
+
+	@DrugTypes(value = {
+		TypeOfDrug.ANTIBIOTIC })
+	@Diseases(value = {
+		Disease.DIPHTHERIA })
+	CLINDAMYCIN,
+
+	@DrugTypes(value = {
+		TypeOfDrug.ANTIBIOTIC })
+	@Diseases(value = {
+		Disease.DIPHTHERIA,
+		Disease.TUBERCULOSIS })
+	LINEZOLID,
+
+	@DrugTypes(value = {
+		TypeOfDrug.ANTIBIOTIC })
+	@Diseases(value = {
+		Disease.DIPHTHERIA })
+	MEROPENEM,
+
+	@DrugTypes(value = {
+		TypeOfDrug.ANTIBIOTIC })
+	@Diseases(value = {
+		Disease.TUBERCULOSIS })
+	CLOFAZIMINE,
+
+	@DrugTypes(value = {
+		TypeOfDrug.ANTIBIOTIC })
+	@Diseases(value = {
+		Disease.TUBERCULOSIS })
+	ETHIONAMIDE,
+
+	@DrugTypes(value = {
+		TypeOfDrug.ANTIBIOTIC })
+	@Diseases(value = {
+		Disease.TUBERCULOSIS })
+	PRETOMANID,
+
+	@DrugTypes(value = {
+		TypeOfDrug.ANTIBIOTIC })
+	@Diseases(value = {
+		Disease.TUBERCULOSIS })
+	PYRAZINAMIDE,
+
 	@DrugTypes(value = {
 		TypeOfDrug.ANTIBIOTIC })
 	OTHER;

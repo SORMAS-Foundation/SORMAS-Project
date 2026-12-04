@@ -16,27 +16,32 @@
 package de.symeda.sormas.api.externalmessage.processing.doctordeclaration;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.CompletionStage;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.activityascase.ActivityAsCaseDto;
 import de.symeda.sormas.api.activityascase.ActivityAsCaseType;
+import de.symeda.sormas.api.caze.CaseClassification;
 import de.symeda.sormas.api.caze.CaseDataDto;
 import de.symeda.sormas.api.caze.CaseOutcome;
 import de.symeda.sormas.api.caze.InvestigationStatus;
+import de.symeda.sormas.api.caze.Trimester;
 import de.symeda.sormas.api.caze.surveillancereport.SurveillanceReportDto;
 import de.symeda.sormas.api.clinicalcourse.HealthConditionsDto;
 import de.symeda.sormas.api.epidata.EpiDataDto;
@@ -50,6 +55,7 @@ import de.symeda.sormas.api.externalmessage.processing.ExternalMessageMapper;
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageProcessingFacade;
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageProcessingResult;
 import de.symeda.sormas.api.hospitalization.HospitalizationDto;
+import de.symeda.sormas.api.hospitalization.HospitalizationReasonType;
 import de.symeda.sormas.api.hospitalization.PreviousHospitalizationDto;
 import de.symeda.sormas.api.infrastructure.facility.FacilityDto;
 import de.symeda.sormas.api.infrastructure.facility.FacilityReferenceDto;
@@ -58,9 +64,14 @@ import de.symeda.sormas.api.person.PersonDto;
 import de.symeda.sormas.api.sample.SampleSimilarityCriteria;
 import de.symeda.sormas.api.symptoms.SymptomsComparisonHelper;
 import de.symeda.sormas.api.symptoms.SymptomsDto;
+import de.symeda.sormas.api.therapy.TreatmentDto;
+import de.symeda.sormas.api.therapy.TreatmentReferenceDto;
 import de.symeda.sormas.api.user.UserDto;
+import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.api.utils.DataHelper;
 import de.symeda.sormas.api.utils.DtoCopyHelper;
+import de.symeda.sormas.api.utils.DtoUserDefinedValuesHelper;
+import de.symeda.sormas.api.utils.ValueUtils;
 import de.symeda.sormas.api.utils.YesNoUnknown;
 import de.symeda.sormas.api.utils.dataprocessing.ProcessingResult;
 import de.symeda.sormas.api.utils.dataprocessing.flow.FlowThen;
@@ -76,6 +87,25 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 
 	private final Logger logger = LoggerFactory.getLogger(getClass());
 
+	private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
+	private enum CaseSyncSection {
+		CASE_DATA,
+		HEALTH_CONDITIONS,
+		SYMPTOMS,
+		ACTIVITIES_AS_CASE,
+		EXPOSURES,
+		HOSPITALIZATION
+	}
+
+	private static final List<CaseSyncSection> CASE_SYNC_SECTIONS = List.of(
+		CaseSyncSection.CASE_DATA,
+		CaseSyncSection.HEALTH_CONDITIONS,
+		CaseSyncSection.SYMPTOMS,
+		CaseSyncSection.ACTIVITIES_AS_CASE,
+		CaseSyncSection.EXPOSURES,
+		CaseSyncSection.HOSPITALIZATION);
+
 	protected AbstractDoctorDeclarationMessageProcessingFlow(
 		ExternalMessageDto externalMessage,
 		UserDto user,
@@ -84,6 +114,7 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 		super(user, externalMessage, mapper, processingFacade);
 	}
 
+	@Override
 	protected FlowThen<ExternalMessageProcessingResult> doPickOrCreateSamplesFlow(
 		Consumer<SampleSimilarityCriteria> addSampleSearchCriteria,
 		BiFunction<Integer, ExternalMessageProcessingResult, CompletionStage<ProcessingResult<ExternalMessageProcessingResult>>> createSampleAndPathogenTests,
@@ -126,9 +157,70 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 		if (surveillanceReport != null) {
 			externalMessage.setSurveillanceReport(surveillanceReport.toReference());
 		}
+
+		final CaseDataDto caze = result.getData() != null ? result.getData().getCase() : null;
+		if (caze != null) {
+			saveTreatments(caze, externalMessage);
+		}
+
 		externalMessage.setStatus(ExternalMessageStatus.PROCESSED);
 		externalMessage.setChangeDate(new Date());
 		getExternalMessageProcessingFacade().saveExternalMessage(externalMessage);
+	}
+
+	/**
+	 * Saves the treatments of the external message on the therapy of the case and links the first one to the external message.
+	 * A treatment needs the case therapy, so it can only be created once the case exists.
+	 *
+	 * @param caze
+	 *            The case the external message was processed into.
+	 * @param externalMessage
+	 *            The external message containing the treatments as JSON.
+	 */
+	protected void saveTreatments(CaseDataDto caze, ExternalMessageDto externalMessage) {
+
+		if (isEmptyJson(externalMessage.getTreatments()) || externalMessage.getTreatment() != null) {
+			return;
+		}
+
+		if (caze.getTherapy() == null) {
+			logger.warn("[SAVE TREATMENTS] Case with UUID {} has no therapy, treatments are not saved.", caze.getUuid());
+			return;
+		}
+
+		if (!getExternalMessageProcessingFacade().hasAllUserRights(UserRight.TREATMENT_CREATE)) {
+			logger
+				.warn("[SAVE TREATMENTS] User is not allowed to create treatments, treatments are not saved for case with UUID {}.", caze.getUuid());
+			return;
+		}
+
+		final List<TreatmentDto> treatments;
+		try {
+			treatments = deserializeEmbeddedList(externalMessage.getTreatments(), new TypeReference<List<TreatmentDto>>() {
+			});
+		} catch (JsonProcessingException e) {
+			throw new IllegalStateException("Failed to process treatments for case with UUID " + caze.getUuid(), e);
+		}
+
+		for (TreatmentDto treatment : treatments) {
+			final TreatmentDto newTreatment = TreatmentDto.build(caze.getTherapy().toReference());
+			newTreatment.setTreatmentType(treatment.getTreatmentType());
+			newTreatment.setTreatmentDetails(treatment.getTreatmentDetails());
+			newTreatment.setTypeOfDrug(treatment.getTypeOfDrug());
+			newTreatment.setDose(treatment.getDose());
+			newTreatment.setRoute(treatment.getRoute());
+			newTreatment.setRouteDetails(treatment.getRouteDetails());
+			newTreatment.setExecutingClinician(treatment.getExecutingClinician());
+			newTreatment.setAdditionalNotes(treatment.getAdditionalNotes());
+			if (treatment.getTreatmentDateTime() != null) {
+				newTreatment.setTreatmentDateTime(treatment.getTreatmentDateTime());
+			}
+
+			final TreatmentDto savedTreatment = getExternalMessageProcessingFacade().saveTreatment(newTreatment);
+			if (externalMessage.getTreatment() == null) {
+				externalMessage.setTreatment(new TreatmentReferenceDto(savedTreatment.getUuid()));
+			}
+		}
 	}
 
 	/**
@@ -171,12 +263,9 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 
 		logger.debug("[POST BUILD CASE] Processing case with UUID: {}", caseDto.getUuid());
 
-		postBuildCaseData(caseDto, externalMessageDto);
-		postBuildHealthConditions(caseDto, externalMessageDto);
-		postBuildCaseSymptoms(caseDto, externalMessageDto);
-		postBuildActivitiesAsCase(caseDto, externalMessageDto);
-		postBuildExposure(caseDto, externalMessageDto);
-		postBuildHospitalization(caseDto, externalMessageDto);
+		for (CaseSyncSection section : CASE_SYNC_SECTIONS) {
+			applyCaseSection(caseDto, externalMessageDto, section, false);
+		}
 
 		caseDto.setInvestigationStatus(InvestigationStatus.PENDING);
 		caseDto.setOutcome(CaseOutcome.NO_OUTCOME);
@@ -201,6 +290,13 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 		caseDto.setTreatmentStartDate(externalMessageDto.getTreatmentStartedDate());
 		caseDto.setTreatmentNotApplicable(Boolean.TRUE.equals(externalMessageDto.getTreatmentNotApplicable()));
 
+		if (externalMessageDto.getCasePregnant() != null) {
+			caseDto.setPregnant(externalMessageDto.getCasePregnant());
+		}
+		if (externalMessageDto.getCaseTrimester() != null) {
+			caseDto.setTrimester(externalMessageDto.getCaseTrimester());
+		}
+
 	}
 
 	/**
@@ -219,12 +315,19 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 			postBuildTuberculosisHealthConditions(healthConditionsDto, externalMessageDto);
 		} else if (Disease.MALARIA.equals(externalMessageDto.getDisease())) {
 			postBuildMalariaHealthConditions(healthConditionsDto, externalMessageDto);
+		} else if (Disease.SYPHILIS.equals(externalMessageDto.getDisease())) {
+			postBuildSyphilisHealthConditions(healthConditionsDto, externalMessageDto);
 		} else {
 			logger.debug("[POST BUILD HEALTH CONDITIONS] Health conditions not set for case. Disease: {}", externalMessageDto.getDisease());
 		}
 
 		// we need to set it in case it is newly created
 		caseDto.setHealthConditions(healthConditionsDto);
+	}
+
+	private void postBuildSyphilisHealthConditions(HealthConditionsDto healthConditionsDto, ExternalMessageDto externalMessageDto) {
+		healthConditionsDto.setHivStatus(externalMessageDto.getHivStatus());
+		healthConditionsDto.setStiProphylaxis(externalMessageDto.getStiProphylaxis());
 	}
 
 	/**
@@ -278,114 +381,272 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 	 *            The external message containing symptom data.
 	 */
 	protected void postBuildCaseSymptoms(CaseDataDto caseDto, ExternalMessageDto externalMessageDto) {
-		if (externalMessageDto.getCaseSymptoms() != null) {
-			final SymptomsDto symptomsDto = SymptomsDto.build();
-			DtoCopyHelper.copyDtoValues(symptomsDto, externalMessageDto.getCaseSymptoms(), true, "uuid");
-			caseDto.setSymptoms(symptomsDto);
+		applyCaseSymptoms(caseDto, externalMessageDto);
+		logger.debug("[POST BUILD CASE] Symptoms set for case with UUID: {}", caseDto.getUuid());
+	}
 
-			logger.debug("[POST BUILD CASE] Symptoms set for case with UUID: {}", caseDto.getUuid());
+	@Override
+	protected CaseDataDto prepareSelectedCase(CaseDataDto caze, ExternalMessageDto externalMessage) {
+		List<CaseSyncSection> sectionsToSync = new ArrayList<>();
+
+		for (CaseSyncSection section : CASE_SYNC_SECTIONS) {
+			if (hasExternalCaseSectionData(section, externalMessage) && !hasAnyUserDefinedCaseSectionValues(section, caze, externalMessage)) {
+				sectionsToSync.add(section);
+			}
+
 		}
+
+		for (CaseSyncSection section : sectionsToSync) {
+			applyCaseSection(caze, externalMessage, section, true);
+		}
+
+		return !sectionsToSync.isEmpty() ? getExternalMessageProcessingFacade().saveCase(caze) : caze;
+	}
+
+	private void applyCaseSection(CaseDataDto caseDto, ExternalMessageDto externalMessageDto, CaseSyncSection section, boolean selectedCase) {
+		switch (section) {
+		case CASE_DATA:
+			postBuildCaseData(caseDto, externalMessageDto);
+			break;
+		case HEALTH_CONDITIONS:
+			postBuildHealthConditions(caseDto, externalMessageDto);
+			break;
+		case SYMPTOMS:
+			postBuildCaseSymptoms(caseDto, externalMessageDto);
+			break;
+		case ACTIVITIES_AS_CASE:
+			postBuildActivitiesAsCase(caseDto, externalMessageDto);
+			break;
+		case EXPOSURES:
+			postBuildExposure(caseDto, externalMessageDto);
+			break;
+		case HOSPITALIZATION:
+			postBuildHospitalization(caseDto, externalMessageDto);
+			break;
+		default:
+			throw new IllegalStateException("Unhandled case sync section: " + section);
+		}
+	}
+
+	private void applyCaseSymptoms(CaseDataDto caze, ExternalMessageDto externalMessage) {
+		SymptomsDto caseSymptoms = caze.getSymptoms();
+		if (caseSymptoms == null) {
+			caseSymptoms = SymptomsDto.build();
+			caze.setSymptoms(caseSymptoms);
+		}
+
+		if (externalMessage.getCaseSymptoms() == null) {
+			return;
+		}
+
+		DtoCopyHelper.copyDtoValues(caseSymptoms, externalMessage.getCaseSymptoms(), true, "uuid");
+	}
+
+	private boolean hasExternalCaseSectionData(CaseSyncSection section, ExternalMessageDto externalMessage) {
+		switch (section) {
+		case CASE_DATA:
+			return hasExternalCaseData(externalMessage);
+		case HEALTH_CONDITIONS:
+			return hasExternalHealthConditionsData(externalMessage);
+		case SYMPTOMS:
+			return hasExternalSymptomsData(externalMessage);
+		case ACTIVITIES_AS_CASE:
+			return hasExternalActivitiesAsCaseData(externalMessage);
+		case EXPOSURES:
+			return hasExternalExposureData(externalMessage);
+		case HOSPITALIZATION:
+			return hasExternalHospitalizationData(externalMessage);
+		default:
+			throw new IllegalStateException("Unhandled case sync section: " + section);
+		}
+	}
+
+	private boolean hasAnyUserDefinedCaseSectionValues(CaseSyncSection section, CaseDataDto caze, ExternalMessageDto externalMessage) {
+		switch (section) {
+		case CASE_DATA:
+			return hasAnyUserDefinedCaseDataValues(caze);
+		case HEALTH_CONDITIONS:
+			return hasAnyUserDefinedCaseHealthConditionsValues(caze, externalMessage);
+		case SYMPTOMS:
+			return hasAnyUserDefinedCaseSymptomsValues(caze);
+		case ACTIVITIES_AS_CASE:
+			return hasAnyUserDefinedCaseActivitiesAsCaseValues(caze);
+		case EXPOSURES:
+			return hasAnyUserDefinedCaseExposureValues(caze);
+		case HOSPITALIZATION:
+			return hasAnyUserDefinedCaseHospitalizationValues(caze);
+		default:
+			throw new IllegalStateException("Unhandled case sync section: " + section);
+		}
+	}
+
+	private boolean hasExternalSymptomsData(ExternalMessageDto externalMessage) {
+		return externalMessage.getCaseSymptoms() != null && SymptomsComparisonHelper.hasAnyUserDefinedSymptoms(externalMessage.getCaseSymptoms());
+	}
+
+	private boolean hasExternalCaseData(ExternalMessageDto externalMessage) {
+		return externalMessage.getCaseClassification() != null
+			|| externalMessage.getRadiographyCompatibility() != null
+			|| StringUtils.isNotBlank(externalMessage.getOtherDiagnosticCriteria())
+			|| externalMessage.getTreatmentStarted() != null
+			|| externalMessage.getTreatmentStartedDate() != null
+			|| externalMessage.getTreatmentNotApplicable() != null
+			|| externalMessage.getCasePregnant() != null
+			|| externalMessage.getCaseTrimester() != null;
+	}
+
+	private boolean hasExternalHealthConditionsData(ExternalMessageDto externalMessage) {
+		Disease currentDisease = externalMessage.getDisease();
+		if (Disease.TUBERCULOSIS.equals(currentDisease)) {
+			return externalMessage.getTuberculosis() != null
+				|| externalMessage.getHiv() != null
+				|| externalMessage.getHivArt() != null
+				|| externalMessage.getTuberculosisInfectionYear() != null
+				|| externalMessage.getPreviousTuberculosisTreatment() != null
+				|| externalMessage.getComplianceWithTreatment() != null;
+		}
+
+		if (Disease.MALARIA.equals(currentDisease)) {
+			return externalMessage.getMalaria() != null || externalMessage.getMalariaInfectedYear() != null;
+		}
+
+		if (Disease.SYPHILIS.equals(currentDisease)) {
+			return ObjectUtils.anyNotNull(externalMessage.getHivStatus(), externalMessage.getStiProphylaxis());
+		}
+
+		return false;
+	}
+
+	private boolean hasExternalHospitalizationData(ExternalMessageDto externalMessage) {
+		return StringUtils.isNotBlank(externalMessage.getHospitalizationFacilityName())
+			|| StringUtils.isNotBlank(externalMessage.getHospitalizationFacilityExternalId())
+			|| StringUtils.isNotBlank(externalMessage.getHospitalizationFacilityDepartment())
+			|| externalMessage.getAdmittedToHealthFacility() != null
+			|| externalMessage.getHospitalizationAdmissionDate() != null
+			|| externalMessage.getHospitalizationDischargeDate() != null;
+	}
+
+	protected boolean hasExternalExposureData(ExternalMessageDto externalMessage) {
+		boolean hasAirportWorker = externalMessage.getAirportWorker() != null;
+		boolean hasHealthCareProfessional = externalMessage.getHealthcareProfessional() != null;
+		boolean hasModeOfTransmission = externalMessage.getModeOfTransmission() != null;
+		boolean hasModeOfTransmissionType = StringUtils.isNotBlank(externalMessage.getModeOfTransmissionType());
+		return !isEmptyJson(externalMessage.getExposures())
+			|| hasAirportWorker
+			|| hasHealthCareProfessional
+			|| hasModeOfTransmission
+			|| hasModeOfTransmissionType
+			|| externalMessage.getProbableRouteOfTransmission() != null
+			|| StringUtils.isNotBlank(externalMessage.getProbableRouteOfTransmissionOther())
+			|| externalMessage.getSexWorker() != null
+			|| StringUtils.isNotBlank(externalMessage.getSexWorkerOther())
+			|| externalMessage.getContactWithSexWorker() != null
+			|| StringUtils.isNotBlank(externalMessage.getContactWithSexWorkerOther())
+			|| ValueUtils.anyNonNullOrStringNotEmpty(
+				externalMessage.getProbableRouteOfTransmission(),
+				externalMessage.getMotherCitizenship(),
+				externalMessage.getMotherCountryOfBirth());
+	}
+
+	protected boolean hasExternalActivitiesAsCaseData(ExternalMessageDto externalMessage) {
+		return !isEmptyJson(externalMessage.getActivitiesAsCase());
+	}
+
+	private boolean hasAnyUserDefinedCaseSymptomsValues(CaseDataDto caze) {
+		return SymptomsComparisonHelper.hasAnyUserDefinedSymptoms(caze.getSymptoms());
+	}
+
+	private boolean hasAnyUserDefinedCaseDataValues(CaseDataDto caze) {
+		return (caze.getCaseClassification() != null && !CaseClassification.NOT_CLASSIFIED.equals(caze.getCaseClassification()))
+			|| caze.getRadiographyCompatibility() != null
+			|| StringUtils.isNotBlank(caze.getOtherDiagnosticCriteria())
+			|| (caze.getTreatmentStarted() != null && caze.getTreatmentStarted() != YesNoUnknown.UNKNOWN)
+			|| caze.getTreatmentStartDate() != null
+			|| caze.isTreatmentNotApplicable()
+			|| (caze.getPregnant() != null && caze.getPregnant() != YesNoUnknown.UNKNOWN)
+			|| (caze.getTrimester() != null && caze.getTrimester() != Trimester.UNKNOWN);
+	}
+
+	private boolean hasAnyUserDefinedCaseHealthConditionsValues(CaseDataDto caze, ExternalMessageDto externalMessage) {
+		HealthConditionsDto healthConditions = caze.getHealthConditions();
+		if (healthConditions == null) {
+			return false;
+		}
+
+		if (Disease.TUBERCULOSIS.equals(externalMessage.getDisease())) {
+			return healthConditions.getTuberculosis() != null
+				|| healthConditions.getHiv() != null
+				|| healthConditions.getHivArt() != null
+				|| healthConditions.getTuberculosisInfectionYear() != null
+				|| healthConditions.getPreviousTuberculosisTreatment() != null
+				|| healthConditions.getComplianceWithTreatment() != null;
+		}
+
+		if (Disease.MALARIA.equals(externalMessage.getDisease())) {
+			return healthConditions.getMalaria() != null || healthConditions.getMalariaInfectedYear() != null;
+		}
+
+		return false;
+	}
+
+	private boolean hasAnyUserDefinedCaseHospitalizationValues(CaseDataDto caze) {
+		return DtoUserDefinedValuesHelper.hasAnyUserDefinedValuesIgnoringUnknown(caze.getHospitalization(), HospitalizationDto.class)
+			|| (caze.getHealthFacility() != null && !FacilityDto.NONE_FACILITY_UUID.equals(caze.getHealthFacility().getUuid()))
+			|| StringUtils.isNotBlank(caze.getDepartment());
+	}
+
+	private boolean hasAnyUserDefinedCaseExposureValues(CaseDataDto caze) {
+		return DtoUserDefinedValuesHelper.hasAnyUserDefinedValuesIgnoringUnknown(
+			caze.getEpiData(),
+			EpiDataDto.class,
+			List.of(EpiDataDto.ACTIVITY_AS_CASE_DETAILS_KNOWN, EpiDataDto.ACTIVITIES_AS_CASE));
+	}
+
+	private boolean hasAnyUserDefinedCaseActivitiesAsCaseValues(CaseDataDto caze) {
+		EpiDataDto epiData = caze.getEpiData();
+		if (epiData == null) {
+			return false;
+		}
+
+		// we only test for activityAsCaseDetailsKnown because activities as case list is only reachable if it is set to yes/no
+		return epiData.getActivityAsCaseDetailsKnown() != null && !YesNoUnknown.UNKNOWN.equals(epiData.getActivityAsCaseDetailsKnown());
+	}
+
+	@Override
+	protected boolean hasCaseDataMismatch(CaseDataDto caze, ExternalMessageDto externalMessage) {
+		return hasCaseSectionMismatch(CaseSyncSection.CASE_DATA, caze, externalMessage);
+	}
+
+	@Override
+	protected boolean hasCaseHealthConditionsMismatch(CaseDataDto caze, ExternalMessageDto externalMessage) {
+		return hasCaseSectionMismatch(CaseSyncSection.HEALTH_CONDITIONS, caze, externalMessage);
 	}
 
 	@Override
 	protected boolean hasCaseSymptomsMismatch(CaseDataDto caze, ExternalMessageDto externalMessage) {
-		boolean symptomsMismatch = SymptomsComparisonHelper.hasCaseSymptomsMismatch(caze.getSymptoms(), externalMessage.getCaseSymptoms());
-
-		if (symptomsMismatch) {
-			logger.debug("[MESSAGE PROCESSING] Symptoms mismatch detected for existing case with UUID: {}", caze.getUuid());
-		}
-
-		return symptomsMismatch;
+		return hasCaseSectionMismatch(CaseSyncSection.SYMPTOMS, caze, externalMessage);
 	}
 
 	@Override
 	protected boolean hasCaseHospitalizationMismatch(CaseDataDto caze, ExternalMessageDto externalMessage) {
-		// Check if there is hospitalization data in the external message
-		if (externalMessage.getHospitalizationAdmissionDate() == null
-			&& externalMessage.getHospitalizationDischargeDate() == null
-			&& externalMessage.getAdmittedToHealthFacility() == null
-			&& externalMessage.getHospitalizationFacilityName() == null
-			&& externalMessage.getHospitalizationFacilityExternalId() == null) {
-			return false;
-		}
-
-		// Compare with existing hospitalization data
-		HospitalizationDto existingHospitalization = caze.getHospitalization();
-		if (existingHospitalization == null) {
-			// If there's external hospitalization data but no existing hospitalization, it's a mismatch
-			return true;
-		}
-
-		// Check for differences in key hospitalization fields
-		boolean admissionDateMismatch =
-			!Objects.equals(existingHospitalization.getAdmissionDate(), externalMessage.getHospitalizationAdmissionDate());
-		boolean dischargeDateMismatch =
-			!Objects.equals(existingHospitalization.getDischargeDate(), externalMessage.getHospitalizationDischargeDate());
-		boolean admittedMismatch =
-			!Objects.equals(existingHospitalization.getAdmittedToHealthFacility(), externalMessage.getAdmittedToHealthFacility());
-
-		boolean hospitalizationFacilityNameMismatch =
-			!Objects.equals(
-				caze.getHealthFacility() != null ? caze.getHealthFacility().getCaption() : null,
-				externalMessage.getHospitalizationFacilityName());
-		boolean hospitalizationFacilityExternalIdMismatch =
-			!Objects.equals(
-				caze.getHealthFacility() != null ? caze.getHealthFacility().getExternalId() : null,
-				externalMessage.getHospitalizationFacilityExternalId());
-
-		boolean mismatch = admissionDateMismatch || dischargeDateMismatch || admittedMismatch
-			|| hospitalizationFacilityNameMismatch || hospitalizationFacilityExternalIdMismatch;
-
-		if (mismatch) {
-			logger.debug("[MESSAGE PROCESSING] Hospitalization mismatch detected for existing case with UUID: {}", caze.getUuid());
-		}
-
-		return mismatch;
+		return hasCaseSectionMismatch(CaseSyncSection.HOSPITALIZATION, caze, externalMessage);
 	}
 
 	@Override
 	protected boolean hasCaseExposuresMismatch(CaseDataDto caze, ExternalMessageDto externalMessage) {
-		// Check if there are exposures in the external message
-		if (externalMessage.getExposures() == null || externalMessage.getExposures().isEmpty()) {
-			return false;
-		}
-
-		// Check if the case already has exposures
-		EpiDataDto epiData = caze.getEpiData();
-		if (epiData == null || epiData.getExposures() == null || epiData.getExposures().isEmpty()) {
-			// If there are external exposures but no existing exposures, it's a mismatch
-			return true;
-		}
-
-		// If both have exposures, consider it a mismatch (user should be informed to review)
-		boolean mismatch = true;
-
-		if (mismatch) {
-			logger.debug("[MESSAGE PROCESSING] Exposures mismatch detected for existing case with UUID: {}", caze.getUuid());
-		}
-
-		return mismatch;
+		return hasCaseSectionMismatch(CaseSyncSection.EXPOSURES, caze, externalMessage);
 	}
 
 	@Override
 	protected boolean hasCaseActivitiesAsCaseMismatch(CaseDataDto caze, ExternalMessageDto externalMessage) {
-		// Check if there are activities as case in the external message
-		if (externalMessage.getActivitiesAsCase() == null || externalMessage.getActivitiesAsCase().isEmpty()) {
-			return false;
-		}
+		return hasCaseSectionMismatch(CaseSyncSection.ACTIVITIES_AS_CASE, caze, externalMessage);
+	}
 
-		// Check if the case already has activities as case
-		EpiDataDto epiData = caze.getEpiData();
-		if (epiData == null || epiData.getActivitiesAsCase() == null || epiData.getActivitiesAsCase().isEmpty()) {
-			// If there are external activities but no existing activities, it's a mismatch
-			return true;
-		}
-
-		// If both have activities, consider it a mismatch (user should be informed to review)
-		boolean mismatch = true;
+	private boolean hasCaseSectionMismatch(CaseSyncSection section, CaseDataDto caze, ExternalMessageDto externalMessage) {
+		boolean mismatch = hasExternalCaseSectionData(section, externalMessage) && hasAnyUserDefinedCaseSectionValues(section, caze, externalMessage);
 
 		if (mismatch) {
-			logger.debug("[MESSAGE PROCESSING] Activities as case mismatch detected for existing case with UUID: {}", caze.getUuid());
+			logger.debug("[MESSAGE PROCESSING] {} mismatch detected for existing case with UUID: {}", section, caze.getUuid());
 		}
 
 		return mismatch;
@@ -409,23 +670,23 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 
 		if (externalMessageDto.getActivitiesAsCase() != null && !externalMessageDto.getActivitiesAsCase().isEmpty()) {
 			final ArrayList<ActivityAsCaseDto> activitiesAsCase = new ArrayList<>();
+			final List<ActivityAsCaseDto> deserialActivityAsCaseDtos;
 
 			try {
-				ObjectMapper objectMapper = new ObjectMapper();
-				List<ActivityAsCaseDto> deserialActivityAsCaseDtos =
-					objectMapper.readValue(externalMessageDto.getActivitiesAsCase(), new TypeReference<List<ActivityAsCaseDto>>() {
+				deserialActivityAsCaseDtos =
+					deserializeEmbeddedList(externalMessageDto.getActivitiesAsCase(), new TypeReference<List<ActivityAsCaseDto>>() {
 					});
-				for (ActivityAsCaseDto activityAsCaseDto : deserialActivityAsCaseDtos) {
-					ActivityAsCaseDto newActivityAsCase = ActivityAsCaseDto.build(activityAsCaseDto.getActivityAsCaseType());
-					if (newActivityAsCase.getActivityAsCaseType() == null) {
-						newActivityAsCase.setActivityAsCaseType(ActivityAsCaseType.UNKNOWN);
-					}
-					DtoCopyHelper.copyDtoValues(newActivityAsCase, activityAsCaseDto, true, "uuid");
-					activitiesAsCase.add(newActivityAsCase);
+			} catch (JsonProcessingException e) {
+				throw new IllegalStateException("Failed to process activities as case for case with UUID " + caseDto.getUuid(), e);
+			}
+
+			for (ActivityAsCaseDto activityAsCaseDto : deserialActivityAsCaseDtos) {
+				ActivityAsCaseDto newActivityAsCase = ActivityAsCaseDto.build(activityAsCaseDto.getActivityAsCaseType());
+				if (newActivityAsCase.getActivityAsCaseType() == null) {
+					newActivityAsCase.setActivityAsCaseType(ActivityAsCaseType.UNKNOWN);
 				}
-			} catch (Exception e) {
-				logger.error("[POST BUILD CASE] Error while processing activities as case for case with UUID: {}", caseDto.getUuid(), e);
-				return;
+				DtoCopyHelper.copyDtoValues(newActivityAsCase, activityAsCaseDto, true, "uuid");
+				activitiesAsCase.add(newActivityAsCase);
 			}
 
 			if (!activitiesAsCase.isEmpty()) {
@@ -459,43 +720,51 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 	 *            The external message containing exposure data in JSON format.
 	 */
 	protected void postBuildExposure(CaseDataDto caseDto, ExternalMessageDto externalMessageDto) {
+		EpiDataDto epiData = caseDto.getEpiData();
+		if (epiData == null) {
+			epiData = EpiDataDto.build();
+			caseDto.setEpiData(epiData);
+		}
+
+		epiData.setAirportWorker(externalMessageDto.getAirportWorker());
+		epiData.setHealthcareProfessional(externalMessageDto.getHealthcareProfessional());
+		epiData.setModeOfTransmission(externalMessageDto.getModeOfTransmission());
+		epiData.setModeOfTransmissionType(externalMessageDto.getModeOfTransmissionType());
+		epiData.setProbableRouteOfTransmission(externalMessageDto.getProbableRouteOfTransmission());
+		epiData.setContactWithSexWorker(externalMessageDto.getContactWithSexWorker());
+		epiData.setContactWithSexWorkerOther(externalMessageDto.getContactWithSexWorkerOther());
+		epiData.setSexWorkerOther(externalMessageDto.getSexWorkerOther());
+		epiData.setSexWorker(externalMessageDto.getSexWorker());
+		epiData.setProbableRouteOfTransmissionOther(externalMessageDto.getProbableRouteOfTransmissionOther());
+		epiData.setMotherCitizenship(externalMessageDto.getMotherCitizenship());
+		epiData.setMotherCountryOfBirth(externalMessageDto.getMotherCountryOfBirth());
+		epiData.setInfectionSource(externalMessageDto.getInfectionSource());
+		epiData.setInfectionSourceText(externalMessageDto.getInfectionSourceText());
 
 		if (externalMessageDto.getExposures() != null && !externalMessageDto.getExposures().isEmpty()) {
 			final ArrayList<ExposureDto> exposures = new ArrayList<>();
+			final List<ExposureDto> deserialExposureDtos;
 
 			try {
-				ObjectMapper objectMapper = new ObjectMapper();
-				List<ExposureDto> deserialExposureDtos =
-					objectMapper.readValue(externalMessageDto.getExposures(), new TypeReference<List<ExposureDto>>() {
-					});
-				for (ExposureDto exposureDto : deserialExposureDtos) {
-					ExposureDto newExposure = ExposureDto.build(exposureDto.getExposureType());
-					if (newExposure.getExposureType() == null) {
-						newExposure.setExposureType(ExposureType.UNKNOWN);
-					}
-					DtoCopyHelper.copyDtoValues(newExposure, exposureDto, true, "uuid");
-					exposures.add(newExposure);
+				deserialExposureDtos = deserializeEmbeddedList(externalMessageDto.getExposures(), new TypeReference<List<ExposureDto>>() {
+				});
+			} catch (JsonProcessingException e) {
+				throw new IllegalStateException("Failed to process exposures for case with UUID " + caseDto.getUuid(), e);
+			}
+
+			for (ExposureDto exposureDto : deserialExposureDtos) {
+				ExposureDto newExposure = ExposureDto.build(exposureDto.getExposureType());
+				if (newExposure.getExposureType() == null) {
+					newExposure.setExposureType(ExposureType.UNKNOWN);
 				}
-			} catch (Exception e) {
-				logger.error("[POST BUILD CASE] Error while processing exposures for case with UUID: {}", caseDto.getUuid(), e);
-				return;
+				DtoCopyHelper.copyDtoValues(newExposure, exposureDto, true, "uuid");
+				exposures.add(newExposure);
 			}
 
 			if (!exposures.isEmpty()) {
-				EpiDataDto epiData = caseDto.getEpiData();
-				if (epiData == null) {
-					epiData = EpiDataDto.build();
-					caseDto.setEpiData(epiData);
-				}
-
 				epiData.setExposureDetailsKnown(YesNoUnknown.YES);
 				epiData.setExposures(exposures);
-				epiData.setAirportWorker(externalMessageDto.getAirportWorker());
-				epiData.setHealthcareProfessional(externalMessageDto.getHealthcareProfessional());
-				epiData.setModeOfTransmission(externalMessageDto.getModeOfTransmission());
-				epiData.setModeOfTransmissionType(externalMessageDto.getModeOfTransmissionType());
 			}
-
 		} else {
 			logger.debug("[POST BUILD CASE] No exposures to set for case with UUID: {}", caseDto.getUuid());
 		}
@@ -513,9 +782,7 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 
 		final FacilityReferenceDto hospitalFacilityReference = getHospitalFacilityReference(externalMessageDto);
 
-		if (externalMessageDto.getHospitalizationFacilityName() == null
-			&& externalMessageDto.getHospitalizationFacilityExternalId() == null
-			&& externalMessageDto.getHospitalizationFacilityDepartment() == null) {
+		if (!hasExternalHospitalizationData(externalMessageDto)) {
 			logger.info("[POST BUILD HOSPITALIZATION] No hospitalization information found for case with UUID: {}.", caseDto.getUuid());
 			return;
 		}
@@ -535,6 +802,8 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 			hospitalizationDto.setAdmissionDate(externalMessageDto.getHospitalizationAdmissionDate());
 			hospitalizationDto.setDischargeDate(externalMessageDto.getHospitalizationDischargeDate());
 			hospitalizationDto.setAdmittedToHealthFacility(externalMessageDto.getAdmittedToHealthFacility());
+			// we presume that the doctor declaration only reports hospitalizations relevant to the declared disease
+			hospitalizationDto.setHospitalizationReason(HospitalizationReasonType.REPORTED_DISEASE);
 
 			// we need to do a sanity check on discharge date
 			// if the discharge date is before today's date, we need to handle it
@@ -573,6 +842,8 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 		previousHospitalization.setAdmittedToHealthFacility(YesNoUnknown.YES);
 		previousHospitalization.setAdmissionDate(externalMessageDto.getHospitalizationAdmissionDate());
 		previousHospitalization.setDischargeDate(externalMessageDto.getHospitalizationDischargeDate());
+		// we presume that the doctor declaration only reports hospitalizations relevant to the declared disease
+		previousHospitalization.setHospitalizationReason(HospitalizationReasonType.REPORTED_DISEASE);
 
 		if (hospitalFacility != null) {
 			previousHospitalization.setRegion(hospitalFacility.getRegion());
@@ -642,6 +913,30 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 		}
 
 		return hospitalFacilityReference;
+	}
+
+	public boolean isEmptyJson(String json) {
+		if (StringUtils.isBlank(json)) {
+			return true;
+		}
+
+		try {
+			JsonNode node = OBJECT_MAPPER.readTree(json);
+			return node.isNull() || ((node.isArray() || node.isObject()) && node.isEmpty());
+		} catch (JsonProcessingException e) {
+			return false; // Not valid JSON
+		}
+	}
+
+	public <T> List<T> deserializeEmbeddedList(String jsonString, TypeReference<List<T>> typeReference) throws JsonProcessingException {
+		if (StringUtils.isBlank(jsonString)) {
+			return Collections.emptyList();
+		}
+		final List<T> list = OBJECT_MAPPER.readValue(jsonString, typeReference);
+		if (list == null) {
+			return Collections.emptyList();
+		}
+		return list;
 	}
 
 }

@@ -17,6 +17,7 @@ package de.symeda.sormas.backend.externalmessage.labmessage;
 
 import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_BIG;
 import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_DEFAULT;
+import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_SMALL;
 
 import java.util.Date;
 import java.util.List;
@@ -36,6 +37,7 @@ import org.hibernate.annotations.TypeDef;
 
 import com.vladmihalcea.hibernate.type.array.ListArrayType;
 
+import de.symeda.sormas.api.sample.Biotype;
 import de.symeda.sormas.api.sample.GenoType;
 import de.symeda.sormas.api.sample.PCRTestSpecification;
 import de.symeda.sormas.api.sample.PathogenSpecie;
@@ -47,7 +49,9 @@ import de.symeda.sormas.api.sample.RsvSubtype;
 import de.symeda.sormas.api.sample.SeroGroupSpecification;
 import de.symeda.sormas.api.sample.Serotype;
 import de.symeda.sormas.api.sample.SerotypingMethod;
+import de.symeda.sormas.api.sample.SyphilisSerologyMethod;
 import de.symeda.sormas.api.therapy.DrugSusceptibilityType;
+import de.symeda.sormas.api.therapy.SusceptibilityMethod;
 import de.symeda.sormas.backend.common.AbstractDomainObject;
 import de.symeda.sormas.backend.infrastructure.country.Country;
 
@@ -73,6 +77,8 @@ public class TestReport extends AbstractDomainObject {
 	public static final String TEST_RESULT_VERIFIED = "testResultVerified";
 	public static final String TEST_RESULT_TEXT = "testResultText";
 	public static final String TEST_PCR_TEST_SPECIFICATION = "testPcrTestSpecification";
+	public static final String BIOTYPE = "biotype";
+	public static final String VIRULENCE_GENES_DETECTED = "virulenceGenesDetected";
 	public static final String CQ_VALUE = "cqValue";
 	public static final String CT_VALUE_E = "ctValueE";
 	public static final String CT_VALUE_N = "ctValueN";
@@ -108,6 +114,8 @@ public class TestReport extends AbstractDomainObject {
 	private String testedDiseaseVariantDetails;
 	private Boolean preliminary;
 	private PCRTestSpecification testPcrTestSpecification;
+	private Biotype biotype;
+	private Boolean virulenceGenesDetected;
 	private Float cqValue;
 	private Float ctValueE;
 	private Float ctValueN;
@@ -175,16 +183,50 @@ public class TestReport extends AbstractDomainObject {
 	private DrugSusceptibilityType penicillinSusceptibility;
 	private String erythromycinMic;
 	private DrugSusceptibilityType erythromycinSusceptibility;
+	private String cefiximeMic;
+	private DrugSusceptibilityType cefiximeSusceptibility;
+	private SusceptibilityMethod cefiximeMethod;
+	private String tetracyclineMic;
+	private DrugSusceptibilityType tetracyclineSusceptibility;
+	private SusceptibilityMethod tetracyclineMethod;
+	private String gentamicinMic;
+	private DrugSusceptibilityType gentamicinSusceptibility;
+	private SusceptibilityMethod gentamicinMethod;
+	private String spectinomycinMic;
+	private DrugSusceptibilityType spectinomycinSusceptibility;
+	private SusceptibilityMethod spectinomycinMethod;
+	private String clofazimineMic;
+	private DrugSusceptibilityType clofazimineSusceptibility;
+	private SusceptibilityMethod clofazimineMethod;
+	private String ethionamideMic;
+	private DrugSusceptibilityType ethionamideSusceptibility;
+	private SusceptibilityMethod ethionamideMethod;
+	private String linezolidMic;
+	private DrugSusceptibilityType linezolidSusceptibility;
+	private SusceptibilityMethod linezolidMethod;
+	private String pretomanidMic;
+	private DrugSusceptibilityType pretomanidSusceptibility;
+	private SusceptibilityMethod pretomanidMethod;
+	private String pyrazinamideMic;
+	private DrugSusceptibilityType pyrazinamideSusceptibility;
+	private SusceptibilityMethod pyrazinamideMethod;
+	private String porBAllele;
+	private String tbpBAllele;
+	private String sequenceType;
+	private String genogroup;
 
 	private SeroGroupSpecification seroGroupSpecification;
 	private String seroGroupSpecificationText;
 	private SerotypingMethod seroTypingMethod;
 	private String seroTypingMethodText;
+	private SyphilisSerologyMethod syphilisSerologyMethod;
+	private String syphilisSerologyMethodText;
 	private Serotype serotype;
 	private String serotypeText;
 	private PathogenTestCategory pathogenTestCategory;
 	private boolean fourFoldIncreaseAntibodyTiter;
 	private Boolean performedByReferenceLaboratory;
+	private Boolean seroConversion;
 
 	@Column(length = CHARACTER_LIMIT_DEFAULT)
 	public String getTestLabName() {
@@ -888,6 +930,285 @@ public class TestReport extends AbstractDomainObject {
 		this.erythromycinSusceptibility = erythromycinSusceptibility;
 	}
 
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getCefiximeMic() {
+		return cefiximeMic;
+	}
+
+	public void setCefiximeMic(String value) {
+		cefiximeMic = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public DrugSusceptibilityType getCefiximeSusceptibility() {
+		return cefiximeSusceptibility;
+	}
+
+	public void setCefiximeSusceptibility(DrugSusceptibilityType value) {
+		cefiximeSusceptibility = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SusceptibilityMethod getCefiximeMethod() {
+		return cefiximeMethod;
+	}
+
+	public void setCefiximeMethod(SusceptibilityMethod value) {
+		cefiximeMethod = value;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getTetracyclineMic() {
+		return tetracyclineMic;
+	}
+
+	public void setTetracyclineMic(String value) {
+		tetracyclineMic = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public DrugSusceptibilityType getTetracyclineSusceptibility() {
+		return tetracyclineSusceptibility;
+	}
+
+	public void setTetracyclineSusceptibility(DrugSusceptibilityType value) {
+		tetracyclineSusceptibility = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SusceptibilityMethod getTetracyclineMethod() {
+		return tetracyclineMethod;
+	}
+
+	public void setTetracyclineMethod(SusceptibilityMethod value) {
+		tetracyclineMethod = value;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getGentamicinMic() {
+		return gentamicinMic;
+	}
+
+	public void setGentamicinMic(String value) {
+		gentamicinMic = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public DrugSusceptibilityType getGentamicinSusceptibility() {
+		return gentamicinSusceptibility;
+	}
+
+	public void setGentamicinSusceptibility(DrugSusceptibilityType value) {
+		gentamicinSusceptibility = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SusceptibilityMethod getGentamicinMethod() {
+		return gentamicinMethod;
+	}
+
+	public void setGentamicinMethod(SusceptibilityMethod value) {
+		gentamicinMethod = value;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getSpectinomycinMic() {
+		return spectinomycinMic;
+	}
+
+	public void setSpectinomycinMic(String value) {
+		spectinomycinMic = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public DrugSusceptibilityType getSpectinomycinSusceptibility() {
+		return spectinomycinSusceptibility;
+	}
+
+	public void setSpectinomycinSusceptibility(DrugSusceptibilityType value) {
+		spectinomycinSusceptibility = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SusceptibilityMethod getSpectinomycinMethod() {
+		return spectinomycinMethod;
+	}
+
+	public void setSpectinomycinMethod(SusceptibilityMethod value) {
+		spectinomycinMethod = value;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getClofazimineMic() {
+		return clofazimineMic;
+	}
+
+	public void setClofazimineMic(String value) {
+		clofazimineMic = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public DrugSusceptibilityType getClofazimineSusceptibility() {
+		return clofazimineSusceptibility;
+	}
+
+	public void setClofazimineSusceptibility(DrugSusceptibilityType value) {
+		clofazimineSusceptibility = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SusceptibilityMethod getClofazimineMethod() {
+		return clofazimineMethod;
+	}
+
+	public void setClofazimineMethod(SusceptibilityMethod value) {
+		clofazimineMethod = value;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getEthionamideMic() {
+		return ethionamideMic;
+	}
+
+	public void setEthionamideMic(String value) {
+		ethionamideMic = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public DrugSusceptibilityType getEthionamideSusceptibility() {
+		return ethionamideSusceptibility;
+	}
+
+	public void setEthionamideSusceptibility(DrugSusceptibilityType value) {
+		ethionamideSusceptibility = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SusceptibilityMethod getEthionamideMethod() {
+		return ethionamideMethod;
+	}
+
+	public void setEthionamideMethod(SusceptibilityMethod value) {
+		ethionamideMethod = value;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getLinezolidMic() {
+		return linezolidMic;
+	}
+
+	public void setLinezolidMic(String value) {
+		linezolidMic = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public DrugSusceptibilityType getLinezolidSusceptibility() {
+		return linezolidSusceptibility;
+	}
+
+	public void setLinezolidSusceptibility(DrugSusceptibilityType value) {
+		linezolidSusceptibility = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SusceptibilityMethod getLinezolidMethod() {
+		return linezolidMethod;
+	}
+
+	public void setLinezolidMethod(SusceptibilityMethod value) {
+		linezolidMethod = value;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getPretomanidMic() {
+		return pretomanidMic;
+	}
+
+	public void setPretomanidMic(String value) {
+		pretomanidMic = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public DrugSusceptibilityType getPretomanidSusceptibility() {
+		return pretomanidSusceptibility;
+	}
+
+	public void setPretomanidSusceptibility(DrugSusceptibilityType value) {
+		pretomanidSusceptibility = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SusceptibilityMethod getPretomanidMethod() {
+		return pretomanidMethod;
+	}
+
+	public void setPretomanidMethod(SusceptibilityMethod value) {
+		pretomanidMethod = value;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getPyrazinamideMic() {
+		return pyrazinamideMic;
+	}
+
+	public void setPyrazinamideMic(String value) {
+		pyrazinamideMic = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public DrugSusceptibilityType getPyrazinamideSusceptibility() {
+		return pyrazinamideSusceptibility;
+	}
+
+	public void setPyrazinamideSusceptibility(DrugSusceptibilityType value) {
+		pyrazinamideSusceptibility = value;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SusceptibilityMethod getPyrazinamideMethod() {
+		return pyrazinamideMethod;
+	}
+
+	public void setPyrazinamideMethod(SusceptibilityMethod value) {
+		pyrazinamideMethod = value;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getPorBAllele() {
+		return porBAllele;
+	}
+
+	public void setPorBAllele(String value) {
+		porBAllele = value;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getTbpBAllele() {
+		return tbpBAllele;
+	}
+
+	public void setTbpBAllele(String value) {
+		tbpBAllele = value;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getSequenceType() {
+		return sequenceType;
+	}
+
+	public void setSequenceType(String value) {
+		sequenceType = value;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getGenogroup() {
+		return genogroup;
+	}
+
+	public void setGenogroup(String value) {
+		genogroup = value;
+	}
+
 	@Enumerated(EnumType.STRING)
 	public SeroGroupSpecification getSeroGroupSpecification() {
 		return seroGroupSpecification;
@@ -897,6 +1218,7 @@ public class TestReport extends AbstractDomainObject {
 		this.seroGroupSpecification = seroGroupSpecification;
 	}
 
+	@Column(length = CHARACTER_LIMIT_SMALL)
 	public String getSeroGroupSpecificationText() {
 		return seroGroupSpecificationText;
 	}
@@ -920,6 +1242,23 @@ public class TestReport extends AbstractDomainObject {
 
 	public void setSeroTypingMethodText(String seroTypingMethodText) {
 		this.seroTypingMethodText = seroTypingMethodText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SyphilisSerologyMethod getSyphilisSerologyMethod() {
+		return syphilisSerologyMethod;
+	}
+
+	public void setSyphilisSerologyMethod(SyphilisSerologyMethod syphilisSerologyMethod) {
+		this.syphilisSerologyMethod = syphilisSerologyMethod;
+	}
+
+	public String getSyphilisSerologyMethodText() {
+		return syphilisSerologyMethodText;
+	}
+
+	public void setSyphilisSerologyMethodText(String syphilisSerologyMethodText) {
+		this.syphilisSerologyMethodText = syphilisSerologyMethodText;
 	}
 
 	@Enumerated(EnumType.STRING)
@@ -963,6 +1302,34 @@ public class TestReport extends AbstractDomainObject {
 
 	public void setPerformedByReferenceLaboratory(Boolean performedByReferenceLaboratory) {
 		this.performedByReferenceLaboratory = performedByReferenceLaboratory;
+	}
+
+	@Column
+	public Boolean getSeroConversion() {
+		return seroConversion;
+	}
+
+	public void setSeroConversion(Boolean seroConversion) {
+		this.seroConversion = seroConversion;
+	}
+
+	@Column
+	@Enumerated(EnumType.STRING)
+	public Biotype getBiotype() {
+		return biotype;
+	}
+
+	public void setBiotype(Biotype biotype) {
+		this.biotype = biotype;
+	}
+
+	@Column
+	public Boolean getVirulenceGenesDetected() {
+		return virulenceGenesDetected;
+	}
+
+	public void setVirulenceGenesDetected(Boolean virulenceGenesDetected) {
+		this.virulenceGenesDetected = virulenceGenesDetected;
 	}
 
 }

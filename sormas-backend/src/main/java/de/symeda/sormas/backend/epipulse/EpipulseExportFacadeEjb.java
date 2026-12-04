@@ -1,6 +1,6 @@
 /*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2024 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -36,6 +36,7 @@ import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
 import javax.persistence.criteria.Selection;
 
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -49,10 +50,10 @@ import de.symeda.sormas.api.epipulse.EpipulseExportFacade;
 import de.symeda.sormas.api.epipulse.EpipulseExportIndexDto;
 import de.symeda.sormas.api.epipulse.EpipulseExportReferenceDto;
 import de.symeda.sormas.api.epipulse.EpipulseExportStatus;
+import de.symeda.sormas.api.epipulse.EpipulseSubjectCode;
 import de.symeda.sormas.api.i18n.I18nProperties;
 import de.symeda.sormas.api.i18n.Strings;
 import de.symeda.sormas.api.i18n.Validations;
-import de.symeda.sormas.api.immunization.ImmunizationDto;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.api.utils.AccessDeniedException;
 import de.symeda.sormas.api.utils.DateHelper;
@@ -60,6 +61,8 @@ import de.symeda.sormas.api.utils.SortProperty;
 import de.symeda.sormas.api.utils.ValidationRuntimeException;
 import de.symeda.sormas.backend.FacadeHelper;
 import de.symeda.sormas.backend.common.CriteriaBuilderHelper;
+import de.symeda.sormas.backend.epipulse.export.EpipulseConfigurationLookupService;
+import de.symeda.sormas.backend.epipulse.export.EpipulseExportTimerEjb;
 import de.symeda.sormas.backend.user.User;
 import de.symeda.sormas.backend.user.UserFacadeEjb;
 import de.symeda.sormas.backend.user.UserService;
@@ -90,6 +93,9 @@ public class EpipulseExportFacadeEjb implements EpipulseExportFacade {
 	@EJB
 	private EpipulseExportTimerEjb exportTimerEjb;
 
+	@EJB
+	private EpipulseConfigurationLookupService configurationLookupService;
+
 	@RightsAllowed({
 		UserRight._EPIPULSE_EXPORT_CREATE })
 	@Override
@@ -100,6 +106,10 @@ public class EpipulseExportFacadeEjb implements EpipulseExportFacade {
 			.checkCreateAndEditRights(existingEpipulseExport, userService, UserRight.EPIPULSE_EXPORT_CREATE, UserRight.EPIPULSE_EXPORT_CREATE);
 
 		validate(dto);
+		if (existingEpipulseExport == null) {
+			// only for a new export, so a later change of the configuration never blocks saving an existing one
+			fillAndRequireExportCodes(dto);
+		}
 
 		EpipulseExport epipulseExport = fillOrBuildEntity(dto, existingEpipulseExport);
 
@@ -280,6 +290,9 @@ public class EpipulseExportFacadeEjb implements EpipulseExportFacade {
 		target = DtoHelper.fillOrBuildEntity(source, target, EpipulseExport::new, true);
 
 		target.setSubjectCode(source.getSubjectCode());
+		// #14472 - stored on the export only, never written back to the disease configuration
+		target.setExportSubjectCode(StringUtils.trimToNull(source.getExportSubjectCode()));
+		target.setExportDatasource(StringUtils.trimToNull(source.getExportDatasource()));
 		target.setStartDate(source.getStartDate());
 		target.setEndDate(source.getEndDate());
 		target.setStatus(source.getStatus());
@@ -302,6 +315,9 @@ public class EpipulseExportFacadeEjb implements EpipulseExportFacade {
 		DtoHelper.fillDto(dto, entity);
 
 		dto.setSubjectCode(entity.getSubjectCode());
+		// #14472 - the background export reads these from this DTO, see EpipulseConfigurationLookupService.lookupConfiguration
+		dto.setExportSubjectCode(entity.getExportSubjectCode());
+		dto.setExportDatasource(entity.getExportDatasource());
 		dto.setStartDate(entity.getStartDate());
 		dto.setEndDate(entity.getEndDate());
 		dto.setStatus(entity.getStatus());
@@ -310,6 +326,8 @@ public class EpipulseExportFacadeEjb implements EpipulseExportFacade {
 		dto.setExportFileName(entity.getExportFileName());
 		dto.setExportFileSize(entity.getExportFileSize());
 		dto.setCreationUser(UserFacadeEjb.toReferenceDto(entity.getCreationUser()));
+		// read-only for the user: written by the background export, therefore not copied back in fillOrBuildEntity
+		dto.setStatusReason(entity.getStatusReason());
 
 		return dto;
 	}
@@ -327,19 +345,81 @@ public class EpipulseExportFacadeEjb implements EpipulseExportFacade {
 		return new EpipulseExportReferenceDto(entity.getUuid());
 	}
 
+	/**
+	 * Checks that the end date of the export is not before its start date.
+	 *
+	 * <p>
+	 * Example: start 12/11/2026, end 02/11/2026 → {@link ValidationRuntimeException} "Report end date has to be after or on
+	 * the same day as Report start date"; start and end on the same day → accepted.
+	 *
+	 * @throws ValidationRuntimeException
+	 *             if the end date is before the start date
+	 */
 	private void validate(EpipulseExportDto epipulseExportDto) throws ValidationRuntimeException {
 		if (DateHelper.isDateAfter(epipulseExportDto.getStartDate(), epipulseExportDto.getEndDate())) {
-			String validationError = String.format(
-				I18nProperties.getValidationError(Validations.afterDate),
-				I18nProperties.getPrefixCaption(ImmunizationDto.I18N_PREFIX, EpipulseExportDto.START_DATE),
-				I18nProperties.getPrefixCaption(ImmunizationDto.I18N_PREFIX, EpipulseExportDto.END_DATE));
+			// getValidationError formats the message itself; formatting it again without arguments threw a
+			// MissingFormatArgumentException instead of showing the message
+			String validationError = I18nProperties.getValidationError(
+				Validations.afterDate,
+				I18nProperties.getPrefixCaption(EpipulseExportDto.I18N_PREFIX, EpipulseExportDto.END_DATE),
+				I18nProperties.getPrefixCaption(EpipulseExportDto.I18N_PREFIX, EpipulseExportDto.START_DATE));
 			throw new ValidationRuntimeException(validationError);
+		}
+	}
+
+	/**
+	 * Makes sure a new export is saved with its own subject code and data source (#14472), so neither is ever empty. The
+	 * values entered in the form are kept; a value that is still empty (e.g. a REST client that does not send it) is filled
+	 * from the configuration, the same way the form prefills it. If there is still no value, the export is not created and
+	 * the user is told what is missing. The configuration itself is only read, never changed.
+	 *
+	 * <p>
+	 * Example: entered {@code "CONSYPH"} / {@code "LU-MANUAL"} → both kept; Measles sent without values, configured with
+	 * {@code "MEAS"} and {@code EPIPULSE_DATASOURCE = "LU-SYSTEM1"} → saved with {@code "MEAS"} / {@code "LU-SYSTEM1"};
+	 * Diphtheria without any configured subject code and none entered → {@link ValidationRuntimeException} "No EpiPulse
+	 * subject code is configured for Diphtheria…"; no data source entered nor configured → "An EpiPulse data source is
+	 * required for …"; no disease selected → nothing is filled here: the form requires one, and the column
+	 * {@code epipulse_export.subject_code} is {@code NOT NULL}.
+	 *
+	 * @throws ValidationRuntimeException
+	 *             if the subject code or the data source is neither entered nor configured
+	 */
+	private void fillAndRequireExportCodes(EpipulseExportDto epipulseExportDto) throws ValidationRuntimeException {
+
+		if (epipulseExportDto == null || epipulseExportDto.getSubjectCode() == null) {
+			return;
+		}
+
+		EpipulseSubjectCode subjectCode = epipulseExportDto.getSubjectCode();
+
+		if (StringUtils.isBlank(epipulseExportDto.getExportSubjectCode())) {
+			epipulseExportDto.setExportSubjectCode(configurationLookupService.findSubjectCode(subjectCode));
+		}
+		if (StringUtils.isBlank(epipulseExportDto.getExportDatasource())) {
+			epipulseExportDto.setExportDatasource(configurationLookupService.lookupDatasource(subjectCode));
+		}
+
+		if (StringUtils.isBlank(epipulseExportDto.getExportSubjectCode())) {
+			throw new ValidationRuntimeException(configurationLookupService.subjectCodeRequiredMessage(subjectCode));
+		}
+		if (StringUtils.isBlank(epipulseExportDto.getExportDatasource())) {
+			throw new ValidationRuntimeException(configurationLookupService.datasourceRequiredMessage(subjectCode));
 		}
 	}
 
 	@Override
 	public boolean isConfigured() {
 		return epipulseExportService.configured();
+	}
+
+	@Override
+	public String getConfiguredSubjectCode(EpipulseSubjectCode subjectCode) {
+		return configurationLookupService.findSubjectCode(subjectCode);
+	}
+
+	@Override
+	public String getConfiguredDatasource(EpipulseSubjectCode subjectCode) {
+		return configurationLookupService.lookupDatasource(subjectCode);
 	}
 
 	@RightsAllowed({

@@ -89,6 +89,18 @@ public class DrugSusceptibilityDto extends PseudonymizableDto {
 	public static final String AZITHROMYCIN_MIC = "azithromycinMic";
 	public static final String AZITHROMYCIN_SUSCEPTIBILITY = "azithromycinSusceptibility";
 	public static final String AZITHROMYCIN_METHOD = "azithromycinMethod";
+	public static final String CEFIXIME_MIC = "cefiximeMic";
+	public static final String CEFIXIME_SUSCEPTIBILITY = "cefiximeSusceptibility";
+	public static final String CEFIXIME_METHOD = "cefiximeMethod";
+	public static final String TETRACYCLINE_MIC = "tetracyclineMic";
+	public static final String TETRACYCLINE_SUSCEPTIBILITY = "tetracyclineSusceptibility";
+	public static final String TETRACYCLINE_METHOD = "tetracyclineMethod";
+	public static final String GENTAMICIN_MIC = "gentamicinMic";
+	public static final String GENTAMICIN_SUSCEPTIBILITY = "gentamicinSusceptibility";
+	public static final String GENTAMICIN_METHOD = "gentamicinMethod";
+	public static final String SPECTINOMYCIN_MIC = "spectinomycinMic";
+	public static final String SPECTINOMYCIN_SUSCEPTIBILITY = "spectinomycinSusceptibility";
+	public static final String SPECTINOMYCIN_METHOD = "spectinomycinMethod";
 	public static final String CEFTAZIDIME_MIC = "ceftazidimeMic";
 	public static final String CEFTAZIDIME_SUSCEPTIBILITY = "ceftazidimeSusceptibility";
 	public static final String CEFTAZIDIME_METHOD = "ceftazidimeMethod";
@@ -101,6 +113,34 @@ public class DrugSusceptibilityDto extends PseudonymizableDto {
 	public static final String TRIMETHOPRIM_SULFAMETHOXAZOLE_MIC = "trimethoprimSulfamethoxazoleMic";
 	public static final String TRIMETHOPRIM_SULFAMETHOXAZOLE_SUSCEPTIBILITY = "trimethoprimSulfamethoxazoleSusceptibility";
 	public static final String TRIMETHOPRIM_SULFAMETHOXAZOLE_METHOD = "trimethoprimSulfamethoxazoleMethod";
+
+	public static final String CLINDAMYCIN_MIC = "clindamycinMic";
+	public static final String CLINDAMYCIN_SUSCEPTIBILITY = "clindamycinSusceptibility";
+	public static final String CLINDAMYCIN_METHOD = "clindamycinMethod";
+
+	public static final String LINEZOLID_MIC = "linezolidMic";
+	public static final String LINEZOLID_SUSCEPTIBILITY = "linezolidSusceptibility";
+	public static final String LINEZOLID_METHOD = "linezolidMethod";
+
+	public static final String MEROPENEM_MIC = "meropenemMic";
+	public static final String MEROPENEM_SUSCEPTIBILITY = "meropenemSusceptibility";
+	public static final String MEROPENEM_METHOD = "meropenemMethod";
+
+	public static final String CLOFAZIMINE_MIC = "clofazimineMic";
+	public static final String CLOFAZIMINE_SUSCEPTIBILITY = "clofazimineSusceptibility";
+	public static final String CLOFAZIMINE_METHOD = "clofazimineMethod";
+
+	public static final String ETHIONAMIDE_MIC = "ethionamideMic";
+	public static final String ETHIONAMIDE_SUSCEPTIBILITY = "ethionamideSusceptibility";
+	public static final String ETHIONAMIDE_METHOD = "ethionamideMethod";
+
+	public static final String PRETOMANID_MIC = "pretomanidMic";
+	public static final String PRETOMANID_SUSCEPTIBILITY = "pretomanidSusceptibility";
+	public static final String PRETOMANID_METHOD = "pretomanidMethod";
+
+	public static final String PYRAZINAMIDE_MIC = "pyrazinamideMic";
+	public static final String PYRAZINAMIDE_SUSCEPTIBILITY = "pyrazinamideSusceptibility";
+	public static final String PYRAZINAMIDE_METHOD = "pyrazinamideMethod";
 
 	@Diseases(value = {
 		Disease.TUBERCULOSIS })
@@ -135,14 +175,18 @@ public class DrugSusceptibilityDto extends PseudonymizableDto {
 	@Diseases(value = {
 		Disease.TUBERCULOSIS,
 		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.DIPHTHERIA,
+		Disease.GONOCOCCAL_INFECTION })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private String ciprofloxacinMic;
 	@Diseases(value = {
 		Disease.TUBERCULOSIS,
 		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.DIPHTHERIA,
+		Disease.GONOCOCCAL_INFECTION })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private DrugSusceptibilityType ciprofloxacinSusceptibility;
@@ -228,13 +272,15 @@ public class DrugSusceptibilityDto extends PseudonymizableDto {
 	private DrugSusceptibilityType ofloxacinSusceptibility;
 	@Diseases(value = {
 		Disease.TUBERCULOSIS,
-		Disease.INVASIVE_MENINGOCOCCAL_INFECTION })
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.DIPHTHERIA })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private String rifampicinMic;
 	@Diseases(value = {
 		Disease.TUBERCULOSIS,
-		Disease.INVASIVE_MENINGOCOCCAL_INFECTION })
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.DIPHTHERIA })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private DrugSusceptibilityType rifampicinSusceptibility;
@@ -252,38 +298,44 @@ public class DrugSusceptibilityDto extends PseudonymizableDto {
 	@Diseases(value = {
 		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
 		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.GONOCOCCAL_INFECTION })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private String ceftriaxoneMic;
 	@Diseases(value = {
 		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
 		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.GONOCOCCAL_INFECTION })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private DrugSusceptibilityType ceftriaxoneSusceptibility;
 
 	@Diseases(value = {
 		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
-		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION })
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.DIPHTHERIA })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private String penicillinMic;
 	@Diseases(value = {
 		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
-		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION })
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.DIPHTHERIA })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private DrugSusceptibilityType penicillinSusceptibility;
 
 	@Diseases(value = {
-		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION })
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.DIPHTHERIA })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private String erythromycinMic;
 	@Diseases(value = {
-		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION })
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.DIPHTHERIA })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private DrugSusceptibilityType erythromycinSusceptibility;
@@ -306,7 +358,9 @@ public class DrugSusceptibilityDto extends PseudonymizableDto {
 	@Diseases(value = {
 		Disease.TUBERCULOSIS,
 		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.DIPHTHERIA,
+		Disease.GONOCOCCAL_INFECTION })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private SusceptibilityMethod ciprofloxacinMethod;
@@ -352,7 +406,8 @@ public class DrugSusceptibilityDto extends PseudonymizableDto {
 	private SusceptibilityMethod ofloxacinMethod;
 	@Diseases(value = {
 		Disease.TUBERCULOSIS,
-		Disease.INVASIVE_MENINGOCOCCAL_INFECTION })
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.DIPHTHERIA })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private SusceptibilityMethod rifampicinMethod;
@@ -364,34 +419,43 @@ public class DrugSusceptibilityDto extends PseudonymizableDto {
 	@Diseases(value = {
 		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
 		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.GONOCOCCAL_INFECTION })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private SusceptibilityMethod ceftriaxoneMethod;
 	@Diseases(value = {
 		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
-		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION })
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.DIPHTHERIA })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private SusceptibilityMethod penicillinMethod;
 	@Diseases(value = {
-		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION })
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.DIPHTHERIA })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private SusceptibilityMethod erythromycinMethod;
 
 	@Diseases(value = {
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.DIPHTHERIA,
+		Disease.GONOCOCCAL_INFECTION })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private String azithromycinMic;
 	@Diseases(value = {
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.DIPHTHERIA,
+		Disease.GONOCOCCAL_INFECTION })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private DrugSusceptibilityType azithromycinSusceptibility;
 	@Diseases(value = {
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.DIPHTHERIA,
+		Disease.GONOCOCCAL_INFECTION })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private SusceptibilityMethod azithromycinMethod;
@@ -443,20 +507,184 @@ public class DrugSusceptibilityDto extends PseudonymizableDto {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private SusceptibilityMethod ampicillinMethod;
 	@Diseases(value = {
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.DIPHTHERIA })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private String trimethoprimSulfamethoxazoleMic;
 	@Diseases(value = {
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.DIPHTHERIA })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private DrugSusceptibilityType trimethoprimSulfamethoxazoleSusceptibility;
 	@Diseases(value = {
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.DIPHTHERIA })
 	@ApplicableToPathogenTests(value = {
 		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
 	private SusceptibilityMethod trimethoprimSulfamethoxazoleMethod;
+
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	@ApplicableToPathogenTests(PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY)
+	private String cefiximeMic;
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	@ApplicableToPathogenTests(PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY)
+	private DrugSusceptibilityType cefiximeSusceptibility;
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	@ApplicableToPathogenTests(PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY)
+	private SusceptibilityMethod cefiximeMethod;
+	@Diseases({
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.DIPHTHERIA })
+	@ApplicableToPathogenTests(PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY)
+	private String tetracyclineMic;
+	@Diseases({
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.DIPHTHERIA })
+	@ApplicableToPathogenTests(PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY)
+	private DrugSusceptibilityType tetracyclineSusceptibility;
+	@Diseases({
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.DIPHTHERIA })
+	@ApplicableToPathogenTests(PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY)
+	private SusceptibilityMethod tetracyclineMethod;
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	@ApplicableToPathogenTests(PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY)
+	private String gentamicinMic;
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	@ApplicableToPathogenTests(PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY)
+	private DrugSusceptibilityType gentamicinSusceptibility;
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	@ApplicableToPathogenTests(PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY)
+	private SusceptibilityMethod gentamicinMethod;
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	@ApplicableToPathogenTests(PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY)
+	private String spectinomycinMic;
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	@ApplicableToPathogenTests(PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY)
+	private DrugSusceptibilityType spectinomycinSusceptibility;
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	@ApplicableToPathogenTests(PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY)
+	private SusceptibilityMethod spectinomycinMethod;
+
+	// Clindamycin
+	@Diseases(value = {
+		Disease.DIPHTHERIA })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private String clindamycinMic;
+	@Diseases(value = {
+		Disease.DIPHTHERIA })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private DrugSusceptibilityType clindamycinSusceptibility;
+	@Diseases(value = {
+		Disease.DIPHTHERIA })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private SusceptibilityMethod clindamycinMethod;
+
+	//Linezolid
+	@Diseases(value = {
+		Disease.DIPHTHERIA,
+		Disease.TUBERCULOSIS })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private String linezolidMic;
+	@Diseases(value = {
+		Disease.DIPHTHERIA,
+		Disease.TUBERCULOSIS })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private DrugSusceptibilityType linezolidSusceptibility;
+	@Diseases(value = {
+		Disease.DIPHTHERIA,
+		Disease.TUBERCULOSIS })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private SusceptibilityMethod linezolidMethod;
+
+	// Meropenem
+	@Diseases(value = {
+		Disease.DIPHTHERIA })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private String meropenemMic;
+	@Diseases(value = {
+		Disease.DIPHTHERIA })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private DrugSusceptibilityType meropenemSusceptibility;
+	@Diseases(value = {
+		Disease.DIPHTHERIA })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private SusceptibilityMethod meropenemMethod;
+
+	@Diseases(value = {
+		Disease.TUBERCULOSIS })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private String clofazimineMic;
+	@Diseases(value = {
+		Disease.TUBERCULOSIS })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private DrugSusceptibilityType clofazimineSusceptibility;
+	@Diseases(value = {
+		Disease.TUBERCULOSIS })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private SusceptibilityMethod clofazimineMethod;
+
+	@Diseases(value = {
+		Disease.TUBERCULOSIS })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private String ethionamideMic;
+	@Diseases(value = {
+		Disease.TUBERCULOSIS })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private DrugSusceptibilityType ethionamideSusceptibility;
+	@Diseases(value = {
+		Disease.TUBERCULOSIS })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private SusceptibilityMethod ethionamideMethod;
+
+	@Diseases(value = {
+		Disease.TUBERCULOSIS })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private String pretomanidMic;
+	@Diseases(value = {
+		Disease.TUBERCULOSIS })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private DrugSusceptibilityType pretomanidSusceptibility;
+	@Diseases(value = {
+		Disease.TUBERCULOSIS })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private SusceptibilityMethod pretomanidMethod;
+
+	@Diseases(value = {
+		Disease.TUBERCULOSIS })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private String pyrazinamideMic;
+	@Diseases(value = {
+		Disease.TUBERCULOSIS })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private DrugSusceptibilityType pyrazinamideSusceptibility;
+	@Diseases(value = {
+		Disease.TUBERCULOSIS })
+	@ApplicableToPathogenTests(value = {
+		PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY })
+	private SusceptibilityMethod pyrazinamideMethod;
 
 	public static DrugSusceptibilityDto build() {
 		DrugSusceptibilityDto drugSusceptibility = new DrugSusceptibilityDto();
@@ -990,5 +1218,269 @@ public class DrugSusceptibilityDto extends PseudonymizableDto {
 
 	public void setTrimethoprimSulfamethoxazoleMethod(SusceptibilityMethod trimethoprimSulfamethoxazoleMethod) {
 		this.trimethoprimSulfamethoxazoleMethod = trimethoprimSulfamethoxazoleMethod;
+	}
+
+	public String getCefiximeMic() {
+		return cefiximeMic;
+	}
+
+	public void setCefiximeMic(String value) {
+		this.cefiximeMic = value;
+	}
+
+	public DrugSusceptibilityType getCefiximeSusceptibility() {
+		return cefiximeSusceptibility;
+	}
+
+	public void setCefiximeSusceptibility(DrugSusceptibilityType value) {
+		this.cefiximeSusceptibility = value;
+	}
+
+	public SusceptibilityMethod getCefiximeMethod() {
+		return cefiximeMethod;
+	}
+
+	public void setCefiximeMethod(SusceptibilityMethod value) {
+		this.cefiximeMethod = value;
+	}
+
+	public String getTetracyclineMic() {
+		return tetracyclineMic;
+	}
+
+	public void setTetracyclineMic(String value) {
+		this.tetracyclineMic = value;
+	}
+
+	public DrugSusceptibilityType getTetracyclineSusceptibility() {
+		return tetracyclineSusceptibility;
+	}
+
+	public void setTetracyclineSusceptibility(DrugSusceptibilityType value) {
+		this.tetracyclineSusceptibility = value;
+	}
+
+	public SusceptibilityMethod getTetracyclineMethod() {
+		return tetracyclineMethod;
+	}
+
+	public void setTetracyclineMethod(SusceptibilityMethod value) {
+		this.tetracyclineMethod = value;
+	}
+
+	public String getGentamicinMic() {
+		return gentamicinMic;
+	}
+
+	public void setGentamicinMic(String value) {
+		this.gentamicinMic = value;
+	}
+
+	public DrugSusceptibilityType getGentamicinSusceptibility() {
+		return gentamicinSusceptibility;
+	}
+
+	public void setGentamicinSusceptibility(DrugSusceptibilityType value) {
+		this.gentamicinSusceptibility = value;
+	}
+
+	public SusceptibilityMethod getGentamicinMethod() {
+		return gentamicinMethod;
+	}
+
+	public void setGentamicinMethod(SusceptibilityMethod value) {
+		this.gentamicinMethod = value;
+	}
+
+	public String getSpectinomycinMic() {
+		return spectinomycinMic;
+	}
+
+	public void setSpectinomycinMic(String value) {
+		this.spectinomycinMic = value;
+	}
+
+	public DrugSusceptibilityType getSpectinomycinSusceptibility() {
+		return spectinomycinSusceptibility;
+	}
+
+	public void setSpectinomycinSusceptibility(DrugSusceptibilityType value) {
+		this.spectinomycinSusceptibility = value;
+	}
+
+	public SusceptibilityMethod getSpectinomycinMethod() {
+		return spectinomycinMethod;
+	}
+
+	public void setSpectinomycinMethod(SusceptibilityMethod value) {
+		this.spectinomycinMethod = value;
+	}
+
+	public String getClindamycinMic() {
+		return clindamycinMic;
+	}
+
+	public void setClindamycinMic(String clindamycinMic) {
+		this.clindamycinMic = clindamycinMic;
+	}
+
+	public DrugSusceptibilityType getClindamycinSusceptibility() {
+		return clindamycinSusceptibility;
+	}
+
+	public void setClindamycinSusceptibility(DrugSusceptibilityType clindamycinSusceptibility) {
+		this.clindamycinSusceptibility = clindamycinSusceptibility;
+	}
+
+	public SusceptibilityMethod getClindamycinMethod() {
+		return clindamycinMethod;
+	}
+
+	public void setClindamycinMethod(SusceptibilityMethod clindamycinMethod) {
+		this.clindamycinMethod = clindamycinMethod;
+	}
+
+	public String getLinezolidMic() {
+		return linezolidMic;
+	}
+
+	public void setLinezolidMic(String linezolidMic) {
+		this.linezolidMic = linezolidMic;
+	}
+
+	public DrugSusceptibilityType getLinezolidSusceptibility() {
+		return linezolidSusceptibility;
+	}
+
+	public void setLinezolidSusceptibility(DrugSusceptibilityType linezolidSusceptibility) {
+		this.linezolidSusceptibility = linezolidSusceptibility;
+	}
+
+	public SusceptibilityMethod getLinezolidMethod() {
+		return linezolidMethod;
+	}
+
+	public void setLinezolidMethod(SusceptibilityMethod linezolidMethod) {
+		this.linezolidMethod = linezolidMethod;
+	}
+
+	public String getMeropenemMic() {
+		return meropenemMic;
+	}
+
+	public void setMeropenemMic(String meropenemMic) {
+		this.meropenemMic = meropenemMic;
+	}
+
+	public DrugSusceptibilityType getMeropenemSusceptibility() {
+		return meropenemSusceptibility;
+	}
+
+	public void setMeropenemSusceptibility(DrugSusceptibilityType meropenemSusceptibility) {
+		this.meropenemSusceptibility = meropenemSusceptibility;
+	}
+
+	public SusceptibilityMethod getMeropenemMethod() {
+		return meropenemMethod;
+	}
+
+	public void setMeropenemMethod(SusceptibilityMethod meropenemMethod) {
+		this.meropenemMethod = meropenemMethod;
+	}
+
+	public String getClofazimineMic() {
+		return clofazimineMic;
+	}
+
+	public void setClofazimineMic(String clofazimineMic) {
+		this.clofazimineMic = clofazimineMic;
+	}
+
+	public DrugSusceptibilityType getClofazimineSusceptibility() {
+		return clofazimineSusceptibility;
+	}
+
+	public void setClofazimineSusceptibility(DrugSusceptibilityType clofazimineSusceptibility) {
+		this.clofazimineSusceptibility = clofazimineSusceptibility;
+	}
+
+	public SusceptibilityMethod getClofazimineMethod() {
+		return clofazimineMethod;
+	}
+
+	public void setClofazimineMethod(SusceptibilityMethod clofazimineMethod) {
+		this.clofazimineMethod = clofazimineMethod;
+	}
+
+	public String getEthionamideMic() {
+		return ethionamideMic;
+	}
+
+	public void setEthionamideMic(String ethionamideMic) {
+		this.ethionamideMic = ethionamideMic;
+	}
+
+	public DrugSusceptibilityType getEthionamideSusceptibility() {
+		return ethionamideSusceptibility;
+	}
+
+	public void setEthionamideSusceptibility(DrugSusceptibilityType ethionamideSusceptibility) {
+		this.ethionamideSusceptibility = ethionamideSusceptibility;
+	}
+
+	public SusceptibilityMethod getEthionamideMethod() {
+		return ethionamideMethod;
+	}
+
+	public void setEthionamideMethod(SusceptibilityMethod ethionamideMethod) {
+		this.ethionamideMethod = ethionamideMethod;
+	}
+
+	public String getPretomanidMic() {
+		return pretomanidMic;
+	}
+
+	public void setPretomanidMic(String pretomanidMic) {
+		this.pretomanidMic = pretomanidMic;
+	}
+
+	public DrugSusceptibilityType getPretomanidSusceptibility() {
+		return pretomanidSusceptibility;
+	}
+
+	public void setPretomanidSusceptibility(DrugSusceptibilityType pretomanidSusceptibility) {
+		this.pretomanidSusceptibility = pretomanidSusceptibility;
+	}
+
+	public SusceptibilityMethod getPretomanidMethod() {
+		return pretomanidMethod;
+	}
+
+	public void setPretomanidMethod(SusceptibilityMethod pretomanidMethod) {
+		this.pretomanidMethod = pretomanidMethod;
+	}
+
+	public String getPyrazinamideMic() {
+		return pyrazinamideMic;
+	}
+
+	public void setPyrazinamideMic(String pyrazinamideMic) {
+		this.pyrazinamideMic = pyrazinamideMic;
+	}
+
+	public DrugSusceptibilityType getPyrazinamideSusceptibility() {
+		return pyrazinamideSusceptibility;
+	}
+
+	public void setPyrazinamideSusceptibility(DrugSusceptibilityType pyrazinamideSusceptibility) {
+		this.pyrazinamideSusceptibility = pyrazinamideSusceptibility;
+	}
+
+	public SusceptibilityMethod getPyrazinamideMethod() {
+		return pyrazinamideMethod;
+	}
+
+	public void setPyrazinamideMethod(SusceptibilityMethod pyrazinamideMethod) {
+		this.pyrazinamideMethod = pyrazinamideMethod;
 	}
 }

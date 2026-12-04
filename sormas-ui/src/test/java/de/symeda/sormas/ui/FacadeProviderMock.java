@@ -22,10 +22,23 @@ import de.symeda.sormas.api.campaign.CampaignFacade;
 import de.symeda.sormas.api.campaign.data.CampaignFormDataFacade;
 import de.symeda.sormas.api.campaign.form.CampaignFormMetaFacade;
 import de.symeda.sormas.api.caze.CaseFacade;
+import de.symeda.sormas.api.climate.ClimateCaseFacade;
+import de.symeda.sormas.api.climate.ClimateJobFacade;
+import de.symeda.sormas.api.climate.ClimateObservationFacade;
+import de.symeda.sormas.api.climate.ClimateSeriesFacade;
+import de.symeda.sormas.api.climate.SiteClimateReadingFacade;
+import de.symeda.sormas.backend.climate.ClimateCaseFacadeEjb;
+import de.symeda.sormas.backend.climate.ClimateJobFacadeEjb;
+import de.symeda.sormas.backend.climate.ClimateObservationFacadeEjb;
+import de.symeda.sormas.backend.climate.ClimateSeriesFacadeEjb;
+import de.symeda.sormas.backend.climate.SiteClimateReadingFacadeEjb;
 import de.symeda.sormas.api.caze.caseimport.CaseImportFacade;
+import de.symeda.sormas.api.importexport.hierarchical.HierarchicalImportFacade;
 import de.symeda.sormas.api.caze.classification.CaseClassificationFacade;
 import de.symeda.sormas.api.contact.ContactFacade;
+import de.symeda.sormas.api.customizableenum.CustomizableEnumFacade;
 import de.symeda.sormas.api.dashboard.sample.SampleDashboardFacade;
+import de.symeda.sormas.api.disease.DiseaseConfigurationFacade;
 import de.symeda.sormas.api.document.DocumentFacade;
 import de.symeda.sormas.api.environment.EnvironmentFacade;
 import de.symeda.sormas.api.environment.EnvironmentImportFacade;
@@ -35,18 +48,23 @@ import de.symeda.sormas.api.event.EventParticipantFacade;
 import de.symeda.sormas.api.event.eventimport.EventImportFacade;
 import de.symeda.sormas.api.externalemail.ExternalEmailFacade;
 import de.symeda.sormas.api.externalmessage.ExternalMessageFacade;
+import de.symeda.sormas.api.externalsurveillancetool.ExternalSurveillanceToolFacade;
 import de.symeda.sormas.api.feature.FeatureConfigurationFacade;
 import de.symeda.sormas.api.geo.GeoShapeProvider;
+import de.symeda.sormas.api.geocoding.GeocodingFacade;
 import de.symeda.sormas.api.hospitalization.HospitalizationFacade;
 import de.symeda.sormas.api.immunization.ImmunizationFacade;
 import de.symeda.sormas.api.importexport.ExportFacade;
 import de.symeda.sormas.api.importexport.ImportFacade;
+import de.symeda.sormas.api.infrastructure.PopulationDataFacade;
 import de.symeda.sormas.api.infrastructure.community.CommunityFacade;
+import de.symeda.sormas.api.infrastructure.continent.ContinentFacade;
 import de.symeda.sormas.api.infrastructure.country.CountryFacade;
 import de.symeda.sormas.api.infrastructure.district.DistrictFacade;
 import de.symeda.sormas.api.infrastructure.facility.FacilityFacade;
 import de.symeda.sormas.api.infrastructure.pointofentry.PointOfEntryFacade;
 import de.symeda.sormas.api.infrastructure.region.RegionFacade;
+import de.symeda.sormas.api.infrastructure.subcontinent.SubcontinentFacade;
 import de.symeda.sormas.api.outbreak.OutbreakFacade;
 import de.symeda.sormas.api.person.PersonFacade;
 import de.symeda.sormas.api.report.WeeklyReportFacade;
@@ -67,10 +85,13 @@ import de.symeda.sormas.backend.campaign.data.CampaignFormDataFacadeEjb;
 import de.symeda.sormas.backend.campaign.form.CampaignFormMetaFacadeEjb;
 import de.symeda.sormas.backend.caze.CaseFacadeEjb.CaseFacadeEjbLocal;
 import de.symeda.sormas.backend.caze.caseimport.CaseImportFacadeEjb.CaseImportFacadeEjbLocal;
+import de.symeda.sormas.backend.importexport.hierarchical.HierarchicalImportFacadeEjb.HierarchicalImportFacadeEjbLocal;
 import de.symeda.sormas.backend.caze.classification.CaseClassificationFacadeEjb.CaseClassificationFacadeEjbLocal;
 import de.symeda.sormas.backend.common.ConfigFacadeEjb.ConfigFacadeEjbLocal;
 import de.symeda.sormas.backend.contact.ContactFacadeEjb.ContactFacadeEjbLocal;
+import de.symeda.sormas.backend.customizableenum.CustomizableEnumFacadeEjb.CustomizableEnumFacadeEjbLocal;
 import de.symeda.sormas.backend.dashboard.sample.SampleDashboardFacadeEjb;
+import de.symeda.sormas.backend.disease.DiseaseConfigurationFacadeEjb.DiseaseConfigurationFacadeEjbLocal;
 import de.symeda.sormas.backend.document.DocumentFacadeEjb.DocumentFacadeEjbLocal;
 import de.symeda.sormas.backend.environment.EnvironmentFacadeEjb;
 import de.symeda.sormas.backend.environment.EnvironmentImportFacadeEjb;
@@ -81,18 +102,23 @@ import de.symeda.sormas.backend.event.EventParticipantFacadeEjb.EventParticipant
 import de.symeda.sormas.backend.event.eventimport.EventImportFacadeEjb.EventImportFacadeEjbLocal;
 import de.symeda.sormas.backend.externalemail.ExternalEmailFacadeEjb;
 import de.symeda.sormas.backend.externalmessage.ExternalMessageFacadeEjb;
+import de.symeda.sormas.backend.externalsurveillancetool.ExternalSurveillanceToolGatewayFacadeEjb.ExternalSurveillanceToolGatewayFacadeEjbLocal;
 import de.symeda.sormas.backend.feature.FeatureConfigurationFacadeEjb;
 import de.symeda.sormas.backend.geo.GeoShapeProviderEjb.GeoShapeProviderEjbLocal;
+import de.symeda.sormas.backend.geocoding.GeocodingFacadeEjb;
 import de.symeda.sormas.backend.hospitalization.HospitalizationFacadeEjb.HospitalizationFacadeEjbLocal;
 import de.symeda.sormas.backend.immunization.ImmunizationFacadeEjb;
 import de.symeda.sormas.backend.importexport.ExportFacadeEjb.ExportFacadeEjbLocal;
 import de.symeda.sormas.backend.importexport.ImportFacadeEjb.ImportFacadeEjbLocal;
+import de.symeda.sormas.backend.infrastructure.PopulationDataFacadeEjb.PopulationDataFacadeEjbLocal;
 import de.symeda.sormas.backend.infrastructure.community.CommunityFacadeEjb.CommunityFacadeEjbLocal;
+import de.symeda.sormas.backend.infrastructure.continent.ContinentFacadeEjb;
 import de.symeda.sormas.backend.infrastructure.country.CountryFacadeEjb;
 import de.symeda.sormas.backend.infrastructure.district.DistrictFacadeEjb.DistrictFacadeEjbLocal;
 import de.symeda.sormas.backend.infrastructure.facility.FacilityFacadeEjb.FacilityFacadeEjbLocal;
 import de.symeda.sormas.backend.infrastructure.pointofentry.PointOfEntryFacadeEjb.PointOfEntryFacadeEjbLocal;
 import de.symeda.sormas.backend.infrastructure.region.RegionFacadeEjb.RegionFacadeEjbLocal;
+import de.symeda.sormas.backend.infrastructure.subcontinent.SubcontinentFacadeEjb;
 import de.symeda.sormas.backend.outbreak.OutbreakFacadeEjb.OutbreakFacadeEjbLocal;
 import de.symeda.sormas.backend.person.PersonFacadeEjb.PersonFacadeEjbLocal;
 import de.symeda.sormas.backend.report.WeeklyReportFacadeEjb.WeeklyReportFacadeEjbLocal;
@@ -153,12 +179,18 @@ public final class FacadeProviderMock extends FacadeProvider {
 			return (P) beanTest.getBean(FacilityFacadeEjbLocal.class);
 		} else if (CountryFacade.class == clazz) {
 			return (P) beanTest.getBean(CountryFacadeEjb.CountryFacadeEjbLocal.class);
+		} else if (ContinentFacade.class == clazz) {
+			return (P) beanTest.getBean(ContinentFacadeEjb.ContinentFacadeEjbLocal.class);
+		} else if (SubcontinentFacade.class == clazz) {
+			return (P) beanTest.getBean(SubcontinentFacadeEjb.SubcontinentFacadeEjbLocal.class);
 		} else if (RegionFacade.class == clazz) {
 			return (P) beanTest.getBean(RegionFacadeEjbLocal.class);
 		} else if (DistrictFacade.class == clazz) {
 			return (P) beanTest.getBean(DistrictFacadeEjbLocal.class);
 		} else if (CommunityFacade.class == clazz) {
 			return (P) beanTest.getBean(CommunityFacadeEjbLocal.class);
+		} else if (PopulationDataFacade.class == clazz) {
+			return (P) beanTest.getBean(PopulationDataFacadeEjbLocal.class);
 		} else if (UserFacade.class == clazz) {
 			return (P) beanTest.getBean(UserFacadeEjbLocal.class);
 		} else if (HospitalizationFacade.class == clazz) {
@@ -189,6 +221,8 @@ public final class FacadeProviderMock extends FacadeProvider {
 			return (P) beanTest.getBean(CampaignFormDataFacadeEjb.CampaignFormDataFacadeEjbLocal.class);
 		} else if (CaseImportFacade.class == clazz) {
 			return (P) beanTest.getBean(CaseImportFacadeEjbLocal.class);
+		} else if (HierarchicalImportFacade.class == clazz) {
+			return (P) beanTest.getBean(HierarchicalImportFacadeEjbLocal.class);
 		} else if (EventImportFacade.class == clazz) {
 			return (P) beanTest.getBean(EventImportFacadeEjbLocal.class);
 		} else if (DocumentFacade.class == clazz) {
@@ -205,6 +239,10 @@ public final class FacadeProviderMock extends FacadeProvider {
 			return (P) beanTest.getBean(ExternalMessageFacadeEjb.ExternalMessageFacadeEjbLocal.class);
 		} else if (FeatureConfigurationFacade.class == clazz) {
 			return (P) beanTest.getBean(FeatureConfigurationFacadeEjb.FeatureConfigurationFacadeEjbLocal.class);
+		} else if (DiseaseConfigurationFacade.class == clazz) {
+			return (P) beanTest.getBean(DiseaseConfigurationFacadeEjbLocal.class);
+		} else if (GeocodingFacade.class == clazz) {
+			return (P) beanTest.getBean(GeocodingFacadeEjb.class);
 		} else if (UserRoleFacade.class == clazz) {
 			return (P) beanTest.getBean(UserRoleFacadeEjb.UserRoleFacadeEjbLocal.class);
 		} else if (SampleDashboardFacade.class == clazz) {
@@ -219,6 +257,20 @@ public final class FacadeProviderMock extends FacadeProvider {
 			return (P) beanTest.getBean(ExternalEmailFacadeEjb.ExternalEmailFacadeEjbLocal.class);
 		} else if (SelfReportImportFacade.class == clazz) {
 			return (P) beanTest.getBean(SelfReportImportFacadeEjb.SelfReportImportFacadeEjbLocal.class);
+		} else if (CustomizableEnumFacade.class == clazz) {
+			return (P) beanTest.getBean(CustomizableEnumFacadeEjbLocal.class);
+		} else if (ExternalSurveillanceToolFacade.class == clazz) {
+			return (P) beanTest.getBean(ExternalSurveillanceToolGatewayFacadeEjbLocal.class);
+		} else if (ClimateObservationFacade.class == clazz) {
+			return (P) beanTest.getBean(ClimateObservationFacadeEjb.ClimateObservationFacadeEjbLocal.class);
+		} else if (ClimateJobFacade.class == clazz) {
+			return (P) beanTest.getBean(ClimateJobFacadeEjb.ClimateJobFacadeEjbLocal.class);
+		} else if (ClimateSeriesFacade.class == clazz) {
+			return (P) beanTest.getBean(ClimateSeriesFacadeEjb.ClimateSeriesFacadeEjbLocal.class);
+		} else if (ClimateCaseFacade.class == clazz) {
+			return (P) beanTest.getBean(ClimateCaseFacadeEjb.ClimateCaseFacadeEjbLocal.class);
+		} else if (SiteClimateReadingFacade.class == clazz) {
+			return (P) beanTest.getBean(SiteClimateReadingFacadeEjb.SiteClimateReadingFacadeEjbLocal.class);
 		}
 
 		return null;

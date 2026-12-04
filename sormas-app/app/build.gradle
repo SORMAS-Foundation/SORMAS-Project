@@ -84,6 +84,10 @@ android {
     lint {
         abortOnError false
     }
+    sourceSets {
+        test.java.srcDirs += 'src/sharedTest/java'
+        androidTest.java.srcDirs += 'src/sharedTest/java'
+    }
 }
 
 repositories {

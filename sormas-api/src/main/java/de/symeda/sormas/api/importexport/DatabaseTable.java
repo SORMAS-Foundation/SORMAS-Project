@@ -62,9 +62,17 @@ public enum DatabaseTable {
 	EVENTGROUPS(DatabaseTableType.SORMAS, EVENTS, "eventgroups", dependingOnFeature(FeatureType.EVENT_GROUPS)),
 	EVENTPARTICIPANTS(DatabaseTableType.SORMAS, EVENTS, "event_participants"),
 	ACTIONS(DatabaseTableType.SORMAS, EVENTS, "actions"),
+	EVENT_717_ASSESSMENTS(DatabaseTableType.SORMAS, EVENTS, "event_717_assessments", dependingOnFeature(FeatureType.EVENT_717_ASSESSMENT)),
+	EVENT_717_BOTTLENECKS(DatabaseTableType.SORMAS, EVENT_717_ASSESSMENTS, "event_717_bottlenecks"),
+	EVENT_717_ENABLERS(DatabaseTableType.SORMAS, EVENT_717_ASSESSMENTS, "event_717_enablers"),
+	EVENT_717_CORRECTIVE_ACTIONS(DatabaseTableType.SORMAS, EVENT_717_ASSESSMENTS, "event_717_corrective_actions"),
 
 	ENVIRONMENTS(DatabaseTableType.SORMAS, "environments", dependingOnFeature(FeatureType.ENVIRONMENT_MANAGEMENT)),
 	EVENT_ENVIRONMENTS(DatabaseTableType.SORMAS, ENVIRONMENTS, "events_environments"),
+
+	CLIMATE_LOCATIONS(DatabaseTableType.SORMAS, "climate_locations", dependingOnFeature(FeatureType.CLIMATE_MANAGEMENT)),
+	CLIMATE_OBSERVATIONS(DatabaseTableType.SORMAS, CLIMATE_LOCATIONS, "climate_observations"),
+	SITE_CLIMATE_READINGS(DatabaseTableType.SORMAS, "site_climate_readings", dependingOnFeature(FeatureType.CLIMATE_MANAGEMENT)),
 
 	TRAVEL_ENTRIES(DatabaseTableType.SORMAS, "travel_entries", dependingOnFeature(FeatureType.TRAVEL_ENTRIES)),
 
@@ -162,7 +170,10 @@ public enum DatabaseTable {
 
 	NOTIFIER(DatabaseTableType.SORMAS, "notifier", null),
 
-	DRUG_SUSCEPTIBILITY(DatabaseTableType.SORMAS, "drug_susceptibility", null);
+	DRUG_SUSCEPTIBILITY(DatabaseTableType.SORMAS, "drug_susceptibility", null),
+
+	SURVEY(DatabaseTableType.SORMAS, "surveys", dependingOnFeature(FeatureType.SURVEYS)),
+	SURVEY_TOKEN(DatabaseTableType.SORMAS, "survey_tokens", dependingOnFeature(FeatureType.SURVEYS));
 
 	private static BiFunction<List<FeatureConfigurationDto>, ConfigFacade, Boolean> dependingOnFeature(FeatureType... featureTypes) {
 		return (featureConfigurations, configFacade) -> featureConfigurations.stream()

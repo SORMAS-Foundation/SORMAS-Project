@@ -135,6 +135,14 @@ public class EventDtoHelper extends AdoDtoHelper<Event, EventDto> {
 		target.setMedicallyAssociatedTransmissionMode(source.getMedicallyAssociatedTransmissionMode());
 
 		target.setInternalToken(source.getInternalToken());
+
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setEpidemiologicalEvidence(source.getEpidemiologicalEvidence());
+		target.setEpidemiologicalEvidenceDetails(source.getEpidemiologicalEvidenceDetails());
+		target.setLaboratoryDiagnosticEvidence(source.getLaboratoryDiagnosticEvidence());
+		target.setLaboratoryDiagnosticEvidenceDetails(source.getLaboratoryDiagnosticEvidenceDetails());
 	}
 
 	@Override
@@ -233,6 +241,14 @@ public class EventDtoHelper extends AdoDtoHelper<Event, EventDto> {
 		target.setMedicallyAssociatedTransmissionMode(source.getMedicallyAssociatedTransmissionMode());
 
 		target.setInternalToken(source.getInternalToken());
+
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setEpidemiologicalEvidence(source.getEpidemiologicalEvidence());
+		target.setEpidemiologicalEvidenceDetails(source.getEpidemiologicalEvidenceDetails());
+		target.setLaboratoryDiagnosticEvidence(source.getLaboratoryDiagnosticEvidence());
+		target.setLaboratoryDiagnosticEvidenceDetails(source.getLaboratoryDiagnosticEvidenceDetails());
 	}
 
     @Override

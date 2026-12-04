@@ -122,6 +122,7 @@ public class CaseCreateForm extends AbstractEditForm<CaseDataDto> {
 	// necessary extra data. This variable is expected to be replaced in the implementation of
 	// issue #5910.
 	private final TravelEntryDto convertedTravelEntry;
+	private final boolean createdByProcessing;
 
 	//@formatter:off
     private static final String HTML_LAYOUT = fluidRowLocs(CaseDataDto.CASE_ORIGIN, "")
@@ -133,6 +134,7 @@ public class CaseCreateForm extends AbstractEditForm<CaseDataDto> {
         fluidColumn(6, 0,
             locs(CaseDataDto.DISEASE_DETAILS, CaseDataDto.PLAGUE_TYPE, CaseDataDto.RABIES_TYPE)))
         + fluidRowLocs(CaseDataDto.DISEASE_VARIANT, CaseDataDto.DISEASE_VARIANT_DETAILS)
+        + fluidRowLocs(CaseDataDto.SYPHILIS_PRESENTATION, "")
 		+ fluidRowLocs(CaseDataDto.RE_INFECTION)
         + fluidRowLocs(RESPONSIBLE_JURISDICTION_HEADING_LOC)
         + fluidRowLocs(CaseDataDto.RESPONSIBLE_REGION, CaseDataDto.RESPONSIBLE_DISTRICT, CaseDataDto.RESPONSIBLE_COMMUNITY)
@@ -151,14 +153,26 @@ public class CaseCreateForm extends AbstractEditForm<CaseDataDto> {
     //@formatter:on
 
 	public CaseCreateForm() {
-		this(true, true, null);
+		this(true, true, null, false);
+	}
+
+	public static CaseCreateForm forProcessing() {
+		return new CaseCreateForm(true, false, null, true);
+	}
+
+	public static CaseCreateForm forSelfReport() {
+		return new CaseCreateForm(true, false, null, false);
 	}
 
 	public CaseCreateForm(TravelEntryDto convertedTravelEntry) {
-		this(false, true, convertedTravelEntry);
+		this(false, true, convertedTravelEntry, false);
 	}
 
-	public CaseCreateForm(Boolean showHomeAddressForm, Boolean showPersonSearchButton, TravelEntryDto convertedTravelEntry) {
+	private CaseCreateForm(
+		Boolean showHomeAddressForm,
+		Boolean showPersonSearchButton,
+		TravelEntryDto convertedTravelEntry,
+		boolean createdByProcessing) {
 		super(
 			CaseDataDto.class,
 			CaseDataDto.I18N_PREFIX,
@@ -167,6 +181,7 @@ public class CaseCreateForm extends AbstractEditForm<CaseDataDto> {
 				.andWithFeatureType(FacadeProvider.getFeatureConfigurationFacade().getActiveServerFeatureConfigurations()),
 			UiFieldAccessCheckers.getNoop());
 		this.convertedTravelEntry = convertedTravelEntry;
+		this.createdByProcessing = createdByProcessing;
 		this.showHomeAddressForm = showHomeAddressForm;
 		this.showPersonSearchButton = showPersonSearchButton;
 
@@ -211,6 +226,8 @@ public class CaseCreateForm extends AbstractEditForm<CaseDataDto> {
 		NullableOptionGroup plagueType = addField(CaseDataDto.PLAGUE_TYPE, NullableOptionGroup.class);
 		addField(CaseDataDto.DENGUE_FEVER_TYPE, NullableOptionGroup.class);
 		addField(CaseDataDto.RABIES_TYPE, NullableOptionGroup.class);
+		ComboBox syphilisPresentation = addField(CaseDataDto.SYPHILIS_PRESENTATION, ComboBox.class);
+		syphilisPresentation.setNullSelectionAllowed(false);
 
 		addField(CaseDataDto.RE_INFECTION, NullableOptionGroup.class);
 
@@ -312,7 +329,6 @@ public class CaseCreateForm extends AbstractEditForm<CaseDataDto> {
 		cbPointOfEntry.setImmediate(true);
 		TextField tfPointOfEntryDetails = addField(CaseDataDto.POINT_OF_ENTRY_DETAILS, TextField.class);
 		tfPointOfEntryDetails.setVisible(false);
-
 		TextField tfDepartment = addField(CaseDataDto.DEPARTMENT, TextField.class);
 		tfDepartment.setVisible(false);
 		if (convertedTravelEntry != null) {
@@ -499,6 +515,19 @@ public class CaseCreateForm extends AbstractEditForm<CaseDataDto> {
 		FieldHelper
 			.setVisibleWhen(getFieldGroup(), Arrays.asList(CaseDataDto.DENGUE_FEVER_TYPE), CaseDataDto.DISEASE, Arrays.asList(Disease.DENGUE), true);
 		FieldHelper.setVisibleWhen(getFieldGroup(), Arrays.asList(CaseDataDto.RABIES_TYPE), CaseDataDto.DISEASE, Arrays.asList(Disease.RABIES), true);
+		if (isVisibleAllowed(CaseDataDto.SYPHILIS_PRESENTATION)) {
+			FieldHelper.setVisibleWhen(
+				getFieldGroup(),
+				Arrays.asList(CaseDataDto.SYPHILIS_PRESENTATION),
+				CaseDataDto.DISEASE,
+				Arrays.asList(Disease.SYPHILIS),
+				true);
+			FieldHelper.setRequiredWhen(
+				getFieldGroup(),
+				CaseDataDto.DISEASE,
+				Arrays.asList(CaseDataDto.SYPHILIS_PRESENTATION),
+				Arrays.asList(Disease.SYPHILIS));
+		}
 		FieldHelper.setVisibleWhen(
 			facilityOrHome,
 			Arrays.asList(facilityTypeGroup, facilityType, facilityCombo),
@@ -540,6 +569,7 @@ public class CaseCreateForm extends AbstractEditForm<CaseDataDto> {
 			handleDiseaseChanged(disease);
 			personCreateForm.updatePresentConditionEnum(disease);
 		}
+
 	}
 
 	private void hideAndFillJurisdictionFields() {
@@ -571,12 +601,18 @@ public class CaseCreateForm extends AbstractEditForm<CaseDataDto> {
 			facilityOrHome.select(TypeOfPlace.HOME);
 			classificationField.setValue(Sets.newHashSet(CaseClassification.CONFIRMED));
 			classificationField.select(CaseClassification.CONFIRMED);
+		} else if (newDisease == Disease.GONOCOCCAL_INFECTION && !createdByProcessing) {
+			facilityOrHome.setValue(null);
+			facilityOrHome.unselect(TypeOfPlace.HOME);
+			classificationField.setValue(Sets.newHashSet(CaseClassification.CONFIRMED));
+			classificationField.select(CaseClassification.CONFIRMED);
 		} else {
 			facilityOrHome.setValue(null);
 			facilityOrHome.unselect(TypeOfPlace.HOME);
 			classificationField.setValue(Sets.newHashSet(getValue().getCaseClassification()));
 			classificationField.select(getValue().getCaseClassification());
 		}
+
 	}
 
 	private void setNoneFacility() {

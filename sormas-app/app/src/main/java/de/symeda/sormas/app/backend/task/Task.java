@@ -17,12 +17,15 @@ package de.symeda.sormas.app.backend.task;
 
 import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_BIG;
 
+import java.util.Collection;
 import java.util.Date;
+import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
+import javax.persistence.Transient;
 
 import com.j256.ormlite.field.DataType;
 import com.j256.ormlite.field.DatabaseField;
@@ -35,6 +38,8 @@ import de.symeda.sormas.api.task.TaskType;
 import de.symeda.sormas.api.utils.DataHelper;
 import de.symeda.sormas.app.backend.caze.Case;
 import de.symeda.sormas.app.backend.common.AbstractDomainObject;
+import de.symeda.sormas.app.backend.common.DatabaseHelper;
+import de.symeda.sormas.app.backend.common.UuidsJson;
 import de.symeda.sormas.app.backend.contact.Contact;
 import de.symeda.sormas.app.backend.environment.Environment;
 import de.symeda.sormas.app.backend.event.Event;
@@ -82,6 +87,10 @@ public class Task extends AbstractDomainObject {
 	@DatabaseField(foreign = true, foreignAutoRefresh = true, maxForeignAutoRefreshLevel = 4)
 	private Environment environment;
 
+	// No travel entry module in the app: the uuid is only carried through sync
+	@DatabaseField
+	private String travelEntryUuid;
+
 	@Enumerated(EnumType.STRING)
 	private TaskType taskType;
 
@@ -124,6 +133,9 @@ public class Task extends AbstractDomainObject {
 	private Double closedLon;
 	@DatabaseField
 	private Float closedLatLonAccuracy;
+
+	@Column(columnDefinition = "text")
+	private String observerUsersJson;
 
 	public TaskContext getTaskContext() {
 		return taskContext;
@@ -304,5 +316,35 @@ public class Task extends AbstractDomainObject {
 
 	public void setClosedLatLonAccuracy(Float closedLatLonAccuracy) {
 		this.closedLatLonAccuracy = closedLatLonAccuracy;
+	}
+
+	public String getTravelEntryUuid() {
+		return travelEntryUuid;
+	}
+
+	public void setTravelEntryUuid(String travelEntryUuid) {
+		this.travelEntryUuid = travelEntryUuid;
+	}
+
+	public String getObserverUsersJson() {
+		return observerUsersJson;
+	}
+
+	public void setObserverUsersJson(String observerUsersJson) {
+		this.observerUsersJson = observerUsersJson;
+	}
+
+	@Transient // Needed for merge logic
+	public List<String> getObserverUserUuids() {
+		return UuidsJson.fromJson(observerUsersJson);
+	}
+
+	public void setObserverUserUuids(Collection<String> observerUserUuids) {
+		this.observerUsersJson = UuidsJson.toSortedJson(observerUserUuids);
+	}
+
+	@Transient
+	public List<User> getObserverUsers() {
+		return UuidsJson.resolve(observerUsersJson, DatabaseHelper.getUserDao());
 	}
 }

@@ -29,6 +29,8 @@ import de.symeda.sormas.api.infrastructure.region.RegionReferenceDto;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.ui.SubMenu;
 import de.symeda.sormas.ui.UiUtil;
+import de.symeda.sormas.ui.climate.ClimateJobsView;
+import de.symeda.sormas.ui.climate.ClimateObservationsView;
 import de.symeda.sormas.ui.configuration.customizableenum.CustomizableEnumValuesView;
 import de.symeda.sormas.ui.configuration.customizablefield.CustomizableFieldsView;
 import de.symeda.sormas.ui.configuration.disease.DiseaseConfigurationView;
@@ -48,6 +50,7 @@ import de.symeda.sormas.ui.configuration.infrastructure.SubcontinentsView;
 import de.symeda.sormas.ui.configuration.infrastructure.components.CountryCombo;
 import de.symeda.sormas.ui.configuration.linelisting.LineListingConfigurationView;
 import de.symeda.sormas.ui.configuration.outbreak.OutbreaksView;
+import de.symeda.sormas.ui.configuration.system.ScheduledJobsView;
 import de.symeda.sormas.ui.configuration.system.SystemConfigurationView;
 import de.symeda.sormas.ui.utils.AbstractSubNavigationView;
 import de.symeda.sormas.ui.utils.ComboBoxHelper;
@@ -136,12 +139,21 @@ public abstract class AbstractConfigurationView extends AbstractSubNavigationVie
 			firstAccessibleView = firstAccessibleView != null ? firstAccessibleView : DiseaseConfigurationView.class;
 		}
 
+		if (UiUtil.permitted(FeatureType.CLIMATE_MANAGEMENT, UserRight.CLIMATE_VIEW)) {
+			navigator.addView(ClimateObservationsView.VIEW_NAME, ClimateObservationsView.class);
+			navigator.addView(ClimateJobsView.VIEW_NAME, ClimateJobsView.class);
+			firstAccessibleView = firstAccessibleView != null ? firstAccessibleView : ClimateObservationsView.class;
+		}
+
 		if (UiUtil.permitted(UserRight.SYSTEM_CONFIGURATION)) {
 			navigator.addView(SystemConfigurationView.VIEW_NAME, SystemConfigurationView.class);
 			firstAccessibleView = firstAccessibleView != null ? firstAccessibleView : SystemConfigurationView.class;
 
 			navigator.addView(FeatureConfigurationView.VIEW_NAME, FeatureConfigurationView.class);
 			firstAccessibleView = firstAccessibleView != null ? firstAccessibleView : FeatureConfigurationView.class;
+
+			navigator.addView(ScheduledJobsView.VIEW_NAME, ScheduledJobsView.class);
+			firstAccessibleView = firstAccessibleView != null ? firstAccessibleView : ScheduledJobsView.class;
 		}
 
 		if (FacadeProvider.getConfigFacade().isDevMode() && UiUtil.permitted(UserRight.DEV_MODE)) {
@@ -283,6 +295,14 @@ public abstract class AbstractConfigurationView extends AbstractSubNavigationVie
 				false);
 		}
 
+		if (UiUtil.permitted(FeatureType.CLIMATE_MANAGEMENT, UserRight.CLIMATE_VIEW)) {
+			menu.addView(
+				ClimateObservationsView.VIEW_NAME,
+				I18nProperties.getPrefixCaption("View", ClimateObservationsView.VIEW_NAME.replace("/", ".") + ".short", ""),
+				null,
+				false);
+		}
+
 		if (UiUtil.permitted(UserRight.SYSTEM_CONFIGURATION)) {
 			menu.addView(
 				SystemConfigurationView.VIEW_NAME,
@@ -292,6 +312,11 @@ public abstract class AbstractConfigurationView extends AbstractSubNavigationVie
 			menu.addView(
 				FeatureConfigurationView.VIEW_NAME,
 				I18nProperties.getPrefixCaption("View", FeatureConfigurationView.VIEW_NAME.replace("/", ".") + ".short", ""),
+				null,
+				false);
+			menu.addView(
+				ScheduledJobsView.VIEW_NAME,
+				I18nProperties.getPrefixCaption("View", ScheduledJobsView.VIEW_NAME.replace("/", ".") + ".short", ""),
 				null,
 				false);
 		}

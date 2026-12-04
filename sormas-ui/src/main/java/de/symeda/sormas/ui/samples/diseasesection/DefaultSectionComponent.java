@@ -59,13 +59,13 @@ public class DefaultSectionComponent extends AbstractDiseaseSectionComponent {
 				return;
 			}
 
-			List<PathogenTestType> positiveTypes = AUTO_POSITIVE_TYPES.get(disease);
-			if (positiveTypes != null && positiveTypes.contains(testType)) {
-				eventBus.fire(new SetTestResultEvent(PathogenTestResultType.POSITIVE));
-			} else {
-				eventBus.fire(new SetTestResultEvent(null));
-			}
+			eventBus.fire(new SetTestResultEvent(defaultTestResult(disease, testType)));
 		}));
+	}
+
+	static PathogenTestResultType defaultTestResult(Disease disease, PathogenTestType testType) {
+		List<PathogenTestType> positiveTypes = AUTO_POSITIVE_TYPES.get(disease);
+		return positiveTypes != null && positiveTypes.contains(testType) ? PathogenTestResultType.POSITIVE : null;
 	}
 
 	@Override

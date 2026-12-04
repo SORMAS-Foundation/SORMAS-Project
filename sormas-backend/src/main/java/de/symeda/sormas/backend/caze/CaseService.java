@@ -22,6 +22,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -79,6 +80,7 @@ import de.symeda.sormas.api.caze.MapCaseDto;
 import de.symeda.sormas.api.caze.NewCaseDateType;
 import de.symeda.sormas.api.caze.PreviousCaseDto;
 import de.symeda.sormas.api.caze.SurveyResponseStatus;
+import de.symeda.sormas.api.caze.surveillancereport.ReportingType;
 import de.symeda.sormas.api.clinicalcourse.ClinicalCourseReferenceDto;
 import de.symeda.sormas.api.clinicalcourse.ClinicalVisitCriteria;
 import de.symeda.sormas.api.common.DeletableEntityType;
@@ -156,6 +158,7 @@ import de.symeda.sormas.backend.infrastructure.region.Region;
 import de.symeda.sormas.backend.infrastructure.region.RegionFacadeEjb;
 import de.symeda.sormas.backend.infrastructure.region.RegionService;
 import de.symeda.sormas.backend.location.Location;
+import de.symeda.sormas.backend.manualmessagelog.ManualMessageLogService;
 import de.symeda.sormas.backend.person.Person;
 import de.symeda.sormas.backend.person.PersonQueryContext;
 import de.symeda.sormas.backend.sample.PathogenTest;
@@ -174,6 +177,7 @@ import de.symeda.sormas.backend.sormastosormas.share.outgoing.SormasToSormasShar
 import de.symeda.sormas.backend.specialcaseaccess.SpecialCaseAccessService;
 import de.symeda.sormas.backend.survey.Survey;
 import de.symeda.sormas.backend.survey.SurveyToken;
+import de.symeda.sormas.backend.survey.SurveyTokenService;
 import de.symeda.sormas.backend.symptoms.Symptoms;
 import de.symeda.sormas.backend.task.TaskService;
 import de.symeda.sormas.backend.therapy.Prescription;
@@ -257,6 +261,10 @@ public class CaseService extends AbstractCoreAdoService<Case, CaseJoins> {
 	private DistrictService districtService;
 	@EJB
 	private SpecialCaseAccessService specialCaseAccessService;
+	@EJB
+	private SurveyTokenService surveyTokenService;
+	@EJB
+	private ManualMessageLogService manualMessageLogService;
 	@EJB
 	private ImmunizationFacadeEjb.ImmunizationFacadeEjbLocal immunizationFacade;
 
@@ -767,7 +775,8 @@ public class CaseService extends AbstractCoreAdoService<Case, CaseJoins> {
 				.and(cb, filter, cb.equal(joins.getPerson().get(Person.SYMPTOM_JOURNAL_STATUS), caseCriteria.getSymptomJournalStatus()));
 		}
 		if (caseCriteria.getVaccinationStatus() != null) {
-			filter = CriteriaBuilderHelper.and(cb, filter, cb.equal(from.get(Case.VACCINATION_STATUS), caseCriteria.getVaccinationStatus()));
+			filter = CriteriaBuilderHelper
+				.and(cb, filter, from.get(Case.VACCINATION_STATUS).in(caseCriteria.getVaccinationStatus().matchingStatuses()));
 		}
 		if (caseCriteria.getReinfectionStatus() != null) {
 			filter = CriteriaBuilderHelper.and(cb, filter, cb.equal(from.get(Case.REINFECTION_STATUS), caseCriteria.getReinfectionStatus()));
@@ -866,6 +875,12 @@ public class CaseService extends AbstractCoreAdoService<Case, CaseJoins> {
 				.where(cb.equal(clinicalVisitRoot.get(ClinicalVisit.CLINICAL_COURSE), from.get(Case.CLINICAL_COURSE)));
 			filter = CriteriaBuilderHelper
 				.and(cb, filter, cb.or(cb.exists(prescriptionSubquery), cb.exists(treatmentSubquery), cb.exists(clinicalVisitSubquery)));
+		}
+		if (Boolean.TRUE.equals(caseCriteria.getHasDoctorDeclaration())) {
+			filter = CriteriaBuilderHelper.and(cb, filter, hasDoctorDeclarationPredicate(cq, cb, from));
+		}
+		if (Boolean.TRUE.equals(caseCriteria.getWithoutDoctorDeclaration())) {
+			filter = CriteriaBuilderHelper.and(cb, filter, cb.not(hasDoctorDeclarationPredicate(cq, cb, from)));
 		}
 		if (Boolean.TRUE.equals(caseCriteria.getWithoutResponsibleOfficer())) {
 			filter = CriteriaBuilderHelper.and(cb, filter, cb.isNull(from.get(Case.SURVEILLANCE_OFFICER)));
@@ -987,6 +1002,15 @@ public class CaseService extends AbstractCoreAdoService<Case, CaseJoins> {
 		if (Boolean.TRUE.equals(caseCriteria.getOnlyCasesWithDontShareWithExternalSurvTool())) {
 			filter = CriteriaBuilderHelper.and(cb, filter, cb.isTrue(from.get(Case.DONT_SHARE_WITH_REPORTING_TOOL)));
 		}
+		if (Boolean.TRUE.equals(caseCriteria.getOnlyCasesNotExcludedFromReporting())) {
+			filter = CriteriaBuilderHelper.and(
+				cb,
+				filter,
+				cb.or(cb.isNull(from.get(Case.EXCLUDE_FROM_REPORTING)), cb.isFalse(from.get(Case.EXCLUDE_FROM_REPORTING))));
+		}
+		if (Boolean.TRUE.equals(caseCriteria.getOnlyCasesExcludedFromReporting())) {
+			filter = CriteriaBuilderHelper.and(cb, filter, cb.isTrue(from.get(Case.EXCLUDE_FROM_REPORTING)));
+		}
 		if (Boolean.TRUE.equals(caseCriteria.getOnlyShowCasesWithFulfilledReferenceDefinition())) {
 			filter = CriteriaBuilderHelper.and(cb, filter, cb.equal(from.get(Case.CASE_REFERENCE_DEFINITION), CaseReferenceDefinition.FULFILLED));
 		}
@@ -1042,6 +1066,18 @@ public class CaseService extends AbstractCoreAdoService<Case, CaseJoins> {
 		}
 
 		return filter;
+	}
+
+	private static Predicate hasDoctorDeclarationPredicate(CriteriaQuery<?> cq, CriteriaBuilder cb, From<?, Case> from) {
+		Subquery<Integer> doctorDeclarationSubquery = cq.subquery(Integer.class);
+		Root<SurveillanceReport> surveillanceReportRoot = doctorDeclarationSubquery.from(SurveillanceReport.class);
+
+		doctorDeclarationSubquery.select(cb.literal(1))
+			.where(
+				cb.equal(surveillanceReportRoot.get(SurveillanceReport.CAZE), from),
+				cb.equal(surveillanceReportRoot.get(SurveillanceReport.REPORTING_TYPE), ReportingType.DOCTOR));
+
+		return cb.exists(doctorDeclarationSubquery);
 	}
 
 	private Predicate createRelevanceStatusFilter(CaseCriteria caseCriteria, CaseQueryContext caseQueryContext) {
@@ -1191,6 +1227,10 @@ public class CaseService extends AbstractCoreAdoService<Case, CaseJoins> {
 			c.setDuplicateOf(null);
 			ensurePersisted(c);
 		});
+
+		specialCaseAccessService.deleteByCase(caze);
+		surveyTokenService.deleteByCase(caze);
+		manualMessageLogService.deleteByCase(caze);
 
 		deleteCaseLinks(caze);
 
@@ -1796,6 +1836,26 @@ public class CaseService extends AbstractCoreAdoService<Case, CaseJoins> {
 		return super.getEditPermissionType(caze);
 	}
 
+	public Map<Case, EditPermissionType> getEditPermissionTypes(List<Case> cases) {
+		Set<Long> inJurisdiction = new HashSet<>(getInJurisdictionIds(cases));
+		Set<Long> handedOver = sormasToSormasShareInfoService.getCaseIdsWithOwnershipHandedOver(cases);
+		Set<Long> receivedWithoutOwnership = new HashSet<>(
+			getIdList(
+				cases,
+				(cb, cq, root) -> cb.isFalse(root.join(Case.SORMAS_TO_SORMAS_ORIGIN_INFO).get(SormasToSormasOriginInfo.OWNERSHIP_HANDED_OVER))));
+		Map<Case, EditPermissionType> types = new HashMap<>();
+		for (Case caze : cases) {
+			if (!inJurisdiction.contains(caze.getId())) {
+				types.put(caze, EditPermissionType.OUTSIDE_JURISDICTION);
+			} else if (handedOver.contains(caze.getId()) || receivedWithoutOwnership.contains(caze.getId())) {
+				types.put(caze, EditPermissionType.WITHOUT_OWNERSHIP);
+			} else {
+				types.put(caze, super.getEditPermissionType(caze));
+			}
+		}
+		return types;
+	}
+
 	@Override
 	public EditPermissionType getEditPermissionType(Case caze) {
 
@@ -1864,6 +1924,23 @@ public class CaseService extends AbstractCoreAdoService<Case, CaseJoins> {
 		cq.where(cb.equal(caseRoot.get(Case.EXTERNAL_ID), externalId), cb.equal(caseRoot.get(Case.DELETED), Boolean.FALSE));
 
 		return em.createQuery(cq).getResultList();
+	}
+
+	public List<Case> getUndeletedByAttributeValues(String attribute, Collection<String> values) {
+
+		if (values.isEmpty()) {
+			return Collections.emptyList();
+		}
+
+		List<Case> cases = new ArrayList<>();
+		IterableHelper.executeBatched(new ArrayList<>(values), ModelConstants.PARAMETER_LIMIT, batch -> {
+			CriteriaBuilder cb = em.getCriteriaBuilder();
+			CriteriaQuery<Case> cq = cb.createQuery(Case.class);
+			Root<Case> caseRoot = cq.from(Case.class);
+			cq.where(caseRoot.get(attribute).in(batch), cb.equal(caseRoot.get(Case.DELETED), Boolean.FALSE));
+			cases.addAll(em.createQuery(cq).getResultList());
+		});
+		return cases;
 	}
 
 	public List<CaseSelectionDto> getCaseSelectionList(CaseCriteria caseCriteria) {

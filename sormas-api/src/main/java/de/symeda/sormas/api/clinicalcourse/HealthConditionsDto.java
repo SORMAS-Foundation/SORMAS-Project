@@ -1,5 +1,7 @@
 package de.symeda.sormas.api.clinicalcourse;
 
+import java.util.Date;
+
 import javax.validation.constraints.Size;
 
 import de.symeda.sormas.api.CountryHelper;
@@ -40,6 +42,7 @@ public class HealthConditionsDto extends PseudonymizableDto {
 	public static final String CHRONIC_KIDNEY_DISEASE = "chronicKidneyDisease";
 	public static final String CHRONIC_NEUROLOGIC_CONDITION = "chronicNeurologicCondition";
 	public static final String DOWN_SYNDROME = "downSyndrome";
+	public static final String HIGH_IRON_LEVEL = "highIronLevel";
 	public static final String CONGENITAL_SYPHILIS = "congenitalSyphilis";
 	public static final String OTHER_CONDITIONS = "otherConditions";
 	public static final String IMMUNODEFICIENCY_OTHER_THAN_HIV = "immunodeficiencyOtherThanHiv";
@@ -64,6 +67,18 @@ public class HealthConditionsDto extends PseudonymizableDto {
 	public static final String MEDICATION_DETAILS = "medicationDetails";
 	public static final String CHRONIC_DISEASE = "chronicDisease";
 	public static final String CHRONIC_DISEASE_DETAILS = "chronicDiseaseDetails";
+	public static final String HIV_STATUS = "hivStatus";
+	public static final String MENTAL_HEALTH_DISORDER = "mentalHealthDisorder";
+	public static final String SUBSTANCE_USE_DISORDER = "substanceUseDisorder";
+	public static final String SUBSTANCE_USE_DISORDER_DETAILS = "substanceUseDisorderDetails";
+	public static final String STI_PROPHYLAXIS = "stiProphylaxis";
+	public static final String HIV_PREP = "hivPrep";
+	public static final String TREATED_FOR_SYPHILIS = "treatedForSyphilis";
+	public static final String SYPHILIS_DRUG_USED = "syphilisDrugUsed";
+	public static final String SYPHILIS_NUMBER_OF_DOSES = "syphilisNumberOfDoses";
+	public static final String SYPHILIS_DATE_OF_FIRST_DOSE = "syphilisDateOfFirstDose";
+	public static final String SYPHILIS_OR_OTHER_STIS = "syphilisOrOtherStis";
+	public static final String PREVIOUS_GONORRHOEA = "previousGonorrhoea";
 
 	@HideForCountries(countries = {
 		CountryHelper.COUNTRY_CODE_GERMANY,
@@ -73,7 +88,9 @@ public class HealthConditionsDto extends PseudonymizableDto {
 		CountryHelper.COUNTRY_CODE_GERMANY,
 		CountryHelper.COUNTRY_CODE_SWITZERLAND })
 	@Diseases(value = {
-		Disease.SHIGELLOSIS }, hide = true)
+		Disease.SHIGELLOSIS,
+		Disease.SYPHILIS,
+		Disease.GONOCOCCAL_INFECTION }, hide = true)
 	private YesNoUnknown asplenia;
 	@HideForCountries(countries = {
 		CountryHelper.COUNTRY_CODE_GERMANY,
@@ -83,10 +100,15 @@ public class HealthConditionsDto extends PseudonymizableDto {
 	@HideForCountries(countries = {
 		CountryHelper.COUNTRY_CODE_GERMANY,
 		CountryHelper.COUNTRY_CODE_SWITZERLAND })
+	@Diseases(value = {
+		Disease.SYPHILIS,
+		Disease.GONOCOCCAL_INFECTION }, hide = true)
 	private YesNoUnknown hiv;
 	@HideForCountries(countries = {
 		CountryHelper.COUNTRY_CODE_GERMANY,
 		CountryHelper.COUNTRY_CODE_SWITZERLAND })
+	@Diseases(value = {
+		Disease.SYPHILIS }, hide = true)
 	private YesNoUnknown hivArt;
 	@Diseases(value = {
 		Disease.SHIGELLOSIS }, hide = true)
@@ -113,11 +135,22 @@ public class HealthConditionsDto extends PseudonymizableDto {
 		CountryHelper.COUNTRY_CODE_GERMANY,
 		CountryHelper.COUNTRY_CODE_SWITZERLAND })
 	@Diseases(value = {
-		Disease.SHIGELLOSIS }, hide = true)
+		Disease.SHIGELLOSIS,
+		Disease.SYPHILIS,
+		Disease.YERSINIOSIS,
+		Disease.GONOCOCCAL_INFECTION }, hide = true)
 	private YesNoUnknown downSyndrome;
+	@HideForCountriesExcept(countries = {
+		CountryHelper.COUNTRY_CODE_LUXEMBOURG })
+	@Diseases(value = {
+		Disease.YERSINIOSIS })
+	private YesNoUnknown highIronLevel;
 	@HideForCountries(countries = {
 		CountryHelper.COUNTRY_CODE_GERMANY,
 		CountryHelper.COUNTRY_CODE_SWITZERLAND })
+	@Diseases(value = {
+		Disease.SYPHILIS,
+		Disease.GONOCOCCAL_INFECTION }, hide = true)
 	private YesNoUnknown congenitalSyphilis;
 	@HideForCountries(countries = {
 		CountryHelper.COUNTRY_CODE_GERMANY,
@@ -211,6 +244,50 @@ public class HealthConditionsDto extends PseudonymizableDto {
 	@Diseases(value = {
 		Disease.SHIGELLOSIS })
 	private String chronicDiseaseDetails;
+
+	@Diseases(value = {
+		Disease.SYPHILIS,
+		Disease.GONOCOCCAL_INFECTION })
+	private HivStatus hivStatus;
+	@Diseases(value = {
+		Disease.SYPHILIS,
+		Disease.GONOCOCCAL_INFECTION })
+	private YesNoUnknown mentalHealthDisorder;
+	@Diseases(value = {
+		Disease.SYPHILIS,
+		Disease.GONOCOCCAL_INFECTION })
+	private YesNoUnknown substanceUseDisorder;
+	@Diseases(value = {
+		Disease.SYPHILIS })
+	@SensitiveData
+	private String substanceUseDisorderDetails;
+	@Diseases(value = {
+		Disease.SYPHILIS,
+		Disease.GONOCOCCAL_INFECTION })
+	private YesNoUnknown stiProphylaxis;
+	@Diseases(value = {
+		Disease.SYPHILIS,
+		Disease.GONOCOCCAL_INFECTION })
+	private YesNoUnknown hivPrep;
+	@Diseases(value = {
+		Disease.SYPHILIS })
+	private YesNoUnknown treatedForSyphilis;
+	@Diseases(value = {
+		Disease.SYPHILIS })
+	private String syphilisDrugUsed;
+	@Diseases(value = {
+		Disease.SYPHILIS })
+	private Integer syphilisNumberOfDoses;
+	@Diseases(value = {
+		Disease.SYPHILIS })
+	private Date syphilisDateOfFirstDose;
+	@Diseases(value = {
+		Disease.SYPHILIS,
+		Disease.GONOCOCCAL_INFECTION })
+	private YesNoUnknown syphilisOrOtherStis;
+	@Diseases(value = {
+		Disease.GONOCOCCAL_INFECTION })
+	private YesNoUnknown previousGonorrhoea;
 
 	public static HealthConditionsDto build() {
 		HealthConditionsDto healthConditions = new HealthConditionsDto();
@@ -363,6 +440,15 @@ public class HealthConditionsDto extends PseudonymizableDto {
 	}
 
 	@Order(25)
+	public YesNoUnknown getHighIronLevel() {
+		return highIronLevel;
+	}
+
+	public void setHighIronLevel(YesNoUnknown highIronLevel) {
+		this.highIronLevel = highIronLevel;
+	}
+
+	@Order(26)
 	public YesNoUnknown getCongenitalSyphilis() {
 		return congenitalSyphilis;
 	}
@@ -371,7 +457,7 @@ public class HealthConditionsDto extends PseudonymizableDto {
 		this.congenitalSyphilis = congenitalSyphilis;
 	}
 
-	@Order(26)
+	@Order(27)
 	public YesNoUnknown getObesity() {
 		return obesity;
 	}
@@ -380,7 +466,7 @@ public class HealthConditionsDto extends PseudonymizableDto {
 		this.obesity = obesity;
 	}
 
-	@Order(27)
+	@Order(28)
 	public YesNoUnknown getCurrentSmoker() {
 		return currentSmoker;
 	}
@@ -389,7 +475,7 @@ public class HealthConditionsDto extends PseudonymizableDto {
 		this.currentSmoker = currentSmoker;
 	}
 
-	@Order(28)
+	@Order(29)
 	public YesNoUnknown getFormerSmoker() {
 		return formerSmoker;
 	}
@@ -398,7 +484,7 @@ public class HealthConditionsDto extends PseudonymizableDto {
 		this.formerSmoker = formerSmoker;
 	}
 
-	@Order(29)
+	@Order(30)
 	public YesNoUnknown getAsthma() {
 		return asthma;
 	}
@@ -407,7 +493,7 @@ public class HealthConditionsDto extends PseudonymizableDto {
 		this.asthma = asthma;
 	}
 
-	@Order(30)
+	@Order(31)
 	public YesNoUnknown getSickleCellDisease() {
 		return sickleCellDisease;
 	}
@@ -416,7 +502,7 @@ public class HealthConditionsDto extends PseudonymizableDto {
 		this.sickleCellDisease = sickleCellDisease;
 	}
 
-	@Order(31)
+	@Order(33)
 	public String getOtherConditions() {
 		return otherConditions;
 	}
@@ -536,6 +622,102 @@ public class HealthConditionsDto extends PseudonymizableDto {
 
 	public void setChronicDiseaseDetails(String chronicDiseaseDetails) {
 		this.chronicDiseaseDetails = chronicDiseaseDetails;
+	}
+
+	public HivStatus getHivStatus() {
+		return hivStatus;
+	}
+
+	public void setHivStatus(HivStatus hivStatus) {
+		this.hivStatus = hivStatus;
+	}
+
+	public YesNoUnknown getMentalHealthDisorder() {
+		return mentalHealthDisorder;
+	}
+
+	public void setMentalHealthDisorder(YesNoUnknown mentalHealthDisorder) {
+		this.mentalHealthDisorder = mentalHealthDisorder;
+	}
+
+	public YesNoUnknown getSubstanceUseDisorder() {
+		return substanceUseDisorder;
+	}
+
+	public void setSubstanceUseDisorder(YesNoUnknown substanceUseDisorder) {
+		this.substanceUseDisorder = substanceUseDisorder;
+	}
+
+	public String getSubstanceUseDisorderDetails() {
+		return substanceUseDisorderDetails;
+	}
+
+	public void setSubstanceUseDisorderDetails(String substanceUseDisorderDetails) {
+		this.substanceUseDisorderDetails = substanceUseDisorderDetails;
+	}
+
+	public YesNoUnknown getStiProphylaxis() {
+		return stiProphylaxis;
+	}
+
+	public void setStiProphylaxis(YesNoUnknown stiProphylaxis) {
+		this.stiProphylaxis = stiProphylaxis;
+	}
+
+	public YesNoUnknown getHivPrep() {
+		return hivPrep;
+	}
+
+	public void setHivPrep(YesNoUnknown hivPrep) {
+		this.hivPrep = hivPrep;
+	}
+
+	public YesNoUnknown getTreatedForSyphilis() {
+		return treatedForSyphilis;
+	}
+
+	public void setTreatedForSyphilis(YesNoUnknown treatedForSyphilis) {
+		this.treatedForSyphilis = treatedForSyphilis;
+	}
+
+	public String getSyphilisDrugUsed() {
+		return syphilisDrugUsed;
+	}
+
+	public void setSyphilisDrugUsed(String syphilisDrugUsed) {
+		this.syphilisDrugUsed = syphilisDrugUsed;
+	}
+
+	public Integer getSyphilisNumberOfDoses() {
+		return syphilisNumberOfDoses;
+	}
+
+	public void setSyphilisNumberOfDoses(Integer syphilisNumberOfDoses) {
+		this.syphilisNumberOfDoses = syphilisNumberOfDoses;
+	}
+
+	public Date getSyphilisDateOfFirstDose() {
+		return syphilisDateOfFirstDose;
+	}
+
+	public void setSyphilisDateOfFirstDose(Date syphilisDateOfFirstDose) {
+		this.syphilisDateOfFirstDose = syphilisDateOfFirstDose;
+	}
+
+	public YesNoUnknown getSyphilisOrOtherStis() {
+		return syphilisOrOtherStis;
+	}
+
+	public void setSyphilisOrOtherStis(YesNoUnknown syphilisOrOtherStis) {
+		this.syphilisOrOtherStis = syphilisOrOtherStis;
+	}
+
+	public YesNoUnknown getPreviousGonorrhoea() {
+		return previousGonorrhoea;
+	}
+
+	public void setPreviousGonorrhoea(YesNoUnknown previousGonorrhoea) {
+		this.previousGonorrhoea = previousGonorrhoea;
 	}
 
 }

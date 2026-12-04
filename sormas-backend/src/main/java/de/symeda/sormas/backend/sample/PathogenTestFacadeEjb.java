@@ -303,6 +303,11 @@ public class PathogenTestFacadeEjb implements PathogenTestFacade {
 			target.setSerotype(source.getSerotype());
 		}
 		target.setSerotypeText(source.getSerotypeText());
+		target.setBiotype(source.getBiotype());
+		target.setBiotypeText(source.getBiotypeText());
+		target.setWgsPerformed(source.getWgsPerformed());
+		target.setWgsClusterId(source.getWgsClusterId());
+		target.setVirulenceGenesDetected(source.getVirulenceGenesDetected());
 		target.setCqValue(source.getCqValue());
 		target.setCtValueE(source.getCtValueE());
 		target.setCtValueN(source.getCtValueN());
@@ -344,7 +349,13 @@ public class PathogenTestFacadeEjb implements PathogenTestFacade {
 		target.setSeroGroupSpecificationText(source.getSeroGroupSpecificationText());
 		target.setGenoType(source.getGenoType());
 		target.setGenoTypeText(source.getGenoTypeText());
+		target.setPorBAllele(source.getPorBAllele());
+		target.setTbpBAllele(source.getTbpBAllele());
+		target.setSequenceType(source.getSequenceType());
+		target.setGenogroup(source.getGenogroup());
 		target.setRsvSubtype(source.getRsvSubtype());
+		target.setSyphilisSerologyMethod(source.getSyphilisSerologyMethod());
+		target.setSyphilisSerologyMethodText(source.getSyphilisSerologyMethodText());
 		target.setAntibodyTitre(source.getAntibodyTitre());
 		target.setPerformedByReferenceLaboratory(source.getPerformedByReferenceLaboratory());
 		target.setRetestRequested(source.getRetestRequested());
@@ -353,6 +364,11 @@ public class PathogenTestFacadeEjb implements PathogenTestFacade {
 		target.setQuantitativeBoolean(source.getQuantitativeBoolean());
 		target.setSmearGrade(source.getSmearGrade());
 		target.setWesternBlotInterpretation(source.getWesternBlotInterpretation());
+		target.setSequenceId(source.getSequenceId());
+		target.setSeroConversion(source.getSeroConversion());
+		target.setAvidityPerformed(source.getAvidityPerformed());
+		target.setAvidityIndex(source.getAvidityIndex());
+		target.setAvidityInterpretation(source.getAvidityInterpretation());
 
 		// IGRA tube values
 		target.setTubeNil(source.getTubeNil());
@@ -363,6 +379,15 @@ public class PathogenTestFacadeEjb implements PathogenTestFacade {
 		target.setTubeAgTb2GT10(source.getTubeAgTb2GT10());
 		target.setTubeMitogene(source.getTubeMitogene());
 		target.setTubeMitogeneGT10(source.getTubeMitogeneGT10());
+
+		target.setTargetTest(source.getTargetTest());
+		target.setTargetTestText(source.getTargetTestText());
+		target.setTestRunStatus(source.getTestRunStatus());
+		target.setSequenceDataUploadedToPublicRepository(source.getSequenceDataUploadedToPublicRepository());
+		target.setSraRunId(source.getSraRunId());
+		target.setAccessionNumber(source.getAccessionNumber());
+		target.setMlstSequenceType(source.getMlstSequenceType());
+		target.setCgMlstCluster(source.getCgMlstCluster());
 		return target;
 	}
 
@@ -526,7 +551,7 @@ public class PathogenTestFacadeEjb implements PathogenTestFacade {
 					Validations.required,
 					I18nProperties.getPrefixCaption(PathogenTestDto.I18N_PREFIX, PathogenTestDto.TEST_RESULT_VERIFIED)));
 		}
-		// susceptibility is applicable for only LUX TB and all counties of IMI and IPI
+		// A drug grid saved on an AST test must hold at least one result
 		if (pathogenTest.getDrugSusceptibility() != null
 			&& pathogenTest.getTestType() == PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY
 			&& !DrugSusceptibilityMapper.hasData(pathogenTest.getDrugSusceptibility())) {
@@ -627,8 +652,13 @@ public class PathogenTestFacadeEjb implements PathogenTestFacade {
 		target.setTestResultText(source.getTestResultText());
 		target.setTestResultVerified(source.getTestResultVerified());
 		target.setFourFoldIncreaseAntibodyTiter(source.isFourFoldIncreaseAntibodyTiter());
-		target.setSerotype(Serotype.fromString(source.getSerotype() == null ? null : source.getSerotype().toString()));
+		target.setSerotype(source.getSerotype());
 		target.setSerotypeText(source.getSerotypeText());
+		target.setBiotype(source.getBiotype());
+		target.setBiotypeText(source.getBiotypeText());
+		target.setWgsPerformed(source.getWgsPerformed());
+		target.setWgsClusterId(source.getWgsClusterId());
+		target.setVirulenceGenesDetected(source.getVirulenceGenesDetected());
 		target.setCqValue(source.getCqValue());
 		target.setCtValueE(source.getCtValueE());
 		target.setCtValueN(source.getCtValueN());
@@ -673,7 +703,13 @@ public class PathogenTestFacadeEjb implements PathogenTestFacade {
 		target.setSeroGroupSpecificationText(source.getSeroGroupSpecificationText());
 		target.setGenoType(source.getGenoType());
 		target.setGenoTypeText(source.getGenoTypeText());
+		target.setPorBAllele(source.getPorBAllele());
+		target.setTbpBAllele(source.getTbpBAllele());
+		target.setSequenceType(source.getSequenceType());
+		target.setGenogroup(source.getGenogroup());
 		target.setRsvSubtype(source.getRsvSubtype());
+		target.setSyphilisSerologyMethod(source.getSyphilisSerologyMethod());
+		target.setSyphilisSerologyMethodText(source.getSyphilisSerologyMethodText());
 		target.setAntibodyTitre(source.getAntibodyTitre());
 		target.setPerformedByReferenceLaboratory(source.getPerformedByReferenceLaboratory());
 		target.setRetestRequested(source.getRetestRequested());
@@ -682,7 +718,11 @@ public class PathogenTestFacadeEjb implements PathogenTestFacade {
 		target.setQuantitativeBoolean(source.getQuantitativeBoolean());
 		target.setSmearGrade(source.getSmearGrade());
 		target.setWesternBlotInterpretation(source.getWesternBlotInterpretation());
-
+		target.setSequenceId(source.getSequenceId());
+		target.setSeroConversion(source.getSeroConversion());
+		target.setAvidityPerformed(source.getAvidityPerformed());
+		target.setAvidityIndex(source.getAvidityIndex());
+		target.setAvidityInterpretation(source.getAvidityInterpretation());
 		// Clear quantitative result fields that the selected method does not produce, so a value left over
 		// from a previous test type cannot survive and violate the method/result-type contract.
 		Set<ResultValueType> resultValueTypes = PathogenTestType.getResultValueTypes(target.getTestType());
@@ -720,6 +760,15 @@ public class PathogenTestFacadeEjb implements PathogenTestFacade {
 			target.setTubeMitogene(source.getTubeMitogene());
 			target.setTubeMitogeneGT10(source.getTubeMitogeneGT10());
 		}
+
+		target.setTargetTest(source.getTargetTest());
+		target.setTargetTestText(source.getTargetTestText());
+		target.setTestRunStatus(source.getTestRunStatus());
+		target.setSequenceDataUploadedToPublicRepository(source.getSequenceDataUploadedToPublicRepository());
+		target.setSraRunId(source.getSraRunId());
+		target.setAccessionNumber(source.getAccessionNumber());
+		target.setMlstSequenceType(source.getMlstSequenceType());
+		target.setCgMlstCluster(source.getCgMlstCluster());
 		return target;
 	}
 

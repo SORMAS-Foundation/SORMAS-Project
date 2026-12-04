@@ -17,12 +17,18 @@
  *******************************************************************************/
 package de.symeda.sormas.backend.epidata;
 
+import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_DEFAULT;
+import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_MEDIUM;
+import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_SMALL;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 
 import javax.persistence.CascadeType;
 import javax.persistence.Column;
+import javax.persistence.Convert;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
@@ -32,9 +38,12 @@ import javax.persistence.OneToMany;
 
 import de.symeda.sormas.api.epidata.CaseImportedStatus;
 import de.symeda.sormas.api.epidata.ClusterType;
+import de.symeda.sormas.api.epidata.ProbableRouteOfTransmission;
+import de.symeda.sormas.api.epidata.TypeOfClinicalService;
 import de.symeda.sormas.api.exposure.InfectionSource;
 import de.symeda.sormas.api.exposure.ModeOfTransmission;
 import de.symeda.sormas.api.utils.YesNoUnknown;
+import de.symeda.sormas.api.utils.YesNoUnknownOther;
 import de.symeda.sormas.backend.activityascase.ActivityAsCase;
 import de.symeda.sormas.backend.common.AbstractDomainObject;
 import de.symeda.sormas.backend.common.NotExposedToApi;
@@ -65,9 +74,10 @@ public class EpiData extends AbstractDomainObject {
 	private ClusterType clusterType;
 	private String clusterTypeText;
 	private boolean clusterRelated;
+	private String clusterIdentifier;
 
 	// Giardiasis & Cryptosporidiosis specific
-	private InfectionSource infectionSource;
+	private Set<InfectionSource> infectionSource;
 	private String infectionSourceText;
 	private ModeOfTransmission modeOfTransmission;
 	private String modeOfTransmissionType;
@@ -85,6 +95,17 @@ public class EpiData extends AbstractDomainObject {
 	private YesNoUnknown healthcareProfessional;
 	private String placeOfInfection;
 	private String residenceAtOnset;
+	private Country residenceAtOnsetCountry;
+	private String patientIllLocation;
+	private ProbableRouteOfTransmission probableRouteOfTransmission;
+	private String contactWithSexWorkerOther;
+	private String sexWorkerOther;
+	private String probableRouteOfTransmissionOther;
+	private Country motherCountryOfBirth;
+	private Country motherCitizenship;
+	private YesNoUnknownOther sexWorker;
+	private YesNoUnknownOther contactWithSexWorker;
+	private TypeOfClinicalService typeOfClinicalService;
 
 	@Enumerated(EnumType.STRING)
 	public YesNoUnknown getExposureDetailsKnown() {
@@ -221,12 +242,13 @@ public class EpiData extends AbstractDomainObject {
 		this.modeOfTransmissionType = modeOfTransmissionType;
 	}
 
-	@Enumerated(EnumType.STRING)
-	public InfectionSource getInfectionSource() {
+	@Column(length = CHARACTER_LIMIT_MEDIUM)
+	@Convert(converter = InfectionSourceSetConverter.class)
+	public Set<InfectionSource> getInfectionSource() {
 		return infectionSource;
 	}
 
-	public void setInfectionSource(InfectionSource infectionSource) {
+	public void setInfectionSource(Set<InfectionSource> infectionSource) {
 		this.infectionSource = infectionSource;
 	}
 
@@ -299,5 +321,113 @@ public class EpiData extends AbstractDomainObject {
 
 	public void setResidenceAtOnset(String residenceAtOnset) {
 		this.residenceAtOnset = residenceAtOnset;
+	}
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	public Country getResidenceAtOnsetCountry() {
+		return residenceAtOnsetCountry;
+	}
+
+	public void setResidenceAtOnsetCountry(Country residenceAtOnsetCountry) {
+		this.residenceAtOnsetCountry = residenceAtOnsetCountry;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getPatientIllLocation() {
+		return patientIllLocation;
+	}
+
+	public void setPatientIllLocation(String patientIllLocation) {
+		this.patientIllLocation = patientIllLocation;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public TypeOfClinicalService getTypeOfClinicalService() {
+		return typeOfClinicalService;
+	}
+
+	public void setTypeOfClinicalService(TypeOfClinicalService typeOfClinicalService) {
+		this.typeOfClinicalService = typeOfClinicalService;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public ProbableRouteOfTransmission getProbableRouteOfTransmission() {
+		return probableRouteOfTransmission;
+	}
+
+	public void setProbableRouteOfTransmission(ProbableRouteOfTransmission probableRouteOfTransmission) {
+		this.probableRouteOfTransmission = probableRouteOfTransmission;
+	}
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	public Country getMotherCountryOfBirth() {
+		return motherCountryOfBirth;
+	}
+
+	public void setMotherCountryOfBirth(Country motherCountryOfBirth) {
+		this.motherCountryOfBirth = motherCountryOfBirth;
+	}
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	public Country getMotherCitizenship() {
+		return motherCitizenship;
+	}
+
+	public void setMotherCitizenship(Country motherCitizenship) {
+		this.motherCitizenship = motherCitizenship;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public YesNoUnknownOther getSexWorker() {
+		return sexWorker;
+	}
+
+	public void setSexWorker(YesNoUnknownOther sexWorker) {
+		this.sexWorker = sexWorker;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public YesNoUnknownOther getContactWithSexWorker() {
+		return contactWithSexWorker;
+	}
+
+	public void setContactWithSexWorker(YesNoUnknownOther contactWithSexWorker) {
+		this.contactWithSexWorker = contactWithSexWorker;
+	}
+
+	@Column(length = CHARACTER_LIMIT_SMALL)
+	public String getClusterIdentifier() {
+		return clusterIdentifier;
+	}
+
+	public void setClusterIdentifier(String clusterIdentifier) {
+		this.clusterIdentifier = clusterIdentifier;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getProbableRouteOfTransmissionOther() {
+		return probableRouteOfTransmissionOther;
+	}
+
+	public void setProbableRouteOfTransmissionOther(String probableRouteOfTransmissionOther) {
+		this.probableRouteOfTransmissionOther = probableRouteOfTransmissionOther;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getSexWorkerOther() {
+		return sexWorkerOther;
+	}
+
+	public void setSexWorkerOther(String sexWorkerOther) {
+		this.sexWorkerOther = sexWorkerOther;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getContactWithSexWorkerOther() {
+		return contactWithSexWorkerOther;
+	}
+
+	public void setContactWithSexWorkerOther(String contactWithSexWorkerOther) {
+		this.contactWithSexWorkerOther = contactWithSexWorkerOther;
 	}
 }

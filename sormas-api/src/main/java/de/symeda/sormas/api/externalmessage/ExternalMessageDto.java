@@ -18,6 +18,7 @@ package de.symeda.sormas.api.externalmessage;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 
 import javax.annotation.Nullable;
 import javax.validation.constraints.Size;
@@ -28,10 +29,16 @@ import de.symeda.sormas.api.audit.AuditIncludeProperty;
 import de.symeda.sormas.api.audit.AuditedClass;
 import de.symeda.sormas.api.caze.CaseClassification;
 import de.symeda.sormas.api.caze.RadiographyCompatibility;
+import de.symeda.sormas.api.caze.SyphilisPresentation;
+import de.symeda.sormas.api.caze.Trimester;
 import de.symeda.sormas.api.caze.VaccinationStatus;
 import de.symeda.sormas.api.caze.surveillancereport.SurveillanceReportReferenceDto;
 import de.symeda.sormas.api.clinicalcourse.ComplianceWithTreatment;
+import de.symeda.sormas.api.clinicalcourse.HivStatus;
 import de.symeda.sormas.api.disease.DiseaseVariant;
+import de.symeda.sormas.api.epidata.ClusterType;
+import de.symeda.sormas.api.epidata.ProbableRouteOfTransmission;
+import de.symeda.sormas.api.exposure.InfectionSource;
 import de.symeda.sormas.api.exposure.ModeOfTransmission;
 import de.symeda.sormas.api.externalmessage.labmessage.SampleReportDto;
 import de.symeda.sormas.api.externalmessage.survey.ExternalSurveyResponseData;
@@ -45,6 +52,7 @@ import de.symeda.sormas.api.person.PresentCondition;
 import de.symeda.sormas.api.person.Sex;
 import de.symeda.sormas.api.sormastosormas.SormasToSormasShareableDto;
 import de.symeda.sormas.api.symptoms.SymptomsDto;
+import de.symeda.sormas.api.therapy.TreatmentReferenceDto;
 import de.symeda.sormas.api.user.UserReferenceDto;
 import de.symeda.sormas.api.utils.DataHelper;
 import de.symeda.sormas.api.utils.DependingOnFeatureType;
@@ -52,6 +60,7 @@ import de.symeda.sormas.api.utils.FieldConstraints;
 import de.symeda.sormas.api.utils.HideForCountriesExcept;
 import de.symeda.sormas.api.utils.SensitiveData;
 import de.symeda.sormas.api.utils.YesNoUnknown;
+import de.symeda.sormas.api.utils.YesNoUnknownOther;
 
 @AuditedClass
 @DependingOnFeatureType(featureType = FeatureType.EXTERNAL_MESSAGES)
@@ -79,6 +88,12 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	public static final String PERSON_BIRTH_DATE_DD = "personBirthDateDD";
 	public static final String PERSON_BIRTH_DATE_MM = "personBirthDateMM";
 	public static final String PERSON_BIRTH_DATE_YYYY = "personBirthDateYYYY";
+	public static final String PERSON_BIRTH_COUNTRY = "personBirthCountry";
+	public static final String PERSON_CITIZENSHIP = "personCitizenship";
+	public static final String SYPHILIS_PRESENTATION = "syphilisPresentation";
+	public static final String STI_PROPHYLAXIS = "stiProphylaxis";
+	public static final String CASE_PREGNANT = "casePregnant";
+	public static final String CASE_TRIMESTER = "caseTrimester";
 	public static final String PERSON_POSTAL_CODE = "personPostalCode";
 	public static final String PERSON_CITY = "personCity";
 	public static final String PERSON_PHONE = "personPhone";
@@ -114,6 +129,8 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	public static final String DIAGNOSTIC_DATE = "diagnosticDate";
 	public static final String ACTIVITIES_AS_CASE = "activitiesAsCase";
 	public static final String EXPOSURES = "exposures";
+	public static final String TREATMENTS = "treatments";
+	public static final String TREATMENT = "treatment";
 	public static final String ADDITIONAL_PERSON_CONTACT_DETAILS = "additionalPersonContactDetails";
 	public static final String ADDITIONAL_PERSON_ADDRESSES = "additionalPersonAddresses";
 	public static final String RADIOGRAPHY_COMPATIBILITY = "radiographyCompatibility";
@@ -128,6 +145,15 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	public static final String MALARIA_INFECTED_YEAR = "malariaInfectedYear";
 	public static final String AIRPORT_WORKER = "airportWorker";
 	public static final String HEALTHCARE_PROFESSIONAL = "healthcareProfessional";
+	public static final String HIV_STATUS = "hivStatus";
+	public static final String PROBABLE_ROUTE_OF_TRANSMISSION = "probableRouteOfTransmission";
+	public static final String PROBABLE_ROUTE_OF_TRANSMISSION_OTHER = "probableRouteOfTransmissionOther";
+	public static final String SEX_WORKER = "sexWorker";
+	public static final String SEX_WORKER_OTHER = "sexWorkerOther";
+	public static final String CONTACT_WITH_SEX_WORKER = "contactWithSexWorker";
+	public static final String CONTACT_WITH_SEX_WORKER_OTHER = "contactWithSexWorkerOther";
+	public static final String MOTHER_COUNTRY_OF_BIRTH = "motherCountryOfBirth";
+	public static final String MOTHER_CITIZENSHIP = "motherCitizenship";
 
 	@AuditIncludeProperty
 	private ExternalMessageType type;
@@ -165,6 +191,26 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	private Integer personBirthDateDD;
 	private Integer personBirthDateMM;
 	private Integer personBirthDateYYYY;
+	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
+	private CountryReferenceDto personBirthCountry;
+	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
+	private CountryReferenceDto personCitizenship;
+	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
+	private SyphilisPresentation syphilisPresentation;
+	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
+	private YesNoUnknown stiProphylaxis;
+	/**
+	 * Whether the case person is pregnant. It is copied to {@link de.symeda.sormas.api.caze.CaseDataDto#getPregnant()} when the message
+	 * is processed.
+	 */
+	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
+	private YesNoUnknown casePregnant;
+	/**
+	 * The pregnancy trimester of the case person. It is copied to {@link de.symeda.sormas.api.caze.CaseDataDto#getTrimester()} when the
+	 * message is processed.
+	 */
+	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
+	private Trimester caseTrimester;
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_SMALL, message = Validations.textTooLong)
 	private String personPostalCode;
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_SMALL, message = Validations.textTooLong)
@@ -210,6 +256,10 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	private List<SampleReportDto> sampleReports;
 	@AuditIncludeProperty
 	private SurveillanceReportReferenceDto surveillanceReport;
+	/**
+	 * The treatment created on the case therapy when the message was processed.
+	 */
+	private TreatmentReferenceDto treatment;
 
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_TEXT, message = Validations.textTooLong)
 	private String externalMessageDetails;
@@ -266,6 +316,11 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 
 	private String activitiesAsCase;
 	private String exposures;
+	/**
+	 * JSON list of {@link de.symeda.sormas.api.therapy.TreatmentDto} without therapy. They are saved on the case therapy when the
+	 * message is processed.
+	 */
+	private String treatments;
 	private String additionalPersonContactDetails;
 	private String additionalPersonAddresses;
 
@@ -291,6 +346,32 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	private YesNoUnknown healthcareProfessional;
 	private ModeOfTransmission modeOfTransmission;
 	private String modeOfTransmissionType;
+
+	// MUMPS changes - Cluster changes
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_SMALL, message = Validations.textTooLong)
+	private String clusterIdentifier;
+	private ClusterType clusterType;
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_SMALL, message = Validations.textTooLong)
+	private String clusterTypeText;
+	private Boolean clusterRelated;
+
+	// Diphtheria changes - suspected vehicle of infection
+	private Set<InfectionSource> infectionSource;
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_SMALL, message = Validations.textTooLong)
+	private String infectionSourceText;
+
+	private HivStatus hivStatus;
+	private ProbableRouteOfTransmission probableRouteOfTransmission;
+	private YesNoUnknownOther sexWorker;
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
+	private String contactWithSexWorkerOther;
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
+	private String sexWorkerOther;
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
+	private String probableRouteOfTransmissionOther;
+	private YesNoUnknownOther contactWithSexWorker;
+	private CountryReferenceDto motherCountryOfBirth;
+	private CountryReferenceDto motherCitizenship;
 
 	/**
 	 * Will only be present for: {@link ExternalMessageType#SURVEY_RESPONSE} to represent the pair.
@@ -504,6 +585,54 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 
 	public void setPersonCountry(CountryReferenceDto personCountry) {
 		this.personCountry = personCountry;
+	}
+
+	public CountryReferenceDto getPersonBirthCountry() {
+		return personBirthCountry;
+	}
+
+	public void setPersonBirthCountry(CountryReferenceDto personBirthCountry) {
+		this.personBirthCountry = personBirthCountry;
+	}
+
+	public CountryReferenceDto getPersonCitizenship() {
+		return personCitizenship;
+	}
+
+	public void setPersonCitizenship(CountryReferenceDto personCitizenship) {
+		this.personCitizenship = personCitizenship;
+	}
+
+	public SyphilisPresentation getSyphilisPresentation() {
+		return syphilisPresentation;
+	}
+
+	public void setSyphilisPresentation(SyphilisPresentation syphilisPresentation) {
+		this.syphilisPresentation = syphilisPresentation;
+	}
+
+	public YesNoUnknown getStiProphylaxis() {
+		return stiProphylaxis;
+	}
+
+	public void setStiProphylaxis(YesNoUnknown stiProphylaxis) {
+		this.stiProphylaxis = stiProphylaxis;
+	}
+
+	public YesNoUnknown getCasePregnant() {
+		return casePregnant;
+	}
+
+	public void setCasePregnant(YesNoUnknown casePregnant) {
+		this.casePregnant = casePregnant;
+	}
+
+	public Trimester getCaseTrimester() {
+		return caseTrimester;
+	}
+
+	public void setCaseTrimester(Trimester caseTrimester) {
+		this.caseTrimester = caseTrimester;
 	}
 
 	public FacilityReferenceDto getPersonFacility() {
@@ -896,6 +1025,22 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 		this.exposures = exposures;
 	}
 
+	public String getTreatments() {
+		return treatments;
+	}
+
+	public void setTreatments(String treatments) {
+		this.treatments = treatments;
+	}
+
+	public TreatmentReferenceDto getTreatment() {
+		return treatment;
+	}
+
+	public void setTreatment(TreatmentReferenceDto treatment) {
+		this.treatment = treatment;
+	}
+
 	public Date getDeceasedDate() {
 		return deceasedDate;
 	}
@@ -1064,6 +1209,46 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 		this.modeOfTransmissionType = modeOfTransmissionType;
 	}
 
+	public HivStatus getHivStatus() {
+		return hivStatus;
+	}
+
+	public void setHivStatus(HivStatus hivStatus) {
+		this.hivStatus = hivStatus;
+	}
+
+	public ProbableRouteOfTransmission getProbableRouteOfTransmission() {
+		return probableRouteOfTransmission;
+	}
+
+	public void setProbableRouteOfTransmission(ProbableRouteOfTransmission probableRouteOfTransmission) {
+		this.probableRouteOfTransmission = probableRouteOfTransmission;
+	}
+
+	public YesNoUnknownOther getContactWithSexWorker() {
+		return contactWithSexWorker;
+	}
+
+	public void setContactWithSexWorker(YesNoUnknownOther contactWithSexWorker) {
+		this.contactWithSexWorker = contactWithSexWorker;
+	}
+
+	public CountryReferenceDto getMotherCountryOfBirth() {
+		return motherCountryOfBirth;
+	}
+
+	public void setMotherCountryOfBirth(CountryReferenceDto motherCountryOfBirth) {
+		this.motherCountryOfBirth = motherCountryOfBirth;
+	}
+
+	public CountryReferenceDto getMotherCitizenship() {
+		return motherCitizenship;
+	}
+
+	public void setMotherCitizenship(CountryReferenceDto motherCitizenship) {
+		this.motherCitizenship = motherCitizenship;
+	}
+
 	@Nullable
 	public ExternalSurveyResponseData getSurveyResponseData() {
 		return surveyResponseData;
@@ -1072,5 +1257,85 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	public ExternalMessageDto setSurveyResponseData(@Nullable ExternalSurveyResponseData surveyResponseData) {
 		this.surveyResponseData = surveyResponseData;
 		return this;
+	}
+
+	public String getClusterIdentifier() {
+		return clusterIdentifier;
+	}
+
+	public void setClusterIdentifier(String clusterIdentifier) {
+		this.clusterIdentifier = clusterIdentifier;
+	}
+
+	public ClusterType getClusterType() {
+		return clusterType;
+	}
+
+	public void setClusterType(ClusterType clusterType) {
+		this.clusterType = clusterType;
+	}
+
+	public String getClusterTypeText() {
+		return clusterTypeText;
+	}
+
+	public void setClusterTypeText(String clusterTypeText) {
+		this.clusterTypeText = clusterTypeText;
+	}
+
+	public Boolean getClusterRelated() {
+		return clusterRelated;
+	}
+
+	public void setClusterRelated(Boolean clusterRelated) {
+		this.clusterRelated = clusterRelated;
+	}
+
+	public Set<InfectionSource> getInfectionSource() {
+		return infectionSource;
+	}
+
+	public void setInfectionSource(Set<InfectionSource> infectionSource) {
+		this.infectionSource = infectionSource;
+	}
+
+	public String getInfectionSourceText() {
+		return infectionSourceText;
+	}
+
+	public void setInfectionSourceText(String infectionSourceText) {
+		this.infectionSourceText = infectionSourceText;
+	}
+
+	public String getProbableRouteOfTransmissionOther() {
+		return probableRouteOfTransmissionOther;
+	}
+
+	public void setProbableRouteOfTransmissionOther(String probableRouteOfTransmissionOther) {
+		this.probableRouteOfTransmissionOther = probableRouteOfTransmissionOther;
+	}
+
+	public String getSexWorkerOther() {
+		return sexWorkerOther;
+	}
+
+	public void setSexWorkerOther(String sexWorkerOther) {
+		this.sexWorkerOther = sexWorkerOther;
+	}
+
+	public String getContactWithSexWorkerOther() {
+		return contactWithSexWorkerOther;
+	}
+
+	public void setContactWithSexWorkerOther(String contactWithSexWorkerOther) {
+		this.contactWithSexWorkerOther = contactWithSexWorkerOther;
+	}
+
+	public YesNoUnknownOther getSexWorker() {
+		return sexWorker;
+	}
+
+	public void setSexWorker(YesNoUnknownOther sexWorker) {
+		this.sexWorker = sexWorker;
 	}
 }

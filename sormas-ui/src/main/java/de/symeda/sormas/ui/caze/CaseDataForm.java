@@ -40,6 +40,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -158,6 +159,7 @@ import de.symeda.sormas.ui.utils.FieldHelper;
 import de.symeda.sormas.ui.utils.InfrastructureFieldsHelper;
 import de.symeda.sormas.ui.utils.NullableOptionGroup;
 import de.symeda.sormas.ui.utils.OutbreakFieldVisibilityChecker;
+import de.symeda.sormas.ui.utils.ResizableTextAreaWrapper;
 import de.symeda.sormas.ui.utils.StringToAngularLocationConverter;
 import de.symeda.sormas.ui.utils.UserField;
 import de.symeda.sormas.ui.utils.VaadinUiUtil;
@@ -239,6 +241,7 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 					fluidRow(
 							fluidColumnLoc(3, 0, CaseDataDto.CLASSIFICATION_DATE),
 							fluidColumnLocCss(LAYOUT_COL_HIDE_INVSIBLE, 5, 0, CaseDataDto.CLASSIFICATION_USER),
+							fluidColumnLocCss(LAYOUT_COL_HIDE_INVSIBLE, 4, 0, CaseDataDto.EXCLUDE_FROM_REPORTING),
 							fluidColumnLocCss(LAYOUT_COL_HIDE_INVSIBLE, 4, 0, CLASSIFIED_BY_SYSTEM_LOC)) +
 					loc(LOC_CUSTOMIZABLE_FIELDS_CASE_DATA_CLASSIFICATION) +
 					fluidRowLocs(9, CaseDataDto.INVESTIGATION_STATUS, 3, CaseDataDto.INVESTIGATED_DATE) +
@@ -254,9 +257,11 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 							fluidColumnLoc(6, 0, CaseDataDto.DISEASE),
 							fluidColumn(6, 0, locs(
 									CaseDataDto.DISEASE_DETAILS,
+									CaseDataDto.DISEASE_SPECIES,
 									CaseDataDto.PLAGUE_TYPE,
 									CaseDataDto.RABIES_TYPE))) +
 					fluidRowLocs(CaseDataDto.DISEASE_VARIANT, CaseDataDto.DISEASE_VARIANT_DETAILS) +
+					fluidRowLocs(CaseDataDto.SYPHILIS_PRESENTATION, "") +
 					loc(LOC_CUSTOMIZABLE_FIELDS_CASE_DATA_DISEASE) +
 					fluidRow(
 							fluidColumnLoc(4, 0, CaseDataDto.RE_INFECTION),
@@ -347,6 +352,8 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 					loc(GENERAL_COMMENT_LOC) + fluidRowLocs(CaseDataDto.ADDITIONAL_DETAILS) +
 					fluidRowLocs(CaseDataDto.DELETION_REASON) +
 					fluidRowLocs(CaseDataDto.OTHER_DELETION_REASON);
+
+	public static final List<Disease> DISEASES_HIDDEN_VACCINATION_FIELD = List.of(Disease.SYPHILIS, Disease.GONOCOCCAL_INFECTION);
 	//@formatter:on
 
 	private CustomizableFieldsGroup caseDataGeneralPanel;
@@ -402,6 +409,7 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 	private boolean ignoreDifferentPlaceOfStayJurisdiction = false;
 	private CheckBox postMortemCB;
 	private Label vaccinationStatusInfoLabel;
+	private HealthConditionsForm healthConditionsForm;
 
 	@SuppressWarnings("java:S107") // sonar: constructor too many parameters
 	public CaseDataForm(
@@ -497,6 +505,8 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 			CaseDataDto.CLINICIAN_PHONE,
 			CaseDataDto.CLINICIAN_EMAIL);
 
+		addField(CaseDataDto.EXCLUDE_FROM_REPORTING, CheckBox.class);
+
 		UserField reportingUser = addField(CaseDataDto.REPORTING_USER, UserField.class);
 		reportingUser.setParentPseudonymizedSupplier(() -> getValue().isPseudonymized());
 
@@ -570,6 +580,10 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 		addField(CaseDataDto.PLAGUE_TYPE, NullableOptionGroup.class);
 		addField(CaseDataDto.DENGUE_FEVER_TYPE, NullableOptionGroup.class);
 		addField(CaseDataDto.RABIES_TYPE, NullableOptionGroup.class);
+		addField(CaseDataDto.DISEASE_SPECIES, ComboBox.class);
+
+		ComboBox presentationField = addField(CaseDataDto.SYPHILIS_PRESENTATION, ComboBox.class);
+		presentationField.setNullSelectionAllowed(false);
 
 		addField(CaseDataDto.CASE_ORIGIN, TextField.class);
 
@@ -724,7 +738,6 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 		addField(CaseDataDto.QUARANTINE_HOME_POSSIBLE_COMMENT, TextField.class);
 		addField(CaseDataDto.QUARANTINE_HOME_SUPPLY_ENSURED, NullableOptionGroup.class);
 		addField(CaseDataDto.QUARANTINE_HOME_SUPPLY_ENSURED_COMMENT, TextField.class);
-
 		FieldHelper.setVisibleWhen(
 			getFieldGroup(),
 			Arrays.asList(CaseDataDto.QUARANTINE_FROM, CaseDataDto.QUARANTINE_TO, CaseDataDto.QUARANTINE_HELP_NEEDED),
@@ -979,16 +992,19 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 		// Enabling the general comments for all diseases.
 		generalCommentLabel.setVisible(true);
 
-		TextArea additionalDetails = addField(CaseDataDto.ADDITIONAL_DETAILS, TextArea.class);
+		TextArea additionalDetails = addField(CaseDataDto.ADDITIONAL_DETAILS, TextArea.class, new ResizableTextAreaWrapper<>());
 		additionalDetails.setRows(6);
 		additionalDetails.setDescription(
 			I18nProperties.getPrefixDescription(CaseDataDto.I18N_PREFIX, CaseDataDto.ADDITIONAL_DETAILS, "") + "\n"
 				+ I18nProperties.getDescription(Descriptions.descGdpr));
 		CssStyles.style(additionalDetails, CssStyles.CAPTION_HIDDEN);
 
-		addField(CaseDataDto.PREGNANT, NullableOptionGroup.class);
+		NullableOptionGroup pregnantField = addField(CaseDataDto.PREGNANT, NullableOptionGroup.class);
 
-		addField(CaseDataDto.POSTPARTUM, NullableOptionGroup.class);
+		NullableOptionGroup postpartumField = addField(CaseDataDto.POSTPARTUM, NullableOptionGroup.class);
+		if (Disease.GONOCOCCAL_INFECTION == disease) {
+			setupMutuallyExclusiveFields(pregnantField, postpartumField);
+		}
 		Field<?> trimesterField = addField(CaseDataDto.TRIMESTER, NullableOptionGroup.class);
 		boolean isMale = Sex.MALE.equals(person.getSex());
 		if (!isMale) {
@@ -1012,7 +1028,7 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 		getContent().addComponent(vaccinationStatusDetailsField, VACCINATION_STATUS_DETAILS_LOC);
 
 		// Show details field only when vaccination status is OTHER
-		if (showVaccinationStatusFields) {
+		if (showVaccinationStatusFields && !DISEASES_HIDDEN_VACCINATION_FIELD.contains(disease)) {
 			FieldHelper.setVisibleWhen(
 				getFieldGroup(),
 				CaseDataDto.VACCINATION_STATUS_DETAILS,
@@ -1087,15 +1103,13 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 			}
 		});
 
-		addField(
-			CaseDataDto.HEALTH_CONDITIONS,
-			new HealthConditionsForm(
-				disease,
-				FieldVisibilityCheckers.withDisease(disease)
-					.add(new CountryFieldVisibilityChecker(FacadeProvider.getConfigFacade().getCountryLocale())),
-				FieldAccessHelper.getFieldAccessCheckers(inJurisdiction, isPseudonymized),
-				new PersonReferenceDto(person.getUuid())))
-			.setCaption(null);
+		healthConditionsForm = new HealthConditionsForm(
+			disease,
+			FieldVisibilityCheckers.withDisease(disease).add(new CountryFieldVisibilityChecker(FacadeProvider.getConfigFacade().getCountryLocale())),
+			FieldAccessHelper.getFieldAccessCheckers(inJurisdiction, isPseudonymized),
+			new PersonReferenceDto(person.getUuid()),
+			new CaseReferenceDto(caseUuid));
+		addField(CaseDataDto.HEALTH_CONDITIONS, healthConditionsForm).setCaption(null);
 
 		//diagnosis criteria
 		if ((FacadeProvider.getConfigFacade().isConfiguredCountry(CountryHelper.COUNTRY_CODE_LUXEMBOURG)) && disease == Disease.TUBERCULOSIS) {
@@ -1239,6 +1253,27 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 		if (isVisibleAllowed(CaseDataDto.RABIES_TYPE)) {
 			FieldHelper
 				.setVisibleWhen(getFieldGroup(), Arrays.asList(CaseDataDto.RABIES_TYPE), CaseDataDto.DISEASE, Arrays.asList(Disease.RABIES), true);
+		}
+		if (isVisibleAllowed(CaseDataDto.SYPHILIS_PRESENTATION)) {
+			FieldHelper.setVisibleWhen(
+				getFieldGroup(),
+				Arrays.asList(CaseDataDto.SYPHILIS_PRESENTATION),
+				CaseDataDto.DISEASE,
+				Arrays.asList(Disease.SYPHILIS),
+				true);
+			FieldHelper.setRequiredWhen(
+				getFieldGroup(),
+				CaseDataDto.DISEASE,
+				Arrays.asList(CaseDataDto.SYPHILIS_PRESENTATION),
+				Arrays.asList(Disease.SYPHILIS));
+		}
+		if (isVisibleAllowed(CaseDataDto.DISEASE_SPECIES)) {
+			FieldHelper.setVisibleWhen(
+				getFieldGroup(),
+				Arrays.asList(CaseDataDto.DISEASE_SPECIES),
+				CaseDataDto.DISEASE,
+				Arrays.asList(Disease.YERSINIOSIS),
+				true);
 		}
 		if (isVisibleAllowed(CaseDataDto.SMALLPOX_VACCINATION_SCAR)) {
 			FieldHelper.setVisibleWhen(
@@ -1614,7 +1649,7 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 
 	/**
 	 * sanitizing the url
-	 * 
+	 *
 	 * @param text
 	 * @return sanitized url
 	 */
@@ -1665,7 +1700,7 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 
 	/**
 	 * Replacing any escape sequence with the character that it represents.
-	 * 
+	 *
 	 * @param value
 	 * @return String
 	 */
@@ -1680,7 +1715,7 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 
 	/**
 	 * Converting special characters in a string into their safe HTML entity values
-	 * 
+	 *
 	 * @param value
 	 * @return
 	 */
@@ -1741,6 +1776,10 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 	private boolean diseaseClassificationExists() {
 		DiseaseClassificationCriteriaDto diseaseClassificationCriteria = FacadeProvider.getCaseClassificationFacade().getByDisease(disease);
 		return disease != Disease.OTHER && diseaseClassificationCriteria != null;
+	}
+
+	private boolean isLuxSyphilis(Disease disease) {
+		return Disease.SYPHILIS == disease && isConfiguredServer(CountryHelper.COUNTRY_CODE_LUXEMBOURG);
 	}
 
 	private void onFollowUpUntilChanged() {
@@ -1924,6 +1963,10 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 		}
 	}
 
+	public void setVaccinationSaver(Predicate<Runnable> saver) {
+		healthConditionsForm.setOwnerFormSaver(saver);
+	}
+
 	@Override
 	public void setValue(CaseDataDto newFieldValue) throws ReadOnlyException, ConversionException {
 
@@ -2102,8 +2145,8 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 		return result;
 	}
 
-	public List<String> validateCustomizableFieldsAndCollectErrors() {
-		return getCustomizableFieldPanels().stream().flatMap(panel -> panel.validateAndCollectErrors().stream()).collect(Collectors.toList());
+	public boolean validateCustomizableFields() {
+		return CustomizableFieldsGroup.validateAndNotify(getCustomizableFieldPanels());
 	}
 
 	public void addCustomizableFieldValueChangeListener(com.vaadin.data.HasValue.ValueChangeListener<?> listener) {

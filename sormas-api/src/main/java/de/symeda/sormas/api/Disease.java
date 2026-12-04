@@ -69,7 +69,7 @@ public enum Disease
 	PERTUSSIS(true, false, false, true, true, 0, true, false, false, true, 4, 21, false, 0, 0),
 	NEONATAL_TETANUS(true, false, false, true, false, 0, true, false, false, true, 3, 21, false, 0, 0),
 	ONCHOCERCIASIS(true, false, false, true, false, 0, true, false, false, false, 0, 0, false, 0, 0),
-	DIPHTERIA(true, false, false, true, false, 0, true, false, false, true, 1, 10, false, 0, 0),
+	DIPHTHERIA(true, true, true, true, true, 10, true, false, false, true, 1, 10, true, 0, 28),
 	TRACHOMA(true, false, false, true, false, 0, true, false, false, false, 0, 0, false, 0, 0),
 	YAWS_ENDEMIC_SYPHILIS(true, false, false, true, false, 0, true, false, false, false, 0, 0, false, 0, 0),
 	MATERNAL_DEATHS(true, false, false, true, false, 0, true, false, false, false, 0, 0, false, 0, 0),
@@ -96,6 +96,10 @@ public enum Disease
 	CRYPTOSPORIDIOSIS(true, true, true, false, true, 14, false, false, false, true, 2, 12, false, 0, 0),
 	SHIGELLOSIS(true, true, true, false, true, 14, false, false, false, true, 0, 7, true, 1, 7),
 	SALMONELLOSIS(true, true, true, false, true, 14, false, false, false, true, 1, 3, false, 0, 0),
+	SYPHILIS(true, true, true, false, false, 0, true, false, false, true, 10, 90, false, 0, 0),
+	YERSINIOSIS(true, true, true, false, true, 14, false, false, false, true, 1, 14, false, 0, 0),
+	MUMPS(true, true, true, false, true, 25, false, false, false, true, 12, 25, true, 3, 9),
+	GONOCOCCAL_INFECTION(true, true, true, false, false, 0, true, false, false, true, 1, 14, false, 0, 0),
 	OTHER(true, true, true, false, true, 21, false, false, false, false, 0, 0, false, 0, 0),
 	UNDEFINED(true, true, true, false, true, 0, false, false, false, false, 0, 0, false, 0, 0);
 

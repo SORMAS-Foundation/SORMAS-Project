@@ -3,7 +3,7 @@
 	<parent>
 		<artifactId>sormas-base</artifactId>
 		<groupId>de.symeda.sormas</groupId>
-        <version>1.104.0</version>
+        <version>1.105.0-SNAPSHOT</version>
 		<relativePath>../sormas-base</relativePath>
 	</parent>
 	<modelVersion>4.0.0</modelVersion>
@@ -166,6 +166,13 @@
 		<dependency>
 			<groupId>com.github.mpkorstanje</groupId>
 			<artifactId>simmetrics-core</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<!-- GeoShapeProviderEjb (injected by the climate linking) references JTS geometry classes -->
+		<dependency>
+			<groupId>org.geotools</groupId>
+			<artifactId>gt-shapefile</artifactId>
 			<scope>test</scope>
 		</dependency>
 

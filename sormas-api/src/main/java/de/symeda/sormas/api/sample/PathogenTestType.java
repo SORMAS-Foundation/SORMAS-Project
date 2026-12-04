@@ -17,14 +17,25 @@
  *******************************************************************************/
 package de.symeda.sormas.api.sample;
 
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 
+import de.symeda.sormas.api.CountryHelper;
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.i18n.I18nProperties;
 import de.symeda.sormas.api.utils.DataHelper;
 import de.symeda.sormas.api.utils.Diseases;
+import de.symeda.sormas.api.utils.HideForDiseasesInCountries;
+import de.symeda.sormas.api.utils.HideForDiseasesInCountriesExcept;
 import de.symeda.sormas.api.utils.LegacyEnumHelper;
 import de.symeda.sormas.api.utils.LegacyEnumNames;
+import de.symeda.sormas.api.utils.fieldvisibility.FieldVisibilityCheckers;
 
 public enum PathogenTestType {
 
@@ -38,6 +49,19 @@ public enum PathogenTestType {
 	// tests (#13951). The qualitative result is the Pos/Neg outcome; TEXT carries the organism identifier
 	// and NUMERIC carries the CFU/mL count. The legacy constants remain @NotSelectableForNewTests so
 	// historic records and case-classification rules keep working.
+	@Diseases(value = {
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.DENGUE,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.CULTURE_AND_ISOLATION)
 	@ResultValueTypeRel({
 		ResultValueType.QUALITATIVE,
@@ -48,6 +72,15 @@ public enum PathogenTestType {
 	// Merged Isolation entry (bacterial + viral) — supersedes VIRAL_ISOLATION for new tests (#13951).
 	// Result is qualitative (Pos/Neg/Indet/Pending). Legacy VIRAL_ISOLATION stays @NotSelectableForNewTests
 	// so historic records still render and case-classification rules (EVD/Lassa/Cholera/…) keep firing.
+	@Diseases(value = {
+		Disease.SYPHILIS,
+		Disease.MALARIA,
+		Disease.PERTUSSIS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.CULTURE_AND_ISOLATION)
 	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
 	ISOLATION,
@@ -58,12 +91,29 @@ public enum PathogenTestType {
 	// for every disease per #13951. The legacy ENZYME_LINKED_IMMUNOSORBENT_ASSAY is now
 	// @NotSelectableForNewTests so historic records still render and case-classification rules
 	// referencing IGM_/IGG_SERUM_ANTIBODY continue to fire (they bind to the same enum constants).
+	@Diseases(value = {
+		Disease.CORONAVIRUS,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+        Disease.DIPHTHERIA,
+		Disease.GONOCOCCAL_INFECTION }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.SEROLOGICAL_TESTS)
 	@ResultValueTypeRel({
 		ResultValueType.QUALITATIVE,
 		ResultValueType.NUMERIC })
 	IGM_SERUM_ANTIBODY,
 
+	@Diseases(value = {
+		Disease.SYPHILIS,
+		Disease.CORONAVIRUS,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+        Disease.DIPHTHERIA,
+		Disease.GONOCOCCAL_INFECTION }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.SEROLOGICAL_TESTS)
 	@ResultValueTypeRel({
 		ResultValueType.QUALITATIVE,
@@ -71,7 +121,28 @@ public enum PathogenTestType {
 	IGG_SERUM_ANTIBODY,
 
 	@Diseases(value = {
-		Disease.SALMONELLOSIS }, hide = true)
+		Disease.SALMONELLOSIS,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.DENGUE,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.SEROLOGICAL_TESTS)
 	@ResultValueTypeRel({
 		ResultValueType.QUALITATIVE,
@@ -89,7 +160,18 @@ public enum PathogenTestType {
 		Disease.DENGUE,
 		Disease.MALARIA,
 		Disease.SALMONELLOSIS,
-		Disease.SHIGELLOSIS }, hide = true)
+		Disease.SHIGELLOSIS,
+		Disease.MUMPS,
+		Disease.NEW_INFLUENZA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+        Disease.DIPHTHERIA,
+		Disease.GONOCOCCAL_INFECTION }, hide = true)
 	@NotSelectableForNewTests
 	INCUBATION_TIME,
 
@@ -110,7 +192,17 @@ public enum PathogenTestType {
 		Disease.DENGUE,
 		Disease.MALARIA,
 		Disease.SALMONELLOSIS,
-		Disease.SHIGELLOSIS }, hide = true)
+		Disease.SHIGELLOSIS,
+		Disease.NEW_INFLUENZA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+        Disease.DIPHTHERIA,
+		Disease.GONOCOCCAL_INFECTION }, hide = true)
 	@NotSelectableForNewTests
 	CQ_VALUE_DETECTION,
 
@@ -126,20 +218,17 @@ public enum PathogenTestType {
 	// Legacy "Other <category>" placeholders introduced for Malaria/Dengue (#13801/#13814). Superseded
 	// by the specific methods below, but kept (hidden from new tests) because they shipped and may be
 	// stored on existing records (@Enumerated(STRING)). Records using them must still load and render.
-	@Diseases({
-		Disease.MALARIA })
+	@Diseases({})
 	@PathogenTestCategoryRel(PathogenTestCategory.ANTIGEN_DETECTION)
 	@NotSelectableForNewTests
 	OTHER_ANTIGEN_DETECTION_TEST,
 
-	@Diseases({
-		Disease.MALARIA })
+	@Diseases({})
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@NotSelectableForNewTests
 	OTHER_MOLECULAR_ASSAY,
 
-	@Diseases({
-		Disease.MALARIA })
+	@Diseases({})
 	@PathogenTestCategoryRel(PathogenTestCategory.SEROLOGICAL_TESTS)
 	@NotSelectableForNewTests
 	OTHER_SEROLOGICAL_TEST,
@@ -148,6 +237,8 @@ public enum PathogenTestType {
 	// Molecular Assays
 	// ----------------------------------------------------------------------------------------------
 
+	@Diseases(value = {
+		Disease.GONOCOCCAL_INFECTION }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@RevealsTestTypeText
 	@ResultValueTypeRel({
@@ -156,7 +247,9 @@ public enum PathogenTestType {
 	PCR_RT_PCR,
 
 	@Diseases({
-		Disease.MALARIA })
+		Disease.MALARIA,
+		Disease.SYPHILIS,
+		Disease.DIPHTHERIA })
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@ResultValueTypeRel({
 		ResultValueType.QUALITATIVE,
@@ -165,14 +258,43 @@ public enum PathogenTestType {
 
 	@Diseases(value = {
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.MALARIA,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
 	MULTIPLEX_PCR,
 
 	@Diseases(value = {
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@ResultValueTypeRel({
 		ResultValueType.QUALITATIVE,
@@ -187,7 +309,28 @@ public enum PathogenTestType {
 
 	@Diseases(value = {
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.SALMONELLOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
 	NASBA,
@@ -202,39 +345,106 @@ public enum PathogenTestType {
 		Disease.DENGUE,
 		Disease.MALARIA,
 		Disease.SALMONELLOSIS,
-		Disease.SHIGELLOSIS }, hide = true)
+		Disease.SHIGELLOSIS,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
 	TMA,
 
 	@Diseases(value = {
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.SALMONELLOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
 	CRISPR_DIAGNOSTICS,
 
 	@Diseases(value = {
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.SALMONELLOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@ResultValueTypeRel(ResultValueType.BOOLEAN)
 	LINE_PROBE_ASSAY,
 
 	@Diseases(value = {
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MALARIA,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@ResultValueTypeRel(ResultValueType.TEXT)
+	@HideForDiseasesInCountries(diseases = Disease.RUBELLA, countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
 	SANGER_SEQUENCING,
 
 	@Diseases(value = {
 		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
 		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
 		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.INFLUENZA,
+		Disease.DIPHTHERIA })
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@ResultValueTypeRel(ResultValueType.TEXT)
+	@HideForDiseasesInCountries(diseases = Disease.MALARIA, countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
 	WHOLE_GENOME_SEQUENCING,
 
 	@Diseases(value = {
@@ -247,19 +457,41 @@ public enum PathogenTestType {
 		Disease.DENGUE,
 		Disease.MALARIA,
 		Disease.SALMONELLOSIS,
-		Disease.SHIGELLOSIS }, hide = true)
+		Disease.SHIGELLOSIS,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
 	DNA_MICROARRAY,
 
 	@Diseases(value = {
 		Disease.DENGUE,
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.SYPHILIS,
+		Disease.MALARIA,
+		Disease.YERSINIOSIS,
+		Disease.GONOCOCCAL_INFECTION })
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@ResultValueTypeRel({
 		ResultValueType.QUALITATIVE,
 		ResultValueType.NUMERIC })
 	NAAT,
+
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
+	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
+	NON_AMPLIFIED_NUCLEIC_ACID_PROBE_TEST,
 
 	@Diseases(value = {
 		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
@@ -271,8 +503,6 @@ public enum PathogenTestType {
 	MULTILOCUS_SEQUENCE_TYPING,
 
 	@Diseases(value = {
-		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
-		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
 		Disease.SALMONELLOSIS })
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@RevealsTestTypeText(diseases = Disease.SALMONELLOSIS)
@@ -280,8 +510,6 @@ public enum PathogenTestType {
 	CGMLST,
 
 	@Diseases(value = {
-		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
-		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
 		Disease.SALMONELLOSIS })
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@RevealsTestTypeText(diseases = Disease.SALMONELLOSIS)
@@ -289,9 +517,9 @@ public enum PathogenTestType {
 	SNP_TYPING,
 
 	@Diseases(value = {
-		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
 		Disease.SALMONELLOSIS,
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION })
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@RevealsTestTypeText(diseases = {
 		Disease.SALMONELLOSIS,
@@ -309,7 +537,12 @@ public enum PathogenTestType {
 
 	@Diseases(value = {
 		Disease.MEASLES,
-		Disease.CRYPTOSPORIDIOSIS })
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.MUMPS,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
 	@PathogenTestCategoryRel(PathogenTestCategory.MOLECULAR_ASSAYS)
 	@ResultValueTypeRel(ResultValueType.TEXT)
 	GENOTYPING,
@@ -353,15 +586,31 @@ public enum PathogenTestType {
 		Disease.DENGUE,
 		Disease.MALARIA,
 		Disease.SALMONELLOSIS,
-		Disease.SHIGELLOSIS }, hide = true)
+		Disease.SHIGELLOSIS,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+        Disease.DIPHTHERIA,
+		Disease.YERSINIOSIS }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.SEROLOGICAL_TESTS)
 	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
 	ANTIBODY_DETECTION,
 
+	@Diseases({
+		Disease.DIPHTHERIA })
+	@PathogenTestCategoryRel(PathogenTestCategory.PHENOTYPIC_CHARACTERIZATION)
+	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
+	ELEK_TEST,
+
 	// Superseded by IGM_/IGG_/IGA_SERUM_ANTIBODY for new tests (#13951). Kept here so historic records
 	// still render and so case-classification logic (which binds to this constant) keeps working.
 	@Diseases(value = {
-		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
 		Disease.MALARIA })
 	@PathogenTestCategoryRel(PathogenTestCategory.SEROLOGICAL_TESTS)
 	@ResultValueTypeRel({
@@ -372,11 +621,31 @@ public enum PathogenTestType {
 
 	@Diseases(value = {
 		Disease.SALMONELLOSIS,
-		Disease.SHIGELLOSIS }, hide = true)
+		Disease.SHIGELLOSIS,
+		Disease.MUMPS,
+		Disease.DENGUE,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.SEROLOGICAL_TESTS)
 	@ResultValueTypeRel({
 		ResultValueType.TEXT,
 		ResultValueType.WESTERN_BLOT })
+	@HideForDiseasesInCountriesExcept(diseases = Disease.INFLUENZA, countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
 	WESTERN_BLOT,
 
 	@Diseases(value = {
@@ -386,7 +655,18 @@ public enum PathogenTestType {
 		Disease.CRYPTOSPORIDIOSIS,
 		Disease.MALARIA,
 		Disease.SALMONELLOSIS,
-		Disease.SHIGELLOSIS }, hide = true)
+		Disease.SHIGELLOSIS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.YERSINIOSIS,
+        Disease.DIPHTHERIA,
+		Disease.GONOCOCCAL_INFECTION }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.SEROLOGICAL_TESTS)
 	@ResultValueTypeRel(ResultValueType.TEXT)
 	NEUTRALIZING_ANTIBODIES,
@@ -394,12 +674,14 @@ public enum PathogenTestType {
 	@Diseases(value = {
 		Disease.CORONAVIRUS,
 		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
-		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
-		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
 		Disease.MEASLES,
-		Disease.MALARIA })
+		Disease.MALARIA,
+		Disease.MUMPS,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
 	@PathogenTestCategoryRel(PathogenTestCategory.SEROLOGICAL_TESTS)
 	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
+	@HideForDiseasesInCountries(diseases = Disease.MALARIA, countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
 	INDIRECT_FLUORESCENT_ANTIBODY,
 
 	@Diseases(value = {
@@ -407,10 +689,30 @@ public enum PathogenTestType {
 		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
 		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
 		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.SYPHILIS,
+		Disease.NEW_INFLUENZA,
+		Disease.INFLUENZA,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
 		Disease.MEASLES })
-	@PathogenTestCategoryRel(PathogenTestCategory.SEROLOGICAL_TESTS)
+	// Sits with the serology methods but is Antigen Detection since Nov 2026
+	@PathogenTestCategoryRel(PathogenTestCategory.ANTIGEN_DETECTION)
 	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
 	DIRECT_FLUORESCENT_ANTIBODY,
+
+	@Diseases(value = {
+		Disease.SYPHILIS })
+	@PathogenTestCategoryRel(PathogenTestCategory.SEROLOGICAL_TESTS)
+	@ResultValueTypeRel({
+		ResultValueType.QUALITATIVE,
+		ResultValueType.NUMERIC })
+	NON_TREPONEMAL_TESTS,
+
+	@Diseases(value = {
+		Disease.SYPHILIS })
+	@PathogenTestCategoryRel(PathogenTestCategory.SEROLOGICAL_TESTS)
+	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
+	TREPONEMAL_TESTS,
 
 	// ----------------------------------------------------------------------------------------------
 	// Antigen Detection
@@ -424,16 +726,44 @@ public enum PathogenTestType {
 		"RAPID_ANTIGEN_DETECTION",
 		"RDT" })
 	@Diseases(value = {
-		Disease.SHIGELLOSIS }, hide = true)
+		Disease.SHIGELLOSIS,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.ANTIGEN_DETECTION)
 	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
 	LATERAL_FLOW_ASSAY,
 
 	@Diseases(value = {
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.MALARIA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.SALMONELLOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.ANTIGEN_DETECTION)
 	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
+	@NotSelectableForNewTests
 	IMMUNOFLUORESCENCE_ASSAY,
 
 	@Diseases(value = {
@@ -445,15 +775,54 @@ public enum PathogenTestType {
 
 	@Diseases(value = {
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.ANTIGEN_DETECTION)
 	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
 	QUELLUNG_REACTION,
 
+	// Sits with the antigen methods but is Serological Tests since Nov 2026
 	@Diseases(value = {
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
-	@PathogenTestCategoryRel(PathogenTestCategory.ANTIGEN_DETECTION)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.SALMONELLOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
+	@PathogenTestCategoryRel(PathogenTestCategory.SEROLOGICAL_TESTS)
 	// Positive/Negative interpretation plus the reciprocal titre (#14105): TEXT alone rendered no result
 	// field. The titre ('1:160') is kept as text, not a Float numeric value, like NEUTRALIZING_ANTIBODIES.
 	@ResultValueTypeRel({
@@ -462,10 +831,31 @@ public enum PathogenTestType {
 	HEMAGGLUTINATION_INHIBITION,
 
 	// ----------------------------------------------------------------------------------------------
-	// Culture & Isolation
+	// Culture & Identification
 	// ----------------------------------------------------------------------------------------------
 
 	// Superseded by the merged CULTURE entry for new tests (#13951). Kept for historic records.
+	@Diseases(value = {
+		Disease.DENGUE,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.SHIGELLOSIS,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+        Disease.DIPHTHERIA,
+		Disease.GONOCOCCAL_INFECTION }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.CULTURE_AND_ISOLATION)
 	@ResultValueTypeRel({
 		ResultValueType.TEXT,
@@ -475,7 +865,26 @@ public enum PathogenTestType {
 
 	// Superseded by the merged ISOLATION entry for new tests (#13951). Kept for historic records.
 	@Diseases(value = {
-		Disease.SHIGELLOSIS }, hide = true)
+		Disease.SHIGELLOSIS,
+		Disease.DENGUE,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.SALMONELLOSIS,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+        Disease.DIPHTHERIA,
+		Disease.GONOCOCCAL_INFECTION }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.CULTURE_AND_ISOLATION)
 	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
 	@NotSelectableForNewTests
@@ -483,7 +892,27 @@ public enum PathogenTestType {
 
 	// Superseded by the merged CULTURE entry for new tests (#13951). Kept for historic records.
 	@Diseases(value = {
-		Disease.SHIGELLOSIS }, hide = true)
+		Disease.SHIGELLOSIS,
+		Disease.DENGUE,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.SALMONELLOSIS,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+        Disease.DIPHTHERIA,
+		Disease.GONOCOCCAL_INFECTION }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.CULTURE_AND_ISOLATION)
 	@ResultValueTypeRel(ResultValueType.TEXT)
 	@NotSelectableForNewTests
@@ -491,9 +920,30 @@ public enum PathogenTestType {
 
 	@Diseases(value = {
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.SALMONELLOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.CULTURE_AND_ISOLATION)
 	@ResultValueTypeRel(ResultValueType.TEXT)
+	@HideForDiseasesInCountriesExcept(diseases = Disease.LATENT_TUBERCULOSIS, countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
 	MALDI_TOF,
 
 	// ----------------------------------------------------------------------------------------------
@@ -510,7 +960,15 @@ public enum PathogenTestType {
 		Disease.DENGUE,
 		Disease.MALARIA,
 		Disease.SALMONELLOSIS,
-		Disease.SHIGELLOSIS }, hide = true)
+		Disease.SHIGELLOSIS,
+		Disease.MUMPS,
+		Disease.NEW_INFLUENZA,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MICROSCOPY_AND_STAINING)
 	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
 	MICROSCOPY,
@@ -524,7 +982,19 @@ public enum PathogenTestType {
 		Disease.DENGUE,
 		Disease.MALARIA,
 		Disease.SALMONELLOSIS,
-		Disease.SHIGELLOSIS }, hide = true)
+		Disease.SHIGELLOSIS,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.NEW_INFLUENZA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MICROSCOPY_AND_STAINING)
 	@ResultValueTypeRel(ResultValueType.TEXT)
 	GRAM_STAIN,
@@ -532,7 +1002,25 @@ public enum PathogenTestType {
 	@Diseases(value = {
 		Disease.SALMONELLOSIS,
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MICROSCOPY_AND_STAINING)
 	@ResultValueTypeRel(ResultValueType.SMEAR_GRADE)
 	ACID_FAST_STAIN,
@@ -540,7 +1028,26 @@ public enum PathogenTestType {
 	@Diseases(value = {
 		Disease.SALMONELLOSIS,
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MICROSCOPY_AND_STAINING)
 	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
 	DARK_FIELD_MICROSCOPY,
@@ -548,7 +1055,26 @@ public enum PathogenTestType {
 	@Diseases(value = {
 		Disease.SALMONELLOSIS,
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MICROSCOPY_AND_STAINING)
 	@ResultValueTypeRel({
 		ResultValueType.QUALITATIVE,
@@ -565,7 +1091,19 @@ public enum PathogenTestType {
 		Disease.DENGUE,
 		Disease.MALARIA,
 		Disease.SALMONELLOSIS,
-		Disease.SHIGELLOSIS }, hide = true)
+		Disease.SHIGELLOSIS,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MICROSCOPY_AND_STAINING)
 	@ResultValueTypeRel({
 		ResultValueType.QUALITATIVE,
@@ -575,7 +1113,27 @@ public enum PathogenTestType {
 	@Diseases(value = {
 		Disease.SALMONELLOSIS,
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MICROSCOPY_AND_STAINING)
 	@ResultValueTypeRel({
 		ResultValueType.QUALITATIVE,
@@ -585,7 +1143,27 @@ public enum PathogenTestType {
 	@Diseases(value = {
 		Disease.SALMONELLOSIS,
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MICROSCOPY_AND_STAINING)
 	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
 	IMMUNOHISTOCHEMISTRY,
@@ -593,7 +1171,27 @@ public enum PathogenTestType {
 	@Diseases(value = {
 		Disease.SALMONELLOSIS,
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MICROSCOPY_AND_STAINING)
 	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
 	ELECTRON_MICROSCOPY,
@@ -601,12 +1199,32 @@ public enum PathogenTestType {
 	@Diseases(value = {
 		Disease.SALMONELLOSIS,
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.MICROSCOPY_AND_STAINING)
 	@ResultValueTypeRel({
 		ResultValueType.QUALITATIVE,
 		ResultValueType.TEXT,
 		ResultValueType.NUMERIC })
+	@HideForDiseasesInCountries(diseases = Disease.MALARIA, countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
 	QUANTITATIVE_BUFFY_COAT,
 
 	@Diseases({
@@ -629,12 +1247,18 @@ public enum PathogenTestType {
 	// Antimicrobial Susceptibility Testing
 	// ----------------------------------------------------------------------------------------------
 
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	@PathogenTestCategoryRel(PathogenTestCategory.ANTIMICROBIAL_SUSCEPTIBILITY_TESTING)
+	@ResultValueTypeRel(ResultValueType.QUALITATIVE)
+	PENICILLINASE_ACTIVITY,
+
 	@Diseases(value = {
 		Disease.TUBERCULOSIS,
-		Disease.LATENT_TUBERCULOSIS,
 		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
 		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
-		Disease.SHIGELLOSIS })
+		Disease.SHIGELLOSIS,
+        Disease.DIPHTHERIA,
+		Disease.GONOCOCCAL_INFECTION })
 	@PathogenTestCategoryRel(PathogenTestCategory.ANTIMICROBIAL_SUSCEPTIBILITY_TESTING)
 	// AST has no result value type of its own — its result is the drug-susceptibility grid, not a
 	// Positive/Negative/numeric/text value. The empty set hides the Test result selector and all quantitative
@@ -645,7 +1269,25 @@ public enum PathogenTestType {
 	@Diseases(value = {
 		Disease.SALMONELLOSIS,
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	@PathogenTestCategoryRel(PathogenTestCategory.ANTIMICROBIAL_SUSCEPTIBILITY_TESTING)
 	@ResultValueTypeRel(ResultValueType.BOOLEAN)
 	GENOTYPIC_RESISTANCE_TEST,
@@ -673,11 +1315,31 @@ public enum PathogenTestType {
 	@Diseases(value = {
 		Disease.SALMONELLOSIS,
 		Disease.SHIGELLOSIS,
-		Disease.DENGUE }, hide = true)
+		Disease.DENGUE,
+		Disease.MUMPS,
+		Disease.SYPHILIS,
+		Disease.MEASLES,
+		Disease.NEW_INFLUENZA,
+		Disease.CORONAVIRUS,
+		Disease.MALARIA,
+		Disease.TUBERCULOSIS,
+		Disease.LATENT_TUBERCULOSIS,
+		Disease.PERTUSSIS,
+		Disease.INFLUENZA,
+		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
+		Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+		Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+		Disease.GIARDIASIS,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.GONOCOCCAL_INFECTION,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA,
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
 	FLOW_CYTOMETRY,
 
 	// ----------------------------------------------------------------------------------------------
-	// No category: reveals a free-text companion field
+	// Other: its own category, reveals a free-text companion field
 	// ----------------------------------------------------------------------------------------------
 
 	// DIRECT_MICROSCOPY and RAPID_ANTIBODY_TEST had no successor, so their records land here with the former
@@ -686,6 +1348,10 @@ public enum PathogenTestType {
 		"DIRECT_MICROSCOPY",
 		"RAPID_ANTIBODY_TEST" })
 	@RevealsTestTypeText
+	@Diseases(value = {
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA }, hide = true)
+	@PathogenTestCategoryRel(PathogenTestCategory.OTHER)
 	OTHER;
 
 	/**
@@ -755,9 +1421,10 @@ public enum PathogenTestType {
 
 	/**
 	 * @return the {@link PathogenTestCategory} this method belongs to, declared via
-	 *         {@link PathogenTestCategoryRel}, or {@code null} for values with no category (e.g. the
-	 *         free-text {@code OTHER}). The category is derived from the method so it can be
-	 *         re-selected when editing an existing test without persisting a separate column.
+	 *         {@link PathogenTestCategoryRel}, or {@code null} for a value without that annotation
+	 *         ({@code OTHER} has its own {@link PathogenTestCategory#OTHER}). The category is derived
+	 *         from the method so it can be re-selected when editing an existing test without persisting
+	 *         a separate column.
 	 */
 	public static PathogenTestCategory getCategory(PathogenTestType testType) {
 		if (testType == null) {
@@ -817,6 +1484,25 @@ public enum PathogenTestType {
 		return RESULT_VALUE_TYPES_BY_METHOD.getOrDefault(testType, DEFAULT_RESULT_VALUE_TYPES);
 	}
 
+	public static List<PathogenTestType> requestableMethods(FieldVisibilityCheckers checkers, Collection<PathogenTestType> savedRequests) {
+		// Other stays only if saved: new ones go in requestedOtherPathogenTests
+		Collection<PathogenTestType> saved = savedRequests != null ? savedRequests : Collections.emptySet();
+		return Arrays.stream(values())
+			.filter(
+				type -> saved.contains(type)
+					|| type != OTHER && isSelectableForNewTests(type) && checkers.isVisible(PathogenTestType.class, type.name()))
+			.sorted(Comparator.comparing(PathogenTestType::toString, String.CASE_INSENSITIVE_ORDER))
+			.collect(Collectors.toList());
+	}
+
+	public static List<PathogenTestType> selectableMethods(FieldVisibilityCheckers checkers, PathogenTestType retainType) {
+		// retainType stays listed so a saved legacy or hidden method still shows
+		return Arrays.stream(values())
+			.filter(type -> type == retainType || isSelectableForNewTests(type) && checkers.isVisible(PathogenTestType.class, type.name()))
+			.sorted(Comparator.comparing(PathogenTestType::toString, String.CASE_INSENSITIVE_ORDER))
+			.collect(Collectors.toList());
+	}
+
 	/**
 	 * @return false when {@code testType} is a legacy or merged method that must not be offered when
 	 *         adding a new pathogen test (marked with {@link NotSelectableForNewTests}). Such values
@@ -841,7 +1527,8 @@ public enum PathogenTestType {
 	 * the rule cannot drift.
 	 *
 	 * <p>
-	 * The Cq input applies for {@code PCR_RT_PCR}, {@code CQ_VALUE_DETECTION}, or {@code Q_PCR} on Malaria.
+	 * The Cq input applies for {@code PCR_RT_PCR}, {@code CQ_VALUE_DETECTION}, {@code Q_PCR} on Malaria, or
+	 * {@code NAAT} on Gonococcal infection.
 	 * Tuberculosis is included as well (#14030): a positive TB PCR shows the Cq value like every other disease.
 	 *
 	 * @param disease
@@ -850,6 +1537,9 @@ public enum PathogenTestType {
 	 *            the test method (may be {@code null})
 	 */
 	public static boolean cqInputApplies(Disease disease, PathogenTestType testType) {
-		return testType == PCR_RT_PCR || testType == CQ_VALUE_DETECTION || (disease == Disease.MALARIA && testType == Q_PCR);
+		return testType == PCR_RT_PCR
+			|| testType == CQ_VALUE_DETECTION
+			|| (disease == Disease.MALARIA && testType == Q_PCR)
+			|| (disease == Disease.GONOCOCCAL_INFECTION && testType == NAAT);
 	}
 }

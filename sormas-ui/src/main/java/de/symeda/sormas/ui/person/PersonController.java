@@ -80,6 +80,7 @@ import de.symeda.sormas.ui.UiUtil;
 import de.symeda.sormas.ui.ViewModelProviders;
 import de.symeda.sormas.ui.caze.CaseDataView;
 import de.symeda.sormas.ui.events.eventParticipantMerge.PickLeadEventParticipant;
+import de.symeda.sormas.ui.externalpersondata.ExternalPersonDataView;
 import de.symeda.sormas.ui.utils.AbstractView;
 import de.symeda.sormas.ui.utils.ButtonHelper;
 import de.symeda.sormas.ui.utils.CommitDiscardWrapperComponent;
@@ -101,6 +102,9 @@ public class PersonController {
 	public void registerViews(Navigator navigator) {
 		navigator.addView(PersonsView.VIEW_NAME, PersonsView.class);
 		navigator.addView(PersonDataView.VIEW_NAME, PersonDataView.class);
+		if (UiUtil.permitted(UserRight.EXTERNAL_PERSON_DATA_PROVIDER_ACCESS)) {
+			navigator.addView(ExternalPersonDataView.VIEW_NAME, ExternalPersonDataView.class);
+		}
 		navigator.addView(CaseDataView.VIEW_NAME, CaseDataView.class);
 	}
 
@@ -469,6 +473,18 @@ public class PersonController {
 		UserRight editUserRight,
 		final ViewMode viewMode,
 		boolean isEditAllowed) {
+		return getPersonEditComponent(personContext, person, disease, diseaseDetails, editUserRight, viewMode, isEditAllowed, null);
+	}
+
+	public CommitDiscardWrapperComponent<PersonEditForm> getPersonEditComponent(
+		PersonContext personContext,
+		PersonDto person,
+		Disease disease,
+		String diseaseDetails,
+		UserRight editUserRight,
+		final ViewMode viewMode,
+		boolean isEditAllowed,
+		String currentCaseUuid) {
 
 		PersonEditForm editForm = new PersonEditForm(
 			personContext,
@@ -489,9 +505,9 @@ public class PersonController {
 					CommitDiscardWrapperComponent<PersonSelectionGrid> content =
 						(CommitDiscardWrapperComponent<PersonSelectionGrid>) editView.getWrappedComponent().getWarningSimilarPersons().getContent();
 					content.getDiscardButton().setVisible(true);
-					content.addCommitListener(() -> savePersonWithPersonConditionChanged(dto));
+					content.addCommitListener(() -> savePersonWithPersonConditionChanged(dto, currentCaseUuid));
 				} else {
-					savePersonWithPersonConditionChanged(dto);
+					savePersonWithPersonConditionChanged(dto, currentCaseUuid);
 				}
 			}
 		});
@@ -500,6 +516,20 @@ public class PersonController {
 	}
 
 	private void savePersonWithPersonConditionChanged(PersonDto editedPerson) {
+		savePersonWithPersonConditionChanged(editedPerson, null);
+	}
+
+	private void savePersonWithPersonConditionChanged(PersonDto editedPerson, String currentCaseUuid) {
+
+		CaseDataDto deceasedCurrentCase = findDeceasedCaseOfPersonBroughtBackAlive(editedPerson, currentCaseUuid);
+		if (deceasedCurrentCase != null) {
+			showCaseOutcomeChangePopup(
+				deceasedCurrentCase,
+				CaseOutcome.UNKNOWN,
+				null,
+				() -> savePerson(editedPerson, () -> resetDeceasedCaseOutcome(currentCaseUuid)));
+			return;
+		}
 
 		CaseDataDto lastCase;
 		if (editedPerson.getCauseOfDeathDisease() != null) {
@@ -514,94 +544,124 @@ public class PersonController {
 		}
 
 		PresentCondition editedPresentCondition = editedPerson.getPresentCondition();
-		if (lastCase != null
-			&& (Arrays.asList(PresentCondition.BURIED, PresentCondition.DEAD).contains(editedPresentCondition))
-			&& editedPerson.getCauseOfDeath().equals(CauseOfDeath.EPIDEMIC_DISEASE)) {
+		if (lastCase != null && isDeceased(editedPresentCondition) && editedPerson.getCauseOfDeath().equals(CauseOfDeath.EPIDEMIC_DISEASE)) {
 
 			PersonDto initialPerson = FacadeProvider.getPersonFacade().getByUuid(editedPerson.getUuid());
 			PresentCondition initialPresentCondition = initialPerson.getPresentCondition();
 
-			if (Arrays.asList(PresentCondition.BURIED, PresentCondition.DEAD).contains(initialPresentCondition)
+			if (isDeceased(initialPresentCondition)
 				&& lastCase.getOutcome().equals(CaseOutcome.DECEASED)
 				&& ((editedPerson.getDeathDate() == null && lastCase.getOutcomeDate() == null)
 					|| (editedPerson.getDeathDate() != null && editedPerson.getDeathDate().equals(lastCase.getOutcomeDate())))) {
 
 				savePerson(editedPerson);
-				return;
 			} else {
-				VerticalLayout warningLayout = new VerticalLayout();
-				warningLayout.setSpacing(false);
-				CommitDiscardWrapperComponent<VerticalLayout> warningComponent = new CommitDiscardWrapperComponent<>(warningLayout);
-				warningComponent.setWidth(100, Unit.PERCENTAGE);
-
-				Window popupWindow = VaadinUiUtil.showPopupWindow(warningComponent, I18nProperties.getString(Strings.warning));
-				Label infoLabel = new Label(I18nProperties.getString(Strings.messageChangingPersonPresentCondition));
-				CssStyles.style(infoLabel, CssStyles.LABEL_LARGE, CssStyles.LABEL_WHITE_SPACE_NORMAL);
-				warningLayout.addComponent(infoLabel);
-
-				// case information
-				warningLayout.addComponent(new Label(lastCase.buildCaption()));
-
-				// confirmation message
-				Label confirmationMessage = new Label(I18nProperties.getString(Strings.messageReviewChangesAndConfirm));
-				confirmationMessage.addStyleName(CssStyles.VSPACE_TOP_3);
-				warningLayout.addComponent(confirmationMessage);
-
-				// changes listed
-				HorizontalLayout changesLayout = new HorizontalLayout();
-				changesLayout.setMargin(false);
-				changesLayout.addStyleNames(CssStyles.VSPACE_TOP_1, CssStyles.VSPACE_2);
-
-				VerticalLayout fieldsLayout = new VerticalLayout();
-				fieldsLayout.setMargin(false);
-				Label fieldsLabel = new Label(I18nProperties.getCaption(Captions.confirmChangesField));
-				fieldsLayout.addComponent(fieldsLabel);
-				fieldsLabel.addStyleName(CssStyles.LABEL_SECONDARY);
-				fieldsLayout.addComponent(new Label(I18nProperties.getPrefixCaption(CaseDataDto.I18N_PREFIX, CaseDataDto.OUTCOME)));
-				fieldsLayout.addComponent(new Label(I18nProperties.getPrefixCaption(CaseDataDto.I18N_PREFIX, CaseDataDto.OUTCOME_DATE)));
-
-				VerticalLayout arrowsLayout = new VerticalLayout();
-				arrowsLayout.setMargin(false);
-				arrowsLayout.addComponent(new Label());
-				arrowsLayout.addComponent(new Label(VaadinIcons.ARROW_RIGHT.getHtml(), ContentMode.HTML));
-				arrowsLayout.addComponent(new Label(VaadinIcons.ARROW_RIGHT.getHtml(), ContentMode.HTML));
-
-				VerticalLayout valuesLayout = new VerticalLayout();
-				valuesLayout.setMargin(false);
-
-				Label valuesLabel = new Label(I18nProperties.getCaption(Captions.confirmChangesValue));
-				valuesLabel.addStyleName(CssStyles.LABEL_SECONDARY);
-				valuesLayout.addComponent(valuesLabel);
-
-				valuesLayout.addComponent(new Label(CaseOutcome.DECEASED.toString()));
-				valuesLayout.addComponent(new Label(DateFormatHelper.formatDate(editedPerson.getDeathDate())));
-
-				changesLayout.addComponent(fieldsLayout);
-				changesLayout.addComponent(arrowsLayout);
-				changesLayout.addComponent(valuesLayout);
-				warningLayout.addComponent(changesLayout);
-
-				// actions
-				warningComponent.addCommitListener(() -> {
-					savePerson(editedPerson);
-					popupWindow.close();
-				});
-
-				warningComponent.addDiscardListener(() -> popupWindow.close());
-
-				// popup configuration
-				popupWindow.addCloseListener(e -> popupWindow.close());
-				popupWindow.setWidth(600, Sizeable.Unit.PIXELS);
-
-				return;
+				showCaseOutcomeChangePopup(lastCase, CaseOutcome.DECEASED, editedPerson.getDeathDate(), () -> savePerson(editedPerson));
 			}
+			return;
 		}
 
 		savePerson(editedPerson);
 	}
 
+	private static boolean isDeceased(PresentCondition presentCondition) {
+		return presentCondition != null && presentCondition.isDeceased();
+	}
+
+	CaseDataDto findDeceasedCaseOfPersonBroughtBackAlive(PersonDto editedPerson, String currentCaseUuid) {
+		if (currentCaseUuid == null || isDeceased(editedPerson.getPresentCondition())) {
+			return null;
+		}
+		PersonDto initialPerson = FacadeProvider.getPersonFacade().getByUuid(editedPerson.getUuid());
+		if (!isDeceased(initialPerson.getPresentCondition())) {
+			return null;
+		}
+		CaseDataDto currentCase = FacadeProvider.getCaseFacade().getCaseDataByUuid(currentCaseUuid);
+		return currentCase.getOutcome() == CaseOutcome.DECEASED ? currentCase : null;
+	}
+
+	void resetDeceasedCaseOutcome(String caseUuid) {
+		CaseDataDto caze = FacadeProvider.getCaseFacade().getCaseDataByUuid(caseUuid);
+		if (caze.getOutcome() != CaseOutcome.DECEASED) {
+			return;
+		}
+		caze.setOutcome(CaseOutcome.UNKNOWN);
+		caze.setOutcomeDate(null);
+		FacadeProvider.getCaseFacade().save(caze);
+	}
+
+	private void showCaseOutcomeChangePopup(CaseDataDto caze, CaseOutcome newOutcome, Date newOutcomeDate, Runnable onConfirm) {
+
+		VerticalLayout warningLayout = new VerticalLayout();
+		warningLayout.setSpacing(false);
+		CommitDiscardWrapperComponent<VerticalLayout> warningComponent = new CommitDiscardWrapperComponent<>(warningLayout);
+		warningComponent.setWidth(100, Unit.PERCENTAGE);
+
+		Window popupWindow = VaadinUiUtil.showPopupWindow(warningComponent, I18nProperties.getString(Strings.warning));
+		Label infoLabel = new Label(I18nProperties.getString(Strings.messageChangingPersonPresentCondition));
+		CssStyles.style(infoLabel, CssStyles.LABEL_LARGE, CssStyles.LABEL_WHITE_SPACE_NORMAL);
+		warningLayout.addComponent(infoLabel);
+
+		warningLayout.addComponent(new Label(caze.buildCaption()));
+
+		Label confirmationMessage = new Label(I18nProperties.getString(Strings.messageReviewChangesAndConfirm));
+		confirmationMessage.addStyleName(CssStyles.VSPACE_TOP_3);
+		warningLayout.addComponent(confirmationMessage);
+
+		HorizontalLayout changesLayout = new HorizontalLayout();
+		changesLayout.setMargin(false);
+		changesLayout.addStyleNames(CssStyles.VSPACE_TOP_1, CssStyles.VSPACE_2);
+
+		VerticalLayout fieldsLayout = new VerticalLayout();
+		fieldsLayout.setMargin(false);
+		Label fieldsLabel = new Label(I18nProperties.getCaption(Captions.confirmChangesField));
+		fieldsLayout.addComponent(fieldsLabel);
+		fieldsLabel.addStyleName(CssStyles.LABEL_SECONDARY);
+		fieldsLayout.addComponent(new Label(I18nProperties.getPrefixCaption(CaseDataDto.I18N_PREFIX, CaseDataDto.OUTCOME)));
+		fieldsLayout.addComponent(new Label(I18nProperties.getPrefixCaption(CaseDataDto.I18N_PREFIX, CaseDataDto.OUTCOME_DATE)));
+
+		VerticalLayout arrowsLayout = new VerticalLayout();
+		arrowsLayout.setMargin(false);
+		arrowsLayout.addComponent(new Label());
+		arrowsLayout.addComponent(new Label(VaadinIcons.ARROW_RIGHT.getHtml(), ContentMode.HTML));
+		arrowsLayout.addComponent(new Label(VaadinIcons.ARROW_RIGHT.getHtml(), ContentMode.HTML));
+
+		VerticalLayout valuesLayout = new VerticalLayout();
+		valuesLayout.setMargin(false);
+
+		Label valuesLabel = new Label(I18nProperties.getCaption(Captions.confirmChangesValue));
+		valuesLabel.addStyleName(CssStyles.LABEL_SECONDARY);
+		valuesLayout.addComponent(valuesLabel);
+
+		valuesLayout.addComponent(new Label(newOutcome.toString()));
+		valuesLayout.addComponent(
+			new Label(newOutcomeDate != null ? DateFormatHelper.formatDate(newOutcomeDate) : I18nProperties.getString(Strings.noDate)));
+
+		changesLayout.addComponent(fieldsLayout);
+		changesLayout.addComponent(arrowsLayout);
+		changesLayout.addComponent(valuesLayout);
+		warningLayout.addComponent(changesLayout);
+
+		warningComponent.addCommitListener(() -> {
+			onConfirm.run();
+			popupWindow.close();
+		});
+
+		warningComponent.addDiscardListener(() -> popupWindow.close());
+
+		popupWindow.addCloseListener(e -> popupWindow.close());
+		popupWindow.setWidth(600, Sizeable.Unit.PIXELS);
+	}
+
 	private void savePerson(PersonDto personDto) {
+		savePerson(personDto, null);
+	}
+
+	private void savePerson(PersonDto personDto, Runnable afterPersonSaved) {
 		DataHelper.Pair<CaseClassification, PersonDto> saveResult = personFacade.savePersonWithoutNotifyingExternalJournal(personDto);
+		if (afterPersonSaved != null) {
+			afterPersonSaved.run();
+		}
 
 		ExternalJournalSyncResponseDto responseDto = FacadeProvider.getExternalJournalFacade().notifyExternalJournal(saveResult.getElement1());
 		String synchronizationMessage = getSynchronizationMessage(responseDto);

@@ -35,6 +35,11 @@ import de.symeda.sormas.api.caze.classification.CaseClassificationFacade;
 import de.symeda.sormas.api.caze.maternalhistory.MaternalHistoryFacade;
 import de.symeda.sormas.api.caze.porthealthinfo.PortHealthInfoFacade;
 import de.symeda.sormas.api.caze.surveillancereport.SurveillanceReportFacade;
+import de.symeda.sormas.api.climate.ClimateCaseFacade;
+import de.symeda.sormas.api.climate.ClimateJobFacade;
+import de.symeda.sormas.api.climate.ClimateObservationFacade;
+import de.symeda.sormas.api.climate.ClimateSeriesFacade;
+import de.symeda.sormas.api.climate.SiteClimateReadingFacade;
 import de.symeda.sormas.api.clinicalcourse.ClinicalCourseFacade;
 import de.symeda.sormas.api.clinicalcourse.ClinicalVisitFacade;
 import de.symeda.sormas.api.contact.ContactFacade;
@@ -59,11 +64,13 @@ import de.symeda.sormas.api.event.EventFacade;
 import de.symeda.sormas.api.event.EventGroupFacade;
 import de.symeda.sormas.api.event.EventParticipantFacade;
 import de.symeda.sormas.api.event.eventimport.EventImportFacade;
+import de.symeda.sormas.api.event.sevenoneseven.Event717AssessmentFacade;
 import de.symeda.sormas.api.externalemail.ExternalEmailFacade;
 import de.symeda.sormas.api.externaljournal.ExternalJournalFacade;
 import de.symeda.sormas.api.externalmessage.ExternalMessageAdapterFacade;
 import de.symeda.sormas.api.externalmessage.ExternalMessageFacade;
 import de.symeda.sormas.api.externalmessage.labmessage.TestReportFacade;
+import de.symeda.sormas.api.externalpersondata.ExternalPersonDataProviderFacade;
 import de.symeda.sormas.api.externalsurveillancetool.ExternalSurveillanceToolFacade;
 import de.symeda.sormas.api.feature.FeatureConfigurationFacade;
 import de.symeda.sormas.api.geo.GeoShapeProvider;
@@ -73,6 +80,7 @@ import de.symeda.sormas.api.i18n.I18nFacade;
 import de.symeda.sormas.api.immunization.ImmunizationFacade;
 import de.symeda.sormas.api.importexport.ExportFacade;
 import de.symeda.sormas.api.importexport.ImportFacade;
+import de.symeda.sormas.api.importexport.hierarchical.HierarchicalImportFacade;
 import de.symeda.sormas.api.info.InfoFacade;
 import de.symeda.sormas.api.infrastructure.ClientInfraSyncFacade;
 import de.symeda.sormas.api.infrastructure.PopulationDataFacade;
@@ -111,6 +119,7 @@ import de.symeda.sormas.api.survey.SurveyFacade;
 import de.symeda.sormas.api.survey.SurveyTokenFacade;
 import de.symeda.sormas.api.survey.alias.PathAliasFacade;
 import de.symeda.sormas.api.symptoms.SymptomsFacade;
+import de.symeda.sormas.api.systemconfiguration.CronJobFacade;
 import de.symeda.sormas.api.systemconfiguration.SystemConfigurationCategoryFacade;
 import de.symeda.sormas.api.systemconfiguration.SystemConfigurationValueFacade;
 import de.symeda.sormas.api.systemevents.SystemEventFacade;
@@ -184,6 +193,10 @@ public class FacadeProvider {
 		return get().lookupEjbRemote(CaseImportFacade.class);
 	}
 
+	public static HierarchicalImportFacade getHierarchicalImportFacade() {
+		return get().lookupEjbRemote(HierarchicalImportFacade.class);
+	}
+
 	public static TravelEntryImportFacade getTravelEntryImportFacade() {
 		return get().lookupEjbRemote(TravelEntryImportFacade.class);
 	}
@@ -222,6 +235,10 @@ public class FacadeProvider {
 
 	public static ActionFacade getActionFacade() {
 		return get().lookupEjbRemote(ActionFacade.class);
+	}
+
+	public static Event717AssessmentFacade getEvent717AssessmentFacade() {
+		return get().lookupEjbRemote(Event717AssessmentFacade.class);
 	}
 
 	public static SampleFacade getSampleFacade() {
@@ -591,12 +608,40 @@ public class FacadeProvider {
 		return get().lookupEjbRemote(SystemConfigurationCategoryFacade.class);
 	}
 
+	public static CronJobFacade getCronJobFacade() {
+		return get().lookupEjbRemote(CronJobFacade.class);
+	}
+
 	public static NotifierFacade getNotifierFacade() {
 		return get().lookupEjbRemote(NotifierFacade.class);
 	}
 
 	public static EpipulseExportFacade getEpipulseExportFacade() {
 		return get().lookupEjbRemote(EpipulseExportFacade.class);
+	}
+
+	public static ClimateJobFacade getClimateJobFacade() {
+		return get().lookupEjbRemote(ClimateJobFacade.class);
+	}
+
+	public static ClimateSeriesFacade getClimateSeriesFacade() {
+		return get().lookupEjbRemote(ClimateSeriesFacade.class);
+	}
+
+	public static ClimateCaseFacade getClimateCaseFacade() {
+		return get().lookupEjbRemote(ClimateCaseFacade.class);
+	}
+
+	public static SiteClimateReadingFacade getSiteClimateReadingFacade() {
+		return get().lookupEjbRemote(SiteClimateReadingFacade.class);
+	}
+
+	public static ClimateObservationFacade getClimateObservationFacade() {
+		return get().lookupEjbRemote(ClimateObservationFacade.class);
+	}
+
+	public static ExternalPersonDataProviderFacade getExternalPersonDataProviderFacade() {
+		return get().lookupEjbRemote(ExternalPersonDataProviderFacade.class);
 	}
 
 	@SuppressWarnings("unchecked")

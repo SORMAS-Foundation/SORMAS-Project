@@ -1,4 +1,4 @@
--- If a DB update was performed, insert a new line with a comment to the table SCHEMA_VERSION.
+ -- If a DB update was performed, insert a new line with a comment to the table SCHEMA_VERSION.
 -- Example: INSERT INTO schema_version (version_number, comment) VALUES (1, 'Init database');
 
 -- #1
@@ -16853,5 +16853,1866 @@ UPDATE samples_history SET
                 THEN ',LATERAL_FLOW_ASSAY' ELSE '' END)
     WHERE requestedpathogentestsstring ~ '(^|,)(ANTIGEN_DETECTION|RAPID_TEST|RAPID_ANTIGEN_DETECTION|RDT|DIRECT_MICROSCOPY|RAPID_ANTIBODY_TEST)(,|$)';
 INSERT INTO schema_version (version_number, comment) VALUES (649, 'Merge retired pathogen test types into Lateral Flow Assay / Other');
+
+-- Syphilis case-data
+ALTER TABLE healthconditions ADD COLUMN IF NOT EXISTS hivstatus varchar(255);
+ALTER TABLE healthconditions ADD COLUMN IF NOT EXISTS mentalhealthdisorder varchar(255);
+ALTER TABLE healthconditions ADD COLUMN IF NOT EXISTS substanceusedisorder varchar(255);
+ALTER TABLE healthconditions ADD COLUMN IF NOT EXISTS substanceusedisorderdetails varchar(512);
+ALTER TABLE healthconditions ADD COLUMN IF NOT EXISTS stiprophylaxis varchar(255);
+ALTER TABLE healthconditions ADD COLUMN IF NOT EXISTS hivprep varchar(255);
+ALTER TABLE healthconditions ADD COLUMN IF NOT EXISTS treatedforsyphilis varchar(255);
+ALTER TABLE healthconditions ADD COLUMN IF NOT EXISTS syphilisdrugused varchar(512);
+ALTER TABLE healthconditions ADD COLUMN IF NOT EXISTS syphilisnumberofdoses int4;
+ALTER TABLE healthconditions ADD COLUMN IF NOT EXISTS syphilisdateoffirstdose timestamp;
+ALTER TABLE healthconditions ADD COLUMN IF NOT EXISTS syphilisorotherstis varchar(255);
+
+ALTER TABLE healthconditions_history ADD COLUMN IF NOT EXISTS hivstatus varchar(255);
+ALTER TABLE healthconditions_history ADD COLUMN IF NOT EXISTS mentalhealthdisorder varchar(255);
+ALTER TABLE healthconditions_history ADD COLUMN IF NOT EXISTS substanceusedisorder varchar(255);
+ALTER TABLE healthconditions_history ADD COLUMN IF NOT EXISTS substanceusedisorderdetails varchar(512);
+ALTER TABLE healthconditions_history ADD COLUMN IF NOT EXISTS stiprophylaxis varchar(255);
+ALTER TABLE healthconditions_history ADD COLUMN IF NOT EXISTS hivprep varchar(255);
+ALTER TABLE healthconditions_history ADD COLUMN IF NOT EXISTS treatedforsyphilis varchar(255);
+ALTER TABLE healthconditions_history ADD COLUMN IF NOT EXISTS syphilisdrugused varchar(512);
+ALTER TABLE healthconditions_history ADD COLUMN IF NOT EXISTS syphilisnumberofdoses int4;
+ALTER TABLE healthconditions_history ADD COLUMN IF NOT EXISTS syphilisdateoffirstdose timestamp;
+ALTER TABLE healthconditions_history ADD COLUMN IF NOT EXISTS syphilisorotherstis varchar(255);
+
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS syphilispresentation varchar(255);
+ALTER TABLE cases_history ADD COLUMN IF NOT EXISTS syphilispresentation varchar(255);
+
+INSERT INTO schema_version (version_number, comment) VALUES (650, 'SORMAS-Luxembourg Syphilis case data adaptations #14207');
+
+-- Syphilis Symptoms
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS patchyalopecia varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS chancre varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS condylomavenereum varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS mucouspatches varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS generalizedlymphadenopathy varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS ocularmanifestations varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS neurologicalmanifestations varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS bonyabnormalities varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS pseudoparalysis varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS refractoryrhinitis varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS condylomalata varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS centralnervoussystemdamage varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS malnutrition varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS nephroticsyndrome varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS syphilisinfectionsite varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS syphilisstage varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS syphilisinfectiousness varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS clinicalcriteriamet varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS arthralgia varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS hepatomegaly varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS hepatosplenomegaly varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS lowgradefever varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS mucocutaneouslesion varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS maculopapularrash varchar(255);
+
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS patchyalopecia varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS chancre varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS condylomavenereum varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS mucouspatches varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS generalizedlymphadenopathy varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS ocularmanifestations varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS neurologicalmanifestations varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS bonyabnormalities varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS pseudoparalysis varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS refractoryrhinitis varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS condylomalata varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS centralnervoussystemdamage varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS malnutrition varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS nephroticsyndrome varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS syphilisinfectionsite varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS syphilisstage varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS syphilisinfectiousness varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS clinicalcriteriamet varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS arthralgia varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS hepatomegaly varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS hepatosplenomegaly varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS lowgradefever varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS mucocutaneouslesion varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS maculopapularrash varchar(255);
+
+INSERT INTO schema_version (version_number, comment) VALUES (651, 'Add Syphilis specific symptoms for #14209');
+
+
+-- Syphilis EpiData
+UPDATE diseaseconfiguration SET exposurecategories = 'DIRECT_CONTACT,VERTICAL_TRANSMISSION,MEDICAL_CARE' WHERE disease = 'SYPHILIS';
+
+ALTER TABLE epidata ADD COLUMN IF NOT EXISTS typeofclinicalservice varchar(255);
+ALTER TABLE epidata ADD COLUMN IF NOT EXISTS probablerouteoftransmission varchar(255);
+ALTER TABLE epidata ADD COLUMN IF NOT EXISTS mothercountryofbirth_id bigint;
+ALTER TABLE epidata ADD COLUMN IF NOT EXISTS mothercitizenship_id bigint;
+ALTER TABLE epidata ADD COLUMN IF NOT EXISTS sexworker varchar(255);
+ALTER TABLE epidata ADD COLUMN IF NOT EXISTS contactwithsexworker varchar(255);
+ALTER TABLE epidata ADD CONSTRAINT fk_epidata_mothercountryofbirth_id FOREIGN KEY (mothercountryofbirth_id) REFERENCES country (id);
+ALTER TABLE epidata ADD CONSTRAINT fk_epidata_mothercitizenship_id FOREIGN KEY (mothercitizenship_id) REFERENCES country (id);
+
+ALTER TABLE epidata_history ADD COLUMN IF NOT EXISTS typeofclinicalservice varchar(255);
+ALTER TABLE epidata_history ADD COLUMN IF NOT EXISTS probablerouteoftransmission varchar(255);
+ALTER TABLE epidata_history ADD COLUMN IF NOT EXISTS mothercountryofbirth_id bigint;
+ALTER TABLE epidata_history ADD COLUMN IF NOT EXISTS mothercitizenship_id bigint;
+ALTER TABLE epidata_history ADD COLUMN IF NOT EXISTS sexworker varchar(255);
+ALTER TABLE epidata_history ADD COLUMN IF NOT EXISTS contactwithsexworker varchar(255);
+
+INSERT INTO schema_version (version_number, comment) VALUES (652, 'Syphilis - Epidata #14212');
+
+-- #13969 - Yersiniosis symptoms
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS pseudoappendicularsyndrome varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS pseudoappendicularsyndrome varchar(255);
+
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS necrotizingenterocolitis varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS necrotizingenterocolitis varchar(255);
+
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS reactivearthritis varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS reactivearthritis varchar(255);
+
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS erythemanodosum varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS erythemanodosum varchar(255);
+
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS symptomenddate TIMESTAMP;
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS symptomenddate TIMESTAMP;
+
+INSERT INTO schema_version (version_number, comment) VALUES (653, '#13969 - Yersiniosis specific symptoms');
+
+-- #13971 - Yersiniosis fields and configuration
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS diseasespecies varchar(255);
+ALTER TABLE cases_history ADD COLUMN IF NOT EXISTS diseasespecies varchar(255);
+
+INSERT INTO schema_version (version_number, comment) VALUES (654, '#13971 - Added disease species field for yersiniosis and/or other diseases.');
+
+-- #13972 - Yersinoisis health conditions fields and person values
+ALTER TABLE healthconditions ADD COLUMN IF NOT EXISTS highironlevel varchar(255);
+ALTER TABLE healthconditions_history ADD COLUMN IF NOT EXISTS highironlevel varchar(255);
+
+INSERT INTO customizableenumvalue (id, uuid, changedate, creationdate, datatype, value, caption, diseases, defaultvalue, properties)
+VALUES (nextval('entity_seq'), generate_base32_uuid(), now(), now(), 'OCCUPATION_TYPE', 'STUDENT', 'Student', 'YERSINIOSIS', true, jsonb_build_object('hasDetails', true));
+
+INSERT INTO schema_version (version_number, comment) VALUES (655, '#13972 - Yersinoisis added health conditions fields and student occupation type.');
+
+
+-- 14229 - Incorporated new disease Mumps to SORMAS.
+ALTER TABLE cases                   ADD COLUMN IF NOT EXISTS reportingexcluded varchar(255);
+ALTER TABLE contact                 ADD COLUMN IF NOT EXISTS pregnant varchar(255);
+ALTER TABLE contact                 ADD COLUMN IF NOT EXISTS postpartum varchar(255);
+ALTER TABLE contact                 ADD COLUMN IF NOT EXISTS trimester varchar(255);
+
+ALTER TABLE cases_history           ADD COLUMN IF NOT EXISTS reportingexcluded varchar(255);
+ALTER TABLE contact_history         ADD COLUMN IF NOT EXISTS pregnant varchar(255);
+ALTER TABLE contact_history         ADD COLUMN IF NOT EXISTS postpartum varchar(255);
+ALTER TABLE contact_history         ADD COLUMN IF NOT EXISTS trimester varchar(255);
+
+INSERT INTO schema_version (version_number, comment) VALUES (656, '#14229 - Incorporated new disease Mumps to SORMAS');
+
+-- 14231, 14232 Mumps symptom and exposure changes
+ALTER TABLE symptoms                ADD COLUMN IF NOT EXISTS salivaryswelling varchar(255);
+ALTER TABLE symptoms                ADD COLUMN IF NOT EXISTS orchitis varchar(255);
+ALTER TABLE symptoms                ADD COLUMN IF NOT EXISTS nocomplications varchar(255);
+ALTER TABLE symptoms                ADD COLUMN IF NOT EXISTS unknowncomplications varchar(255);
+ALTER TABLE symptoms                ADD COLUMN IF NOT EXISTS pancreatitis varchar(255);
+ALTER TABLE symptoms                ADD COLUMN IF NOT EXISTS othergeneralsymptoms varchar(255);
+ALTER TABLE symptoms                ADD COLUMN IF NOT EXISTS othergeneralsymptomstext varchar(512);
+ALTER TABLE epidata                 ADD COLUMN IF NOT EXISTS clusteridentifier varchar(255);
+UPDATE diseaseconfiguration         SET exposurecategories = 'DIRECT_CONTACT,FOMITE_TRANSMISSION,AIR_BORNE,RESPIRATORY_DROPLET', changedate = now() WHERE disease = 'MUMPS';
+
+ALTER TABLE symptoms_history        ADD COLUMN IF NOT EXISTS salivaryswelling varchar(255);
+ALTER TABLE symptoms_history        ADD COLUMN IF NOT EXISTS orchitis varchar(255);
+ALTER TABLE symptoms_history        ADD COLUMN IF NOT EXISTS nocomplications varchar(255);
+ALTER TABLE symptoms_history        ADD COLUMN IF NOT EXISTS unknowncomplications varchar(255);
+ALTER TABLE symptoms_history        ADD COLUMN IF NOT EXISTS pancreatitis varchar(255);
+ALTER TABLE symptoms_history        ADD COLUMN IF NOT EXISTS othergeneralsymptoms varchar(255);
+ALTER TABLE symptoms_history        ADD COLUMN IF NOT EXISTS othergeneralsymptomstext varchar(512);
+ALTER TABLE epidata_history         ADD COLUMN IF NOT EXISTS clusteridentifier varchar(255);
+INSERT INTO schema_version (version_number, comment) VALUES (657, '#14231, #14232 Mumps symptom and exposure changes');
+
+-- 14233 Mumps sample and pathogen test changes
+ALTER TABLE pathogentest            ADD COLUMN IF NOT EXISTS sequenceid varchar(255);
+ALTER TABLE pathogentest            ADD COLUMN IF NOT EXISTS seroconversion boolean;
+UPDATE pathogentest                 SET seroconversion = false WHERE seroconversion IS NULL;
+
+ALTER TABLE pathogentest_history    ADD COLUMN IF NOT EXISTS sequenceid varchar(255);
+ALTER TABLE pathogentest_history    ADD COLUMN IF NOT EXISTS seroconversion boolean;
+UPDATE pathogentest_history         SET seroconversion = false WHERE seroconversion IS NULL;
+
+INSERT INTO schema_version (version_number, comment) VALUES (658, 'Included Mumps sample and pathogen test changes');
+
+-- 2026-07-21 Make scheduled job intervals configurable #13818
+
+ALTER TABLE systemconfigurationvalue ALTER COLUMN value_pattern TYPE text;
+ALTER TABLE systemconfigurationvalue_history ALTER COLUMN value_pattern TYPE text;
+
+DO $$
+DECLARE
+    cron_category_id      BIGINT;
+    cron_value_pattern    TEXT := '(\s*|(\*(/((0?[1-9])|[1-5][0-9]))?|((0?[0-9])|[1-5][0-9])(-((0?[0-9])|[1-5][0-9]))?(/((0?[1-9])|[1-5][0-9]))?(,((0?[0-9])|[1-5][0-9])(-((0?[0-9])|[1-5][0-9]))?)*) (\*(/((0?[1-9])|[1-5][0-9]))?|((0?[0-9])|[1-5][0-9])(-((0?[0-9])|[1-5][0-9]))?(/((0?[1-9])|[1-5][0-9]))?(,((0?[0-9])|[1-5][0-9])(-((0?[0-9])|[1-5][0-9]))?)*) (\*(/((0?[1-9])|1[0-9]|2[0-3]))?|((0?[0-9])|1[0-9]|2[0-3])(-((0?[0-9])|1[0-9]|2[0-3]))?(/((0?[1-9])|1[0-9]|2[0-3]))?(,((0?[0-9])|1[0-9]|2[0-3])(-((0?[0-9])|1[0-9]|2[0-3]))?)*) (\*|((0?[1-9])|[1-2][0-9]|3[0-1])(-((0?[1-9])|[1-2][0-9]|3[0-1]))?(,((0?[1-9])|[1-2][0-9]|3[0-1])(-((0?[1-9])|[1-2][0-9]|3[0-1]))?)*) (\*|((0?[1-9])|1[0-2])(-((0?[1-9])|1[0-2]))?(,((0?[1-9])|1[0-2])(-((0?[1-9])|1[0-2]))?)*) (\*|(0?[0-7])(-(0?[0-7]))?(,(0?[0-7])(-(0?[0-7]))?)*))';
+    job                   RECORD;
+BEGIN
+    SELECT id INTO cron_category_id FROM systemconfigurationcategory WHERE name = 'CRON';
+
+    IF cron_category_id IS NULL THEN
+        INSERT INTO systemconfigurationcategory(id, uuid, changedate, creationdate, name, caption, description)
+        VALUES (nextval('entity_seq'), generate_base32_uuid(), now(), now(), 'CRON',
+                'i18n/Scheduled jobs/categoryCron', 'i18n/Scheduled jobs/categoryCron')
+        RETURNING id INTO cron_category_id;
+    END IF;
+
+    FOR job IN
+        SELECT * FROM (VALUES
+            ('SEND_NEW_AND_DUE_TASK_MESSAGES',       '0 */10 * * * *', 'SendNewAndDueTaskMessages'),
+            ('CALCULATE_CASE_COMPLETION',            '0 */2 * * * *',  'CalculateCaseCompletion'),
+            ('DELETE_EXPIRED_FEATURE_CONFIGURATIONS','0 0 1 * * *',    'DeleteExpiredFeatureConfigurations'),
+            ('GENERATE_AUTOMATIC_TASKS',             '0 5 1 * * *',    'GenerateAutomaticTasks'),
+            ('CLEAN_UP_TEMPORARY_FILES',             '0 10 1 * * *',   'CleanUpTemporaryFiles'),
+            ('ARCHIVE_CASES',                        '0 15 1 * * *',   'ArchiveCases'),
+            ('ARCHIVE_EVENTS',                       '0 20 1 * * *',   'ArchiveEvents'),
+            ('CLEANUP_DELETED_DOCUMENTS',            '0 25 1 * * *',   'CleanupDeletedDocuments'),
+            ('DELETE_SYSTEM_EVENTS',                 '0 30 1 * * *',   'DeleteSystemEvents'),
+            ('FETCH_EXTERNAL_MESSAGES',              '0 0 * * * *',    'FetchExternalMessages'),
+            ('FETCH_SURVEY_RESPONSES',               '0 0 * * * *',    'FetchSurveyResponses'),
+            ('UPDATE_IMMUNIZATION_STATUSES',         '0 40 1 * * *',   'UpdateImmunizationStatuses'),
+            ('SYNC_INFRA_WITH_CENTRAL',              '0 50 1 * * *',   'SyncInfraWithCentral'),
+            ('DELETE_EXPIRED_ENTITIES',              '0 55 1 * * *',   'DeleteExpiredEntities'),
+            ('ARCHIVE_CONTACTS',                     '0 15 2 * * *',   'ArchiveContacts'),
+            ('ARCHIVE_EVENT_PARTICIPANTS',           '0 20 2 * * *',   'ArchiveEventParticipants'),
+            ('ARCHIVE_IMMUNIZATIONS',                '0 25 2 * * *',   'ArchiveImmunizations'),
+            ('ARCHIVE_TRAVEL_ENTRY',                 '0 30 2 * * *',   'ArchiveTravelEntry'),
+            ('DELETE_EXPIRED_SPECIAL_CASE_ACCESSES', '0 30 2 * * *',   'DeleteExpiredSpecialCaseAccesses'),
+            ('SYNC_USERS_FROM_AUTH_PROVIDER',        '0 35 2 * * *',   'SyncUsersFromAuthProvider'),
+            ('SOFT_DELETE_OLD_NEGATIVE_SAMPLES',     '0 40 2 * * *',   'SoftDeleteOldNegativeSamples')
+        ) AS t(job_key, default_expression, description_suffix)
+    LOOP
+        INSERT INTO systemconfigurationvalue(config_key, config_value, value_description, category_id, value_optional,
+                                             value_pattern, value_encrypt, data_provider, validation_message,
+                                             changedate, creationdate, id, uuid)
+        VALUES ('CRON.' || job.job_key, job.default_expression,
+                'i18n/infoSystemConfigurationValueDescriptionCron' || job.description_suffix,
+                cron_category_id, true, cron_value_pattern, false, null,
+                'i18n/systemConfigurationValueValidationCronExpression',
+                now(), now(), nextval('entity_seq'), generate_base32_uuid())
+        ON CONFLICT (config_key) DO NOTHING;
+    END LOOP;
+END $$
+LANGUAGE plpgsql;
+
+INSERT INTO schema_version (version_number, comment) VALUES (659, 'Make scheduled job intervals configurable #13818');
+
+-- 2026-08-06 Mumps Lab message process
+ALTER TABLE externalmessage         ADD COLUMN IF NOT EXISTS clusterrelated boolean;
+UPDATE externalmessage              SET clusterrelated = false WHERE clusterrelated IS NULL;
+ALTER TABLE externalmessage         ADD COLUMN IF NOT EXISTS clustertype varchar(255);
+ALTER TABLE externalmessage         ADD COLUMN IF NOT EXISTS clustertypetext varchar(255);
+ALTER TABLE externalmessage         ADD COLUMN IF NOT EXISTS clusteridentifier varchar(255);
+
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS clusterrelated boolean;
+UPDATE externalmessage_history      SET clusterrelated = false WHERE clusterrelated IS NULL;
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS clustertype varchar(255);
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS clustertypetext varchar(255);
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS clusteridentifier varchar(255);
+
+INSERT INTO schema_version (version_number, comment) VALUES (660, '#14269 - Mumps lab message process');
+
+-- 2026-08-12 Syphilis serology laboratory method #14220
+ALTER TABLE pathogentest         ADD COLUMN IF NOT EXISTS syphilisserologymethod varchar(255);
+ALTER TABLE pathogentest         ADD COLUMN IF NOT EXISTS syphilisserologymethodtext varchar(255);
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS syphilisserologymethod varchar(255);
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS syphilisserologymethodtext varchar(255);
+ALTER TABLE testreport           ADD COLUMN IF NOT EXISTS syphilisserologymethod varchar(255);
+ALTER TABLE testreport           ADD COLUMN IF NOT EXISTS syphilisserologymethodtext varchar(255);
+ALTER TABLE testreport_history   ADD COLUMN IF NOT EXISTS syphilisserologymethod varchar(255);
+ALTER TABLE testreport_history   ADD COLUMN IF NOT EXISTS syphilisserologymethodtext varchar(255);
+
+INSERT INTO schema_version (version_number, comment) VALUES (661, '#14220 - Syphilis treponemal and non-treponemal serology method');
+
+-- 2026-08-18 reporting exclusion field
+
+ALTER TABLE cases
+RENAME COLUMN reportingexcluded TO excludefromreporting;
+
+ALTER TABLE cases_history
+RENAME COLUMN reportingexcluded TO excludefromreporting;
+
+
+ALTER TABLE cases
+ALTER COLUMN excludefromreporting TYPE BOOLEAN
+USING (
+    CASE
+        WHEN excludefromreporting = 'YES' THEN TRUE
+        WHEN excludefromreporting IS NULL THEN NULL
+        ELSE FALSE
+    END
+);
+
+
+ALTER TABLE cases_history
+ALTER COLUMN excludefromreporting TYPE BOOLEAN
+USING (
+    CASE
+        WHEN excludefromreporting = 'YES' THEN TRUE
+        WHEN excludefromreporting IS NULL THEN NULL
+        ELSE FALSE
+    END
+);
+
+
+
+INSERT INTO schema_version (version_number, comment) VALUES (662, '#13991 - Add excludeFromReporting field for Luxembourg ECDC reporting');
+
+
+
+-- Add syphilis-specific fields to ExternalMessage for Luxembourg #14239
+ALTER TABLE externalmessage ADD COLUMN IF NOT EXISTS hivstatus varchar(255);
+ALTER TABLE externalmessage ADD COLUMN IF NOT EXISTS probablerouteoftransmission varchar(255);
+ALTER TABLE externalmessage ADD COLUMN IF NOT EXISTS contactwithsexworker varchar(255);
+ALTER TABLE externalmessage ADD COLUMN IF NOT EXISTS mothercountryofbirth_id bigint;
+ALTER TABLE externalmessage ADD COLUMN IF NOT EXISTS mothercitizenship_id bigint;
+ALTER TABLE externalmessage ADD CONSTRAINT fk_externalmessage_mothercountryofbirth_id FOREIGN KEY (mothercountryofbirth_id) REFERENCES country(id);
+ALTER TABLE externalmessage ADD CONSTRAINT fk_externalmessage_mothercitizenship_id FOREIGN KEY (mothercitizenship_id) REFERENCES country(id);
+ALTER TABLE externalmessage ADD COLUMN IF NOT EXISTS personbirthcountry_id bigint;
+ALTER TABLE externalmessage ADD CONSTRAINT fk_externalmessage_personbirthcountry_id FOREIGN KEY (personbirthcountry_id) REFERENCES country(id);
+ALTER TABLE externalmessage ADD COLUMN IF NOT EXISTS personcitizenship_id bigint;
+ALTER TABLE externalmessage ADD CONSTRAINT fk_externalmessage_personcitizenship_id FOREIGN KEY (personcitizenship_id) REFERENCES country(id);
+ALTER TABLE externalmessage ADD COLUMN IF NOT EXISTS syphilispresentation varchar(255);
+ALTER TABLE externalmessage ADD COLUMN IF NOT EXISTS stiprophylaxis varchar(255);
+
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS hivstatus varchar(255);
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS probablerouteoftransmission varchar(255);
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS contactwithsexworker varchar(255);
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS mothercountryofbirth_id bigint;
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS mothercitizenship_id bigint;
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS personbirthcountry_id bigint;
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS personcitizenship_id bigint;
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS syphilispresentation varchar(255);
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS stiprophylaxis varchar(255);
+
+
+INSERT INTO schema_version (version_number, comment) VALUES (663, 'Add syphilis-specific fields to ExternalMessage for Luxembourg #14239');
+
+
+-- Gonococcal infections case data and symptoms
+ALTER TABLE healthconditions ADD COLUMN IF NOT EXISTS previousgonorrhoea varchar(255);
+ALTER TABLE healthconditions_history ADD COLUMN IF NOT EXISTS previousgonorrhoea varchar(255);
+
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS cervicitis varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS newbornconjunctivitis varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS epididymitis varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS pelvicinflammatorydisease varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS proctitis varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS acutesalpingitis varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS urethritis varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS gonococcalinfectionsiteanorectal varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS gonococcalinfectionsiteblood varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS gonococcalinfectionsitecerebrospinalfluid varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS gonococcalinfectionsiteeye varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS gonococcalinfectionsitegenital varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS gonococcalinfectionsitejointfluid varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS gonococcalinfectionsitepharyngeal varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS gonococcalinfectionsiteunknown varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS gonococcalinfectionsiteother varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS gonococcalinfectionsiteothertext varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS noconcurrentsti varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS concurrentstichlamydia varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS concurrentstigenitalherpes varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS concurrentstilgv varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS concurrentstimycoplasmagenitalium varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS concurrentstiinfectioussyphilis varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS concurrentstitrichomonasvaginalis varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS concurrentstigenitalwarts varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS concurrentstiother varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS concurrentstiothertext varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS concurrentstiunknown varchar(255);
+
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS cervicitis varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS newbornconjunctivitis varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS epididymitis varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS pelvicinflammatorydisease varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS proctitis varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS acutesalpingitis varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS urethritis varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS gonococcalinfectionsiteanorectal varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS gonococcalinfectionsiteblood varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS gonococcalinfectionsitecerebrospinalfluid varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS gonococcalinfectionsiteeye varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS gonococcalinfectionsitegenital varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS gonococcalinfectionsitejointfluid varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS gonococcalinfectionsitepharyngeal varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS gonococcalinfectionsiteunknown varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS gonococcalinfectionsiteother varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS gonococcalinfectionsiteothertext varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS noconcurrentsti varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS concurrentstichlamydia varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS concurrentstigenitalherpes varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS concurrentstilgv varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS concurrentstimycoplasmagenitalium varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS concurrentstiinfectioussyphilis varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS concurrentstitrichomonasvaginalis varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS concurrentstigenitalwarts varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS concurrentstiother varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS concurrentstiothertext varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS concurrentstiunknown varchar(255);
+
+INSERT INTO schema_version (version_number, comment) VALUES (664, 'Add Gonococcal infections case data and symptoms');
+
+UPDATE diseaseconfiguration
+SET exposurecategories = 'DIRECT_CONTACT,VERTICAL_TRANSMISSION', changedate = now()
+WHERE disease = 'GONOCOCCAL_INFECTION';
+
+INSERT INTO schema_version (version_number, comment) VALUES (665, 'Configure Gonococcal infection epidemiological data');
+
+-- 14290 Rubella specific symptoms
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS bronchitis varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS myocarditis varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS pericarditis varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS thrombocytopenia varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS lymphadenopathysuboccipital varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS lymphadenopathyretroauricular varchar(255);
+
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS bronchitis varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS myocarditis varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS pericarditis varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS thrombocytopenia varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS lymphadenopathysuboccipital varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS lymphadenopathyretroauricular varchar(255);
+
+INSERT INTO schema_version (version_number, comment) VALUES (666, '#14290 - Add Rubella specific symptoms');
+
+-- 14291 Congenital Rubella Syndrome specific symptoms and complications
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS stillborninfant varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS unknownclinicalpresentation varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS neurologicalcomplications varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS lowbirthweight varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS hepatitis varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS thrombocytopenicpurpura varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS rubellaarthritis varchar(255);
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS greggstriad varchar(255);
+
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS stillborninfant varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS unknownclinicalpresentation varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS neurologicalcomplications varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS lowbirthweight varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS hepatitis varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS thrombocytopenicpurpura varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS rubellaarthritis varchar(255);
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS greggstriad varchar(255);
+
+INSERT INTO schema_version (version_number, comment) VALUES (667, '#14291 - Add Congenital Rubella Syndrome specific symptoms and complications');
+
+-- #13973 - Yersiniosis - samples and pathogen tests
+
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS biotype varchar(255);
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS wgsperformed varchar(255);
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS wgsclusterid varchar(512);
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS virulencegenesdetected boolean;
+
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS biotype varchar(255);
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS wgsperformed varchar(255);
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS wgsclusterid varchar(512);
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS virulencegenesdetected boolean;
+
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS biotype varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS virulencegenesdetected boolean;
+
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS biotype varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS virulencegenesdetected boolean;
+
+INSERT INTO schema_version (version_number, comment) VALUES (668, 'Yersiniosis - samples and pathogen tests');
+
+-- 7-1-7 Event assessment (timeliness, bottlenecks, enablers, corrective actions)
+CREATE TABLE IF NOT EXISTS event717assessment (
+    id bigint NOT NULL,
+    uuid varchar(36) NOT NULL UNIQUE,
+    changedate timestamp(3) NOT NULL DEFAULT NOW(),
+    creationdate timestamp(3) NOT NULL DEFAULT NOW(),
+    change_user_id bigint,
+    sys_period tstzrange NOT NULL,
+    event_id bigint NOT NULL UNIQUE,
+    dateofemergence timestamp,
+    emergencenarrative text,
+    dateofdetection timestamp,
+    detectionnarrative text,
+    dateofnotification timestamp,
+    notificationnarrative text,
+    investigationdate timestamp,
+    investigationnotapplicable boolean NOT NULL DEFAULT false,
+    investigationnarrative text,
+    epianalysisdate timestamp,
+    epianalysisnotapplicable boolean NOT NULL DEFAULT false,
+    epianalysisnarrative text,
+    labconfirmationdate timestamp,
+    labconfirmationnotapplicable boolean NOT NULL DEFAULT false,
+    labconfirmationnarrative text,
+    casemanagementdate timestamp,
+    casemanagementnotapplicable boolean NOT NULL DEFAULT false,
+    casemanagementnarrative text,
+    countermeasuresdate timestamp,
+    countermeasuresnotapplicable boolean NOT NULL DEFAULT false,
+    countermeasuresnarrative text,
+    riskcommunicationdate timestamp,
+    riskcommunicationnotapplicable boolean NOT NULL DEFAULT false,
+    riskcommunicationnarrative text,
+    coordinationdate timestamp,
+    coordinationnotapplicable boolean NOT NULL DEFAULT false,
+    coordinationnarrative text,
+    earlyresponsecompletiondate timestamp,
+    earlyresponsecompletionnarrative text,
+    outbreakenddate timestamp,
+    reportcompleteddate timestamp,
+    reportcompletedbyuser_id bigint,
+    reportcompletedbyname varchar(512),
+    generalnotes text,
+    changedateofembeddedlists timestamp,
+    PRIMARY KEY (id)
+);
+ALTER TABLE event717assessment ADD CONSTRAINT fk_event717assessment_event_id FOREIGN KEY (event_id) REFERENCES events (id);
+ALTER TABLE event717assessment ADD CONSTRAINT fk_event717assessment_reportcompletedbyuser_id FOREIGN KEY (reportcompletedbyuser_id) REFERENCES users (id);
+ALTER TABLE event717assessment ADD CONSTRAINT fk_event717assessment_change_user_id FOREIGN KEY (change_user_id) REFERENCES users (id);
+ALTER TABLE event717assessment OWNER TO sormas_user;
+
+CREATE TABLE IF NOT EXISTS event717bottleneck (
+    id bigint NOT NULL,
+    uuid varchar(36) NOT NULL UNIQUE,
+    changedate timestamp(3) NOT NULL DEFAULT NOW(),
+    creationdate timestamp(3) NOT NULL DEFAULT NOW(),
+    change_user_id bigint,
+    sys_period tstzrange NOT NULL,
+    assessment_id bigint NOT NULL,
+    timelinessinterval varchar(255) NOT NULL,
+    description text,
+    category varchar(255),
+    othercategorydetails varchar(512),
+    PRIMARY KEY (id)
+);
+ALTER TABLE event717bottleneck ADD CONSTRAINT fk_event717bottleneck_assessment_id FOREIGN KEY (assessment_id) REFERENCES event717assessment (id);
+ALTER TABLE event717bottleneck ADD CONSTRAINT fk_event717bottleneck_change_user_id FOREIGN KEY (change_user_id) REFERENCES users (id);
+CREATE INDEX IF NOT EXISTS idx_event717bottleneck_assessment_id ON event717bottleneck (assessment_id);
+ALTER TABLE event717bottleneck OWNER TO sormas_user;
+
+CREATE TABLE IF NOT EXISTS event717enabler (
+    id bigint NOT NULL,
+    uuid varchar(36) NOT NULL UNIQUE,
+    changedate timestamp(3) NOT NULL DEFAULT NOW(),
+    creationdate timestamp(3) NOT NULL DEFAULT NOW(),
+    change_user_id bigint,
+    sys_period tstzrange NOT NULL,
+    assessment_id bigint NOT NULL,
+    timelinessinterval varchar(255) NOT NULL,
+    description text,
+    PRIMARY KEY (id)
+);
+ALTER TABLE event717enabler ADD CONSTRAINT fk_event717enabler_assessment_id FOREIGN KEY (assessment_id) REFERENCES event717assessment (id);
+ALTER TABLE event717enabler ADD CONSTRAINT fk_event717enabler_change_user_id FOREIGN KEY (change_user_id) REFERENCES users (id);
+CREATE INDEX IF NOT EXISTS idx_event717enabler_assessment_id ON event717enabler (assessment_id);
+ALTER TABLE event717enabler OWNER TO sormas_user;
+
+CREATE TABLE IF NOT EXISTS event717correctiveaction (
+    id bigint NOT NULL,
+    uuid varchar(36) NOT NULL UNIQUE,
+    changedate timestamp(3) NOT NULL DEFAULT NOW(),
+    creationdate timestamp(3) NOT NULL DEFAULT NOW(),
+    change_user_id bigint,
+    sys_period tstzrange NOT NULL,
+    assessment_id bigint NOT NULL,
+    proposedaction text,
+    bottleneck_id bigint,
+    prioritization varchar(255),
+    responsibleauthority varchar(512),
+    targetstartdate timestamp,
+    targetenddate timestamp,
+    planningfundingopportunities text,
+    progressstatus varchar(255),
+    nextsteps text,
+    PRIMARY KEY (id)
+);
+ALTER TABLE event717correctiveaction ADD CONSTRAINT fk_event717correctiveaction_assessment_id FOREIGN KEY (assessment_id) REFERENCES event717assessment (id);
+ALTER TABLE event717correctiveaction ADD CONSTRAINT fk_event717correctiveaction_bottleneck_id FOREIGN KEY (bottleneck_id) REFERENCES event717bottleneck (id) ON DELETE SET NULL;
+ALTER TABLE event717correctiveaction ADD CONSTRAINT fk_event717correctiveaction_change_user_id FOREIGN KEY (change_user_id) REFERENCES users (id);
+CREATE INDEX IF NOT EXISTS idx_event717correctiveaction_assessment_id ON event717correctiveaction (assessment_id);
+CREATE INDEX IF NOT EXISTS idx_event717correctiveaction_bottleneck_id ON event717correctiveaction (bottleneck_id);
+ALTER TABLE event717correctiveaction OWNER TO sormas_user;
+
+-- history tables + triggers
+CREATE TABLE event717assessment_history (LIKE event717assessment);
+DROP TRIGGER IF EXISTS versioning_trigger ON event717assessment;
+CREATE TRIGGER versioning_trigger BEFORE INSERT OR UPDATE ON event717assessment
+    FOR EACH ROW EXECUTE PROCEDURE versioning('sys_period', 'event717assessment_history', true);
+DROP TRIGGER IF EXISTS delete_history_trigger ON event717assessment;
+CREATE TRIGGER delete_history_trigger AFTER DELETE ON event717assessment
+    FOR EACH ROW EXECUTE PROCEDURE delete_history_trigger('event717assessment_history', 'id');
+ALTER TABLE event717assessment_history OWNER TO sormas_user;
+
+CREATE TABLE event717bottleneck_history (LIKE event717bottleneck);
+DROP TRIGGER IF EXISTS versioning_trigger ON event717bottleneck;
+CREATE TRIGGER versioning_trigger BEFORE INSERT OR UPDATE ON event717bottleneck
+    FOR EACH ROW EXECUTE PROCEDURE versioning('sys_period', 'event717bottleneck_history', true);
+DROP TRIGGER IF EXISTS delete_history_trigger ON event717bottleneck;
+CREATE TRIGGER delete_history_trigger AFTER DELETE ON event717bottleneck
+    FOR EACH ROW EXECUTE PROCEDURE delete_history_trigger('event717bottleneck_history', 'id');
+ALTER TABLE event717bottleneck_history OWNER TO sormas_user;
+
+CREATE TABLE event717enabler_history (LIKE event717enabler);
+DROP TRIGGER IF EXISTS versioning_trigger ON event717enabler;
+CREATE TRIGGER versioning_trigger BEFORE INSERT OR UPDATE ON event717enabler
+    FOR EACH ROW EXECUTE PROCEDURE versioning('sys_period', 'event717enabler_history', true);
+DROP TRIGGER IF EXISTS delete_history_trigger ON event717enabler;
+CREATE TRIGGER delete_history_trigger AFTER DELETE ON event717enabler
+    FOR EACH ROW EXECUTE PROCEDURE delete_history_trigger('event717enabler_history', 'id');
+ALTER TABLE event717enabler_history OWNER TO sormas_user;
+
+CREATE TABLE event717correctiveaction_history (LIKE event717correctiveaction);
+DROP TRIGGER IF EXISTS versioning_trigger ON event717correctiveaction;
+CREATE TRIGGER versioning_trigger BEFORE INSERT OR UPDATE ON event717correctiveaction
+    FOR EACH ROW EXECUTE PROCEDURE versioning('sys_period', 'event717correctiveaction_history', true);
+DROP TRIGGER IF EXISTS delete_history_trigger ON event717correctiveaction;
+CREATE TRIGGER delete_history_trigger AFTER DELETE ON event717correctiveaction
+    FOR EACH ROW EXECUTE PROCEDURE delete_history_trigger('event717correctiveaction_history', 'id');
+ALTER TABLE event717correctiveaction_history OWNER TO sormas_user;
+
+-- 7-1-7 user rights (ADMIN + NATIONAL_USER only)
+INSERT INTO userroles_userrights (userrole_id, userright) SELECT id, 'EVENT_717_ASSESSMENT_VIEW' FROM public.userroles WHERE userroles.linkeddefaultuserrole in ('ADMIN','NATIONAL_USER') ON CONFLICT (userrole_id, userright) DO NOTHING;
+INSERT INTO userroles_userrights (userrole_id, userright) SELECT id, 'EVENT_717_ASSESSMENT_EDIT' FROM public.userroles WHERE userroles.linkeddefaultuserrole in ('ADMIN','NATIONAL_USER') ON CONFLICT (userrole_id, userright) DO NOTHING;
+
+INSERT INTO schema_version (version_number, comment) VALUES (669, '#13165 - 7-1-7 event assessment: tables, history and user rights');
+
+-- Remove the report completed by user of the 7-1-7 assessment, the change user is recorded automatically
+ALTER TABLE event717assessment DROP CONSTRAINT IF EXISTS fk_event717assessment_reportcompletedbyuser_id;
+ALTER TABLE event717assessment DROP COLUMN IF EXISTS reportcompletedbyuser_id;
+ALTER TABLE event717assessment_history DROP COLUMN IF EXISTS reportcompletedbyuser_id;
+
+INSERT INTO schema_version (version_number, comment) VALUES (670, '#13165 - Remove the report completed by user of the 7-1-7 assessment');
+
+-- 7-1-7 directory: store the timeliness of 7-1-7 assessments
+ALTER TABLE event717assessment
+    ADD COLUMN detectiondays integer, ADD COLUMN detectionstatus varchar(255),
+    ADD COLUMN notificationdays integer, ADD COLUMN notificationstatus varchar(255),
+    ADD COLUMN investigationdays integer, ADD COLUMN epianalysisdays integer,
+    ADD COLUMN labconfirmationdays integer, ADD COLUMN casemanagementdays integer,
+    ADD COLUMN countermeasuresdays integer, ADD COLUMN riskcommunicationdays integer,
+    ADD COLUMN coordinationdays integer,
+    ADD COLUMN responsedays integer, ADD COLUMN responsestatus varchar(255),
+    ADD COLUMN timelinessstatus varchar(255);
+ALTER TABLE event717assessment_history
+    ADD COLUMN detectiondays integer, ADD COLUMN detectionstatus varchar(255),
+    ADD COLUMN notificationdays integer, ADD COLUMN notificationstatus varchar(255),
+    ADD COLUMN investigationdays integer, ADD COLUMN epianalysisdays integer,
+    ADD COLUMN labconfirmationdays integer, ADD COLUMN casemanagementdays integer,
+    ADD COLUMN countermeasuresdays integer, ADD COLUMN riskcommunicationdays integer,
+    ADD COLUMN coordinationdays integer,
+    ADD COLUMN responsedays integer, ADD COLUMN responsestatus varchar(255),
+    ADD COLUMN timelinessstatus varchar(255);
+
+CREATE INDEX IF NOT EXISTS idx_event717assessment_timelinessstatus ON event717assessment (timelinessstatus);
+
+INSERT INTO schema_version (version_number, comment) VALUES (671, '#13165 - 7-1-7 directory: stored timeliness of 7-1-7 assessments');
+
+
+-- #14312 - Gonococcal infection antimicrobial susceptibility and molecular typing
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS cefiximemic varchar(512);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS cefiximesusceptibility varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS cefiximemethod varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS tetracyclinemic varchar(512);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS tetracyclinesusceptibility varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS tetracyclinemethod varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS gentamicinmic varchar(512);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS gentamicinsusceptibility varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS gentamicinmethod varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS spectinomycinmic varchar(512);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS spectinomycinsusceptibility varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS spectinomycinmethod varchar(255);
+
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS cefiximemic varchar(512);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS cefiximesusceptibility varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS cefiximemethod varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS tetracyclinemic varchar(512);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS tetracyclinesusceptibility varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS tetracyclinemethod varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS gentamicinmic varchar(512);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS gentamicinsusceptibility varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS gentamicinmethod varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS spectinomycinmic varchar(512);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS spectinomycinsusceptibility varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS spectinomycinmethod varchar(255);
+
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS porballele varchar(512);
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS tbpballele varchar(512);
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS sequencetype varchar(512);
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS genogroup varchar(512);
+
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS porballele varchar(512);
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS tbpballele varchar(512);
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS sequencetype varchar(512);
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS genogroup varchar(512);
+
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS cefiximemic varchar(512);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS cefiximesusceptibility varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS cefiximemethod varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS tetracyclinemic varchar(512);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS tetracyclinesusceptibility varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS tetracyclinemethod varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS gentamicinmic varchar(512);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS gentamicinsusceptibility varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS gentamicinmethod varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS spectinomycinmic varchar(512);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS spectinomycinsusceptibility varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS spectinomycinmethod varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS porballele varchar(512);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS tbpballele varchar(512);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS sequencetype varchar(512);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS genogroup varchar(512);
+
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS cefiximemic varchar(512);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS cefiximesusceptibility varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS cefiximemethod varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS tetracyclinemic varchar(512);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS tetracyclinesusceptibility varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS tetracyclinemethod varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS gentamicinmic varchar(512);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS gentamicinsusceptibility varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS gentamicinmethod varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS spectinomycinmic varchar(512);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS spectinomycinsusceptibility varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS spectinomycinmethod varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS porballele varchar(512);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS tbpballele varchar(512);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS sequencetype varchar(512);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS genogroup varchar(512);
+
+INSERT INTO schema_version (version_number, comment) VALUES (672, '#14312 - Add Gonococcal infection antimicrobial susceptibility and molecular typing fields');
+
+-- #14312 - Store contact.prescribeddrug by name instead of by ordinal
+-- Ordinals follow the Drug order released in v1.104.0
+ALTER TABLE contact DISABLE TRIGGER versioning_trigger;
+
+UPDATE contact SET prescribeddrug = drug.name
+FROM (VALUES
+    ('0', 'AMIKACIN'),
+    ('1', 'BEDAQUILINE'),
+    ('2', 'CAPREOMYCIN'),
+    ('3', 'CIPROFLOXACIN'),
+    ('4', 'DELAMANID'),
+    ('5', 'ETHAMBUTOL'),
+    ('6', 'GATIFLOXACIN'),
+    ('7', 'ISONIAZID'),
+    ('8', 'KANAMYCIN'),
+    ('9', 'LEVOFLOXACIN'),
+    ('10', 'MOXIFLOXACIN'),
+    ('11', 'OFLOXACIN'),
+    ('12', 'RIFAMPICIN'),
+    ('13', 'STREPTOMYCIN'),
+    ('14', 'CEFTRIAXONE'),
+    ('15', 'PENICILLIN'),
+    ('16', 'ERYTHROMYCIN'),
+    ('17', 'AZITHROMYCIN'),
+    ('18', 'CEFTAZIDIME'),
+    ('19', 'CEFOTAXIME'),
+    ('20', 'AMPICILLIN'),
+    ('21', 'TRIMETHOPRIM_SULFAMETHOXAZOLE'),
+    ('22', 'OTHER')) AS drug (ordinal, name)
+WHERE contact.prescribeddrug = drug.ordinal;
+
+UPDATE contact_history SET prescribeddrug = drug.name
+FROM (VALUES
+    ('0', 'AMIKACIN'),
+    ('1', 'BEDAQUILINE'),
+    ('2', 'CAPREOMYCIN'),
+    ('3', 'CIPROFLOXACIN'),
+    ('4', 'DELAMANID'),
+    ('5', 'ETHAMBUTOL'),
+    ('6', 'GATIFLOXACIN'),
+    ('7', 'ISONIAZID'),
+    ('8', 'KANAMYCIN'),
+    ('9', 'LEVOFLOXACIN'),
+    ('10', 'MOXIFLOXACIN'),
+    ('11', 'OFLOXACIN'),
+    ('12', 'RIFAMPICIN'),
+    ('13', 'STREPTOMYCIN'),
+    ('14', 'CEFTRIAXONE'),
+    ('15', 'PENICILLIN'),
+    ('16', 'ERYTHROMYCIN'),
+    ('17', 'AZITHROMYCIN'),
+    ('18', 'CEFTAZIDIME'),
+    ('19', 'CEFOTAXIME'),
+    ('20', 'AMPICILLIN'),
+    ('21', 'TRIMETHOPRIM_SULFAMETHOXAZOLE'),
+    ('22', 'OTHER')) AS drug (ordinal, name)
+WHERE contact_history.prescribeddrug = drug.ordinal;
+
+ALTER TABLE contact ENABLE TRIGGER versioning_trigger;
+
+INSERT INTO schema_version (version_number, comment) VALUES (673, '#14312 - Store the contact prescribed drug by name instead of ordinal');
+
+-- 15-09-2026 : 14325 - Diphtheria changes.
+-- Rename the DIPHTERIA enum value to DIPHTHERIA in every place a Disease is stored, before the application loads it.
+DO $$
+DECLARE
+    col record;
+    updated_count INT;
+BEGIN
+    -- 1) Single-value Disease columns (cases.disease, contact.disease, pathogentest.testeddisease, ... and _history).
+    --    Exact match instead of regex, so indexed columns (e.g. idx_cases_disease) can use their index.
+    FOR col IN
+        SELECT c.table_name, c.column_name
+        FROM information_schema.columns c
+        JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name
+        WHERE c.table_schema = current_schema()
+          AND t.table_type = 'BASE TABLE'
+          AND c.column_name LIKE '%disease%'
+          AND c.column_name NOT LIKE '%details%'
+          AND c.data_type IN ('character varying', 'text')
+        -- Base tables first: their versioning triggers copy the old row (still DIPHTERIA) into _history,
+        -- so the _history tables must be processed afterwards to catch those copies too.
+        ORDER BY (c.table_name LIKE '%\_history'), c.table_name
+    LOOP
+        EXECUTE format('UPDATE %I SET %I = ''DIPHTHERIA'' WHERE %I = ''DIPHTERIA''',
+            col.table_name, col.column_name, col.column_name);
+        GET DIAGNOSTICS updated_count = ROW_COUNT;
+        IF updated_count > 0 THEN
+            RAISE NOTICE 'Updated % row(s) in %.%', updated_count, col.table_name, col.column_name;
+        END IF;
+    END LOOP;
+
+    -- 2) Comma-separated disease lists (DiseaseSetConverter): the only places that need the word-boundary regex.
+    FOR col IN
+        SELECT * FROM (VALUES
+            ('users', 'limiteddiseases'),
+            ('users_history', 'limiteddiseases'),
+            ('customizableenumvalue', 'diseases'),
+            ('customizableenumvalue_history', 'diseases')) AS v(table_name, column_name)
+    LOOP
+        EXECUTE format('UPDATE %I SET %I = regexp_replace(%I, ''\mDIPHTERIA\M'', ''DIPHTHERIA'', ''g'') WHERE %I LIKE ''%%DIPHTERIA%%''',
+            col.table_name, col.column_name, col.column_name, col.column_name);
+    END LOOP;
+
+    -- 3) JSON payloads of pending S2S share requests contain serialized DTOs with "disease":"DIPHTERIA".
+    --    Replacing the quoted token only touches exact enum values, never other text.
+    FOR col IN
+        SELECT t.table_name, c.column_name
+        FROM (VALUES ('sormastosormassharerequest'), ('sormastosormassharerequest_history')) AS t(table_name)
+        CROSS JOIN (VALUES ('cases'), ('contacts'), ('events'), ('eventparticipants')) AS c(column_name)
+    LOOP
+               EXECUTE format('UPDATE %I SET %I = CAST(replace(CAST(%I AS text), ''"DIPHTERIA"'', ''"DIPHTHERIA"'') AS json) WHERE CAST(%I AS text) LIKE ''%%"DIPHTERIA"%%''',
+            col.table_name, col.column_name, col.column_name, col.column_name);
+    END LOOP;
+END $$;
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS biotypetext varchar(512);
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS targettest varchar(512);
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS targettesttext varchar(512);
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS testrunstatus varchar(512);
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS sequencedatauploadedtopublicrepository varchar(512);
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS srarunid varchar(512);
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS accessionnumber varchar(512);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS clindamycinmic varchar(512);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS clindamycinsusceptibility varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS clindamycinmethod varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS meropenemmic varchar(512);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS meropenemsusceptibility varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS meropenemmethod varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS linezolidmic varchar(512);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS linezolidsusceptibility varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS linezolidmethod varchar(255);
+ALTER TABLE epidata ALTER COLUMN infectionsource TYPE varchar(1024);
+UPDATE diseaseconfiguration SET exposurecategories = 'RESPIRATORY,ANIMAL_CONTACT,FOMITE_TRANSMISSION' WHERE disease = 'DIPHTHERIA';
+-- Apply the new Diphtheria contagious / incubation defaults on existing systems.
+-- The columns were added with DEFAULT false, so the Disease enum defaults never apply to rows that already existed.
+-- Only rows that were never configured (flag not true and both periods empty) are touched, so admin settings are kept.
+-- changedate is bumped so the mobile app syncs the updated configuration.
+UPDATE diseaseconfiguration
+   SET iscontagious = true, mincontagiousperiod = 0, maxcontagiousperiod = 28, changedate = now()
+ WHERE disease = 'DIPHTHERIA'
+   AND iscontagious IS NOT TRUE
+   AND mincontagiousperiod IS NULL
+   AND maxcontagiousperiod IS NULL;
+UPDATE diseaseconfiguration
+   SET incubationperiodenabled = true, minincubationperiod = 1, maxincubationperiod = 10, changedate = now()
+ WHERE disease = 'DIPHTHERIA'
+   AND incubationperiodenabled IS NOT TRUE
+   AND minincubationperiod IS NULL
+   AND maxincubationperiod IS NULL;
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS mlstsequencetype varchar(512);
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS cgmlstcluster varchar(512);
+
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS biotypetext varchar(512);
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS targettest varchar(512);
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS targettesttext varchar(512);
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS testrunstatus varchar(512);
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS sequencedatauploadedtopublicrepository varchar(512);
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS srarunid varchar(512);
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS accessionnumber varchar(512);
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS mlstsequencetype varchar(512);
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS cgmlstcluster varchar(512);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS clindamycinmic varchar(512);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS clindamycinsusceptibility varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS clindamycinmethod varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS meropenemmic varchar(512);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS meropenemsusceptibility varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS meropenemmethod varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS linezolidmic varchar(512);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS linezolidsusceptibility varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS linezolidmethod varchar(255);
+ALTER TABLE epidata_history ALTER COLUMN infectionsource TYPE varchar(1024);
+INSERT INTO schema_version (version_number, comment) VALUES (674, '#14325 - Diphtheria changes.');
+
+-- #14353 Replace deprecated exposure categories for syphilis and gonococcal infection
+UPDATE diseaseconfiguration dc
+SET exposurecategories = (
+    SELECT string_agg(DISTINCT cat, ',')
+    FROM unnest(coalesce(string_to_array(dc.exposurecategories, ','), '{}') || ARRAY['PERSON_TO_PERSON', 'VERTICAL_TRANSMISSION']) AS cat
+    WHERE cat NOT IN ('DIRECT_CONTACT', 'MEDICAL_CARE')
+),
+    changedate = now()
+WHERE dc.disease IN ('SYPHILIS', 'GONOCOCCAL_INFECTION')
+  AND (dc.exposurecategories IS NULL
+    OR NOT string_to_array(dc.exposurecategories, ',') @> ARRAY['PERSON_TO_PERSON', 'VERTICAL_TRANSMISSION']
+    OR string_to_array(dc.exposurecategories, ',') && ARRAY['DIRECT_CONTACT', 'MEDICAL_CARE']);
+INSERT INTO schema_version (version_number, comment) VALUES (675, '#14353 - Replace deprecated exposure categories for syphilis and gonococcal infection');
+
+-- 2026-09-30 Carry IgG seroconversion on lab message test reports (issue #14356)
+
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS seroconversion boolean;
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS seroconversion boolean;
+
+INSERT INTO schema_version (version_number, comment) VALUES (676, '#14356 - Carry IgG seroconversion on lab message test reports');
+
+-- 2026-10-12 Symptoms regrouping and Diphtheria symptoms (issues #13399, #14326)
+-- 1. Add the Diphtheria clinical criteria and complication diagnosis columns
+-- 2. Store symptom states by name instead of ordinal (0 = YES, 1 = NO, 2 = UNKNOWN)
+-- 3. Merge the deprecated duplicate symptoms into their replacing fields
+-- 4. Move patientIllLocation from symptoms to epidata
+-- IF NOT EXISTS: databases that already got some of these columns (e.g. from an earlier run of this branch) do not fail
+
+-- #14326 - Diphtheria clinical criteria
+ALTER TABLE symptoms
+    ADD COLUMN IF NOT EXISTS conjunctivalpresentation varchar(255),
+    ADD COLUMN IF NOT EXISTS cutaneouspresentation varchar(255),
+    ADD COLUMN IF NOT EXISTS genitalpresentation varchar(255),
+    ADD COLUMN IF NOT EXISTS nasaldischargecleartobloody varchar(255),
+    ADD COLUMN IF NOT EXISTS otherclinicalcriteria varchar(255),
+    ADD COLUMN IF NOT EXISTS otherclinicalcriteriatext varchar(512),
+    ADD COLUMN IF NOT EXISTS respiratoryandcutaneouspresentation varchar(255),
+    ADD COLUMN IF NOT EXISTS respiratorywithmembrane varchar(255),
+    ADD COLUMN IF NOT EXISTS respiratorywithoutmembrane varchar(255),
+    ADD COLUMN IF NOT EXISTS unknownclinicalcriteria varchar(255);
+
+ALTER TABLE symptoms_history
+    ADD COLUMN IF NOT EXISTS conjunctivalpresentation varchar(255),
+    ADD COLUMN IF NOT EXISTS cutaneouspresentation varchar(255),
+    ADD COLUMN IF NOT EXISTS genitalpresentation varchar(255),
+    ADD COLUMN IF NOT EXISTS nasaldischargecleartobloody varchar(255),
+    ADD COLUMN IF NOT EXISTS otherclinicalcriteria varchar(255),
+    ADD COLUMN IF NOT EXISTS otherclinicalcriteriatext varchar(512),
+    ADD COLUMN IF NOT EXISTS respiratoryandcutaneouspresentation varchar(255),
+    ADD COLUMN IF NOT EXISTS respiratorywithmembrane varchar(255),
+    ADD COLUMN IF NOT EXISTS respiratorywithoutmembrane varchar(255),
+    ADD COLUMN IF NOT EXISTS unknownclinicalcriteria varchar(255);
+
+-- #14326 - Diphtheria complication diagnosis
+ALTER TABLE symptoms
+    ADD COLUMN IF NOT EXISTS nocomplicationdiagnosis varchar(255),
+    ADD COLUMN IF NOT EXISTS cardiacdisorder varchar(255),
+    ADD COLUMN IF NOT EXISTS neurologicalcomplicationdiagnosis varchar(255),
+    ADD COLUMN IF NOT EXISTS neurologicalandcardiacdisorder varchar(255),
+    ADD COLUMN IF NOT EXISTS othercomplicationdiagnosis varchar(255),
+    ADD COLUMN IF NOT EXISTS othercomplicationdiagnosistext varchar(512),
+    ADD COLUMN IF NOT EXISTS unknowncomplicationdiagnosis varchar(255);
+
+ALTER TABLE symptoms_history
+    ADD COLUMN IF NOT EXISTS nocomplicationdiagnosis varchar(255),
+    ADD COLUMN IF NOT EXISTS cardiacdisorder varchar(255),
+    ADD COLUMN IF NOT EXISTS neurologicalcomplicationdiagnosis varchar(255),
+    ADD COLUMN IF NOT EXISTS neurologicalandcardiacdisorder varchar(255),
+    ADD COLUMN IF NOT EXISTS othercomplicationdiagnosis varchar(255),
+    ADD COLUMN IF NOT EXISTS othercomplicationdiagnosistext varchar(512),
+    ADD COLUMN IF NOT EXISTS unknowncomplicationdiagnosis varchar(255);
+
+-- #13399 - Store symptom states by name instead of ordinal
+CREATE OR REPLACE FUNCTION pg_temp.symptomstate_ordinal_to_name(val varchar) RETURNS varchar AS $$
+SELECT CASE val WHEN '0' THEN 'YES' WHEN '1' THEN 'NO' WHEN '2' THEN 'UNKNOWN' ELSE val END;
+$$ LANGUAGE sql IMMUTABLE;
+
+-- #13399 - Merge the deprecated duplicate symptoms into their replacing fields
+-- Precedence when both fields hold a value: YES > NO > UNKNOWN.
+-- The deprecated columns are NOT dropped: they are hidden in the UI (@Diseases({}) in SymptomsDto)
+-- but still mapped, so older app versions can keep syncing.
+CREATE OR REPLACE FUNCTION pg_temp.merge_symptomstate(kept varchar, removed varchar) RETURNS varchar AS $$
+SELECT CASE
+    WHEN kept = 'YES' OR removed = 'YES' THEN 'YES'
+    WHEN kept = 'NO' OR removed = 'NO' THEN 'NO'
+    ELSE COALESCE(kept, removed)
+END;
+$$ LANGUAGE sql IMMUTABLE;
+
+ALTER TABLE symptoms DISABLE TRIGGER versioning_trigger;
+
+-- Ordinal to name: must run before the merge, which compares against 'YES' and 'NO'
+UPDATE symptoms SET
+    convulsion = pg_temp.symptomstate_ordinal_to_name(convulsion),
+    asymptomatic = pg_temp.symptomstate_ordinal_to_name(asymptomatic),
+    hemorrhagicrash = pg_temp.symptomstate_ordinal_to_name(hemorrhagicrash),
+    arthritis = pg_temp.symptomstate_ordinal_to_name(arthritis),
+    meningitis = pg_temp.symptomstate_ordinal_to_name(meningitis),
+    otherclinicalpresentation = pg_temp.symptomstate_ordinal_to_name(otherclinicalpresentation),
+    septicaemia = pg_temp.symptomstate_ordinal_to_name(septicaemia),
+    unknownsymptom = pg_temp.symptomstate_ordinal_to_name(unknownsymptom),
+    othercomplications = pg_temp.symptomstate_ordinal_to_name(othercomplications)
+WHERE convulsion IN ('0', '1', '2') OR asymptomatic IN ('0', '1', '2') OR hemorrhagicrash IN ('0', '1', '2')
+    OR arthritis IN ('0', '1', '2') OR meningitis IN ('0', '1', '2') OR otherclinicalpresentation IN ('0', '1', '2')
+    OR septicaemia IN ('0', '1', '2') OR unknownsymptom IN ('0', '1', '2') OR othercomplications IN ('0', '1', '2');
+
+UPDATE symptoms_history SET
+    convulsion = pg_temp.symptomstate_ordinal_to_name(convulsion),
+    asymptomatic = pg_temp.symptomstate_ordinal_to_name(asymptomatic),
+    hemorrhagicrash = pg_temp.symptomstate_ordinal_to_name(hemorrhagicrash),
+    arthritis = pg_temp.symptomstate_ordinal_to_name(arthritis),
+    meningitis = pg_temp.symptomstate_ordinal_to_name(meningitis),
+    otherclinicalpresentation = pg_temp.symptomstate_ordinal_to_name(otherclinicalpresentation),
+    septicaemia = pg_temp.symptomstate_ordinal_to_name(septicaemia),
+    unknownsymptom = pg_temp.symptomstate_ordinal_to_name(unknownsymptom),
+    othercomplications = pg_temp.symptomstate_ordinal_to_name(othercomplications)
+WHERE convulsion IN ('0', '1', '2') OR asymptomatic IN ('0', '1', '2') OR hemorrhagicrash IN ('0', '1', '2')
+    OR arthritis IN ('0', '1', '2') OR meningitis IN ('0', '1', '2') OR otherclinicalpresentation IN ('0', '1', '2')
+    OR septicaemia IN ('0', '1', '2') OR unknownsymptom IN ('0', '1', '2') OR othercomplications IN ('0', '1', '2');
+
+-- Merge the deprecated duplicate symptoms
+UPDATE symptoms SET
+    encephalitis = pg_temp.merge_symptomstate(encephalitis, acuteencephalitis),
+    confuseddisoriented = pg_temp.merge_symptomstate(confuseddisoriented, confusion),
+    conjunctivitis = pg_temp.merge_symptomstate(conjunctivitis, conjunctivalinjection),
+    seizures = pg_temp.merge_symptomstate(seizures, convulsion),
+    coughingblood = pg_temp.merge_symptomstate(coughingblood, coughwithheamoptysis),
+    malaise = pg_temp.merge_symptomstate(malaise, feelingill),
+    alteredconsciousness = pg_temp.merge_symptomstate(alteredconsciousness, alteredlevelofconsciousness),
+    arthralgia = pg_temp.merge_symptomstate(arthralgia, jointpain),
+    skinrash = pg_temp.merge_symptomstate(skinrash, maculopapularrash),
+    hepatomegaly = pg_temp.merge_symptomstate(hepatomegaly, palpableliver),
+    splenomegaly = pg_temp.merge_symptomstate(splenomegaly, palpablespleen),
+    changedate = now()
+WHERE acuteencephalitis IS NOT NULL OR confusion IS NOT NULL OR conjunctivalinjection IS NOT NULL
+    OR convulsion IS NOT NULL OR coughwithheamoptysis IS NOT NULL OR feelingill IS NOT NULL
+    OR alteredlevelofconsciousness IS NOT NULL OR jointpain IS NOT NULL OR maculopapularrash IS NOT NULL
+    OR palpableliver IS NOT NULL OR palpablespleen IS NOT NULL;
+
+UPDATE symptoms_history SET
+    encephalitis = pg_temp.merge_symptomstate(encephalitis, acuteencephalitis),
+    confuseddisoriented = pg_temp.merge_symptomstate(confuseddisoriented, confusion),
+    conjunctivitis = pg_temp.merge_symptomstate(conjunctivitis, conjunctivalinjection),
+    seizures = pg_temp.merge_symptomstate(seizures, convulsion),
+    coughingblood = pg_temp.merge_symptomstate(coughingblood, coughwithheamoptysis),
+    malaise = pg_temp.merge_symptomstate(malaise, feelingill),
+    alteredconsciousness = pg_temp.merge_symptomstate(alteredconsciousness, alteredlevelofconsciousness),
+    arthralgia = pg_temp.merge_symptomstate(arthralgia, jointpain),
+    skinrash = pg_temp.merge_symptomstate(skinrash, maculopapularrash),
+    hepatomegaly = pg_temp.merge_symptomstate(hepatomegaly, palpableliver),
+    splenomegaly = pg_temp.merge_symptomstate(splenomegaly, palpablespleen)
+WHERE acuteencephalitis IS NOT NULL OR confusion IS NOT NULL OR conjunctivalinjection IS NOT NULL
+    OR convulsion IS NOT NULL OR coughwithheamoptysis IS NOT NULL OR feelingill IS NOT NULL
+    OR alteredlevelofconsciousness IS NOT NULL OR jointpain IS NOT NULL OR maculopapularrash IS NOT NULL
+    OR palpableliver IS NOT NULL OR palpablespleen IS NOT NULL;
+
+ALTER TABLE symptoms ENABLE TRIGGER versioning_trigger;
+
+-- #13399 - Move patientIllLocation from symptoms to epidata
+-- Only the case symptoms are copied: the field is hidden for visits and clinical visits,
+-- and a contact has no symptoms. An epidata value that is already set is not overwritten.
+-- The symptoms column is kept for older app versions and REST clients.
+ALTER TABLE epidata ADD COLUMN IF NOT EXISTS patientilllocation varchar(512);
+ALTER TABLE epidata_history ADD COLUMN IF NOT EXISTS patientilllocation varchar(512);
+
+ALTER TABLE epidata DISABLE TRIGGER versioning_trigger;
+
+UPDATE epidata SET
+    patientilllocation = s.patientilllocation,
+    changedate = now()
+FROM cases c
+JOIN symptoms s ON s.id = c.symptoms_id
+WHERE c.epidata_id = epidata.id
+    AND s.patientilllocation IS NOT NULL
+    AND epidata.patientilllocation IS NULL;
+
+ALTER TABLE epidata ENABLE TRIGGER versioning_trigger;
+
+-- #14353 Add sexual exposure category for syphilis and gonococcal infection
+
+UPDATE diseaseconfiguration dc
+SET exposurecategories = (
+    SELECT string_agg(DISTINCT cat, ',')
+    FROM unnest(coalesce(string_to_array(dc.exposurecategories, ','), '{}') || ARRAY['SEXUAL']) AS cat
+),
+    changedate = now()
+WHERE dc.disease IN ('SYPHILIS', 'GONOCOCCAL_INFECTION')
+  AND (dc.exposurecategories IS NULL
+    OR NOT string_to_array(dc.exposurecategories, ',') @> ARRAY['SEXUAL']);
+
+INSERT INTO schema_version (version_number, comment) VALUES (677, '#13399, #14326, #14352 - Symptoms regrouping, Diphtheria symptoms and added the sexual exposure category for syphilis and gonococcal infection');
+
+-- 2026-10-15 Diphtheria lab message process - infection source (suspected vehicle) #14342
+ALTER TABLE externalmessage         ADD COLUMN IF NOT EXISTS infectionsource varchar(1024);
+ALTER TABLE externalmessage         ADD COLUMN IF NOT EXISTS infectionsourcetext varchar(255);
+
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS infectionsource varchar(1024);
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS infectionsourcetext varchar(255);
+
+INSERT INTO schema_version (version_number, comment) VALUES (678, '#14342 - Diphtheria lab message process: infection source on external messages');
+
+
+-- 2026-11-04 Tuberculosis drug susceptibility fields #14385
+
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS clofaziminemic varchar(512);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS clofaziminesusceptibility varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS clofaziminemethod varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS ethionamidemic varchar(512);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS ethionamidesusceptibility varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS ethionamidemethod varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS pretomanidmic varchar(512);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS pretomanidsusceptibility varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS pretomanidmethod varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS pyrazinamidemic varchar(512);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS pyrazinamidesusceptibility varchar(255);
+ALTER TABLE drugsusceptibility ADD COLUMN IF NOT EXISTS pyrazinamidemethod varchar(255);
+
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS clofaziminemic varchar(512);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS clofaziminesusceptibility varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS clofaziminemethod varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS ethionamidemic varchar(512);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS ethionamidesusceptibility varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS ethionamidemethod varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS pretomanidmic varchar(512);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS pretomanidsusceptibility varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS pretomanidmethod varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS pyrazinamidemic varchar(512);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS pyrazinamidesusceptibility varchar(255);
+ALTER TABLE drugsusceptibility_history ADD COLUMN IF NOT EXISTS pyrazinamidemethod varchar(255);
+
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS clofaziminemic varchar(512);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS clofaziminesusceptibility varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS clofaziminemethod varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS ethionamidemic varchar(512);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS ethionamidesusceptibility varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS ethionamidemethod varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS pretomanidmic varchar(512);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS pretomanidsusceptibility varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS pretomanidmethod varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS pyrazinamidemic varchar(512);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS pyrazinamidesusceptibility varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS pyrazinamidemethod varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS linezolidmic varchar(512);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS linezolidsusceptibility varchar(255);
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS linezolidmethod varchar(255);
+
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS clofaziminemic varchar(512);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS clofaziminesusceptibility varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS clofaziminemethod varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS ethionamidemic varchar(512);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS ethionamidesusceptibility varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS ethionamidemethod varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS pretomanidmic varchar(512);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS pretomanidsusceptibility varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS pretomanidmethod varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS pyrazinamidemic varchar(512);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS pyrazinamidesusceptibility varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS pyrazinamidemethod varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS linezolidmic varchar(512);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS linezolidsusceptibility varchar(255);
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS linezolidmethod varchar(255);
+
+INSERT INTO schema_version (version_number, comment) VALUES (679, '#14385 - Tuberculosis drug susceptibility fields');
+
+-- 2026-11-03 Retire the COVID negative-sample cleanup job #13818
+DELETE FROM systemconfigurationvalue WHERE config_key = 'CRON.SOFT_DELETE_OLD_NEGATIVE_SAMPLES';
+
+INSERT INTO schema_version (version_number, comment) VALUES (680, 'Retire the COVID negative-sample cleanup job #13818');
+
+-- 2026-11-05 #14391 Doctor declaration treatments and pregnancy on external messages
+ALTER TABLE externalmessage ADD COLUMN IF NOT EXISTS treatments jsonb;
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS treatments jsonb;
+ALTER TABLE externalmessage ADD COLUMN IF NOT EXISTS treatment_id bigint;
+ALTER TABLE externalmessage ADD CONSTRAINT fk_externalmessage_treatment_id FOREIGN KEY (treatment_id) REFERENCES treatment (id) ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS treatment_id bigint;
+ALTER TABLE externalmessage ADD COLUMN IF NOT EXISTS casepregnant varchar(255);
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS casepregnant varchar(255);
+ALTER TABLE externalmessage ADD COLUMN IF NOT EXISTS casetrimester varchar(255);
+ALTER TABLE externalmessage_history ADD COLUMN IF NOT EXISTS casetrimester varchar(255);
+
+-- Add PERSON_TO_PERSON to the Diphtheria exposure categories, keeping the existing ones
+UPDATE diseaseconfiguration dc
+SET exposurecategories = (
+    SELECT string_agg(DISTINCT cat, ',')
+    FROM unnest(coalesce(string_to_array(dc.exposurecategories, ','), '{}') || ARRAY['PERSON_TO_PERSON']) AS cat
+),
+    changedate = now()
+WHERE dc.disease = 'DIPHTHERIA'
+  AND (dc.exposurecategories IS NULL
+    OR NOT string_to_array(dc.exposurecategories, ',') @> ARRAY['PERSON_TO_PERSON']);
+
+INSERT INTO schema_version (version_number, comment) VALUES (681, '#14391 - Doctor declaration treatments and pregnancy on external messages, PERSON_TO_PERSON exposure category for diphtheria');
+
+-- 2026-11-09 #14288 Preset Rubella case surveillance once on Luxembourg servers, applied in StartupShutdownService
+INSERT INTO schema_version (version_number, comment, upgradeNeeded) VALUES (682, '#14288 - Preset the Rubella configuration on Luxembourg servers', true);
+
+-- 2026-11-09 #14288 IgG avidity on Rubella and congenital rubella pathogen tests
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS avidityperformed boolean;
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS avidityindex real;
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS avidityinterpretation varchar(255);
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS avidityperformed boolean;
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS avidityindex real;
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS avidityinterpretation varchar(255);
+
+INSERT INTO schema_version (version_number, comment) VALUES (683, '#14288 - Add IgG avidity to pathogen tests');
+
+-- Climate feature phase 1, item 1: climate locations and observations, climate columns, settings and rights
+CREATE TABLE IF NOT EXISTS climatelocation (
+    id bigint NOT NULL,
+    uuid varchar(36) NOT NULL UNIQUE,
+    changedate timestamp(3) NOT NULL DEFAULT NOW(),
+    creationdate timestamp(3) NOT NULL DEFAULT NOW(),
+    change_user_id bigint,
+    sys_period tstzrange NOT NULL,
+    gridsize double precision,
+    latindex integer,
+    lonindex integer,
+    latitude double precision,
+    longitude double precision,
+    PRIMARY KEY (id)
+);
+ALTER TABLE climatelocation ADD CONSTRAINT fk_climatelocation_change_user_id FOREIGN KEY (change_user_id) REFERENCES users (id);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_climatelocation_cell ON climatelocation (gridsize, latindex, lonindex);
+ALTER TABLE climatelocation OWNER TO sormas_user;
+
+CREATE TABLE IF NOT EXISTS climateobservation (
+    id bigint NOT NULL,
+    uuid varchar(36) NOT NULL UNIQUE,
+    changedate timestamp(3) NOT NULL DEFAULT NOW(),
+    creationdate timestamp(3) NOT NULL DEFAULT NOW(),
+    change_user_id bigint,
+    sys_period tstzrange NOT NULL,
+    climatelocation_id bigint NOT NULL,
+    observationdate date NOT NULL,
+    temperaturemin double precision,
+    temperaturemax double precision,
+    temperaturemean double precision,
+    rainfall double precision,
+    relativehumidity double precision,
+    humiditymeasure varchar(255),
+    source varchar(255) NOT NULL,
+    sourcedetail varchar(512),
+    reportinguser_id bigint,
+    PRIMARY KEY (id)
+);
+ALTER TABLE climateobservation ADD CONSTRAINT fk_climateobservation_climatelocation_id FOREIGN KEY (climatelocation_id) REFERENCES climatelocation (id);
+ALTER TABLE climateobservation ADD CONSTRAINT fk_climateobservation_reportinguser_id FOREIGN KEY (reportinguser_id) REFERENCES users (id);
+ALTER TABLE climateobservation ADD CONSTRAINT fk_climateobservation_change_user_id FOREIGN KEY (change_user_id) REFERENCES users (id);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_climateobservation_location_date ON climateobservation (climatelocation_id, observationdate);
+ALTER TABLE climateobservation OWNER TO sormas_user;
+
+-- history tables + triggers
+CREATE TABLE climatelocation_history (LIKE climatelocation);
+DROP TRIGGER IF EXISTS versioning_trigger ON climatelocation;
+CREATE TRIGGER versioning_trigger BEFORE INSERT OR UPDATE ON climatelocation
+    FOR EACH ROW EXECUTE PROCEDURE versioning('sys_period', 'climatelocation_history', true);
+DROP TRIGGER IF EXISTS delete_history_trigger ON climatelocation;
+CREATE TRIGGER delete_history_trigger AFTER DELETE ON climatelocation
+    FOR EACH ROW EXECUTE PROCEDURE delete_history_trigger('climatelocation_history', 'id');
+ALTER TABLE climatelocation_history OWNER TO sormas_user;
+
+CREATE TABLE climateobservation_history (LIKE climateobservation);
+DROP TRIGGER IF EXISTS versioning_trigger ON climateobservation;
+CREATE TRIGGER versioning_trigger BEFORE INSERT OR UPDATE ON climateobservation
+    FOR EACH ROW EXECUTE PROCEDURE versioning('sys_period', 'climateobservation_history', true);
+DROP TRIGGER IF EXISTS delete_history_trigger ON climateobservation;
+CREATE TRIGGER delete_history_trigger AFTER DELETE ON climateobservation
+    FOR EACH ROW EXECUTE PROCEDURE delete_history_trigger('climateobservation_history', 'id');
+ALTER TABLE climateobservation_history OWNER TO sormas_user;
+
+-- climate columns on existing tables
+ALTER TABLE district ADD COLUMN IF NOT EXISTS climatelatitude double precision;
+ALTER TABLE district ADD COLUMN IF NOT EXISTS climatelongitude double precision;
+ALTER TABLE district ADD COLUMN IF NOT EXISTS climatelocation_id bigint;
+ALTER TABLE district ADD CONSTRAINT fk_district_climatelocation_id FOREIGN KEY (climatelocation_id) REFERENCES climatelocation (id);
+CREATE INDEX IF NOT EXISTS idx_district_climatelocation_id ON district (climatelocation_id);
+ALTER TABLE district_history ADD COLUMN IF NOT EXISTS climatelatitude double precision;
+ALTER TABLE district_history ADD COLUMN IF NOT EXISTS climatelongitude double precision;
+ALTER TABLE district_history ADD COLUMN IF NOT EXISTS climatelocation_id bigint;
+
+ALTER TABLE environments ADD COLUMN IF NOT EXISTS climatelocation_id bigint;
+ALTER TABLE environments ADD CONSTRAINT fk_environments_climatelocation_id FOREIGN KEY (climatelocation_id) REFERENCES climatelocation (id);
+CREATE INDEX IF NOT EXISTS idx_environments_climatelocation_id ON environments (climatelocation_id);
+ALTER TABLE environments_history ADD COLUMN IF NOT EXISTS climatelocation_id bigint;
+
+ALTER TABLE diseaseconfiguration ADD COLUMN IF NOT EXISTS climatesensitive boolean;
+ALTER TABLE diseaseconfiguration ADD COLUMN IF NOT EXISTS usualrangeexcludedyears text;
+ALTER TABLE diseaseconfiguration_history ADD COLUMN IF NOT EXISTS climatesensitive boolean;
+ALTER TABLE diseaseconfiguration_history ADD COLUMN IF NOT EXISTS usualrangeexcludedyears text;
+
+-- climate settings (System Configuration, category CLIMATE)
+DO $$
+DECLARE
+    climate_category_id BIGINT;
+    setting             RECORD;
+BEGIN
+    SELECT id INTO climate_category_id FROM systemconfigurationcategory WHERE name = 'CLIMATE';
+
+    IF climate_category_id IS NULL THEN
+        INSERT INTO systemconfigurationcategory(id, uuid, changedate, creationdate, name, caption, description)
+        VALUES (nextval('entity_seq'), generate_base32_uuid(), now(), now(), 'CLIMATE',
+                'i18n/Climate/categoryClimate', 'i18n/Climate/categoryClimate')
+        RETURNING id INTO climate_category_id;
+    END IF;
+
+    FOR setting IN
+        SELECT * FROM (VALUES
+            ('CLIMATE_DAILY_SOURCE',           'OPENWEATHER', false, 'OPENWEATHER|EXTERNAL',          false, 'de.symeda.sormas.api.climate.ClimateDailySourceProvider',   'climateSettingOption',                 'ClimateDailySource'),
+            ('CLIMATE_HISTORY_SOURCE',         'NONE',        false, 'NONE|OPENWEATHER|EXTERNAL',     false, 'de.symeda.sormas.api.climate.ClimateHistorySourceProvider', 'climateSettingOption',                 'ClimateHistorySource'),
+            ('CLIMATE_OPENWEATHER_API_KEY',    '',            true,  '',                              true,  null,                                                        'systemConfigurationValueInvalidValue', 'ClimateOpenWeatherApiKey'),
+            ('CLIMATE_GRID_SIZE',              '0.05',        false, '0\.01|0\.025|0\.05|0\.1|0\.25', false, 'de.symeda.sormas.api.climate.ClimateGridSizeProvider',      'climateSettingOption',                 'ClimateGridSize'),
+            ('CLIMATE_FETCH_CATCHUP_DAYS',     '9',           false, '[0-9]',                         false, null,                                                        'climateSettingCatchupDays',            'ClimateFetchCatchupDays'),
+            ('CLIMATE_HISTORY_YEARS',          '5',           false, '[1-9]|10',                      false, null,                                                        'climateSettingYears',                  'ClimateHistoryYears'),
+            ('CLIMATE_MIN_HISTORY_YEARS',      '3',           false, '[1-9]|10',                      false, null,                                                        'climateSettingYears',                  'ClimateMinHistoryYears'),
+            ('CLIMATE_RAINFALL_MIN_MM',        '60',          false, '\d+(\.\d+)?',                   false, null,                                                        'climateSettingDecimal',                'ClimateRainfallMinMm'),
+            ('CLIMATE_CASE_MIN_HISTORY_YEARS', '3',           false, '[1-9]|10',                      false, null,                                                        'climateSettingYears',                  'ClimateCaseMinHistoryYears'),
+            ('CLIMATE_CASE_MIN_WEEKLY_CASES',  '5',           false, '\d+',                           false, null,                                                        'climateSettingWholeNumber',            'ClimateCaseMinWeeklyCases')
+        ) AS t(config_key, config_value, value_optional, value_pattern, value_encrypt, data_provider, validation_key, description_suffix)
+    LOOP
+        INSERT INTO systemconfigurationvalue(config_key, config_value, value_description, category_id, value_optional,
+                                             value_pattern, value_encrypt, data_provider, validation_message,
+                                             changedate, creationdate, id, uuid)
+        VALUES (setting.config_key, setting.config_value,
+                'i18n/infoSystemConfigurationValueDescription' || setting.description_suffix,
+                climate_category_id, setting.value_optional, setting.value_pattern, setting.value_encrypt,
+                setting.data_provider, 'i18n/' || setting.validation_key,
+                now(), now(), nextval('entity_seq'), generate_base32_uuid())
+        ON CONFLICT (config_key) DO NOTHING;
+    END LOOP;
+END $$
+LANGUAGE plpgsql;
+
+-- climate user rights for existing default-linked roles
+INSERT INTO userroles_userrights (userrole_id, userright) SELECT id, r.userright FROM public.userroles,
+    (VALUES ('CLIMATE_VIEW'), ('CLIMATE_EDIT'), ('CLIMATE_IMPORT'), ('CLIMATE_EXPORT'), ('CLIMATE_MANAGE_SOURCES'), ('DASHBOARD_CLIMATE_VIEW')) AS r(userright)
+    WHERE userroles.linkeddefaultuserrole IN ('ADMIN', 'NATIONAL_USER', 'ADMIN_SUPERVISOR') ON CONFLICT (userrole_id, userright) DO NOTHING;
+
+INSERT INTO schema_version (version_number, comment) VALUES (684, '#14382 - Climate feature: climate locations and observations, climate columns, settings and user rights');
+
+-- Climate feature phase 1, item 2: climate jobs (fetch, backfill, top-up, relink) and their schedules
+CREATE TABLE IF NOT EXISTS climatejob (
+    id bigint NOT NULL,
+    uuid varchar(36) NOT NULL UNIQUE,
+    changedate timestamp(3) NOT NULL DEFAULT NOW(),
+    creationdate timestamp(3) NOT NULL DEFAULT NOW(),
+    change_user_id bigint,
+    jobtype varchar(255) NOT NULL,
+    status varchar(255) NOT NULL,
+    region_id bigint,
+    district_id bigint,
+    climatelocation_id bigint,
+    fromclimatelocation_id bigint,
+    includeenvironments boolean NOT NULL DEFAULT false,
+    fromdate date,
+    todate date,
+    locationstotal integer NOT NULL DEFAULT 0,
+    locationsdone integer NOT NULL DEFAULT 0,
+    locationsfailed integer NOT NULL DEFAULT 0,
+    estimatedcalls integer,
+    callsmade integer NOT NULL DEFAULT 0,
+    rowsadded integer NOT NULL DEFAULT 0,
+    rowsupdated integer NOT NULL DEFAULT 0,
+    rowsskipped integer NOT NULL DEFAULT 0,
+    cursorgroup varchar(255),
+    cursorlocationid bigint,
+    cursordate date,
+    rotationstartlocationid bigint,
+    lasterror text,
+    startedby_id bigint,
+    startedat timestamp(3),
+    pausedat timestamp(3),
+    finishedat timestamp(3),
+    PRIMARY KEY (id)
+);
+ALTER TABLE climatejob ADD CONSTRAINT fk_climatejob_change_user_id FOREIGN KEY (change_user_id) REFERENCES users (id);
+ALTER TABLE climatejob ADD CONSTRAINT fk_climatejob_region_id FOREIGN KEY (region_id) REFERENCES region (id);
+ALTER TABLE climatejob ADD CONSTRAINT fk_climatejob_district_id FOREIGN KEY (district_id) REFERENCES district (id);
+ALTER TABLE climatejob ADD CONSTRAINT fk_climatejob_climatelocation_id FOREIGN KEY (climatelocation_id) REFERENCES climatelocation (id);
+ALTER TABLE climatejob ADD CONSTRAINT fk_climatejob_fromclimatelocation_id FOREIGN KEY (fromclimatelocation_id) REFERENCES climatelocation (id);
+ALTER TABLE climatejob ADD CONSTRAINT fk_climatejob_startedby_id FOREIGN KEY (startedby_id) REFERENCES users (id);
+CREATE INDEX IF NOT EXISTS idx_climatejob_status ON climatejob (status);
+CREATE INDEX IF NOT EXISTS idx_climatejob_jobtype_creationdate ON climatejob (jobtype, creationdate);
+CREATE INDEX IF NOT EXISTS idx_climatejob_climatelocation_id ON climatejob (climatelocation_id);
+CREATE INDEX IF NOT EXISTS idx_climatejob_fromclimatelocation_id ON climatejob (fromclimatelocation_id);
+ALTER TABLE climatejob OWNER TO sormas_user;
+-- no climatejob_history: a job row is a progress log that changes once per location (like systemevent, see 452)
+
+-- climate job schedules (CRON category, same pattern and message as the other scheduled jobs)
+INSERT INTO systemconfigurationvalue(config_key, config_value, value_description, category_id, value_optional,
+                                     value_pattern, value_encrypt, data_provider, validation_message,
+                                     changedate, creationdate, id, uuid)
+SELECT job.config_key, job.default_expression, job.description, cron.category_id, true,
+       cron.value_pattern, false, null, cron.validation_message,
+       now(), now(), nextval('entity_seq'), generate_base32_uuid()
+FROM (VALUES
+         ('CRON.FETCH_CLIMATE_DATA',   '0 30 3 * * *',  'i18n/infoSystemConfigurationValueDescriptionCronFetchClimateData'),
+         ('CRON.PROCESS_CLIMATE_JOBS', '0 */5 * * * *', 'i18n/infoSystemConfigurationValueDescriptionCronProcessClimateJobs')
+     ) AS job(config_key, default_expression, description),
+     (SELECT category_id, value_pattern, validation_message FROM systemconfigurationvalue
+      WHERE config_key = 'CRON.SEND_NEW_AND_DUE_TASK_MESSAGES') AS cron
+ON CONFLICT (config_key) DO NOTHING;
+
+INSERT INTO schema_version (version_number, comment) VALUES (685, '#14382 - Climate feature: climate jobs and their schedules');
+
+CREATE TABLE IF NOT EXISTS siteclimatereading (
+    id bigint NOT NULL,
+    uuid varchar(36) NOT NULL UNIQUE,
+    changedate timestamp(3) NOT NULL DEFAULT NOW(),
+    creationdate timestamp(3) NOT NULL DEFAULT NOW(),
+    change_user_id bigint,
+    sys_period tstzrange NOT NULL,
+    environment_id bigint NOT NULL,
+    readingdatetime timestamp NOT NULL,
+    airtemperature double precision,
+    rainfall double precision,
+    rainfallperiodhours integer,
+    relativehumidity double precision,
+    notes varchar(1024),
+    reportinguser_id bigint NOT NULL,
+    PRIMARY KEY (id)
+);
+ALTER TABLE siteclimatereading ADD CONSTRAINT fk_siteclimatereading_environment_id FOREIGN KEY (environment_id) REFERENCES environments (id);
+ALTER TABLE siteclimatereading ADD CONSTRAINT fk_siteclimatereading_reportinguser_id FOREIGN KEY (reportinguser_id) REFERENCES users (id);
+ALTER TABLE siteclimatereading ADD CONSTRAINT fk_siteclimatereading_change_user_id FOREIGN KEY (change_user_id) REFERENCES users (id);
+CREATE INDEX IF NOT EXISTS idx_siteclimatereading_environment_id ON siteclimatereading (environment_id);
+ALTER TABLE siteclimatereading OWNER TO sormas_user;
+
+CREATE TABLE siteclimatereading_history (LIKE siteclimatereading);
+DROP TRIGGER IF EXISTS versioning_trigger ON siteclimatereading;
+CREATE TRIGGER versioning_trigger BEFORE INSERT OR UPDATE ON siteclimatereading
+    FOR EACH ROW EXECUTE PROCEDURE versioning('sys_period', 'siteclimatereading_history', true);
+DROP TRIGGER IF EXISTS delete_history_trigger ON siteclimatereading;
+CREATE TRIGGER delete_history_trigger AFTER DELETE ON siteclimatereading
+    FOR EACH ROW EXECUTE PROCEDURE delete_history_trigger('siteclimatereading_history', 'id');
+ALTER TABLE siteclimatereading_history OWNER TO sormas_user;
+
+INSERT INTO schema_version (version_number, comment) VALUES (686, '#14382 - Climate feature: site climate readings');
+
+-- #14382 - Climate feature: remove the climate-sensitive flag from disease configuration
+ALTER TABLE diseaseconfiguration DROP COLUMN IF EXISTS climatesensitive;
+ALTER TABLE diseaseconfiguration_history DROP COLUMN IF EXISTS climatesensitive;
+
+INSERT INTO schema_version (version_number, comment) VALUES (687, '#14382 - Climate feature: remove the climate-sensitive flag from disease configuration');
+
+-- 2026-11-12 7-1-7: applicable event statuses and event status at assessment
+ALTER TABLE event717assessment ADD COLUMN IF NOT EXISTS assessedeventstatus varchar(255);
+ALTER TABLE event717assessment_history ADD COLUMN IF NOT EXISTS assessedeventstatus varchar(255);
+
+-- existing assessments: record the current event status
+UPDATE event717assessment a SET assessedeventstatus = e.eventstatus
+FROM events e WHERE e.id = a.event_id AND a.assessedeventstatus IS NULL;
+
+DO $$
+DECLARE general_category_id bigint;
+BEGIN
+    SELECT id INTO general_category_id FROM systemconfigurationcategory WHERE name = 'GENERAL_CATEGORY';
+
+    INSERT INTO systemconfigurationvalue(config_key, config_value, value_description, category_id, value_optional, value_pattern,
+                                         value_encrypt, data_provider, validation_message, changedate, creationdate, id, uuid)
+    VALUES ('EVENT_717_APPLICABLE_EVENT_STATUSES', 'EVENT|CLUSTER',
+            'i18n/infoSystemConfigurationValueDescriptionEvent717ApplicableEventStatuses', general_category_id, false, '', false,
+            'de.symeda.sormas.api.event.sevenoneseven.Event717EventStatusesProvider',
+            'i18n/systemConfigurationValueInvalidValue', now(), now(), nextval('entity_seq'), generate_base32_uuid())
+    ON CONFLICT (config_key) DO NOTHING;
+END $$
+LANGUAGE plpgsql;
+
+INSERT INTO schema_version (version_number, comment) VALUES (688, '7-1-7: applicable event statuses and event status at assessment');
+
+-- #14406 - EpiPulse configuration moves into diseaseconfiguration and country
+-- 1. diseaseconfiguration.epipulsesubjectcode replaces epipulse_subjectcode_configuration
+-- 2. the new country.epipulselocationcode replaces epipulse_location_configuration; country also gets
+--    iso2code (ISO 3166-1 alpha-2) and isonumericcode (ISO 3166-1 numeric, three digits)
+-- 3. diseaseconfiguration.epipulsedatasource and the system configuration value EPIPULSE_DATASOURCE replace epipulse_datasource_configuration
+-- The data of the former tables is not copied, as it is not valid or not present for every country. Instead, the EpiPulse
+-- location codes come from "Import default countries", the subject codes and data sources are entered by an admin in the
+-- disease configuration, and the value of EPIPULSE_DATASOURCE by an admin in the system configuration.
+ALTER TABLE diseaseconfiguration ADD COLUMN IF NOT EXISTS epipulsesubjectcode varchar(512);
+ALTER TABLE diseaseconfiguration_history ADD COLUMN IF NOT EXISTS epipulsesubjectcode varchar(512);
+
+-- EpiPulse data source per disease; empty means the system configuration value EPIPULSE_DATASOURCE is used
+ALTER TABLE diseaseconfiguration ADD COLUMN IF NOT EXISTS epipulsedatasource varchar(512);
+ALTER TABLE diseaseconfiguration_history ADD COLUMN IF NOT EXISTS epipulsedatasource varchar(512);
+
+-- EpiPulse data source of every disease without its own one: created empty and optional, entered by an admin, e.g.
+-- LU-SYSTEM1; the pattern allows a letter or digit, then letters, digits, spaces and @ . / _ -
+INSERT INTO systemconfigurationcategory(id, uuid, changedate, creationdate, name, caption, description)
+SELECT nextval('entity_seq'), generate_base32_uuid(), now(), now(), 'EPIPULSE',
+       'i18n/EpiPulse/categoryEpipulse', 'i18n/EpiPulse/categoryEpipulse'
+WHERE NOT EXISTS (SELECT 1 FROM systemconfigurationcategory WHERE name = 'EPIPULSE');
+
+INSERT INTO systemconfigurationvalue(config_key, config_value, value_description, category_id, value_optional,
+                                     value_pattern, value_encrypt, data_provider, validation_message,
+                                     changedate, creationdate, id, uuid)
+SELECT 'EPIPULSE_DATASOURCE', '', 'i18n/infoSystemConfigurationValueDescriptionEpipulseDatasource', c.id, true,
+       '[A-Za-z0-9][A-Za-z0-9@./_ -]*', false, null, 'i18n/epipulseSettingDatasource',
+       now(), now(), nextval('entity_seq'), generate_base32_uuid()
+FROM systemconfigurationcategory c
+WHERE c.name = 'EPIPULSE'
+  AND NOT EXISTS (SELECT 1 FROM systemconfigurationvalue WHERE config_key = 'EPIPULSE_DATASOURCE');
+
+-- country codes filled by "Import default countries" from sormas_import_all_countries.csv
+ALTER TABLE country ADD COLUMN IF NOT EXISTS iso2code varchar(2);
+ALTER TABLE country_history ADD COLUMN IF NOT EXISTS iso2code varchar(2);
+ALTER TABLE country ADD COLUMN IF NOT EXISTS isonumericcode varchar(3);
+ALTER TABLE country_history ADD COLUMN IF NOT EXISTS isonumericcode varchar(3);
+ALTER TABLE country ADD COLUMN IF NOT EXISTS epipulselocationcode varchar(10);
+ALTER TABLE country_history ADD COLUMN IF NOT EXISTS epipulselocationcode varchar(10);
+
+DROP TABLE IF EXISTS epipulse_subjectcode_configuration;
+DROP TABLE IF EXISTS epipulse_subjectcode_configuration_history;
+DROP TABLE IF EXISTS epipulse_location_configuration;
+DROP TABLE IF EXISTS epipulse_location_configuration_history;
+DROP TABLE IF EXISTS epipulse_datasource_configuration;
+DROP TABLE IF EXISTS epipulse_datasource_configuration_history;
+
+INSERT INTO schema_version (version_number, comment) VALUES (689, '#14406 - EpiPulse subject codes and data sources in diseaseconfiguration, EpiPulse location, ISO2 and ISO numeric codes in country, system configuration value EPIPULSE_DATASOURCE');
+
+-- 2026-07-31 Configurable immunization validity periods - #14416 
+ALTER TABLE diseaseconfiguration ADD COLUMN IF NOT EXISTS vaccinationprotectionstartoffsetdays integer;
+ALTER TABLE diseaseconfiguration ADD COLUMN IF NOT EXISTS vaccinationprotectionrequireddoses integer;
+ALTER TABLE diseaseconfiguration ADD COLUMN IF NOT EXISTS vaccinationprotectiondurationdays integer;
+ALTER TABLE diseaseconfiguration ADD COLUMN IF NOT EXISTS vaccinationprotectionlifelong boolean;
+ALTER TABLE diseaseconfiguration ADD COLUMN IF NOT EXISTS recoveryprotectionstartoffsetdays integer;
+ALTER TABLE diseaseconfiguration ADD COLUMN IF NOT EXISTS recoveryprotectiondurationdays integer;
+ALTER TABLE diseaseconfiguration ADD COLUMN IF NOT EXISTS recoveryprotectionlifelong boolean;
+
+ALTER TABLE diseaseconfiguration_history ADD COLUMN IF NOT EXISTS vaccinationprotectionstartoffsetdays integer;
+ALTER TABLE diseaseconfiguration_history ADD COLUMN IF NOT EXISTS vaccinationprotectionrequireddoses integer;
+ALTER TABLE diseaseconfiguration_history ADD COLUMN IF NOT EXISTS vaccinationprotectiondurationdays integer;
+ALTER TABLE diseaseconfiguration_history ADD COLUMN IF NOT EXISTS vaccinationprotectionlifelong boolean;
+ALTER TABLE diseaseconfiguration_history ADD COLUMN IF NOT EXISTS recoveryprotectionstartoffsetdays integer;
+ALTER TABLE diseaseconfiguration_history ADD COLUMN IF NOT EXISTS recoveryprotectiondurationdays integer;
+ALTER TABLE diseaseconfiguration_history ADD COLUMN IF NOT EXISTS recoveryprotectionlifelong boolean;
+
+UPDATE diseaseconfiguration
+   SET vaccinationprotectionstartoffsetdays = 14,
+       vaccinationprotectionrequireddoses = 3,
+       vaccinationprotectiondurationdays = NULL,
+       vaccinationprotectionlifelong = false,
+       recoveryprotectionstartoffsetdays = NULL,
+       recoveryprotectiondurationdays = NULL,
+       recoveryprotectionlifelong = false
+ WHERE disease = 'CORONAVIRUS';
+
+UPDATE diseaseconfiguration
+   SET vaccinationprotectionstartoffsetdays = 28,
+       vaccinationprotectionrequireddoses = 3,
+       vaccinationprotectiondurationdays = 2555,
+       vaccinationprotectionlifelong = false,
+       recoveryprotectionstartoffsetdays = 0,
+       recoveryprotectiondurationdays = NULL,
+       recoveryprotectionlifelong = true
+ WHERE disease = 'DENGUE';
+
+UPDATE diseaseconfiguration
+   SET vaccinationprotectionstartoffsetdays = 28,
+       vaccinationprotectionrequireddoses = 3,
+       vaccinationprotectiondurationdays = 3650,
+       vaccinationprotectionlifelong = false,
+       recoveryprotectionstartoffsetdays = NULL,
+       recoveryprotectiondurationdays = NULL,
+       recoveryprotectionlifelong = false
+ WHERE disease = 'DIPHTERIA';
+
+UPDATE diseaseconfiguration
+   SET vaccinationprotectionstartoffsetdays = 14,
+       vaccinationprotectionrequireddoses = 1,
+       vaccinationprotectiondurationdays = 300,
+       vaccinationprotectionlifelong = false,
+       recoveryprotectionstartoffsetdays = NULL,
+       recoveryprotectiondurationdays = NULL,
+       recoveryprotectionlifelong = false
+ WHERE disease = 'INFLUENZA';
+
+UPDATE diseaseconfiguration
+   SET vaccinationprotectionstartoffsetdays = 14,
+       vaccinationprotectionrequireddoses = 3,
+       vaccinationprotectiondurationdays = NULL,
+       vaccinationprotectionlifelong = false,
+       recoveryprotectionstartoffsetdays = NULL,
+       recoveryprotectiondurationdays = NULL,
+       recoveryprotectionlifelong = false
+ WHERE disease = 'INVASIVE_MENINGOCOCCAL_INFECTION';
+
+UPDATE diseaseconfiguration
+   SET vaccinationprotectionstartoffsetdays = NULL,
+       vaccinationprotectionrequireddoses = 2,
+       vaccinationprotectiondurationdays = NULL,
+       vaccinationprotectionlifelong = false,
+       recoveryprotectionstartoffsetdays = NULL,
+       recoveryprotectiondurationdays = NULL,
+       recoveryprotectionlifelong = false
+ WHERE disease = 'INVASIVE_PNEUMOCOCCAL_INFECTION';
+
+UPDATE diseaseconfiguration
+   SET vaccinationprotectionstartoffsetdays = 28,
+       vaccinationprotectionrequireddoses = 3,
+       vaccinationprotectiondurationdays = NULL,
+       vaccinationprotectionlifelong = false,
+       recoveryprotectionstartoffsetdays = NULL,
+       recoveryprotectiondurationdays = NULL,
+       recoveryprotectionlifelong = false
+ WHERE disease = 'MALARIA';
+
+UPDATE diseaseconfiguration
+   SET vaccinationprotectionstartoffsetdays = 14,
+       vaccinationprotectionrequireddoses = 2,
+       vaccinationprotectiondurationdays = NULL,
+       vaccinationprotectionlifelong = true,
+       recoveryprotectionstartoffsetdays = 0,
+       recoveryprotectiondurationdays = NULL,
+       recoveryprotectionlifelong = true
+ WHERE disease = 'MEASLES';
+
+UPDATE diseaseconfiguration
+   SET vaccinationprotectionstartoffsetdays = 14,
+       vaccinationprotectionrequireddoses = 3,
+       vaccinationprotectiondurationdays = 3650,
+       vaccinationprotectionlifelong = false,
+       recoveryprotectionstartoffsetdays = NULL,
+       recoveryprotectiondurationdays = NULL,
+       recoveryprotectionlifelong = false
+ WHERE disease = 'PERTUSSIS';
+
+UPDATE diseaseconfiguration
+   SET vaccinationprotectionstartoffsetdays = 14,
+       vaccinationprotectionrequireddoses = 3,
+       vaccinationprotectiondurationdays = NULL,
+       vaccinationprotectionlifelong = false,
+       recoveryprotectionstartoffsetdays = NULL,
+       recoveryprotectiondurationdays = NULL,
+       recoveryprotectionlifelong = false
+ WHERE disease = 'POLIO';
+
+UPDATE diseaseconfiguration
+   SET vaccinationprotectionstartoffsetdays = 14,
+       vaccinationprotectionrequireddoses = 2,
+       vaccinationprotectiondurationdays = NULL,
+       vaccinationprotectionlifelong = false,
+       recoveryprotectionstartoffsetdays = NULL,
+       recoveryprotectiondurationdays = NULL,
+       recoveryprotectionlifelong = false
+ WHERE disease = 'RABIES';
+
+UPDATE diseaseconfiguration
+   SET vaccinationprotectionstartoffsetdays = 14,
+       vaccinationprotectionrequireddoses = 2,
+       vaccinationprotectiondurationdays = NULL,
+       vaccinationprotectionlifelong = true,
+       recoveryprotectionstartoffsetdays = 0,
+       recoveryprotectiondurationdays = NULL,
+       recoveryprotectionlifelong = true
+ WHERE disease = 'RUBELLA';
+
+UPDATE diseaseconfiguration
+   SET vaccinationprotectionstartoffsetdays = 14,
+       vaccinationprotectionrequireddoses = 3,
+       vaccinationprotectiondurationdays = 3650,
+       vaccinationprotectionlifelong = false,
+       recoveryprotectionstartoffsetdays = NULL,
+       recoveryprotectiondurationdays = NULL,
+       recoveryprotectionlifelong = false
+ WHERE disease IN ('NON_NEONATAL_TETANUS', 'NEONATAL_TETANUS');
+
+UPDATE diseaseconfiguration
+   SET vaccinationprotectionstartoffsetdays = NULL,
+       vaccinationprotectionrequireddoses = 1,
+       vaccinationprotectiondurationdays = NULL,
+       vaccinationprotectionlifelong = false,
+       recoveryprotectionstartoffsetdays = NULL,
+       recoveryprotectiondurationdays = NULL,
+       recoveryprotectionlifelong = false
+ WHERE disease = 'TUBERCULOSIS';
+
+UPDATE diseaseconfiguration
+   SET vaccinationprotectionstartoffsetdays = 10,
+       vaccinationprotectionrequireddoses = 1,
+       vaccinationprotectiondurationdays = NULL,
+       vaccinationprotectionlifelong = true,
+       recoveryprotectionstartoffsetdays = 0,
+       recoveryprotectiondurationdays = NULL,
+       recoveryprotectionlifelong = true
+ WHERE disease = 'YELLOW_FEVER';
+
+INSERT INTO schema_version (version_number, comment) VALUES (690, '#14416 - Configurable Immunization validity');
+
+-- Additional STI details. Existing YES/NO/UNKNOWN values use the same names in YesNoUnknownOther
+-- and remain unchanged, including in history tables.
+ALTER TABLE epidata ADD COLUMN probablerouteoftransmissionother varchar(512);
+ALTER TABLE epidata ADD COLUMN sexworkerother varchar(512);
+ALTER TABLE epidata ADD COLUMN contactwithsexworkerother varchar(512);
+ALTER TABLE epidata_history ADD COLUMN probablerouteoftransmissionother varchar(512);
+ALTER TABLE epidata_history ADD COLUMN sexworkerother varchar(512);
+ALTER TABLE epidata_history ADD COLUMN contactwithsexworkerother varchar(512);
+
+ALTER TABLE symptoms ADD COLUMN syphilisinfectionsiteother varchar(512);
+ALTER TABLE symptoms_history ADD COLUMN syphilisinfectionsiteother varchar(512);
+
+ALTER TABLE externalmessage ADD COLUMN probablerouteoftransmissionother varchar(512);
+ALTER TABLE externalmessage ADD COLUMN sexworker varchar(255);
+ALTER TABLE externalmessage ADD COLUMN sexworkerother varchar(512);
+ALTER TABLE externalmessage ADD COLUMN contactwithsexworkerother varchar(512);
+ALTER TABLE externalmessage_history ADD COLUMN probablerouteoftransmissionother varchar(512);
+ALTER TABLE externalmessage_history ADD COLUMN sexworker varchar(255);
+ALTER TABLE externalmessage_history ADD COLUMN sexworkerother varchar(512);
+ALTER TABLE externalmessage_history ADD COLUMN contactwithsexworkerother varchar(512);
+
+INSERT INTO schema_version (version_number, comment) VALUES (691, 'Add other STI risk and infection site details');
+
+-- Existing single values are valid comma-separated sets.
+ALTER TABLE symptoms RENAME COLUMN syphilisinfectionsite TO syphilisinfectionsites;
+ALTER TABLE symptoms_history RENAME COLUMN syphilisinfectionsite TO syphilisinfectionsites;
+
+INSERT INTO schema_version (version_number, comment) VALUES (692, 'Allow multiple syphilis infection sites');
+
+-- #14424 country of residence at onset; the free text stays in residenceatonset
+ALTER TABLE epidata ADD COLUMN residenceatonsetcountry_id bigint;
+ALTER TABLE epidata ADD CONSTRAINT fk_epidata_residenceatonsetcountry_id FOREIGN KEY (residenceatonsetcountry_id) REFERENCES country (id);
+ALTER TABLE epidata_history ADD COLUMN residenceatonsetcountry_id bigint;
+
+ALTER TABLE epidata DISABLE TRIGGER versioning_trigger;
+
+UPDATE epidata e
+SET residenceatonsetcountry_id = match.country_id, changedate = now()
+FROM (
+    SELECT DISTINCT ON (lower(c.defaultname)) lower(c.defaultname) AS name, c.id AS country_id
+    FROM country c
+    WHERE c.defaultname IS NOT NULL
+    ORDER BY lower(c.defaultname), c.archived, c.id) match
+WHERE lower(trim(e.residenceatonset)) = match.name;
+
+ALTER TABLE epidata ENABLE TRIGGER versioning_trigger;
+
+INSERT INTO schema_version (version_number, comment) VALUES (693, '#14424 - EpiData residence at onset as country');
+
+-- #14483 retire measles GENOTYPE_B onto GENOTYPE_B1
+ALTER TABLE pathogentest DISABLE TRIGGER versioning_trigger;
+ALTER TABLE testreport DISABLE TRIGGER versioning_trigger;
+
+UPDATE pathogentest SET genotype = 'GENOTYPE_B1', changedate = now()
+    WHERE genotype = 'GENOTYPE_B';
+UPDATE pathogentest_history SET genotype = 'GENOTYPE_B1'
+    WHERE genotype = 'GENOTYPE_B';
+UPDATE testreport SET genotype = 'GENOTYPE_B1', changedate = now()
+    WHERE genotype = 'GENOTYPE_B';
+UPDATE testreport_history SET genotype = 'GENOTYPE_B1'
+    WHERE genotype = 'GENOTYPE_B';
+
+ALTER TABLE pathogentest ENABLE TRIGGER versioning_trigger;
+ALTER TABLE testreport ENABLE TRIGGER versioning_trigger;
+
+INSERT INTO schema_version (version_number, comment) VALUES (694, '#14483 - Retire measles genotype B onto B1');
+
+-- #14472 - EpiPulse export: the subject code and data source entered when creating an export. They are prefilled from
+-- the disease configuration and belong to this export only; every new export gets both (the export facade fills and
+-- requires them)
+ALTER TABLE epipulse_export ADD COLUMN IF NOT EXISTS export_subject_code varchar(512);
+ALTER TABLE epipulse_export ADD COLUMN IF NOT EXISTS export_datasource varchar(512);
+ALTER TABLE epipulse_export_history ADD COLUMN IF NOT EXISTS export_subject_code varchar(512);
+ALTER TABLE epipulse_export_history ADD COLUMN IF NOT EXISTS export_datasource varchar(512);
+
+-- older exports: an export always wrote its own subject code (e.g. CONSYPH), so it is filled from subject_code; the data
+-- source they used is not stored anywhere, so it stays empty and the export falls back to the configuration
+ALTER TABLE epipulse_export DISABLE TRIGGER versioning_trigger;
+UPDATE epipulse_export SET export_subject_code = subject_code WHERE export_subject_code IS NULL AND subject_code IS NOT NULL;
+ALTER TABLE epipulse_export ENABLE TRIGGER versioning_trigger;
+
+INSERT INTO schema_version (version_number, comment) VALUES (695, '#14472 - EpiPulse export subject code and data source');
+
+-- #14495 - Fill the pathway and setting of exposures with a retired activity
+ALTER TABLE exposures DISABLE TRIGGER versioning_trigger;
+UPDATE exposures SET exposurecategory = CASE exposuretype WHEN 'FOOD' THEN 'FOOD_BORNE' ELSE 'WATER_BORNE' END, changedate = now()
+    WHERE exposuretype IN ('FOOD', 'RECREATIONAL_WATER', 'FLOOD_EXPOSURE') AND exposurecategory IS NULL;
+UPDATE exposures SET exposuresetting = CASE exposuretype WHEN 'RECREATIONAL_WATER' THEN 'RECREATIONAL_WATER' ELSE 'UNKNOWN' END, changedate = now()
+    WHERE ((exposuretype = 'FOOD' AND exposurecategory = 'FOOD_BORNE')
+        OR (exposuretype IN ('RECREATIONAL_WATER', 'FLOOD_EXPOSURE') AND exposurecategory = 'WATER_BORNE'))
+    AND exposuresetting IS NULL;
+UPDATE exposures_history SET exposurecategory = CASE exposuretype WHEN 'FOOD' THEN 'FOOD_BORNE' ELSE 'WATER_BORNE' END
+    WHERE exposuretype IN ('FOOD', 'RECREATIONAL_WATER', 'FLOOD_EXPOSURE') AND exposurecategory IS NULL;
+UPDATE exposures_history SET exposuresetting = CASE exposuretype WHEN 'RECREATIONAL_WATER' THEN 'RECREATIONAL_WATER' ELSE 'UNKNOWN' END
+    WHERE ((exposuretype = 'FOOD' AND exposurecategory = 'FOOD_BORNE')
+        OR (exposuretype IN ('RECREATIONAL_WATER', 'FLOOD_EXPOSURE') AND exposurecategory = 'WATER_BORNE'))
+    AND exposuresetting IS NULL;
+ALTER TABLE exposures ENABLE TRIGGER versioning_trigger;
+
+INSERT INTO schema_version (version_number, comment) VALUES (696, '#14495 - Fill the exposure pathway and setting for retired activities');
+
+-- #14524 - Set disease configuration to pre-select relevant exposure pathways for specific diseases
+DO $$
+BEGIN
+    CREATE TEMP TABLE tmp_exposurecategory_defaults (disease varchar(255) PRIMARY KEY, exposurecategories varchar(255) NOT NULL) ON COMMIT DROP;
+
+    INSERT INTO tmp_exposurecategory_defaults (disease, exposurecategories) VALUES
+        ('CRYPTOSPORIDIOSIS',                'PERSON_TO_PERSON,FOOD_BORNE,WATER_BORNE,SEXUAL,ANIMAL_CONTACT'),
+        ('GIARDIASIS',                       'ANIMAL_CONTACT,FOOD_BORNE,SEXUAL,WATER_BORNE,PERSON_TO_PERSON'),
+        ('DENGUE',                           'VECTOR_BORNE,BLOOD_PARENTERAL'),
+        ('MALARIA',                          'VECTOR_BORNE,BLOOD_PARENTERAL'),
+        ('INVASIVE_MENINGOCOCCAL_INFECTION', 'PERSON_TO_PERSON,RESPIRATORY'),
+        ('INVASIVE_PNEUMOCOCCAL_INFECTION',  'PERSON_TO_PERSON,RESPIRATORY'),
+        ('MEASLES',                          'PERSON_TO_PERSON,RESPIRATORY'),
+        ('PERTUSSIS',                        'PERSON_TO_PERSON,RESPIRATORY'),
+        ('INFLUENZA',                        'PERSON_TO_PERSON,RESPIRATORY,FOMITE_TRANSMISSION'),
+        ('RESPIRATORY_SYNCYTIAL_VIRUS',      'PERSON_TO_PERSON,RESPIRATORY'),
+        ('SALMONELLOSIS',                    'FOOD_BORNE,WATER_BORNE,PERSON_TO_PERSON,ANIMAL_CONTACT'),
+        ('SHIGELLOSIS',                      'PERSON_TO_PERSON,FOOD_BORNE,WATER_BORNE,FOMITE_TRANSMISSION,SEXUAL,ANIMAL_CONTACT,OTHER'),
+        ('TUBERCULOSIS',                     'RESPIRATORY'),
+        ('DIPHTHERIA',                       'RESPIRATORY,PERSON_TO_PERSON,ANIMAL_CONTACT,FOMITE_TRANSMISSION'),
+        ('MUMPS',                            'PERSON_TO_PERSON'),
+        ('RUBELLA',                          'PERSON_TO_PERSON,VERTICAL_TRANSMISSION'),
+        ('SYPHILIS',                         'PERSON_TO_PERSON,SEXUAL,VERTICAL_TRANSMISSION'),
+        ('YERSINIOSIS',                      'PERSON_TO_PERSON,ANIMAL_CONTACT,FOOD_BORNE,WATER_BORNE'),
+        ('GONOCOCCAL_INFECTION',             'SEXUAL,PERSON_TO_PERSON,VERTICAL_TRANSMISSION');
+
+    INSERT INTO diseaseconfiguration (id, uuid, changedate, creationdate, disease)
+    SELECT nextval('entity_seq'),
+           upper(substring(CAST(CAST(md5(CAST(random() AS text) || CAST(clock_timestamp() AS text)) AS uuid) AS text), 3, 29)),
+           now(), now(), d.disease
+      FROM tmp_exposurecategory_defaults d
+     WHERE NOT EXISTS (SELECT 1 FROM diseaseconfiguration dc WHERE dc.disease = d.disease);
+
+    UPDATE diseaseconfiguration dc
+       SET exposurecategories = d.exposurecategories,
+           changedate = now()
+      FROM tmp_exposurecategory_defaults d
+     WHERE dc.disease = d.disease
+       AND (dc.exposurecategories IS NULL
+            OR ARRAY(SELECT unnest(string_to_array(dc.exposurecategories, ',')) ORDER BY 1)
+               IS DISTINCT FROM ARRAY(SELECT unnest(string_to_array(d.exposurecategories, ',')) ORDER BY 1));
+
+    DROP TABLE tmp_exposurecategory_defaults;
+END $$;
+
+INSERT INTO schema_version (version_number, comment) VALUES (697, '#14524 - Set disease configuration to pre-select relevant exposure pathways for specific diseases');
+
+-- ##14298 - Healthcare-associated and laboratory-associated exposure on the exposure event
+ALTER TABLE exposures ADD COLUMN IF NOT EXISTS healthcareassociatedexposure varchar(255);
+ALTER TABLE exposures ADD COLUMN IF NOT EXISTS laboratoryassociatedexposure varchar(255);
+ALTER TABLE exposures_history ADD COLUMN IF NOT EXISTS healthcareassociatedexposure varchar(255);
+ALTER TABLE exposures_history ADD COLUMN IF NOT EXISTS laboratoryassociatedexposure varchar(255);
+
+INSERT INTO schema_version (version_number, comment) VALUES (698, '##14298 - Healthcare-associated and laboratory-associated exposure');
+
+-- #14538 - One date of symptom resolution: symptomenddate is kept, the values of offsetdate are moved into it and
+-- offsetdate is removed. A row that already has a symptomenddate keeps it.
+ALTER TABLE symptoms DISABLE TRIGGER versioning_trigger;
+
+UPDATE symptoms SET symptomenddate = offsetdate WHERE symptomenddate IS NULL AND offsetdate IS NOT NULL;
+UPDATE symptoms_history SET symptomenddate = offsetdate WHERE symptomenddate IS NULL AND offsetdate IS NOT NULL;
+
+ALTER TABLE symptoms ENABLE TRIGGER versioning_trigger;
+
+ALTER TABLE symptoms DROP COLUMN IF EXISTS offsetdate;
+ALTER TABLE symptoms_history DROP COLUMN IF EXISTS offsetdate;
+
+INSERT INTO schema_version (version_number, comment) VALUES (699, '#14538 - Move the symptom offset date into the date of symptom resolution');
+
+-- Other symptoms consolidation: "Other symptoms" takes over the other free text symptoms
+ALTER TABLE symptoms ALTER COLUMN otherclinicalpresentationtext TYPE varchar(512);
+ALTER TABLE symptoms_history ALTER COLUMN otherclinicalpresentationtext TYPE varchar(512);
+
+INSERT INTO schema_version (version_number, comment) VALUES (700, '#14575 - Extending field to accomodate potential migration');
 
 -- *** Insert new sql commands BEFORE this line. Remember to always consider _history tables. ***

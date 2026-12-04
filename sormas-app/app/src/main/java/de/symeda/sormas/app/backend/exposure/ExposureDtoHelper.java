@@ -106,6 +106,43 @@ public class ExposureDtoHelper extends AdoDtoHelper<Exposure, ExposureDto> {
 		target.setProphylaxisDate(source.getProphylaxisDate());
 		target.setRiskArea(source.getRiskArea());
 		target.setLargeAttendanceNumber(source.getLargeAttendanceNumber());
+
+		target.setAnimalCategory(source.getAnimalCategory());
+		target.setAnimalCategoryDetails(source.getAnimalCategoryDetails());
+		target.setAnimalLocation(source.getAnimalLocation());
+		target.setAnimalLocationText(source.getAnimalLocationText());
+		target.setChildcareFacilityDetails(source.getChildcareFacilityDetails());
+		target.setConditionOfAnimal(source.getConditionOfAnimal());
+		target.setContactFactorDetails(source.getContactFactorDetails());
+		target.setContactFactors(source.getContactFactors());
+		target.setDomesticSwimming(source.getDomesticSwimming());
+		target.setExposureCategory(source.getExposureCategory());
+		target.setExposureComment(source.getExposureComment());
+		target.setExposureSetting(source.getExposureSetting());
+		target.setExposureSettingDetails(source.getExposureSettingDetails());
+		target.setExposureSubSettingDetails(source.getExposureSubSettingDetails());
+		target.setFomiteTransmissionLocation(source.getFomiteTransmissionLocation());
+		target.setHealthcareAssociatedExposure(source.getHealthcareAssociatedExposure());
+		target.setInternationalSwimming(source.getInternationalSwimming());
+		target.setLaboratoryAssociatedExposure(source.getLaboratoryAssociatedExposure());
+		target.setProphylaxisAdherence(source.getProphylaxisAdherence());
+		target.setProphylaxisAdherenceDetails(source.getProphylaxisAdherenceDetails());
+		target.setProtectiveMeasureDetails(source.getProtectiveMeasureDetails());
+		target.setProtectiveMeasures(source.getProtectiveMeasures());
+		target.setRawFoodContact(source.getRawFoodContact());
+		target.setRawFoodContactText(source.getRawFoodContactText());
+		target.setSexualContact(source.getSexualContact());
+		target.setSexualExposureText(source.getSexualExposureText());
+		target.setShoppingForFoodDetails(source.getShoppingForFoodDetails());
+		target.setSubSettings(source.getSubSettings());
+		target.setSwimmingLocation(source.getSwimmingLocation());
+		target.setSwimmingLocationType(source.getSwimmingLocationType());
+		target.setSymptomaticIndividualText(source.getSymptomaticIndividualText());
+		target.setTravelAccommodation(source.getTravelAccommodation());
+		target.setTravelAccommodationType(source.getTravelAccommodationType());
+		target.setTravelPurpose(source.getTravelPurpose());
+		target.setTravelPurposeDetails(source.getTravelPurposeDetails());
+		target.setTypeOfChildcareFacility(source.getTypeOfChildcareFacility());
 	}
 
 	@Override
@@ -182,6 +219,43 @@ public class ExposureDtoHelper extends AdoDtoHelper<Exposure, ExposureDto> {
 		target.setProphylaxisDate(source.getProphylaxisDate());
 		target.setRiskArea(source.getRiskArea());
 		target.setLargeAttendanceNumber(source.getLargeAttendanceNumber());
+
+		target.setAnimalCategory(source.getAnimalCategory());
+		target.setAnimalCategoryDetails(source.getAnimalCategoryDetails());
+		target.setAnimalLocation(source.getAnimalLocation());
+		target.setAnimalLocationText(source.getAnimalLocationText());
+		target.setChildcareFacilityDetails(source.getChildcareFacilityDetails());
+		target.setConditionOfAnimal(source.getConditionOfAnimal());
+		target.setContactFactorDetails(source.getContactFactorDetails());
+		target.setContactFactors(source.getContactFactors());
+		target.setDomesticSwimming(source.getDomesticSwimming());
+		target.setExposureCategory(source.getExposureCategory());
+		target.setExposureComment(source.getExposureComment());
+		target.setExposureSetting(source.getExposureSetting());
+		target.setExposureSettingDetails(source.getExposureSettingDetails());
+		target.setExposureSubSettingDetails(source.getExposureSubSettingDetails());
+		target.setFomiteTransmissionLocation(source.getFomiteTransmissionLocation());
+		target.setHealthcareAssociatedExposure(source.getHealthcareAssociatedExposure());
+		target.setInternationalSwimming(source.getInternationalSwimming());
+		target.setLaboratoryAssociatedExposure(source.getLaboratoryAssociatedExposure());
+		target.setProphylaxisAdherence(source.getProphylaxisAdherence());
+		target.setProphylaxisAdherenceDetails(source.getProphylaxisAdherenceDetails());
+		target.setProtectiveMeasureDetails(source.getProtectiveMeasureDetails());
+		target.setProtectiveMeasures(source.getProtectiveMeasures());
+		target.setRawFoodContact(source.getRawFoodContact());
+		target.setRawFoodContactText(source.getRawFoodContactText());
+		target.setSexualContact(source.getSexualContact());
+		target.setSexualExposureText(source.getSexualExposureText());
+		target.setShoppingForFoodDetails(source.getShoppingForFoodDetails());
+		target.setSubSettings(source.getSubSettings());
+		target.setSwimmingLocation(source.getSwimmingLocation());
+		target.setSwimmingLocationType(source.getSwimmingLocationType());
+		target.setSymptomaticIndividualText(source.getSymptomaticIndividualText());
+		target.setTravelAccommodation(source.getTravelAccommodation());
+		target.setTravelAccommodationType(source.getTravelAccommodationType());
+		target.setTravelPurpose(source.getTravelPurpose());
+		target.setTravelPurposeDetails(source.getTravelPurposeDetails());
+		target.setTypeOfChildcareFacility(source.getTypeOfChildcareFacility());
 	}
 
     @Override

@@ -153,11 +153,44 @@ public class TestReportFacadeEjb implements TestReportFacade {
 		target.setPenicillinSusceptibility(source.getPenicillinSusceptibility());
 		target.setErythromycinMic(source.getErythromycinMic());
 		target.setErythromycinSusceptibility(source.getErythromycinSusceptibility());
+		target.setCefiximeMic(source.getCefiximeMic());
+		target.setCefiximeSusceptibility(source.getCefiximeSusceptibility());
+		target.setCefiximeMethod(source.getCefiximeMethod());
+		target.setTetracyclineMic(source.getTetracyclineMic());
+		target.setTetracyclineSusceptibility(source.getTetracyclineSusceptibility());
+		target.setTetracyclineMethod(source.getTetracyclineMethod());
+		target.setGentamicinMic(source.getGentamicinMic());
+		target.setGentamicinSusceptibility(source.getGentamicinSusceptibility());
+		target.setGentamicinMethod(source.getGentamicinMethod());
+		target.setSpectinomycinMic(source.getSpectinomycinMic());
+		target.setSpectinomycinSusceptibility(source.getSpectinomycinSusceptibility());
+		target.setSpectinomycinMethod(source.getSpectinomycinMethod());
+		target.setClofazimineMic(source.getClofazimineMic());
+		target.setClofazimineSusceptibility(source.getClofazimineSusceptibility());
+		target.setClofazimineMethod(source.getClofazimineMethod());
+		target.setEthionamideMic(source.getEthionamideMic());
+		target.setEthionamideSusceptibility(source.getEthionamideSusceptibility());
+		target.setEthionamideMethod(source.getEthionamideMethod());
+		target.setLinezolidMic(source.getLinezolidMic());
+		target.setLinezolidSusceptibility(source.getLinezolidSusceptibility());
+		target.setLinezolidMethod(source.getLinezolidMethod());
+		target.setPretomanidMic(source.getPretomanidMic());
+		target.setPretomanidSusceptibility(source.getPretomanidSusceptibility());
+		target.setPretomanidMethod(source.getPretomanidMethod());
+		target.setPyrazinamideMic(source.getPyrazinamideMic());
+		target.setPyrazinamideSusceptibility(source.getPyrazinamideSusceptibility());
+		target.setPyrazinamideMethod(source.getPyrazinamideMethod());
+		target.setPorBAllele(source.getPorBAllele());
+		target.setTbpBAllele(source.getTbpBAllele());
+		target.setSequenceType(source.getSequenceType());
+		target.setGenogroup(source.getGenogroup());
 
 		target.setSeroGroupSpecification(source.getSeroGroupSpecification());
 		target.setSeroGroupSpecificationText(source.getSeroGroupSpecificationText());
 		target.setSeroTypingMethod(source.getSeroTypingMethod());
 		target.setSeroTypingMethodText(source.getSeroTypingMethodText());
+		target.setSyphilisSerologyMethod(source.getSyphilisSerologyMethod());
+		target.setSyphilisSerologyMethodText(source.getSyphilisSerologyMethodText());
 		if (source.getSerotypeText() != null && !source.getSerotypeText().trim().isEmpty()) {
 			target.setSerotype(Serotype.fromString(source.getSerotypeText()));
 		} else {
@@ -167,6 +200,10 @@ public class TestReportFacadeEjb implements TestReportFacade {
 		target.setPathogenTestCategory(source.getPathogenTestCategory());
 		target.setFourFoldIncreaseAntibodyTiter(source.getFourFoldIncreaseAntibodyTiter());
 		target.setPerformedByReferenceLaboratory(source.getPerformedByReferenceLaboratory());
+		target.setSeroConversion(source.getSeroConversion());
+
+		target.setBiotype(source.getBiotype());
+		target.setVirulenceGenesDetected(source.getVirulenceGenesDetected());
 
 		return target;
 	}
@@ -220,7 +257,6 @@ public class TestReportFacadeEjb implements TestReportFacade {
 		target.setTubeMitogene(source.getTubeMitogene());
 		target.setTubeMitogeneGT10(source.getTubeMitogeneGT10());
 		target.setStrainCallStatus(source.getStrainCallStatus());
-		target.setPerformedByReferenceLaboratory(source.getPerformedByReferenceLaboratory());
 
 		// Drug susceptibility mappings
 		target.setAmikacinMic(source.getAmikacinMic());
@@ -257,11 +293,44 @@ public class TestReportFacadeEjb implements TestReportFacade {
 		target.setPenicillinSusceptibility(source.getPenicillinSusceptibility());
 		target.setErythromycinMic(source.getErythromycinMic());
 		target.setErythromycinSusceptibility(source.getErythromycinSusceptibility());
+		target.setCefiximeMic(source.getCefiximeMic());
+		target.setCefiximeSusceptibility(source.getCefiximeSusceptibility());
+		target.setCefiximeMethod(source.getCefiximeMethod());
+		target.setTetracyclineMic(source.getTetracyclineMic());
+		target.setTetracyclineSusceptibility(source.getTetracyclineSusceptibility());
+		target.setTetracyclineMethod(source.getTetracyclineMethod());
+		target.setGentamicinMic(source.getGentamicinMic());
+		target.setGentamicinSusceptibility(source.getGentamicinSusceptibility());
+		target.setGentamicinMethod(source.getGentamicinMethod());
+		target.setSpectinomycinMic(source.getSpectinomycinMic());
+		target.setSpectinomycinSusceptibility(source.getSpectinomycinSusceptibility());
+		target.setSpectinomycinMethod(source.getSpectinomycinMethod());
+		target.setClofazimineMic(source.getClofazimineMic());
+		target.setClofazimineSusceptibility(source.getClofazimineSusceptibility());
+		target.setClofazimineMethod(source.getClofazimineMethod());
+		target.setEthionamideMic(source.getEthionamideMic());
+		target.setEthionamideSusceptibility(source.getEthionamideSusceptibility());
+		target.setEthionamideMethod(source.getEthionamideMethod());
+		target.setLinezolidMic(source.getLinezolidMic());
+		target.setLinezolidSusceptibility(source.getLinezolidSusceptibility());
+		target.setLinezolidMethod(source.getLinezolidMethod());
+		target.setPretomanidMic(source.getPretomanidMic());
+		target.setPretomanidSusceptibility(source.getPretomanidSusceptibility());
+		target.setPretomanidMethod(source.getPretomanidMethod());
+		target.setPyrazinamideMic(source.getPyrazinamideMic());
+		target.setPyrazinamideSusceptibility(source.getPyrazinamideSusceptibility());
+		target.setPyrazinamideMethod(source.getPyrazinamideMethod());
+		target.setPorBAllele(source.getPorBAllele());
+		target.setTbpBAllele(source.getTbpBAllele());
+		target.setSequenceType(source.getSequenceType());
+		target.setGenogroup(source.getGenogroup());
 
 		target.setSeroGroupSpecification(source.getSeroGroupSpecification());
 		target.setSeroGroupSpecificationText(source.getSeroGroupSpecificationText());
 		target.setSeroTypingMethod(source.getSeroTypingMethod());
 		target.setSeroTypingMethodText(source.getSeroTypingMethodText());
+		target.setSyphilisSerologyMethod(source.getSyphilisSerologyMethod());
+		target.setSyphilisSerologyMethodText(source.getSyphilisSerologyMethodText());
 		if (source.getSerotypeText() != null && !source.getSerotypeText().trim().isEmpty()) {
 			target.setSerotype(Serotype.fromString(source.getSerotypeText()));
 		} else {
@@ -271,6 +340,10 @@ public class TestReportFacadeEjb implements TestReportFacade {
 		target.setPathogenTestCategory(source.getPathogenTestCategory());
 		target.setFourFoldIncreaseAntibodyTiter(source.getFourFoldIncreaseAntibodyTiter());
 		target.setPerformedByReferenceLaboratory(source.getPerformedByReferenceLaboratory());
+		target.setSeroConversion(source.getSeroConversion());
+
+		target.setBiotype(source.getBiotype());
+		target.setVirulenceGenesDetected(source.getVirulenceGenesDetected());
 
 		return target;
 	}

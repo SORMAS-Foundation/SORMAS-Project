@@ -15,7 +15,6 @@
 
 package de.symeda.sormas.ui.docgeneration;
 
-import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 
 import java.io.InputStream;
@@ -72,6 +71,15 @@ public class QuarantineOrderLayout extends AbstractDocgenerationLayout {
 	private ComboBox<VaccinationListEntryDto> vaccinationSelector;
 	private DocumentListComponent documentListComponent;
 
+	/**
+	 * @param documentListComponent
+	 *            the document list of the record's page, reloaded after a document was created; null when the page has none
+	 *            (bulk action, documents feature switched off, or the user may not view documents)
+	 * @param severalRecords
+	 *            whether the window creates documents for several records (bulk action). It decides the text of the upload
+	 *            checkbox: "to this entity" for one record, "to the selected entities" for several. It is not derived from
+	 *            the sample criteria and the document list, which are also missing for a single record without them
+	 */
 	public QuarantineOrderLayout(
 		DocumentWorkflow workflow,
 		Disease defaultDisease,
@@ -79,13 +87,9 @@ public class QuarantineOrderLayout extends AbstractDocgenerationLayout {
 		@Nullable VaccinationCriteria vaccinationCriteria,
 		DocumentListComponent documentListComponent,
 		DocumentStreamSupplier documentStreamSupplier,
-		Function<DocumentTemplateDto, String> fileNameFunction) {
-		super(
-			defaultDisease,
-			I18nProperties.getCaption(Captions.DocumentTemplate_QuarantineOrder),
-			fileNameFunction,
-			isNull(sampleCriteria) && isNull(documentListComponent),
-			false);
+		Function<DocumentTemplateDto, String> fileNameFunction,
+		boolean severalRecords) {
+		super(defaultDisease, I18nProperties.getCaption(Captions.DocumentTemplate_QuarantineOrder), fileNameFunction, severalRecords, false);
 		this.workflow = workflow;
 		this.documentStreamSupplier = documentStreamSupplier;
 

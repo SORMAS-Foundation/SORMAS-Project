@@ -19,6 +19,7 @@ package de.symeda.sormas.backend.sample;
 
 import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_BIG;
 import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_DEFAULT;
+import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_SMALL;
 
 import java.util.Date;
 
@@ -40,6 +41,7 @@ import de.symeda.sormas.api.disease.DiseaseVariant;
 import de.symeda.sormas.api.disease.DiseaseVariantConverter;
 import de.symeda.sormas.api.disease.PathogenConverter;
 import de.symeda.sormas.api.environment.environmentsample.Pathogen;
+import de.symeda.sormas.api.sample.Biotype;
 import de.symeda.sormas.api.sample.GenoType;
 import de.symeda.sormas.api.sample.PCRTestSpecification;
 import de.symeda.sormas.api.sample.PathogenSpecie;
@@ -52,7 +54,11 @@ import de.symeda.sormas.api.sample.RsvSubtype;
 import de.symeda.sormas.api.sample.SeroGroupSpecification;
 import de.symeda.sormas.api.sample.Serotype;
 import de.symeda.sormas.api.sample.SerotypingMethod;
+import de.symeda.sormas.api.sample.AvidityInterpretation;
 import de.symeda.sormas.api.sample.SmearGrade;
+import de.symeda.sormas.api.sample.SyphilisSerologyMethod;
+import de.symeda.sormas.api.sample.TargetTest;
+import de.symeda.sormas.api.sample.TestRunStatus;
 import de.symeda.sormas.api.sample.WesternBlotInterpretation;
 import de.symeda.sormas.api.utils.YesNoUnknown;
 import de.symeda.sormas.backend.common.DeletableAdo;
@@ -90,6 +96,10 @@ public class PathogenTest extends DeletableAdo {
 	public static final String FOUR_FOLD_INCREASE_ANTIBODY_TITER = "fourFoldIncreaseAntibodyTiter";
 	public static final String SEROTYPE = "serotype";
 	public static final String SEROTYPE_TEXT = "serotypeText";
+	public static final String BIOTYPE = "biotype";
+	public static final String WGS_PERFORMED = "wgsPerformed";
+	public static final String WGS_CLUSTER_ID = "wgsClusterId";
+	public static final String VIRULENCE_GENES_DETECTED = "virulenceGenesDetected";
 	public static final String CQ_VALUE = "cqValue";
 	public static final String CT_VALUE_E = "ctValueE";
 	public static final String CT_VALUE_N = "ctValueN";
@@ -114,6 +124,10 @@ public class PathogenTest extends DeletableAdo {
 	public static final String TEST_SCALE = "testScale";
 	public static final String DRUG_SUSCEPTIBILITY = "drugSusceptibility";
 	public static final String RSV_SUBTYPE = "rsvSubtype";
+	public static final String SYPHILIS_SEROLOGY_METHOD = "syphilisSerologyMethod";
+	public static final String SYPHILIS_SEROLOGY_METHOD_TEXT = "syphilisSerologyMethodText";
+	public static final String SRA_RUN_ID = "sraRunId";
+	public static final String ACCESSION_NUMBER = "accessionNumber";
 
 	private Sample sample;
 	private EnvironmentSample environmentSample;
@@ -170,13 +184,24 @@ public class PathogenTest extends DeletableAdo {
 	private Serotype serotype;
 	// serotypeText to capture the custom values and to display the existing string values.
 	private String serotypeText;
+	private Biotype biotype;
+	private String biotypeText;
+	private YesNoUnknown wgsPerformed;
+	private String wgsClusterId;
+	private Boolean virulenceGenesDetected;
 	private SerotypingMethod seroTypingMethod;
 	private String seroTypingMethodText;
 	private GenoType genoType;
 	private String genoTypeText;
+	private String porBAllele;
+	private String tbpBAllele;
+	private String sequenceType;
+	private String genogroup;
 	private SeroGroupSpecification seroGroupSpecification;
 	private String seroGroupSpecificationText;
 	private RsvSubtype rsvSubtype;
+	private SyphilisSerologyMethod syphilisSerologyMethod;
+	private String syphilisSerologyMethodText;
 	private Float tubeNil;
 	private Boolean tubeNilGT10;
 	private Float tubeAgTb1;
@@ -194,6 +219,19 @@ public class PathogenTest extends DeletableAdo {
 	private YesNoUnknown quantitativeBoolean;
 	private SmearGrade smearGrade;
 	private WesternBlotInterpretation westernBlotInterpretation;
+	private String sequenceId;
+	private Boolean seroConversion;
+	private Boolean avidityPerformed;
+	private Float avidityIndex;
+	private AvidityInterpretation avidityInterpretation;
+	private TargetTest targetTest;
+	private String targetTestText;
+	private TestRunStatus testRunStatus;
+	private YesNoUnknown sequenceDataUploadedToPublicRepository;
+	private String sraRunId;
+	private String accessionNumber;
+	private String mlstSequenceType;
+	private String cgMlstCluster;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	public Sample getSample() {
@@ -417,6 +455,51 @@ public class PathogenTest extends DeletableAdo {
 
 	public void setSerotypeText(String serotypeText) {
 		this.serotypeText = serotypeText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public Biotype getBiotype() {
+		return biotype;
+	}
+
+	public void setBiotype(Biotype biotype) {
+		this.biotype = biotype;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getBiotypeText() {
+		return biotypeText;
+	}
+
+	public void setBiotypeText(String biotypeText) {
+		this.biotypeText = biotypeText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public YesNoUnknown getWgsPerformed() {
+		return wgsPerformed;
+	}
+
+	public void setWgsPerformed(YesNoUnknown wgsPerformed) {
+		this.wgsPerformed = wgsPerformed;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getWgsClusterId() {
+		return wgsClusterId;
+	}
+
+	public void setWgsClusterId(String wgsClusterId) {
+		this.wgsClusterId = wgsClusterId;
+	}
+
+	@Column
+	public Boolean getVirulenceGenesDetected() {
+		return virulenceGenesDetected;
+	}
+
+	public void setVirulenceGenesDetected(Boolean virulenceGenesDetected) {
+		this.virulenceGenesDetected = virulenceGenesDetected;
 	}
 
 	@Column
@@ -675,6 +758,23 @@ public class PathogenTest extends DeletableAdo {
 	}
 
 	@Enumerated(EnumType.STRING)
+	public SyphilisSerologyMethod getSyphilisSerologyMethod() {
+		return syphilisSerologyMethod;
+	}
+
+	public void setSyphilisSerologyMethod(SyphilisSerologyMethod syphilisSerologyMethod) {
+		this.syphilisSerologyMethod = syphilisSerologyMethod;
+	}
+
+	public String getSyphilisSerologyMethodText() {
+		return syphilisSerologyMethodText;
+	}
+
+	public void setSyphilisSerologyMethodText(String syphilisSerologyMethodText) {
+		this.syphilisSerologyMethodText = syphilisSerologyMethodText;
+	}
+
+	@Enumerated(EnumType.STRING)
 	public GenoType getGenoType() {
 		return genoType;
 	}
@@ -689,6 +789,42 @@ public class PathogenTest extends DeletableAdo {
 
 	public void setGenoTypeText(String genoTypeText) {
 		this.genoTypeText = genoTypeText;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getPorBAllele() {
+		return porBAllele;
+	}
+
+	public void setPorBAllele(String value) {
+		this.porBAllele = value;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getTbpBAllele() {
+		return tbpBAllele;
+	}
+
+	public void setTbpBAllele(String value) {
+		this.tbpBAllele = value;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getSequenceType() {
+		return sequenceType;
+	}
+
+	public void setSequenceType(String value) {
+		this.sequenceType = value;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getGenogroup() {
+		return genogroup;
+	}
+
+	public void setGenogroup(String value) {
+		this.genogroup = value;
 	}
 
 	public String getSeroTypingMethodText() {
@@ -837,7 +973,6 @@ public class PathogenTest extends DeletableAdo {
 		this.quantitativeUnit = quantitativeUnit;
 	}
 
-
 	@Enumerated(EnumType.STRING)
 	public YesNoUnknown getQuantitativeBoolean() {
 		return quantitativeBoolean;
@@ -865,4 +1000,118 @@ public class PathogenTest extends DeletableAdo {
 		this.westernBlotInterpretation = westernBlotInterpretation;
 	}
 
+	@Column(length = CHARACTER_LIMIT_SMALL)
+	public String getSequenceId() {
+		return sequenceId;
+	}
+
+	public void setSequenceId(String sequenceId) {
+		this.sequenceId = sequenceId;
+	}
+
+	@Column(name = "seroconversion", nullable = true)
+	public Boolean getSeroConversion() {
+		return seroConversion;
+	}
+
+	public void setSeroConversion(Boolean seroConversion) {
+		this.seroConversion = seroConversion;
+	}
+
+	public Boolean getAvidityPerformed() {
+		return avidityPerformed;
+	}
+
+	public void setAvidityPerformed(Boolean avidityPerformed) {
+		this.avidityPerformed = avidityPerformed;
+	}
+
+	public Float getAvidityIndex() {
+		return avidityIndex;
+	}
+
+	public void setAvidityIndex(Float avidityIndex) {
+		this.avidityIndex = avidityIndex;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public AvidityInterpretation getAvidityInterpretation() {
+		return avidityInterpretation;
+	}
+
+	public void setAvidityInterpretation(AvidityInterpretation avidityInterpretation) {
+		this.avidityInterpretation = avidityInterpretation;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getTargetTestText() {
+		return targetTestText;
+	}
+
+	public void setTargetTestText(String targetTestText) {
+		this.targetTestText = targetTestText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public TargetTest getTargetTest() {
+		return targetTest;
+	}
+
+	public void setTargetTest(TargetTest targetTest) {
+		this.targetTest = targetTest;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public TestRunStatus getTestRunStatus() {
+		return testRunStatus;
+	}
+
+	public void setTestRunStatus(TestRunStatus testRunStatus) {
+		this.testRunStatus = testRunStatus;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public YesNoUnknown getSequenceDataUploadedToPublicRepository() {
+		return sequenceDataUploadedToPublicRepository;
+	}
+
+	public void setSequenceDataUploadedToPublicRepository(YesNoUnknown sequenceDataUploadedToPublicRepository) {
+		this.sequenceDataUploadedToPublicRepository = sequenceDataUploadedToPublicRepository;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getSraRunId() {
+		return sraRunId;
+	}
+
+	public void setSraRunId(String sraRunId) {
+		this.sraRunId = sraRunId;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getAccessionNumber() {
+		return accessionNumber;
+	}
+
+	public void setAccessionNumber(String accessionNumber) {
+		this.accessionNumber = accessionNumber;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getMlstSequenceType() {
+		return mlstSequenceType;
+	}
+
+	public void setMlstSequenceType(String mlstSequenceType) {
+		this.mlstSequenceType = mlstSequenceType;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getCgMlstCluster() {
+		return cgMlstCluster;
+	}
+
+	public void setCgMlstCluster(String cgMlstCluster) {
+		this.cgMlstCluster = cgMlstCluster;
+	}
 }

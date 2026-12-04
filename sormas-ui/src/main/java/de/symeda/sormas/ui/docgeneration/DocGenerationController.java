@@ -92,7 +92,8 @@ public class DocGenerationController {
 							extraProperties,
 							shouldUploadGeneratedDoc));
 				},
-				(template) -> getDocumentFileName(referenceDto, template)));
+				(template) -> getDocumentFileName(referenceDto, template),
+				false));
 	}
 
 	public void showBulkQuarantineOrderDocumentDialog(List<ReferenceDto> referenceDtos, DocumentWorkflow workflow) {
@@ -113,7 +114,8 @@ public class DocGenerationController {
 					return generateZip(template, shouldUploadGeneratedDoc, generatedDocumentContents);
 
 				},
-				(templateFile) -> filename));
+				(templateFile) -> filename,
+				true));
 	}
 
 	public void showBulkEventParticipantQuarantineOrderDocumentDialog(List<EventParticipantReferenceDto> referenceDtos, Disease eventDisease) {
@@ -138,7 +140,8 @@ public class DocGenerationController {
 					return generateZip(template, shouldUploadGeneratedDoc, generatedDocumentContents);
 
 				},
-				(templateFile) -> filename));
+				(templateFile) -> filename,
+				true));
 	}
 
 	private ByteArrayInputStream generateZip(
@@ -223,7 +226,8 @@ public class DocGenerationController {
 					return new ByteArrayInputStream(
 						eventDocumentFacade.getGeneratedDocument(template.toReference(), event.toReference(), properties, shouldUploadGeneratedDoc)
 							.getBytes(StandardCharsets.UTF_8));
-				}));
+				},
+				false));
 	}
 
 	public void showEventDocumentDialog(List<EventReferenceDto> referenceDtos) {
@@ -237,7 +241,7 @@ public class DocGenerationController {
 
 			return generateZip(template, shouldUploadGeneratedDoc, generatedDocumentContents);
 
-		}));
+		}, true));
 	}
 
 	private void showDialog(AbstractDocgenerationLayout docgenerationLayout) {

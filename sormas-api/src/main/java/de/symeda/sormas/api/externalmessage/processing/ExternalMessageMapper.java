@@ -22,20 +22,26 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.ImmutableTriple;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Suppliers;
 
 import de.symeda.sormas.api.CountryHelper;
 import de.symeda.sormas.api.customizableenum.CustomEnumNotFoundException;
+import de.symeda.sormas.api.customizableenum.CustomizableEnumFacade;
+import de.symeda.sormas.api.customizableenum.CustomizableEnumType;
 import de.symeda.sormas.api.disease.DiseaseVariant;
+import de.symeda.sormas.api.epipulse.referencevalue.EpipulseOccupationRef;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
 import de.symeda.sormas.api.externalmessage.labmessage.SampleReportDto;
 import de.symeda.sormas.api.externalmessage.labmessage.TestReportDto;
@@ -58,6 +64,7 @@ import de.symeda.sormas.api.sample.SampleDto;
 import de.symeda.sormas.api.therapy.DrugSusceptibilityDto;
 import de.symeda.sormas.api.utils.DataHelper;
 import de.symeda.sormas.api.utils.DateHelper;
+import de.symeda.sormas.api.utils.ValueUtils;
 
 public final class ExternalMessageMapper {
 
@@ -67,9 +74,15 @@ public final class ExternalMessageMapper {
 
 	private final ExternalMessageProcessingFacade processingFacade;
 
-	public ExternalMessageMapper(ExternalMessageDto externalMessage, ExternalMessageProcessingFacade processingFacade) {
+	private final CustomizableEnumFacade customizableEnumFacade;
+
+	public ExternalMessageMapper(
+		ExternalMessageDto externalMessage,
+		ExternalMessageProcessingFacade processingFacade,
+		CustomizableEnumFacade customizableEnumFacade) {
 		this.externalMessage = externalMessage;
 		this.processingFacade = processingFacade;
+		this.customizableEnumFacade = customizableEnumFacade;
 	}
 
 	public ExternalMessageDto getExternalMessage() {
@@ -84,6 +97,8 @@ public final class ExternalMessageMapper {
 				Mapping.of(person::setBirthdateDD, person.getBirthdateDD(), externalMessage.getPersonBirthDateDD(), PersonDto.BIRTH_DATE_DD),
 				Mapping.of(person::setBirthdateMM, person.getBirthdateMM(), externalMessage.getPersonBirthDateMM(), PersonDto.BIRTH_DATE_MM),
 				Mapping.of(person::setBirthdateYYYY, person.getBirthdateYYYY(), externalMessage.getPersonBirthDateYYYY(), PersonDto.BIRTH_DATE_YYYY),
+				Mapping.of(person::setBirthCountry, person.getBirthCountry(), externalMessage.getPersonBirthCountry(), PersonDto.BIRTH_COUNTRY),
+				Mapping.of(person::setCitizenship, person.getCitizenship(), externalMessage.getPersonCitizenship(), PersonDto.CITIZENSHIP),
 				Mapping.of(person::setSex, person.getSex(), externalMessage.getPersonSex(), PersonDto.SEX),
 				Mapping.of(
 					person::setPresentCondition,
@@ -115,6 +130,9 @@ public final class ExternalMessageMapper {
 					person.getNationalHealthId(),
 					externalMessage.getPersonNationalHealthId(),
 					PersonDto.NATIONAL_HEALTH_ID),
+
+				Mapping.of(person::setNamesOfGuardians, person.getNamesOfGuardians(), buildFullGuardianName(), PersonDto.NAMES_OF_GUARDIANS),
+
 				Mapping.of(
 					person::setAdditionalDetails,
 					person.getAdditionalDetails(),
@@ -137,6 +155,15 @@ public final class ExternalMessageMapper {
 		}
 
 		return changedFields;
+	}
+
+	private String buildFullGuardianName() {
+		return String
+			.format(
+				"%s %s",
+				externalMessage.getPersonGuardianFirstName() != null ? externalMessage.getPersonGuardianFirstName() : "",
+				externalMessage.getPersonGuardianLastName() != null ? externalMessage.getPersonGuardianLastName() : "")
+			.trim();
 	}
 
 	public List<String[]> mapFirstSampleReportToSample(SampleDto sample) {
@@ -382,12 +409,27 @@ public final class ExternalMessageMapper {
 		}
 
 		List<String[]> changedFields = new ArrayList<>();
+		changedFields.addAll(
+			map(
+				Stream.of(
+					Mapping.of(person::setBirthCountry, person.getBirthCountry(), externalMessage.getPersonBirthCountry(), PersonDto.BIRTH_COUNTRY),
+					Mapping.of(person::setCitizenship, person.getCitizenship(), externalMessage.getPersonCitizenship(), PersonDto.CITIZENSHIP))));
 
 		if (externalMessage.getPersonPresentCondition() != null) {
 			person.setPresentCondition(externalMessage.getPersonPresentCondition());
 			changedFields.add(
 				new String[] {
 					PersonDto.PRESENT_CONDITION });
+		}
+
+		Supplier<List<OccupationType>> occupationTypes =
+			Suppliers.memoize(() -> customizableEnumFacade.getEnumValues(CustomizableEnumType.OCCUPATION_TYPE, externalMessage.getDisease()));
+		if (ValueUtils.isYes(externalMessage.getAirportWorker())) {
+			person.setOccupationType(findOccupationType(EpipulseOccupationRef.AIRW, occupationTypes));
+		}
+
+		if (ValueUtils.isYes(externalMessage.getHealthcareProfessional())) {
+			person.setOccupationType(findOccupationType(EpipulseOccupationRef.HCW, occupationTypes));
 		}
 
 		if (externalMessage.getDeceasedDate() != null) {
@@ -418,6 +460,16 @@ public final class ExternalMessageMapper {
 					PersonDto.CAUSE_OF_DEATH_DETAILS });
 		}
 		return changedFields;
+	}
+
+	private static @Nullable OccupationType findOccupationType(EpipulseOccupationRef aiportWorker, Supplier<List<OccupationType>> occupationTypes) {
+		String searchedOccupationType = aiportWorker.getOccupationType();
+		OccupationType occupationType =
+			occupationTypes.get().stream().filter(candidate -> searchedOccupationType.equals(candidate.getValue())).findFirst().orElseGet(() -> {
+				logger.warn("Could not find matching occupationType for: [{}]", searchedOccupationType);
+				return null;
+			});
+		return occupationType;
 	}
 
 	/**
@@ -669,6 +721,11 @@ public final class ExternalMessageMapper {
 							PathogenTestDto.TEST_DATE_TIME),
 						Mapping.of(pathogenTest::setTestType, pathogenTest.getTestType(), sourceTestReport.getTestType(), PathogenTestDto.TEST_TYPE),
 						Mapping.of(
+							pathogenTest::setTestTypeText,
+							pathogenTest.getTestTypeText(),
+							sourceTestReport.getTestTypeDetails(),
+							PathogenTestDto.TEST_TYPE_TEXT),
+						Mapping.of(
 							pathogenTest::setTestResultVerified,
 							pathogenTest.getTestResultVerified(),
 							sourceTestReport.isTestResultVerified(),
@@ -692,7 +749,7 @@ public final class ExternalMessageMapper {
 						Mapping.of(
 							pathogenTest::setLab,
 							pathogenTest.getLab(),
-							processingFacade.getFacilityReference(sourceTestReport.getTestLabExternalIds()),
+							processingFacade.getFacilityReference(externalMessage.getReporterExternalIds()),
 							PathogenTestDto.LAB),
 						Mapping.of(
 							pathogenTest::setLabDetails,
@@ -770,6 +827,23 @@ public final class ExternalMessageMapper {
 							PathogenTestDto.PRESCRIBER_COUNTRY),
 						Mapping.of(pathogenTest::setGenoType, pathogenTest.getGenoType(), sourceTestReport.getGenoType(), PathogenTestDto.GENOTYPE),
 						Mapping.of(
+							pathogenTest::setPorBAllele,
+							pathogenTest.getPorBAllele(),
+							sourceTestReport.getPorBAllele(),
+							PathogenTestDto.POR_B_ALLELE),
+						Mapping.of(
+							pathogenTest::setTbpBAllele,
+							pathogenTest.getTbpBAllele(),
+							sourceTestReport.getTbpBAllele(),
+							PathogenTestDto.TBP_B_ALLELE),
+						Mapping.of(
+							pathogenTest::setSequenceType,
+							pathogenTest.getSequenceType(),
+							sourceTestReport.getSequenceType(),
+							PathogenTestDto.SEQUENCE_TYPE),
+						Mapping
+							.of(pathogenTest::setGenogroup, pathogenTest.getGenogroup(), sourceTestReport.getGenogroup(), PathogenTestDto.GENOGROUP),
+						Mapping.of(
 							pathogenTest::setSeroGroupSpecification,
 							pathogenTest.getSeroGroupSpecification(),
 							sourceTestReport.getSeroGroupSpecification(),
@@ -800,6 +874,16 @@ public final class ExternalMessageMapper {
 							pathogenTest.getRsvSubtype(),
 							sourceTestReport.getRsvSubtype(),
 							PathogenTestDto.RSV_SUBTYPE),
+						Mapping.of(
+							pathogenTest::setSyphilisSerologyMethod,
+							pathogenTest.getSyphilisSerologyMethod(),
+							sourceTestReport.getSyphilisSerologyMethod(),
+							PathogenTestDto.SYPHILIS_SEROLOGY_METHOD),
+						Mapping.of(
+							pathogenTest::setSyphilisSerologyMethodText,
+							pathogenTest.getSyphilisSerologyMethodText(),
+							sourceTestReport.getSyphilisSerologyMethodText(),
+							PathogenTestDto.SYPHILIS_SEROLOGY_METHOD_TEXT),
 						Mapping.of(
 							pathogenTest::setTubeNil, // Tube nil flag
 							pathogenTest.getTubeNil(),
@@ -1051,7 +1135,168 @@ public final class ExternalMessageMapper {
 							sourceTestReport.getErythromycinSusceptibility(),
 							PathogenTestDto.DRUG_SUSCEPTIBILITY,
 							DrugSusceptibilityDto.ERYTHROMYCIN_SUSCEPTIBILITY),
-
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setCefiximeMethod,
+							pathogenTest.getDrugSusceptibility().getCefiximeMethod(),
+							sourceTestReport.getCefiximeMethod(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.CEFIXIME_METHOD),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setCefiximeMic,
+							pathogenTest.getDrugSusceptibility().getCefiximeMic(),
+							sourceTestReport.getCefiximeMic(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.CEFIXIME_MIC),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setCefiximeSusceptibility,
+							pathogenTest.getDrugSusceptibility().getCefiximeSusceptibility(),
+							sourceTestReport.getCefiximeSusceptibility(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.CEFIXIME_SUSCEPTIBILITY),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setTetracyclineMethod,
+							pathogenTest.getDrugSusceptibility().getTetracyclineMethod(),
+							sourceTestReport.getTetracyclineMethod(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.TETRACYCLINE_METHOD),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setTetracyclineMic,
+							pathogenTest.getDrugSusceptibility().getTetracyclineMic(),
+							sourceTestReport.getTetracyclineMic(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.TETRACYCLINE_MIC),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setTetracyclineSusceptibility,
+							pathogenTest.getDrugSusceptibility().getTetracyclineSusceptibility(),
+							sourceTestReport.getTetracyclineSusceptibility(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.TETRACYCLINE_SUSCEPTIBILITY),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setGentamicinMethod,
+							pathogenTest.getDrugSusceptibility().getGentamicinMethod(),
+							sourceTestReport.getGentamicinMethod(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.GENTAMICIN_METHOD),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setGentamicinMic,
+							pathogenTest.getDrugSusceptibility().getGentamicinMic(),
+							sourceTestReport.getGentamicinMic(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.GENTAMICIN_MIC),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setGentamicinSusceptibility,
+							pathogenTest.getDrugSusceptibility().getGentamicinSusceptibility(),
+							sourceTestReport.getGentamicinSusceptibility(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.GENTAMICIN_SUSCEPTIBILITY),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setSpectinomycinMethod,
+							pathogenTest.getDrugSusceptibility().getSpectinomycinMethod(),
+							sourceTestReport.getSpectinomycinMethod(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.SPECTINOMYCIN_METHOD),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setSpectinomycinMic,
+							pathogenTest.getDrugSusceptibility().getSpectinomycinMic(),
+							sourceTestReport.getSpectinomycinMic(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.SPECTINOMYCIN_MIC),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setSpectinomycinSusceptibility,
+							pathogenTest.getDrugSusceptibility().getSpectinomycinSusceptibility(),
+							sourceTestReport.getSpectinomycinSusceptibility(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.SPECTINOMYCIN_SUSCEPTIBILITY),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setClofazimineMethod,
+							pathogenTest.getDrugSusceptibility().getClofazimineMethod(),
+							sourceTestReport.getClofazimineMethod(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.CLOFAZIMINE_METHOD),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setClofazimineMic,
+							pathogenTest.getDrugSusceptibility().getClofazimineMic(),
+							sourceTestReport.getClofazimineMic(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.CLOFAZIMINE_MIC),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setClofazimineSusceptibility,
+							pathogenTest.getDrugSusceptibility().getClofazimineSusceptibility(),
+							sourceTestReport.getClofazimineSusceptibility(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.CLOFAZIMINE_SUSCEPTIBILITY),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setEthionamideMethod,
+							pathogenTest.getDrugSusceptibility().getEthionamideMethod(),
+							sourceTestReport.getEthionamideMethod(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.ETHIONAMIDE_METHOD),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setEthionamideMic,
+							pathogenTest.getDrugSusceptibility().getEthionamideMic(),
+							sourceTestReport.getEthionamideMic(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.ETHIONAMIDE_MIC),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setEthionamideSusceptibility,
+							pathogenTest.getDrugSusceptibility().getEthionamideSusceptibility(),
+							sourceTestReport.getEthionamideSusceptibility(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.ETHIONAMIDE_SUSCEPTIBILITY),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setLinezolidMethod,
+							pathogenTest.getDrugSusceptibility().getLinezolidMethod(),
+							sourceTestReport.getLinezolidMethod(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.LINEZOLID_METHOD),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setLinezolidMic,
+							pathogenTest.getDrugSusceptibility().getLinezolidMic(),
+							sourceTestReport.getLinezolidMic(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.LINEZOLID_MIC),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setLinezolidSusceptibility,
+							pathogenTest.getDrugSusceptibility().getLinezolidSusceptibility(),
+							sourceTestReport.getLinezolidSusceptibility(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.LINEZOLID_SUSCEPTIBILITY),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setPretomanidMethod,
+							pathogenTest.getDrugSusceptibility().getPretomanidMethod(),
+							sourceTestReport.getPretomanidMethod(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.PRETOMANID_METHOD),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setPretomanidMic,
+							pathogenTest.getDrugSusceptibility().getPretomanidMic(),
+							sourceTestReport.getPretomanidMic(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.PRETOMANID_MIC),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setPretomanidSusceptibility,
+							pathogenTest.getDrugSusceptibility().getPretomanidSusceptibility(),
+							sourceTestReport.getPretomanidSusceptibility(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.PRETOMANID_SUSCEPTIBILITY),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setPyrazinamideMethod,
+							pathogenTest.getDrugSusceptibility().getPyrazinamideMethod(),
+							sourceTestReport.getPyrazinamideMethod(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.PYRAZINAMIDE_METHOD),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setPyrazinamideMic,
+							pathogenTest.getDrugSusceptibility().getPyrazinamideMic(),
+							sourceTestReport.getPyrazinamideMic(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.PYRAZINAMIDE_MIC),
+						Mapping.of(
+							pathogenTest.getDrugSusceptibility()::setPyrazinamideSusceptibility,
+							pathogenTest.getDrugSusceptibility().getPyrazinamideSusceptibility(),
+							sourceTestReport.getPyrazinamideSusceptibility(),
+							PathogenTestDto.DRUG_SUSCEPTIBILITY,
+							DrugSusceptibilityDto.PYRAZINAMIDE_SUSCEPTIBILITY),
 						Mapping.of(
 							pathogenTest::setFourFoldIncreaseAntibodyTiter,
 							pathogenTest.isFourFoldIncreaseAntibodyTiter(),
@@ -1061,9 +1306,33 @@ public final class ExternalMessageMapper {
 							pathogenTest::setPerformedByReferenceLaboratory,
 							pathogenTest.getPerformedByReferenceLaboratory(),
 							sourceTestReport.getPerformedByReferenceLaboratory(),
-							PathogenTestDto.PERFORMED_BY_REFERENCE_LABORATORY))
+							PathogenTestDto.PERFORMED_BY_REFERENCE_LABORATORY),
+						Mapping.of(
+							pathogenTest::setSeroConversion,
+							pathogenTest.getSeroConversion(),
+							sourceTestReport.getSeroConversion(),
+							PathogenTestDto.SERO_CONVERSION),
+						Mapping.of(pathogenTest::setBiotype, pathogenTest.getBiotype(), sourceTestReport.getBiotype(), PathogenTestDto.BIOTYPE),
+						Mapping.of(
+							pathogenTest::setVirulenceGenesDetected,
+							pathogenTest.getVirulenceGenesDetected(),
+							sourceTestReport.getVirulenceGenesDetected(),
+							PathogenTestDto.VIRULENCE_GENES_DETECTED))));
 
-				));
+			// RUBE-9: "NOTEST" means not performed -> NOT_DONE, not NOT_APPLICABLE.
+			String rawResultCode = sourceTestReport.getTestResultText();
+			if (rawResultCode != null && "NOTEST".equalsIgnoreCase(rawResultCode.trim())) {
+				changedFields.addAll(
+					map(
+						Stream.of(
+							Mapping.of(
+								pathogenTest::setTestResult,
+								pathogenTest.getTestResult(),
+								PathogenTestResultType.NOT_DONE,
+								PathogenTestDto.TEST_RESULT),
+							Mapping
+								.of(pathogenTest::setTestResultText, pathogenTest.getTestResultText(), "NOTEST", PathogenTestDto.TEST_RESULT_TEXT))));
+			}
 		}
 
 		changedFields.addAll(

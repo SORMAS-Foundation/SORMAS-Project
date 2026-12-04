@@ -4,6 +4,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -25,6 +26,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
 
 import de.symeda.sormas.api.Disease;
+import de.symeda.sormas.api.utils.Diseases;
 import de.symeda.sormas.api.utils.LegacyEnumNames;
 
 public class PathogenTestTypeTest {
@@ -48,22 +50,38 @@ public class PathogenTestTypeTest {
 		// "Other <category>" placeholders: superseded but kept hidden so existing records still load
 		PathogenTestType.OTHER_ANTIGEN_DETECTION_TEST,
 		PathogenTestType.OTHER_MOLECULAR_ASSAY,
-		PathogenTestType.OTHER_SEROLOGICAL_TEST);
+		PathogenTestType.OTHER_SEROLOGICAL_TEST,
+		// Retired by the Nov 2026 matrix round; kept so saved records still render
+		PathogenTestType.IMMUNOFLUORESCENCE_ASSAY);
 
 	@Test
 	public void everySelectableMethodHasACategory() {
 		List<PathogenTestType> orphans = Arrays.stream(PathogenTestType.values())
 			.filter(PathogenTestType::isSelectableForNewTests)
-			.filter(t -> t != PathogenTestType.OTHER)
 			.filter(t -> PathogenTestType.getCategory(t) == null)
 			.collect(Collectors.toList());
-		assertThat("every selectable method (except OTHER) must declare a category", orphans, is(empty()));
+		assertThat("every selectable method must declare a category", orphans, is(empty()));
 	}
 
 	@Test
-	public void otherHasNoCategoryAndIsNotCategorised() {
-		assertNull(PathogenTestType.getCategory(PathogenTestType.OTHER));
+	public void otherHasTheOtherCategory() {
+		assertThat(PathogenTestType.getCategory(PathogenTestType.OTHER), is(PathogenTestCategory.OTHER));
 		assertNull(PathogenTestType.getCategory(null));
+	}
+
+	@Test
+	public void dfaIsAntigenDetectionAndHiIsSerology() {
+		assertThat(PathogenTestType.getCategory(PathogenTestType.DIRECT_FLUORESCENT_ANTIBODY), is(PathogenTestCategory.ANTIGEN_DETECTION));
+		assertThat(PathogenTestType.getCategory(PathogenTestType.HEMAGGLUTINATION_INHIBITION), is(PathogenTestCategory.SEROLOGICAL_TESTS));
+	}
+
+	@Test
+	public void captionsFollowTheMatrixNotes() {
+		assertThat(PathogenTestType.DIRECT_FLUORESCENT_ANTIBODY.toString(), is("Direct Fluorescent Antibody (DFA)"));
+		assertThat(PathogenTestType.LATERAL_FLOW_ASSAY.toString(), is("Lateral Flow Assay / RDT"));
+		assertThat(PathogenTestType.MIRU_PATTERN_CODE.toString(), is("MIRU-VNTR typing"));
+		assertThat(PathogenTestType.NEUTRALIZING_ANTIBODIES.toString(), is("Neutralization Assay"));
+		assertThat(PathogenTestCategory.CULTURE_AND_ISOLATION.toString(), is("Culture & Identification"));
 	}
 
 	@Test
@@ -111,7 +129,7 @@ public class PathogenTestTypeTest {
 	}
 
 	@Test
-	public void allSevenCategoriesAreRepresentedBySelectableMethods() {
+	public void everyCategoryIsRepresentedBySelectableMethods() {
 		Set<PathogenTestCategory> represented = Arrays.stream(PathogenTestType.values())
 			.filter(PathogenTestType::isSelectableForNewTests)
 			.map(PathogenTestType::getCategory)
@@ -198,7 +216,8 @@ public class PathogenTestTypeTest {
 			PathogenTestType.IMMUNOHISTOCHEMISTRY,
 			PathogenTestType.ELECTRON_MICROSCOPY,
 			PathogenTestType.IGRA,
-			PathogenTestType.TST }) {
+			PathogenTestType.TST,
+			PathogenTestType.TREPONEMAL_TESTS }) {
 			expected.put(t, EnumSet.of(ResultValueType.QUALITATIVE));
 		}
 
@@ -232,7 +251,8 @@ public class PathogenTestTypeTest {
 			PathogenTestType.IGM_SERUM_ANTIBODY,
 			PathogenTestType.IGG_SERUM_ANTIBODY,
 			PathogenTestType.IGA_SERUM_ANTIBODY,
-			PathogenTestType.GIEMSA_STAIN }) {
+			PathogenTestType.GIEMSA_STAIN,
+			PathogenTestType.NON_TREPONEMAL_TESTS }) {
 			expected.put(t, EnumSet.of(ResultValueType.QUALITATIVE, ResultValueType.NUMERIC));
 		}
 
@@ -295,7 +315,7 @@ public class PathogenTestTypeTest {
 	}
 
 	@Test
-	public void serogroupingIsSelectableForInvasivePneumococcalInfectionUnderItsOwnName() {
+	public void serogroupingAndSerotypingAreBothSelectableForInvasivePneumococcalInfection() {
 		List<PathogenTestType> visibleForIpi = de.symeda.sormas.api.utils.Diseases.DiseasesConfiguration
 			.getVisibleValues(PathogenTestType.class, Disease.INVASIVE_PNEUMOCOCCAL_INFECTION);
 
@@ -304,13 +324,35 @@ public class PathogenTestTypeTest {
 		assertThat(PathogenTestType.getCategory(PathogenTestType.SEROGROUPING), is(PathogenTestCategory.MOLECULAR_ASSAYS));
 		assertThat(PathogenTestType.SEROGROUPING.toString(), is("Serogrouping"));
 
-		assertThat(visibleForIpi, not(hasItem(PathogenTestType.SEROTYPING)));
+		assertThat(visibleForIpi, hasItem(PathogenTestType.SEROTYPING));
+	}
+
+	@Test
+	public void matrix14572TestsAreVisible() {
+		List<PathogenTestType> rsv = Diseases.DiseasesConfiguration.getVisibleValues(PathogenTestType.class, Disease.RESPIRATORY_SYNCYTIAL_VIRUS);
+		assertThat(
+			rsv,
+			hasItems(PathogenTestType.IGG_SERUM_ANTIBODY, PathogenTestType.IGM_SERUM_ANTIBODY, PathogenTestType.NEUTRALIZING_ANTIBODIES));
+		assertThat(
+			Diseases.DiseasesConfiguration.getVisibleValues(PathogenTestType.class, Disease.INFLUENZA),
+			hasItem(PathogenTestType.DIRECT_FLUORESCENT_ANTIBODY));
+	}
+
+	@Test
+	public void histopathologyIsSelectableForTuberculosisButNotLatentTuberculosis() {
+		assertThat(
+			de.symeda.sormas.api.utils.Diseases.DiseasesConfiguration.getVisibleValues(PathogenTestType.class, Disease.TUBERCULOSIS),
+			hasItem(PathogenTestType.HISTOPATHOLOGY));
+		assertThat(
+			de.symeda.sormas.api.utils.Diseases.DiseasesConfiguration.getVisibleValues(PathogenTestType.class, Disease.LATENT_TUBERCULOSIS),
+			not(hasItem(PathogenTestType.HISTOPATHOLOGY)));
 	}
 
 	@Test
 	public void diseaseHiddenMethodIsDroppedByVisibleValues() {
-		// Guards the scenario behind the retainType re-add in FormComponent#updateTestTypeItemsByCategory
-		// and the retainCategory re-add in #getVisibleTestCategories: a method that is @Diseases(hide = true)
+		// Guards the retainType check in PathogenTestType#selectableMethods and the
+		// retainCategory re-add in FormComponent#getVisibleTestCategories: a method
+		// that is @Diseases(hide = true)
 		// for a disease is excluded by getVisibleValues for that disease, so a saved test recorded with it can
 		// only be kept selectable by adding it back explicitly. ANTIBODY_DETECTION carries such a hide-list
 		// covering DENGUE. INCUBATION_TIME is the same case for a method that is also legacy.
@@ -409,14 +451,17 @@ public class PathogenTestTypeTest {
 	}
 
 	@Test
-	public void otherAbsorbedTheSuccessorlessMethodsAndStaysVisibleEverywhere() {
-		// DIRECT_MICROSCOPY and RAPID_ANTIBODY_TEST migrate onto OTHER, which carries no @Diseases, so a migrated
-		// record renders for every disease. The LATERAL_FLOW_ASSAY merge has the same guard above.
+	public void otherIsOfferedForEveryDiseaseExceptThoseTheMatrixLeavesWithoutIt() {
+		Set<Disease> diseasesWithoutOther = EnumSet.of(Disease.DIPHTHERIA, Disease.YERSINIOSIS);
+
 		for (Disease disease : Disease.values()) {
-			assertThat(
-				"OTHER must be visible for " + disease.name(),
-				de.symeda.sormas.api.utils.Diseases.DiseasesConfiguration.getVisibleValues(PathogenTestType.class, disease),
-				hasItem(PathogenTestType.OTHER));
+			List<PathogenTestType> visibleMethods =
+				de.symeda.sormas.api.utils.Diseases.DiseasesConfiguration.getVisibleValues(PathogenTestType.class, disease);
+			if (diseasesWithoutOther.contains(disease)) {
+				assertThat("OTHER must be hidden for " + disease.name(), visibleMethods, not(hasItem(PathogenTestType.OTHER)));
+			} else {
+				assertThat("OTHER must be visible for " + disease.name(), visibleMethods, hasItem(PathogenTestType.OTHER));
+			}
 		}
 	}
 }

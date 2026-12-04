@@ -1,20 +1,17 @@
-/*******************************************************************************
+/*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2018 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
- *
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
- *
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
- *******************************************************************************/
+ */
 package de.symeda.sormas.ui.samples;
 
 import static com.vaadin.ui.Notification.Type.TRAY_NOTIFICATION;
@@ -76,9 +73,19 @@ public class PathogenTestController {
 
 	private final PathogenTestFacade facade = FacadeProvider.getPathogenTestFacade();
 
-	// Antibiotic susceptibility test is applicable for TB(Lux), IMI, IPI and Shigellosis. For others it should be null.
-	private static final List<Disease> AST_ALLOWED_DISEASES =
-		Arrays.asList(Disease.INVASIVE_MENINGOCOCCAL_INFECTION, Disease.INVASIVE_PNEUMOCOCCAL_INFECTION, Disease.SHIGELLOSIS);
+	// AST is kept for these diseases on every server; for others it is null
+	private static final List<Disease> AST_ALLOWED_DISEASES = Arrays
+		.asList(
+			Disease.TUBERCULOSIS,
+			Disease.INVASIVE_MENINGOCOCCAL_INFECTION,
+			Disease.INVASIVE_PNEUMOCOCCAL_INFECTION,
+			Disease.SHIGELLOSIS,
+			Disease.GONOCOCCAL_INFECTION,
+			Disease.DIPHTHERIA);
+
+	static boolean shouldClearDrugSusceptibility(PathogenTestType testType, Disease disease) {
+		return testType == PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY && !AST_ALLOWED_DISEASES.contains(disease);
+	}
 
 	public PathogenTestController() {
 	}
@@ -143,8 +150,9 @@ public class PathogenTestController {
 			associatedEventOrCaseOrContactDisease = contact.getDisease();
 		}
 		PathogenTestForm createForm = new PathogenTestForm(sampleDto, true, caseSampleCount, false, true, associatedEventOrCaseOrContactDisease);
-		pathogenTest.setTestedDisease(associatedEventOrCaseOrContactDisease);
 		createForm.setValue(pathogenTest);
+		// Only preselected when it is an active primary disease; otherwise the user has to choose one
+		createForm.presetTestedDisease(associatedEventOrCaseOrContactDisease);
 
 		// Lab is mandatory for non-internal samples (consistent with creating a test alongside a new sample)
 		createForm.setLabRequired(!SamplePurpose.INTERNAL.equals(sampleDto.getSamplePurpose()));
@@ -343,10 +351,7 @@ public class PathogenTestController {
 
 		pathogenTests.forEach(p -> {
 			p.setSample(sampleRef);
-			boolean luxTB = FacadeProvider.getConfigFacade().isConfiguredCountry(CountryHelper.COUNTRY_CODE_LUXEMBOURG)
-				&& Disease.TUBERCULOSIS == p.getTestedDisease();
-			//the susceptibility test is applicable only for LUX TB and all-countries invasive disease
-			if (PathogenTestType.ANTIBIOTIC_SUSCEPTIBILITY == p.getTestType() && !luxTB && !AST_ALLOWED_DISEASES.contains(p.getTestedDisease())) {
+			if (shouldClearDrugSusceptibility(p.getTestType(), p.getTestedDisease())) {
 				p.setDrugSusceptibility(null);
 			}
 

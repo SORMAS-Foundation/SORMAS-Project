@@ -41,6 +41,7 @@ import de.symeda.sormas.api.user.UserDto;
 import de.symeda.sormas.api.user.UserReferenceDto;
 import de.symeda.sormas.api.utils.DataHelper;
 import de.symeda.sormas.api.utils.DateFormatHelper;
+import de.symeda.sormas.api.utils.DependantOn;
 import de.symeda.sormas.api.utils.DependingOnFeatureType;
 import de.symeda.sormas.api.utils.Diseases;
 import de.symeda.sormas.api.utils.FieldConstraints;
@@ -79,6 +80,11 @@ public class PathogenTestDto extends PseudonymizableDto {
 	public static final String FOUR_FOLD_INCREASE_ANTIBODY_TITER = "fourFoldIncreaseAntibodyTiter";
 	public static final String SEROTYPE = "serotype";
 	public static final String SEROTYPE_TEXT = "serotypeText";
+	public static final String BIOTYPE = "biotype";
+	public static final String BIOTYPE_TEXT = "biotypeText";
+	public static final String WGS_PERFORMED = "wgsPerformed";
+	public static final String WGS_CLUSTER_ID = "wgsClusterId";
+	public static final String VIRULENCE_GENES_DETECTED = "virulenceGenesDetected";
 	public static final String CQ_VALUE = "cqValue";
 	public static final String CT_VALUE_E = "ctValueE";
 	public static final String CT_VALUE_N = "ctValueN";
@@ -112,10 +118,16 @@ public class PathogenTestDto extends PseudonymizableDto {
 	public static final String DRUG_SUSCEPTIBILITY = "drugSusceptibility";
 	public static final String SEROTYPING_METHOD = "seroTypingMethod";
 	public static final String SERO_TYPING_METHOD_TEXT = "seroTypingMethodText";
+	public static final String SYPHILIS_SEROLOGY_METHOD = "syphilisSerologyMethod";
+	public static final String SYPHILIS_SEROLOGY_METHOD_TEXT = "syphilisSerologyMethodText";
 	public static final String SERO_GROUP_SPECIFICATION = "seroGroupSpecification";
 	public static final String SERO_GROUP_SPECIFICATION_TEXT = "seroGroupSpecificationText";
 	public static final String GENOTYPE = "genoType";
 	public static final String GENOTYPE_TEXT = "genoTypeText";
+	public static final String POR_B_ALLELE = "porBAllele";
+	public static final String TBP_B_ALLELE = "tbpBAllele";
+	public static final String SEQUENCE_TYPE = "sequenceType";
+	public static final String GENOGROUP = "genogroup";
 	public static final String RSV_SUBTYPE = "rsvSubtype";
 	public static final String TUBE_NIL = "tubeNil";
 	public static final String TUBE_NIL_GT10 = "tubeNilGT10";
@@ -133,6 +145,19 @@ public class PathogenTestDto extends PseudonymizableDto {
 	public static final String QUANTITATIVE_BOOLEAN = "quantitativeBoolean";
 	public static final String SMEAR_GRADE = "smearGrade";
 	public static final String WESTERN_BLOT_INTERPRETATION = "westernBlotInterpretation";
+	public static final String SEQUENCE_ID = "sequenceId";
+	public static final String SERO_CONVERSION = "seroConversion";
+	public static final String AVIDITY_PERFORMED = "avidityPerformed";
+	public static final String AVIDITY_INDEX = "avidityIndex";
+	public static final String AVIDITY_INTERPRETATION = "avidityInterpretation";
+	public static final String TARGET_TEST = "targetTest";
+	public static final String TARGET_TEST_TEXT = "targetTestText";
+	public static final String TEST_RUN_STATUS = "testRunStatus";
+	public static final String SEQUENCE_DATA_UPLOADED_TO_PUBLIC_REPOSITORY = "sequenceDataUploadedToPublicRepository";
+	public static final String SRA_RUN_ID = "sraRunId";
+	public static final String ACCESSION_NUMBER = "accessionNumber";
+	public static final String MLST_SEQUENCE_TYPE = "mlstSequenceType";
+	public static final String CG_MLST_CLUSTER = "cgMlstCluster";
 
 	private SampleReferenceDto sample;
 	private EnvironmentSampleReferenceDto environmentSample;
@@ -172,6 +197,25 @@ public class PathogenTestDto extends PseudonymizableDto {
 	private Serotype serotype;
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
 	private String serotypeText;
+	@Diseases(value = {
+		Disease.YERSINIOSIS,
+		Disease.DIPHTHERIA })
+	private Biotype biotype;
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
+	@Diseases(value = {
+		Disease.DIPHTHERIA })
+	private String biotypeText;
+
+	@Diseases(value = {
+		Disease.YERSINIOSIS })
+	private YesNoUnknown wgsPerformed;
+	@Diseases(value = {
+		Disease.YERSINIOSIS })
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
+	private String wgsClusterId;
+	@Diseases(value = {
+		Disease.YERSINIOSIS })
+	private Boolean virulenceGenesDetected;
 	private Float cqValue;
 	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
 	private Float ctValueE;
@@ -185,7 +229,9 @@ public class PathogenTestDto extends PseudonymizableDto {
 	private Float ctValueOrf1;
 	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
 	private Float ctValueRdrpS;
-	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_GERMANY)
+	@HideForCountriesExcept(countries = {
+		CountryHelper.COUNTRY_CODE_GERMANY,
+		CountryHelper.COUNTRY_CODE_LUXEMBOURG })
 	private Date reportDate;
 	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_GERMANY)
 	private boolean viaLims;
@@ -257,14 +303,38 @@ public class PathogenTestDto extends PseudonymizableDto {
 	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
 	@Diseases(value = {
 		Disease.MEASLES,
-		Disease.CRYPTOSPORIDIOSIS })
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.MUMPS,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
 	private GenoType genoType;
 
 	@SensitiveData
 	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
 	@Diseases(value = {
-		Disease.MEASLES })
+		Disease.MEASLES,
+		Disease.CRYPTOSPORIDIOSIS,
+		Disease.MUMPS,
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
 	private String genoTypeText;
+
+	@SensitiveData
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
+	private String porBAllele;
+	@SensitiveData
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
+	private String tbpBAllele;
+	@SensitiveData
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
+	private String sequenceType;
+	@SensitiveData
+	@Diseases(Disease.GONOCOCCAL_INFECTION)
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
+	private String genogroup;
 
 	@SensitiveData
 	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
@@ -279,6 +349,13 @@ public class PathogenTestDto extends PseudonymizableDto {
 	@Diseases(value = {
 		Disease.RESPIRATORY_SYNCYTIAL_VIRUS })
 	private RsvSubtype rsvSubtype;
+	@Diseases(value = {
+		Disease.SYPHILIS })
+	private SyphilisSerologyMethod syphilisSerologyMethod;
+	@Diseases(value = {
+		Disease.SYPHILIS })
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_SMALL, message = Validations.textTooLong)
+	private String syphilisSerologyMethodText;
 	@SensitiveData
 	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
 	@Diseases(value = {
@@ -327,9 +404,7 @@ public class PathogenTestDto extends PseudonymizableDto {
 		Disease.TUBERCULOSIS,
 		Disease.LATENT_TUBERCULOSIS })
 	private Boolean tubeMitogeneGT10;
-	// Dengue and Malaria changes
-	@Diseases(value = {
-		Disease.DENGUE })
+	// Antibody titre of Dengue, Malaria and neutralization tests
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
 	private String antibodyTitre;
 	private Boolean performedByReferenceLaboratory;
@@ -343,6 +418,72 @@ public class PathogenTestDto extends PseudonymizableDto {
 	private YesNoUnknown quantitativeBoolean;
 	private SmearGrade smearGrade;
 	private WesternBlotInterpretation westernBlotInterpretation;
+	// Sequencing ID/reference text
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_SMALL, message = Validations.textTooLong)
+	private String sequenceId;
+	private Boolean seroConversion;
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	private Boolean avidityPerformed;
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	private Float avidityIndex;
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	private AvidityInterpretation avidityInterpretation;
+	@SensitiveData
+	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
+	@Diseases(value = {
+		Disease.DIPHTHERIA })
+	private TargetTest targetTest;
+	@SensitiveData
+	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
+	@Diseases(value = {
+		Disease.DIPHTHERIA })
+	@DependantOn(TARGET_TEST)
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
+	private String targetTestText;
+
+	@SensitiveData
+	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
+	@Diseases(value = {
+		Disease.DIPHTHERIA })
+	private TestRunStatus testRunStatus;
+	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
+	@Diseases(value = {
+		Disease.DIPHTHERIA })
+	private YesNoUnknown sequenceDataUploadedToPublicRepository;
+
+	@SensitiveData
+	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
+	@Diseases(value = {
+		Disease.DIPHTHERIA })
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
+	private String sraRunId;
+
+	@SensitiveData
+	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
+	@Diseases(value = {
+		Disease.DIPHTHERIA })
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
+	private String accessionNumber;
+
+	@SensitiveData
+	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
+	@Diseases(value = {
+		Disease.DIPHTHERIA })
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
+	private String mlstSequenceType;
+
+	@SensitiveData
+	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_LUXEMBOURG)
+	@Diseases(value = {
+		Disease.DIPHTHERIA })
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
+	private String cgMlstCluster;
 
 	public static PathogenTestDto build(SampleDto sample, UserDto currentUser) {
 
@@ -845,6 +986,38 @@ public class PathogenTestDto extends PseudonymizableDto {
 		this.genoTypeText = genoTypeText;
 	}
 
+	public String getPorBAllele() {
+		return porBAllele;
+	}
+
+	public void setPorBAllele(String value) {
+		this.porBAllele = value;
+	}
+
+	public String getTbpBAllele() {
+		return tbpBAllele;
+	}
+
+	public void setTbpBAllele(String value) {
+		this.tbpBAllele = value;
+	}
+
+	public String getSequenceType() {
+		return sequenceType;
+	}
+
+	public void setSequenceType(String value) {
+		this.sequenceType = value;
+	}
+
+	public String getGenogroup() {
+		return genogroup;
+	}
+
+	public void setGenogroup(String value) {
+		this.genogroup = value;
+	}
+
 	public String getSeroTypingMethodText() {
 		return seroTypingMethodText;
 	}
@@ -875,6 +1048,22 @@ public class PathogenTestDto extends PseudonymizableDto {
 
 	public void setRsvSubtype(RsvSubtype rsvSubtype) {
 		this.rsvSubtype = rsvSubtype;
+	}
+
+	public SyphilisSerologyMethod getSyphilisSerologyMethod() {
+		return syphilisSerologyMethod;
+	}
+
+	public void setSyphilisSerologyMethod(SyphilisSerologyMethod syphilisSerologyMethod) {
+		this.syphilisSerologyMethod = syphilisSerologyMethod;
+	}
+
+	public String getSyphilisSerologyMethodText() {
+		return syphilisSerologyMethodText;
+	}
+
+	public void setSyphilisSerologyMethodText(String syphilisSerologyMethodText) {
+		this.syphilisSerologyMethodText = syphilisSerologyMethodText;
 	}
 
 	public Float getTubeNil() {
@@ -973,6 +1162,46 @@ public class PathogenTestDto extends PseudonymizableDto {
 		this.serotypeText = serotypeText;
 	}
 
+	public Biotype getBiotype() {
+		return biotype;
+	}
+
+	public void setBiotype(Biotype biotype) {
+		this.biotype = biotype;
+	}
+
+	public String getBiotypeText() {
+		return biotypeText;
+	}
+
+	public void setBiotypeText(String biotypeText) {
+		this.biotypeText = biotypeText;
+	}
+
+	public YesNoUnknown getWgsPerformed() {
+		return wgsPerformed;
+	}
+
+	public void setWgsPerformed(YesNoUnknown wgsPerformed) {
+		this.wgsPerformed = wgsPerformed;
+	}
+
+	public String getWgsClusterId() {
+		return wgsClusterId;
+	}
+
+	public void setWgsClusterId(String wgsClusterId) {
+		this.wgsClusterId = wgsClusterId;
+	}
+
+	public Boolean getVirulenceGenesDetected() {
+		return virulenceGenesDetected;
+	}
+
+	public void setVirulenceGenesDetected(Boolean virulenceGenesDetected) {
+		this.virulenceGenesDetected = virulenceGenesDetected;
+	}
+
 	public String getSpecieText() {
 		return specieText;
 	}
@@ -1019,6 +1248,110 @@ public class PathogenTestDto extends PseudonymizableDto {
 
 	public void setWesternBlotInterpretation(WesternBlotInterpretation westernBlotInterpretation) {
 		this.westernBlotInterpretation = westernBlotInterpretation;
+	}
+
+	public String getSequenceId() {
+		return sequenceId;
+	}
+
+	public void setSequenceId(String sequenceId) {
+		this.sequenceId = sequenceId;
+	}
+
+	public Boolean getSeroConversion() {
+		return seroConversion;
+	}
+
+	public void setSeroConversion(Boolean seroConversion) {
+		this.seroConversion = seroConversion;
+	}
+
+	public Boolean getAvidityPerformed() {
+		return avidityPerformed;
+	}
+
+	public void setAvidityPerformed(Boolean avidityPerformed) {
+		this.avidityPerformed = avidityPerformed;
+	}
+
+	public Float getAvidityIndex() {
+		return avidityIndex;
+	}
+
+	public void setAvidityIndex(Float avidityIndex) {
+		this.avidityIndex = avidityIndex;
+	}
+
+	public AvidityInterpretation getAvidityInterpretation() {
+		return avidityInterpretation;
+	}
+
+	public void setAvidityInterpretation(AvidityInterpretation avidityInterpretation) {
+		this.avidityInterpretation = avidityInterpretation;
+	}
+
+	public TargetTest getTargetTest() {
+		return targetTest;
+	}
+
+	public void setTargetTest(TargetTest targetTest) {
+		this.targetTest = targetTest;
+	}
+
+	public String getTargetTestText() {
+		return targetTestText;
+	}
+
+	public void setTargetTestText(String targetTestText) {
+		this.targetTestText = targetTestText;
+	}
+
+	public TestRunStatus getTestRunStatus() {
+		return testRunStatus;
+	}
+
+	public void setTestRunStatus(TestRunStatus testRunStatus) {
+		this.testRunStatus = testRunStatus;
+	}
+
+	public YesNoUnknown getSequenceDataUploadedToPublicRepository() {
+		return sequenceDataUploadedToPublicRepository;
+	}
+
+	public void setSequenceDataUploadedToPublicRepository(YesNoUnknown sequenceDataUploadedToPublicRepository) {
+		this.sequenceDataUploadedToPublicRepository = sequenceDataUploadedToPublicRepository;
+	}
+
+	public String getSraRunId() {
+		return sraRunId;
+	}
+
+	public void setSraRunId(String sraRunId) {
+		this.sraRunId = sraRunId;
+	}
+
+	public String getAccessionNumber() {
+		return accessionNumber;
+	}
+
+	public void setAccessionNumber(String accessionNumber) {
+		this.accessionNumber = accessionNumber;
+	}
+
+	public String getMlstSequenceType() {
+		return mlstSequenceType;
+	}
+
+	public void setMlstSequenceType(String mlstSequenceType) {
+		this.mlstSequenceType = mlstSequenceType;
+	}
+
+	public String getCgMlstCluster() {
+		return cgMlstCluster;
+	}
+
+	public void setCgMlstCluster(String cgMlstCluster) {
+		this.cgMlstCluster = cgMlstCluster;
 	}
 
 	@Override

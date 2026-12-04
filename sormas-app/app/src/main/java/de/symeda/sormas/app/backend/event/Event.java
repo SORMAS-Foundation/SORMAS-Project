@@ -18,7 +18,12 @@ package de.symeda.sormas.app.backend.event;
 import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_BIG;
 import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_DEFAULT;
 
+import java.lang.reflect.Type;
+import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TreeMap;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -28,14 +33,18 @@ import javax.persistence.Transient;
 
 import org.apache.commons.lang3.StringUtils;
 
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.j256.ormlite.field.DataType;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 
 import de.symeda.sormas.api.Disease;
+import de.symeda.sormas.api.common.DeletionReason;
 import de.symeda.sormas.api.customizableenum.CustomizableEnumType;
 import de.symeda.sormas.api.disease.DiseaseVariant;
 import de.symeda.sormas.api.event.DiseaseTransmissionMode;
+import de.symeda.sormas.api.event.EpidemiologicalEvidenceDetail;
 import de.symeda.sormas.api.event.EventIdentificationSource;
 import de.symeda.sormas.api.event.EventInvestigationStatus;
 import de.symeda.sormas.api.event.EventManagementStatus;
@@ -45,6 +54,7 @@ import de.symeda.sormas.api.event.EventStatus;
 import de.symeda.sormas.api.event.HumanTransmissionMode;
 import de.symeda.sormas.api.event.InfectionPathCertainty;
 import de.symeda.sormas.api.event.InstitutionalPartnerType;
+import de.symeda.sormas.api.event.LaboratoryDiagnosticEvidenceDetail;
 import de.symeda.sormas.api.event.MeansOfTransport;
 import de.symeda.sormas.api.event.MedicallyAssociatedTransmissionMode;
 import de.symeda.sormas.api.event.ParenteralTransmissionMode;
@@ -749,5 +759,134 @@ public class Event extends PseudonymizableAdo {
 
 	public void setInternalToken(String internalToken) {
 		this.internalToken = internalToken;
+	}
+
+	@DatabaseField
+	private boolean deleted;
+
+	public boolean isDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(boolean deleted) {
+		this.deleted = deleted;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private DeletionReason deletionReason;
+
+	public DeletionReason getDeletionReason() {
+		return deletionReason;
+	}
+
+	public void setDeletionReason(DeletionReason deletionReason) {
+		this.deletionReason = deletionReason;
+	}
+
+	@Column(columnDefinition = "text")
+	private String otherDeletionReason;
+
+	public String getOtherDeletionReason() {
+		return otherDeletionReason;
+	}
+
+	public void setOtherDeletionReason(String otherDeletionReason) {
+		this.otherDeletionReason = otherDeletionReason;
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown epidemiologicalEvidence;
+
+	public YesNoUnknown getEpidemiologicalEvidence() {
+		return epidemiologicalEvidence;
+	}
+
+	public void setEpidemiologicalEvidence(YesNoUnknown epidemiologicalEvidence) {
+		this.epidemiologicalEvidence = epidemiologicalEvidence;
+	}
+
+	@Column(columnDefinition = "text")
+	private String epidemiologicalEvidenceDetailsJson;
+	@Transient
+	private Map<EpidemiologicalEvidenceDetail, Boolean> epidemiologicalEvidenceDetails;
+
+	public String getEpidemiologicalEvidenceDetailsJson() {
+		return epidemiologicalEvidenceDetailsJson;
+	}
+
+	public void setEpidemiologicalEvidenceDetailsJson(String epidemiologicalEvidenceDetailsJson) {
+		this.epidemiologicalEvidenceDetailsJson = epidemiologicalEvidenceDetailsJson;
+		this.epidemiologicalEvidenceDetails = null;
+	}
+
+	@Transient // Needed for merge logic
+	public Map<EpidemiologicalEvidenceDetail, Boolean> getEpidemiologicalEvidenceDetails() {
+		if (epidemiologicalEvidenceDetails == null && epidemiologicalEvidenceDetailsJson != null) {
+			Type type = new TypeToken<Map<EpidemiologicalEvidenceDetail, Boolean>>() {
+			}.getType();
+			epidemiologicalEvidenceDetails = new Gson().fromJson(epidemiologicalEvidenceDetailsJson, type);
+		}
+		return epidemiologicalEvidenceDetails == null ? null : Collections.unmodifiableMap(epidemiologicalEvidenceDetails);
+	}
+
+	public void setEpidemiologicalEvidenceDetails(Map<EpidemiologicalEvidenceDetail, Boolean> epidemiologicalEvidenceDetails) {
+		if (epidemiologicalEvidenceDetails == null) {
+			this.epidemiologicalEvidenceDetails = null;
+			this.epidemiologicalEvidenceDetailsJson = null;
+		} else {
+			this.epidemiologicalEvidenceDetails = new HashMap<>(epidemiologicalEvidenceDetails);
+			// Keys by name, because an enum's toString() may be a caption
+			Map<String, Boolean> byName = new TreeMap<>();
+			epidemiologicalEvidenceDetails.forEach((key, value) -> byName.put(key.name(), value));
+			this.epidemiologicalEvidenceDetailsJson = new Gson().toJson(byName);
+		}
+	}
+
+	@Enumerated(EnumType.STRING)
+	private YesNoUnknown laboratoryDiagnosticEvidence;
+
+	public YesNoUnknown getLaboratoryDiagnosticEvidence() {
+		return laboratoryDiagnosticEvidence;
+	}
+
+	public void setLaboratoryDiagnosticEvidence(YesNoUnknown laboratoryDiagnosticEvidence) {
+		this.laboratoryDiagnosticEvidence = laboratoryDiagnosticEvidence;
+	}
+
+	@Column(columnDefinition = "text")
+	private String laboratoryDiagnosticEvidenceDetailsJson;
+	@Transient
+	private Map<LaboratoryDiagnosticEvidenceDetail, Boolean> laboratoryDiagnosticEvidenceDetails;
+
+	public String getLaboratoryDiagnosticEvidenceDetailsJson() {
+		return laboratoryDiagnosticEvidenceDetailsJson;
+	}
+
+	public void setLaboratoryDiagnosticEvidenceDetailsJson(String laboratoryDiagnosticEvidenceDetailsJson) {
+		this.laboratoryDiagnosticEvidenceDetailsJson = laboratoryDiagnosticEvidenceDetailsJson;
+		this.laboratoryDiagnosticEvidenceDetails = null;
+	}
+
+	@Transient // Needed for merge logic
+	public Map<LaboratoryDiagnosticEvidenceDetail, Boolean> getLaboratoryDiagnosticEvidenceDetails() {
+		if (laboratoryDiagnosticEvidenceDetails == null && laboratoryDiagnosticEvidenceDetailsJson != null) {
+			Type type = new TypeToken<Map<LaboratoryDiagnosticEvidenceDetail, Boolean>>() {
+			}.getType();
+			laboratoryDiagnosticEvidenceDetails = new Gson().fromJson(laboratoryDiagnosticEvidenceDetailsJson, type);
+		}
+		return laboratoryDiagnosticEvidenceDetails == null ? null : Collections.unmodifiableMap(laboratoryDiagnosticEvidenceDetails);
+	}
+
+	public void setLaboratoryDiagnosticEvidenceDetails(Map<LaboratoryDiagnosticEvidenceDetail, Boolean> laboratoryDiagnosticEvidenceDetails) {
+		if (laboratoryDiagnosticEvidenceDetails == null) {
+			this.laboratoryDiagnosticEvidenceDetails = null;
+			this.laboratoryDiagnosticEvidenceDetailsJson = null;
+		} else {
+			this.laboratoryDiagnosticEvidenceDetails = new HashMap<>(laboratoryDiagnosticEvidenceDetails);
+			// Keys by name, because an enum's toString() may be a caption
+			Map<String, Boolean> byName = new TreeMap<>();
+			laboratoryDiagnosticEvidenceDetails.forEach((key, value) -> byName.put(key.name(), value));
+			this.laboratoryDiagnosticEvidenceDetailsJson = new Gson().toJson(byName);
+		}
 	}
 }

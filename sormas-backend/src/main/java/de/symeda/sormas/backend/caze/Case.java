@@ -64,6 +64,7 @@ import de.symeda.sormas.api.caze.RadiographyCompatibility;
 import de.symeda.sormas.api.caze.ReinfectionDetail;
 import de.symeda.sormas.api.caze.ReinfectionStatus;
 import de.symeda.sormas.api.caze.ScreeningType;
+import de.symeda.sormas.api.caze.SyphilisPresentation;
 import de.symeda.sormas.api.caze.Trimester;
 import de.symeda.sormas.api.caze.VaccinationStatus;
 import de.symeda.sormas.api.contact.FollowUpStatus;
@@ -73,6 +74,7 @@ import de.symeda.sormas.api.disease.DiseaseVariantConverter;
 import de.symeda.sormas.api.externaldata.HasExternalData;
 import de.symeda.sormas.api.immunization.InformationReliability;
 import de.symeda.sormas.api.infrastructure.facility.FacilityType;
+import de.symeda.sormas.api.sample.PathogenSpecie;
 import de.symeda.sormas.api.utils.FieldConstraints;
 import de.symeda.sormas.api.utils.PersonalData;
 import de.symeda.sormas.api.utils.YesNoUnknown;
@@ -132,6 +134,8 @@ public class Case extends CoreAdo implements IsCase, SormasToSormasShareable, Ha
 	public static final String DISEASE_VARIANT_DETAILS = "diseaseVariantDetails";
 	public static final String PLAGUE_TYPE = "plagueType";
 	public static final String RABIES_TYPE = "rabiesType";
+	public static final String SYPHILIS_PRESENTATION = "syphilisPresentation";
+	public static final String DISEASE_SPECIES = "diseaseSpecies";
 	public static final String HEALTH_FACILITY = "healthFacility";
 	public static final String HEALTH_FACILITY_DETAILS = "healthFacilityDetails";
 	public static final String REPORTING_USER = "reportingUser";
@@ -267,6 +271,7 @@ public class Case extends CoreAdo implements IsCase, SormasToSormasShareable, Ha
 	public static final String TREATMENT_STARTED = "treatmentStarted";
 	public static final String TREATMENT_NOT_APPLICABLE = "treatmentNotApplicable";
 	public static final String TREATMENT_START_DATE = "treatmentStartDate";
+	public static final String EXCLUDE_FROM_REPORTING = "excludeFromReporting";
 
 	private Person person;
 	private String description;
@@ -278,6 +283,8 @@ public class Case extends CoreAdo implements IsCase, SormasToSormasShareable, Ha
 	private PlagueType plagueType;
 	private DengueFeverType dengueFeverType;
 	private RabiesType rabiesType;
+	private SyphilisPresentation syphilisPresentation;
+	private PathogenSpecie diseaseSpecies;
 
 	private CaseClassification caseClassification;
 	private CaseClassification systemCaseClassification;
@@ -472,6 +479,8 @@ public class Case extends CoreAdo implements IsCase, SormasToSormasShareable, Ha
 	private String healthFacilityDepartment;
 	private RadiographyCompatibility radiographyCompatibility;
 	private String otherDiagnosticCriteria;
+	// Mumps changes
+	private Boolean excludeFromReporting;
 
 	public static Case build() {
 		Case caze = new Case();
@@ -584,6 +593,24 @@ public class Case extends CoreAdo implements IsCase, SormasToSormasShareable, Ha
 
 	public void setRabiesType(RabiesType rabiesType) {
 		this.rabiesType = rabiesType;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SyphilisPresentation getSyphilisPresentation() {
+		return syphilisPresentation;
+	}
+
+	public void setSyphilisPresentation(SyphilisPresentation presentation) {
+		this.syphilisPresentation = presentation;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public PathogenSpecie getDiseaseSpecies() {
+		return diseaseSpecies;
+	}
+
+	public void setDiseaseSpecies(PathogenSpecie diseaseSpecies) {
+		this.diseaseSpecies = diseaseSpecies;
 	}
 
 	@Enumerated(EnumType.STRING)
@@ -1981,4 +2008,14 @@ public class Case extends CoreAdo implements IsCase, SormasToSormasShareable, Ha
 	public void setTreatmentStartDate(Date treatmentStartDate) {
 		this.treatmentStartDate = treatmentStartDate;
 	}
+
+	@Column
+	public Boolean isExcludeFromReporting() {
+		return excludeFromReporting;
+	}
+
+	public void setExcludeFromReporting(Boolean excludeFromReporting) {
+		this.excludeFromReporting = excludeFromReporting;
+	}
+
 }

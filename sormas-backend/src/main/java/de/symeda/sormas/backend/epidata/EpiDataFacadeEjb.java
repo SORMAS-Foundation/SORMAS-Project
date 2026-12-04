@@ -155,6 +155,7 @@ public class EpiDataFacadeEjb implements EpiDataFacade {
 		target.setCaseImportedStatus(source.getCaseImportedStatus());
 		target.setClusterTypeText(source.getClusterTypeText());
 		target.setClusterRelated(source.isClusterRelated());
+		target.setClusterIdentifier(source.getClusterIdentifier());
 		target.setModeOfTransmission(source.getModeOfTransmission());
 		target.setModeOfTransmissionType(source.getModeOfTransmissionType());
 		target.setInfectionSource(source.getInfectionSource());
@@ -166,6 +167,17 @@ public class EpiDataFacadeEjb implements EpiDataFacade {
 		target.setHealthcareProfessional(source.getHealthcareProfessional());
 		target.setPlaceOfInfection(source.getPlaceOfInfection());
 		target.setResidenceAtOnset(source.getResidenceAtOnset());
+		target.setResidenceAtOnsetCountry(countryService.getByReferenceDto(source.getResidenceAtOnsetCountry()));
+		target.setPatientIllLocation(source.getPatientIllLocation());
+		target.setTypeOfClinicalService(source.getTypeOfClinicalService());
+		target.setProbableRouteOfTransmission(source.getProbableRouteOfTransmission());
+		target.setContactWithSexWorkerOther(source.getContactWithSexWorkerOther());
+		target.setSexWorkerOther(source.getSexWorkerOther());
+		target.setProbableRouteOfTransmissionOther(source.getProbableRouteOfTransmissionOther());
+		target.setMotherCountryOfBirth(countryService.getByReferenceDto(source.getMotherCountryOfBirth()));
+		target.setMotherCitizenship(countryService.getByReferenceDto(source.getMotherCitizenship()));
+		target.setSexWorker(source.getSexWorker());
+		target.setContactWithSexWorker(source.getContactWithSexWorker());
 
 		return target;
 	}
@@ -273,6 +285,8 @@ public class EpiDataFacadeEjb implements EpiDataFacade {
 		target.setTravelPurposeDetails(source.getTravelPurposeDetails());
 		target.setShoppingForFoodDetails(source.getShoppingForFoodDetails());
 		target.setSexualContact(source.getSexualContact());
+		target.setHealthcareAssociatedExposure(source.getHealthcareAssociatedExposure());
+		target.setLaboratoryAssociatedExposure(source.getLaboratoryAssociatedExposure());
 		return target;
 	}
 
@@ -348,6 +362,7 @@ public class EpiDataFacadeEjb implements EpiDataFacade {
 		target.setCaseImportedStatus(source.getCaseImportedStatus());
 		target.setClusterTypeText(source.getClusterTypeText());
 		target.setClusterRelated(source.isClusterRelated());
+		target.setClusterIdentifier(source.getClusterIdentifier());
 		target.setModeOfTransmission(source.getModeOfTransmission());
 		target.setModeOfTransmissionType(source.getModeOfTransmissionType());
 		target.setInfectionSource(source.getInfectionSource());
@@ -359,6 +374,17 @@ public class EpiDataFacadeEjb implements EpiDataFacade {
 		target.setHealthcareProfessional(source.getHealthcareProfessional());
 		target.setPlaceOfInfection(source.getPlaceOfInfection());
 		target.setResidenceAtOnset(source.getResidenceAtOnset());
+		target.setResidenceAtOnsetCountry(CountryFacadeEjb.toReferenceDto(source.getResidenceAtOnsetCountry()));
+		target.setPatientIllLocation(source.getPatientIllLocation());
+		target.setTypeOfClinicalService(source.getTypeOfClinicalService());
+		target.setProbableRouteOfTransmission(source.getProbableRouteOfTransmission());
+		target.setContactWithSexWorkerOther(source.getContactWithSexWorkerOther());
+		target.setSexWorkerOther(source.getSexWorkerOther());
+		target.setProbableRouteOfTransmissionOther(source.getProbableRouteOfTransmissionOther());
+		target.setMotherCountryOfBirth(CountryFacadeEjb.toReferenceDto(source.getMotherCountryOfBirth()));
+		target.setMotherCitizenship(CountryFacadeEjb.toReferenceDto(source.getMotherCitizenship()));
+		target.setSexWorker(source.getSexWorker());
+		target.setContactWithSexWorker(source.getContactWithSexWorker());
 		return target;
 	}
 
@@ -461,6 +487,8 @@ public class EpiDataFacadeEjb implements EpiDataFacade {
 		target.setTravelPurposeDetails(source.getTravelPurposeDetails());
 		target.setShoppingForFoodDetails(source.getShoppingForFoodDetails());
 		target.setSexualContact(source.getSexualContact());
+		target.setHealthcareAssociatedExposure(source.getHealthcareAssociatedExposure());
+		target.setLaboratoryAssociatedExposure(source.getLaboratoryAssociatedExposure());
 		return target;
 	}
 

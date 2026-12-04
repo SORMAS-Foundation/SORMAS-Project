@@ -101,7 +101,8 @@ public class DocumentTemplateFacadeEjbTest extends AbstractDocGenerationTest {
 				.saveDocumentTemplate(DocumentTemplateDto.build(QUARANTINE_ORDER_CASE, "TemplateFileToBeValidated.txt"), new byte[0]);
 			fail("Invalid file extension not recognized.");
 		} catch (ValidationRuntimeException e) {
-			assertEquals("Wrong file type", e.getMessage());
+			// #14513 - the message says which file type the template has to be
+			assertEquals("For Document Templates Case, please provide a .docx file.", e.getMessage());
 		} catch (DocumentTemplateException e) {
 			fail("Invalid file extension not recognized.", e);
 		}

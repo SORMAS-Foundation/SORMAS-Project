@@ -16,14 +16,17 @@
 package de.symeda.sormas.backend.externalmessage;
 
 import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_DEFAULT;
+import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_MEDIUM;
 import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_SMALL;
 import static de.symeda.sormas.api.utils.FieldConstraints.CHARACTER_LIMIT_TEXT;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 
 import javax.persistence.CascadeType;
 import javax.persistence.Column;
+import javax.persistence.Convert;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
@@ -45,10 +48,16 @@ import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.caze.CaseClassification;
 import de.symeda.sormas.api.caze.RadiographyCompatibility;
+import de.symeda.sormas.api.caze.SyphilisPresentation;
+import de.symeda.sormas.api.caze.Trimester;
 import de.symeda.sormas.api.caze.VaccinationStatus;
 import de.symeda.sormas.api.clinicalcourse.ComplianceWithTreatment;
+import de.symeda.sormas.api.clinicalcourse.HivStatus;
 import de.symeda.sormas.api.disease.DiseaseVariant;
 import de.symeda.sormas.api.disease.DiseaseVariantConverter;
+import de.symeda.sormas.api.epidata.ClusterType;
+import de.symeda.sormas.api.epidata.ProbableRouteOfTransmission;
+import de.symeda.sormas.api.exposure.InfectionSource;
 import de.symeda.sormas.api.exposure.ModeOfTransmission;
 import de.symeda.sormas.api.externalmessage.ExternalMessageStatus;
 import de.symeda.sormas.api.externalmessage.ExternalMessageType;
@@ -57,12 +66,15 @@ import de.symeda.sormas.api.person.PhoneNumberType;
 import de.symeda.sormas.api.person.PresentCondition;
 import de.symeda.sormas.api.person.Sex;
 import de.symeda.sormas.api.utils.YesNoUnknown;
+import de.symeda.sormas.api.utils.YesNoUnknownOther;
 import de.symeda.sormas.backend.caze.surveillancereport.SurveillanceReport;
 import de.symeda.sormas.backend.common.AbstractDomainObject;
+import de.symeda.sormas.backend.epidata.InfectionSourceSetConverter;
 import de.symeda.sormas.backend.externalmessage.labmessage.SampleReport;
 import de.symeda.sormas.backend.infrastructure.country.Country;
 import de.symeda.sormas.backend.infrastructure.facility.Facility;
 import de.symeda.sormas.backend.symptoms.Symptoms;
+import de.symeda.sormas.backend.therapy.Treatment;
 import de.symeda.sormas.backend.user.User;
 
 @Entity(name = ExternalMessage.TABLE_NAME)
@@ -96,6 +108,12 @@ public class ExternalMessage extends AbstractDomainObject {
 	public static final String PERSON_BIRTH_DATE_DD = "personBirthDateDD";
 	public static final String PERSON_BIRTH_DATE_MM = "personBirthDateMM";
 	public static final String PERSON_BIRTH_DATE_YYYY = "personBirthDateYYYY";
+	public static final String PERSON_BIRTH_COUNTRY = "personBirthCountry";
+	public static final String PERSON_CITIZENSHIP = "personCitizenship";
+	public static final String SYPHILIS_PRESENTATION = "syphilisPresentation";
+	public static final String STI_PROPHYLAXIS = "stiProphylaxis";
+	public static final String CASE_PREGNANT = "casePregnant";
+	public static final String CASE_TRIMESTER = "caseTrimester";
 	public static final String PERSON_POSTAL_CODE = "personPostalCode";
 	public static final String PERSON_CITY = "personCity";
 	public static final String PERSON_STREET = "personStreet";
@@ -133,6 +151,8 @@ public class ExternalMessage extends AbstractDomainObject {
 
 	public static final String ACTIVITIES_AS_CASE = "activitiesAsCase";
 	public static final String EXPOSURES = "exposures";
+	public static final String TREATMENTS = "treatments";
+	public static final String TREATMENT = "treatment";
 	public static final String ADDITIONAL_PERSON_CONTACT_DETAILS = "additionalPersonContactDetails";
 	public static final String ADDITIONAL_PERSON_ADDRESSES = "additionalPersonAddresses";
 
@@ -140,6 +160,15 @@ public class ExternalMessage extends AbstractDomainObject {
 	public static final String OTHER_DIAGNOSTIC_CRITERIA = "otherDiagnosticCriteria";
 	public static final String AIRPORT_WORKER = "airportWorker";
 	public static final String HEALTHCARE_PROFESSIONAL = "healthcareProfessional";
+	public static final String HIV_STATUS = "hivStatus";
+	public static final String PROBABLE_ROUTE_OF_TRANSMISSION = "probableRouteOfTransmission";
+	public static final String PROBABLE_ROUTE_OF_TRANSMISSION_OTHER = "probableRouteOfTransmissionOther";
+	public static final String SEX_WORKER = "sexWorker";
+	public static final String SEX_WORKER_OTHER = "sexWorkerOther";
+	public static final String CONTACT_WITH_SEX_WORKER = "contactWithSexWorker";
+	public static final String CONTACT_WITH_SEX_WORKER_OTHER = "contactWithSexWorkerOther";
+	public static final String MOTHER_COUNTRY_OF_BIRTH = "motherCountryOfBirth";
+	public static final String MOTHER_CITIZENSHIP = "motherCitizenship";
 
 	private ExternalMessageType type;
 	private Disease disease;
@@ -164,6 +193,12 @@ public class ExternalMessage extends AbstractDomainObject {
 	private Integer personBirthDateDD;
 	private Integer personBirthDateMM;
 	private Integer personBirthDateYYYY;
+	private Country personBirthCountry;
+	private Country personCitizenship;
+	private SyphilisPresentation syphilisPresentation;
+	private YesNoUnknown stiProphylaxis;
+	private YesNoUnknown casePregnant;
+	private Trimester caseTrimester;
 	private String personPostalCode;
 	private String personCity;
 	private String personStreet;
@@ -199,6 +234,7 @@ public class ExternalMessage extends AbstractDomainObject {
 
 	private List<SampleReport> sampleReports;
 	private SurveillanceReport surveillanceReport;
+	private Treatment treatment;
 	private String tsv;
 	private String personAdditionalDetails;
 
@@ -221,6 +257,7 @@ public class ExternalMessage extends AbstractDomainObject {
 
 	private String activitiesAsCase;
 	private String exposures;
+	private String treatments;
 	private String additionalPersonContactDetails;
 	private String additionalPersonAddresses;
 
@@ -245,6 +282,26 @@ public class ExternalMessage extends AbstractDomainObject {
 	private YesNoUnknown healthcareProfessional;
 	private ModeOfTransmission modeOfTransmission;
 	private String modeOfTransmissionType;
+
+	// Mumps cluster changes
+	private String clusterIdentifier;
+	private ClusterType clusterType;
+	private String clusterTypeText;
+	private Boolean clusterRelated;
+
+	// Diphtheria changes - suspected vehicle of infection
+	private Set<InfectionSource> infectionSource;
+	private String infectionSourceText;
+
+	private HivStatus hivStatus;
+	private ProbableRouteOfTransmission probableRouteOfTransmission;
+	private YesNoUnknownOther sexWorker;
+	private String contactWithSexWorkerOther;
+	private String sexWorkerOther;
+	private String probableRouteOfTransmissionOther;
+	private YesNoUnknownOther contactWithSexWorker;
+	private Country motherCountryOfBirth;
+	private Country motherCitizenship;
 
 	private ExternalMessageAdditionalDataType additionalDataType;
 
@@ -497,6 +554,60 @@ public class ExternalMessage extends AbstractDomainObject {
 	}
 
 	@ManyToOne(fetch = FetchType.LAZY)
+	public Country getPersonBirthCountry() {
+		return personBirthCountry;
+	}
+
+	public void setPersonBirthCountry(Country personBirthCountry) {
+		this.personBirthCountry = personBirthCountry;
+	}
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	public Country getPersonCitizenship() {
+		return personCitizenship;
+	}
+
+	public void setPersonCitizenship(Country personCitizenship) {
+		this.personCitizenship = personCitizenship;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public SyphilisPresentation getSyphilisPresentation() {
+		return syphilisPresentation;
+	}
+
+	public void setSyphilisPresentation(SyphilisPresentation syphilisPresentation) {
+		this.syphilisPresentation = syphilisPresentation;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public YesNoUnknown getStiProphylaxis() {
+		return stiProphylaxis;
+	}
+
+	public void setStiProphylaxis(YesNoUnknown stiProphylaxis) {
+		this.stiProphylaxis = stiProphylaxis;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public YesNoUnknown getCasePregnant() {
+		return casePregnant;
+	}
+
+	public void setCasePregnant(YesNoUnknown casePregnant) {
+		this.casePregnant = casePregnant;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public Trimester getCaseTrimester() {
+		return caseTrimester;
+	}
+
+	public void setCaseTrimester(Trimester caseTrimester) {
+		this.caseTrimester = caseTrimester;
+	}
+
+	@ManyToOne(fetch = FetchType.LAZY)
 	public Facility getPersonFacility() {
 		return personFacility;
 	}
@@ -649,6 +760,15 @@ public class ExternalMessage extends AbstractDomainObject {
 
 	public void setSurveillanceReport(SurveillanceReport surveillanceReport) {
 		this.surveillanceReport = surveillanceReport;
+	}
+
+	@OneToOne(fetch = FetchType.LAZY)
+	public Treatment getTreatment() {
+		return treatment;
+	}
+
+	public void setTreatment(Treatment treatment) {
+		this.treatment = treatment;
 	}
 
 	@OneToMany(cascade = CascadeType.ALL, mappedBy = SampleReport.LAB_MESSAGE, fetch = FetchType.LAZY)
@@ -873,6 +993,16 @@ public class ExternalMessage extends AbstractDomainObject {
 		this.exposures = exposures;
 	}
 
+	@Column(columnDefinition = "jsonb")
+	@Type(type = "jsonb")
+	public String getTreatments() {
+		return treatments;
+	}
+
+	public void setTreatments(String treatments) {
+		this.treatments = treatments;
+	}
+
 	public Date getDeceasedDate() {
 		return deceasedDate;
 	}
@@ -1073,5 +1203,141 @@ public class ExternalMessage extends AbstractDomainObject {
 	public ExternalMessage setAdditionalDataJson(String additionalData) {
 		this.additionalDataJson = additionalData;
 		return this;
+	}
+
+	@Column(length = CHARACTER_LIMIT_SMALL)
+	public String getClusterIdentifier() {
+		return clusterIdentifier;
+	}
+
+	public void setClusterIdentifier(String clusterIdentifier) {
+		this.clusterIdentifier = clusterIdentifier;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public ClusterType getClusterType() {
+		return clusterType;
+	}
+
+	public void setClusterType(ClusterType clusterType) {
+		this.clusterType = clusterType;
+	}
+
+	@Column(length = CHARACTER_LIMIT_SMALL)
+	public String getClusterTypeText() {
+		return clusterTypeText;
+	}
+
+	public void setClusterTypeText(String clusterTypeText) {
+		this.clusterTypeText = clusterTypeText;
+	}
+
+	@Column
+	public Boolean getClusterRelated() {
+		return clusterRelated;
+	}
+
+	public void setClusterRelated(Boolean clusterRelated) {
+		this.clusterRelated = clusterRelated;
+	}
+
+	@Column(length = CHARACTER_LIMIT_MEDIUM)
+	@Convert(converter = InfectionSourceSetConverter.class)
+	public Set<InfectionSource> getInfectionSource() {
+		return infectionSource;
+	}
+
+	public void setInfectionSource(Set<InfectionSource> infectionSource) {
+		this.infectionSource = infectionSource;
+	}
+
+	@Column(length = CHARACTER_LIMIT_SMALL)
+	public String getInfectionSourceText() {
+		return infectionSourceText;
+	}
+
+	public void setInfectionSourceText(String infectionSourceText) {
+		this.infectionSourceText = infectionSourceText;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public HivStatus getHivStatus() {
+		return hivStatus;
+	}
+
+	public void setHivStatus(HivStatus hivStatus) {
+		this.hivStatus = hivStatus;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public ProbableRouteOfTransmission getProbableRouteOfTransmission() {
+		return probableRouteOfTransmission;
+	}
+
+	public void setProbableRouteOfTransmission(ProbableRouteOfTransmission probableRouteOfTransmission) {
+		this.probableRouteOfTransmission = probableRouteOfTransmission;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public YesNoUnknownOther getContactWithSexWorker() {
+		return contactWithSexWorker;
+	}
+
+	public void setContactWithSexWorker(YesNoUnknownOther contactWithSexWorker) {
+		this.contactWithSexWorker = contactWithSexWorker;
+	}
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	public Country getMotherCountryOfBirth() {
+		return motherCountryOfBirth;
+	}
+
+	public void setMotherCountryOfBirth(Country motherCountryOfBirth) {
+		this.motherCountryOfBirth = motherCountryOfBirth;
+	}
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	public Country getMotherCitizenship() {
+		return motherCitizenship;
+	}
+
+	public void setMotherCitizenship(Country motherCitizenship) {
+		this.motherCitizenship = motherCitizenship;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getProbableRouteOfTransmissionOther() {
+		return probableRouteOfTransmissionOther;
+	}
+
+	public void setProbableRouteOfTransmissionOther(String probableRouteOfTransmissionOther) {
+		this.probableRouteOfTransmissionOther = probableRouteOfTransmissionOther;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getSexWorkerOther() {
+		return sexWorkerOther;
+	}
+
+	public void setSexWorkerOther(String sexWorkerOther) {
+		this.sexWorkerOther = sexWorkerOther;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getContactWithSexWorkerOther() {
+		return contactWithSexWorkerOther;
+	}
+
+	public void setContactWithSexWorkerOther(String contactWithSexWorkerOther) {
+		this.contactWithSexWorkerOther = contactWithSexWorkerOther;
+	}
+
+	@Enumerated(EnumType.STRING)
+	public YesNoUnknownOther getSexWorker() {
+		return sexWorker;
+	}
+
+	public void setSexWorker(YesNoUnknownOther sexWorker) {
+		this.sexWorker = sexWorker;
 	}
 }

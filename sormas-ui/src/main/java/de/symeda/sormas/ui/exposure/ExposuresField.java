@@ -15,6 +15,7 @@
 
 package de.symeda.sormas.ui.exposure;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -26,6 +27,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import com.vaadin.server.Sizeable;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.v7.data.Property;
@@ -36,11 +38,11 @@ import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.EntityDto;
 import de.symeda.sormas.api.FacadeProvider;
 import de.symeda.sormas.api.caze.CaseDataDto;
-import de.symeda.sormas.api.contact.ContactDto;
 import de.symeda.sormas.api.contact.ContactReferenceDto;
 import de.symeda.sormas.api.customizablefield.CustomizableFieldContext;
 import de.symeda.sormas.api.customizablefield.CustomizableFieldMetadataDto;
 import de.symeda.sormas.api.customizablefield.CustomizableFieldValueDto;
+import de.symeda.sormas.api.exposure.ExposureCategory;
 import de.symeda.sormas.api.exposure.ExposureDto;
 import de.symeda.sormas.api.i18n.Captions;
 import de.symeda.sormas.api.i18n.I18nProperties;
@@ -50,6 +52,7 @@ import de.symeda.sormas.api.location.LocationDto;
 import de.symeda.sormas.api.user.UserDto;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.api.utils.DataHelper;
+import de.symeda.sormas.api.utils.YesNoUnknown;
 import de.symeda.sormas.api.utils.fieldaccess.UiFieldAccessCheckers;
 import de.symeda.sormas.api.utils.fieldvisibility.FieldVisibilityCheckers;
 import de.symeda.sormas.ui.UiUtil;
@@ -59,6 +62,7 @@ import de.symeda.sormas.ui.utils.ConfirmationComponent;
 import de.symeda.sormas.ui.utils.CssStyles;
 import de.symeda.sormas.ui.utils.DateFormatHelper;
 import de.symeda.sormas.ui.utils.FieldAccessCellStyleGenerator;
+import de.symeda.sormas.ui.utils.NotificationHelper;
 import de.symeda.sormas.ui.utils.VaadinUiUtil;
 
 @SuppressWarnings({
@@ -68,11 +72,15 @@ import de.symeda.sormas.ui.utils.VaadinUiUtil;
 public class ExposuresField extends AbstractTableField<ExposureDto> {
 
 	private static final String COLUMN_EXPOSURE_TYPE = ExposureDto.EXPOSURE_TYPE;
-	private static final String COLUMN_EXPOSURE_CATEGORY = ExposureDto.EXPOSURE_CATEGORY;
+	private static final String COLUMN_TYPE_OF_PLACE = ExposureDto.TYPE_OF_PLACE;
 	private static final String COLUMN_LOCATION_COUNTRY = "locationCountry";
 	private static final String COLUMN_DATE = Captions.date;
 	private static final String COLUMN_DESCRIPTION = ExposureDto.DESCRIPTION;
 	private static final String COLUMN_PROPHYLAXIS_ADHERENCE = ExposureDto.PROPHYLAXIS_ADHERENCE;
+	private static final String COLUMN_EXPOSURE_CONTEXT = "exposureContext";
+
+	private static final Map<Disease, ExposureCategory> DEFAULT_DISEASE_EXPOSURE_CATEGORY_DICTIONARY =
+		Map.of(Disease.SYPHILIS, ExposureCategory.DIRECT_CONTACT, Disease.GONOCOCCAL_INFECTION, ExposureCategory.DIRECT_CONTACT);
 
 	private final FieldVisibilityCheckers fieldVisibilityCheckers;
 	private Supplier<List<ContactReferenceDto>> getSourceContactsCallback;
@@ -80,6 +88,7 @@ public class ExposuresField extends AbstractTableField<ExposureDto> {
 	private boolean isPseudonymized;
 	private boolean isEditAllowed;
 	private Disease disease;
+
 	private final Map<String, Map<CustomizableFieldMetadataDto, CustomizableFieldValueDto>> pendingCustomizableFieldValues = new HashMap<>();
 
 	public ExposuresField(
@@ -104,17 +113,19 @@ public class ExposuresField extends AbstractTableField<ExposureDto> {
 			table.setVisibleColumns(
 				ACTION_COLUMN_ID,
 				COLUMN_EXPOSURE_TYPE,
+				COLUMN_EXPOSURE_CONTEXT,
 				COLUMN_LOCATION_COUNTRY,
 				COLUMN_DATE,
-				COLUMN_EXPOSURE_CATEGORY,
+				COLUMN_TYPE_OF_PLACE,
 				COLUMN_DESCRIPTION);
 		} else {
 			table.setVisibleColumns(
 				ACTION_COLUMN_ID,
 				COLUMN_EXPOSURE_TYPE,
+				COLUMN_EXPOSURE_CONTEXT,
 				COLUMN_LOCATION_COUNTRY,
 				COLUMN_DATE,
-				COLUMN_EXPOSURE_CATEGORY,
+				COLUMN_TYPE_OF_PLACE,
 				COLUMN_DESCRIPTION);
 		}
 		table.setCellStyleGenerator(
@@ -165,6 +176,17 @@ public class ExposuresField extends AbstractTableField<ExposureDto> {
 			ExposureDto exposure = (ExposureDto) itemId;
 			return exposure.getProphylaxisAdherence() != null ? exposure.getProphylaxisAdherence().toString() : "";
 		});
+		table.addGeneratedColumn(COLUMN_EXPOSURE_CONTEXT, (Table.ColumnGenerator) (source, itemId, columnId) -> {
+			ExposureDto exposure = (ExposureDto) itemId;
+			List<String> contexts = new ArrayList<>();
+			if (exposure.getHealthcareAssociatedExposure() == YesNoUnknown.YES) {
+				contexts.add(I18nProperties.getPrefixCaption(ExposureDto.I18N_PREFIX, ExposureDto.HEALTHCARE_ASSOCIATED_EXPOSURE));
+			}
+			if (exposure.getLaboratoryAssociatedExposure() == YesNoUnknown.YES) {
+				contexts.add(I18nProperties.getPrefixCaption(ExposureDto.I18N_PREFIX, ExposureDto.LABORATORY_ASSOCIATED_EXPOSURE));
+			}
+			return String.join(", ", contexts);
+		});
 	}
 
 	@Override
@@ -185,7 +207,9 @@ public class ExposuresField extends AbstractTableField<ExposureDto> {
 			|| isModifiedObject(oldEntry.getRiskArea(), newEntry.getRiskArea())
 			|| isModifiedObject(oldEntry.getLocation(), newEntry.getLocation())
 			|| isModifiedObject(oldEntry.getDescription(), newEntry.getDescription())
-			|| isModifiedObject(oldEntry.getContactToCase(), newEntry.getContactToCase());
+			|| isModifiedObject(oldEntry.getContactToCase(), newEntry.getContactToCase())
+			|| isModifiedObject(oldEntry.getHealthcareAssociatedExposure(), newEntry.getHealthcareAssociatedExposure())
+			|| isModifiedObject(oldEntry.getLaboratoryAssociatedExposure(), newEntry.getLaboratoryAssociatedExposure());
 	}
 
 	@Override
@@ -219,7 +243,17 @@ public class ExposuresField extends AbstractTableField<ExposureDto> {
 		final CommitDiscardWrapperComponent<ExposureForm> component =
 			new CommitDiscardWrapperComponent<>(exposureForm, UiUtil.permitted(isEditAllowed, UserRight.CASE_EDIT), exposureForm.getFieldGroup());
 		component.getCommitButton().setCaption(I18nProperties.getString(Strings.done));
-
+		component.setPreCommitListener(successCallback -> {
+			if (exposureForm.hasDeprecatedValues()) {
+				// Show the deprecated values hint as a warning instead of the generic validation error
+				NotificationHelper.showNotification(
+					I18nProperties.getString(Strings.messageExposureContainsDeprecatedValues),
+					Notification.Type.WARNING_MESSAGE,
+					-1);
+			} else if (exposureForm.validateCustomizableFields()) {
+				successCallback.run();
+			}
+		});
 		Window popupWindow = VaadinUiUtil.showModalPopupWindow(component, I18nProperties.getString(Strings.entityExposure));
 		popupWindow.setHeight(90, Unit.PERCENTAGE);
 
@@ -239,8 +273,6 @@ public class ExposuresField extends AbstractTableField<ExposureDto> {
 				if (!exposureForm.getFieldGroup().isModified()) {
 					pendingCustomizableFieldValues.put(entry.getUuid(), exposureForm.collectCurrentFieldValues());
 					commitCallback.accept(exposureForm.getValue());
-
-					updateAddButtonVisibility(getValue().size());
 				}
 			});
 
@@ -249,9 +281,7 @@ public class ExposuresField extends AbstractTableField<ExposureDto> {
 					popupWindow.close();
 					ExposuresField.this.removeEntry(entry);
 					pendingCustomizableFieldValues.remove(entry.getUuid());
-
-					updateAddButtonVisibility(getValue().size());
-				}, I18nProperties.getCaption(ExposureDto.I18N_PREFIX));
+				}, I18nProperties.getString(Strings.entityExposure));
 			}
 		} else {
 			component.getCommitButton().setVisible(false);
@@ -267,6 +297,8 @@ public class ExposuresField extends AbstractTableField<ExposureDto> {
 		exposure.getLocation().setDistrict(user.getDistrict());
 		exposure.getLocation().setCommunity(user.getCommunity());
 		exposure.setReportingUser(user.toReference());
+		// if defined for disease sets default category, otherwise null.
+		exposure.setExposureCategory(DEFAULT_DISEASE_EXPOSURE_CATEGORY_DICTIONARY.get(disease));
 		return exposure;
 	}
 
@@ -274,9 +306,8 @@ public class ExposuresField extends AbstractTableField<ExposureDto> {
 	public void setPropertyDataSource(Property newDataSource) {
 		super.setPropertyDataSource(newDataSource);
 
-		if (getValue() != null) {
-			updateAddButtonVisibility(getValue().size());
-		}
+		// cases and contacts can both have any number of exposures, so only the edit permission decides
+		getAddButton().setVisible(!isReadOnly() && isEditAllowed);
 	}
 
 	public Map<String, Map<CustomizableFieldMetadataDto, CustomizableFieldValueDto>> collectCustomizableFieldValues() {
@@ -293,14 +324,6 @@ public class ExposuresField extends AbstractTableField<ExposureDto> {
 
 	public void setPseudonymized(boolean isPseudonymized) {
 		this.isPseudonymized = isPseudonymized;
-	}
-
-	private void updateAddButtonVisibility(int exposureCount) {
-		if (isReadOnly() || epiDataParentClass == ContactDto.class && exposureCount > 0 || !isEditAllowed) {
-			getAddButton().setVisible(false);
-		} else {
-			getAddButton().setVisible(true);
-		}
 	}
 
 	private void showMultipleInfectionEnvironmentsPopup(ExposureDto entry) {

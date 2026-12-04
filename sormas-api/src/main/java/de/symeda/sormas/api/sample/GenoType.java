@@ -17,18 +17,25 @@
  *******************************************************************************/
 package de.symeda.sormas.api.sample;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.i18n.I18nProperties;
 import de.symeda.sormas.api.utils.Diseases;
+import de.symeda.sormas.api.utils.LegacyEnumHelper;
+import de.symeda.sormas.api.utils.LegacyEnumNames;
 
 public enum GenoType {
 
 	@Diseases({
 		Disease.MEASLES })
 	GENOTYPE_A,
+	// plain B is no WHO lineage; retired onto B1 by schema migration 694
+	@LegacyEnumNames({
+		"GENOTYPE_B" })
 	@Diseases({
 		Disease.MEASLES })
-	GENOTYPE_B,
+	GENOTYPE_B1,
 	@Diseases({
 		Disease.MEASLES })
 	GENOTYPE_B2,
@@ -104,8 +111,113 @@ public enum GenoType {
 	@Diseases({
 		Disease.CRYPTOSPORIDIOSIS })
 	CRYPTOSPORIDIUM_SPECIES,
+	// mumps genotypes
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_A,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_B,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_C,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_D,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_F,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_G,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_H,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_I,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_J,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_K,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_L,
+	@Diseases({
+		Disease.MUMPS })
+	MUMPV_N,
+
+	// RUBE-6 rubella genotype nomenclature (WHO 2007)
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	GENOTYPE_1A,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	GENOTYPE_1B,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	GENOTYPE_1C,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	GENOTYPE_1D,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	GENOTYPE_1E,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	GENOTYPE_1F,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	GENOTYPE_1G,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	GENOTYPE_1H,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	GENOTYPE_1I,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	GENOTYPE_1J,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	GENOTYPE_2A,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	GENOTYPE_2B,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	GENOTYPE_2C,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	GENOTYPE_NA,
+	@Diseases({
+		Disease.RUBELLA,
+		Disease.CONGENITAL_RUBELLA })
+	GENOTYPE_UNK,
+
 	OTHER,
 	UNKNOWN;
+
+	@JsonCreator
+	public static GenoType fromLegacyName(String name) {
+		return LegacyEnumHelper.resolve(GenoType.class, name);
+	}
 
 	@Override
 	public String toString() {

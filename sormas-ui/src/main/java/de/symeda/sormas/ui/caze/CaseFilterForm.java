@@ -34,6 +34,7 @@ import de.symeda.sormas.api.caze.CaseIndexDto;
 import de.symeda.sormas.api.caze.CaseJurisdictionType;
 import de.symeda.sormas.api.caze.CaseOrigin;
 import de.symeda.sormas.api.caze.NewCaseDateType;
+import de.symeda.sormas.api.caze.VaccinationStatus;
 import de.symeda.sormas.api.contact.ContactCriteria;
 import de.symeda.sormas.api.customizableenum.CustomizableEnumType;
 import de.symeda.sormas.api.disease.DiseaseVariant;
@@ -104,7 +105,11 @@ public class CaseFilterForm extends AbstractFilterForm<CaseCriteria> {
 			CaseCriteria.MUST_HAVE_NO_GEO_COORDINATES,
 			CaseCriteria.MUST_BE_PORT_HEALTH_CASE_WITHOUT_FACILITY,
 			CaseCriteria.MUST_HAVE_CASE_MANAGEMENT_DATA,
+			CaseCriteria.HAS_DOCTOR_DECLARATION,
+			CaseCriteria.WITHOUT_DOCTOR_DECLARATION,
 			CaseCriteria.WITHOUT_RESPONSIBLE_OFFICER,
+			CaseCriteria.ONLY_CASES_NOT_EXCLUDED_FROM_REPORTING,
+			CaseCriteria.ONLY_CASES_EXCLUDED_FROM_REPORTING,
 			CaseCriteria.WITH_EXTENDED_QUARANTINE,
 			CaseCriteria.WITH_REDUCED_QUARANTINE,
 			CaseCriteria.ONLY_QUARANTINE_HELP_NEEDED,
@@ -267,7 +272,9 @@ public class CaseFilterForm extends AbstractFilterForm<CaseCriteria> {
 					240));
 		}
 
-		addField(moreFiltersContainer, FieldConfiguration.pixelSized(CaseCriteria.VACCINATION_STATUS, 140));
+		ComboBox vaccinationStatusField =
+			addField(moreFiltersContainer, FieldConfiguration.pixelSized(CaseCriteria.VACCINATION_STATUS, 140));
+		FieldHelper.updateEnumData(vaccinationStatusField, VaccinationStatus.selectableValues());
 
 		if (isConfiguredServer(CountryHelper.COUNTRY_CODE_GERMANY)) {
 			addField(moreFiltersContainer, FieldConfiguration.pixelSized(CaseCriteria.REINFECTION_STATUS, 140));
@@ -338,6 +345,41 @@ public class CaseFilterForm extends AbstractFilterForm<CaseCriteria> {
 					CaseCriteria.MUST_HAVE_CASE_MANAGEMENT_DATA,
 					I18nProperties.getCaption(Captions.caseFilterCasesWithCaseManagementData),
 					I18nProperties.getDescription(Descriptions.descCaseFilterCasesWithCaseManagementData),
+					CssStyles.CHECKBOX_FILTER_INLINE));
+		}
+
+		if (isConfiguredServer(CountryHelper.COUNTRY_CODE_LUXEMBOURG)) {
+			addField(
+				moreFiltersContainer,
+				CheckBox.class,
+				FieldConfiguration.withCaptionAndStyle(
+					CaseCriteria.HAS_DOCTOR_DECLARATION,
+					I18nProperties.getCaption(Captions.caseFilterHasDoctorDeclaration),
+					I18nProperties.getDescription(Descriptions.descCaseFilterHasDoctorDeclaration),
+					CssStyles.CHECKBOX_FILTER_INLINE));
+			addField(
+				moreFiltersContainer,
+				CheckBox.class,
+				FieldConfiguration.withCaptionAndStyle(
+					CaseCriteria.WITHOUT_DOCTOR_DECLARATION,
+					I18nProperties.getCaption(Captions.caseFilterWithoutDoctorDeclaration),
+					I18nProperties.getDescription(Descriptions.descCaseFilterWithoutDoctorDeclaration),
+					CssStyles.CHECKBOX_FILTER_INLINE));
+			addField(
+				moreFiltersContainer,
+				CheckBox.class,
+				FieldConfiguration.withCaptionAndStyle(
+					CaseCriteria.ONLY_CASES_NOT_EXCLUDED_FROM_REPORTING,
+					I18nProperties.getCaption(Captions.caseFilterOnlyCasesNotExcludedFromReporting),
+					null,
+					CssStyles.CHECKBOX_FILTER_INLINE));
+			addField(
+				moreFiltersContainer,
+				CheckBox.class,
+				FieldConfiguration.withCaptionAndStyle(
+					CaseCriteria.ONLY_CASES_EXCLUDED_FROM_REPORTING,
+					I18nProperties.getCaption(Captions.caseFilterOnlyCasesExcludedFromReporting),
+					null,
 					CssStyles.CHECKBOX_FILTER_INLINE));
 		}
 
@@ -841,7 +883,7 @@ public class CaseFilterForm extends AbstractFilterForm<CaseCriteria> {
 		EpiWeekAndDateFilterComponent<CriteriaDateType> weekAndDateFilter = new EpiWeekAndDateFilterComponent<>(
 			false,
 			false,
-			I18nProperties.getString(Strings.infoCaseDate),
+			null,
 			CriteriaDateTypeHelper.getTypes(NewCaseDateType.class, isExternalShareEnabled),
 			I18nProperties.getString(Strings.promptNewCaseDateType),
 			null,
@@ -911,7 +953,7 @@ public class CaseFilterForm extends AbstractFilterForm<CaseCriteria> {
 			CaseCriteria criteria = getValue();
 			CriteriaDateType newCaseDateType = (CriteriaDateType) weekAndDateFilter.getDateTypeSelector().getValue();
 
-			criteria.newCaseDateBetween(fromDate, toDate, newCaseDateType != null ? newCaseDateType : NewCaseDateType.MOST_RELEVANT);
+			criteria.newCaseDateBetween(fromDate, toDate, newCaseDateType != null ? newCaseDateType : NewCaseDateType.REPORT);
 			criteria.dateFilterOption(dateFilterOption);
 		} else {
 			weekAndDateFilter.setNotificationsForMissingFilters();

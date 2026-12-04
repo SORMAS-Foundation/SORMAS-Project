@@ -98,6 +98,14 @@ public class EventParticipantDtoHelper extends PersonDependentDtoHelper<EventPar
 		target.setOwnershipHandedOver(source.isOwnershipHandedOver());
 
 		target.setPseudonymized(source.isPseudonymized());
+
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setInformationReliability(source.getInformationReliability());
+		target.setNumberOfDoses(source.getNumberOfDoses());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setVaccinationStatusDetails(source.getVaccinationStatusDetails());
+		target.setVaccinationStatusLastUpdated(source.getVaccinationStatusLastUpdated());
 	}
 
 	@Override
@@ -152,6 +160,14 @@ public class EventParticipantDtoHelper extends PersonDependentDtoHelper<EventPar
 		}
 
 		target.setPseudonymized(source.isPseudonymized());
+
+		target.setDeleted(source.isDeleted());
+		target.setDeletionReason(source.getDeletionReason());
+		target.setInformationReliability(source.getInformationReliability());
+		target.setNumberOfDoses(source.getNumberOfDoses());
+		target.setOtherDeletionReason(source.getOtherDeletionReason());
+		target.setVaccinationStatusDetails(source.getVaccinationStatusDetails());
+		target.setVaccinationStatusLastUpdated(source.getVaccinationStatusLastUpdated());
 	}
 
     @Override
