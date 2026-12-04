@@ -425,7 +425,9 @@ public class AutomaticLabMessageProcessor {
 			CaseDataDto savedCase = caseFacade.saveFromExternalMessage(caze);
 			// the person was already merged in-memory by mergePerson() in the base class
 			// (address, contact details, additional addresses/contacts), but not yet persisted
-			personFacade.save(person);
+			if (labMessage.getExternalMessageCaseData() == null) {
+				personFacade.save(person);
+			}
 			callback.done(savedCase);
 		}
 

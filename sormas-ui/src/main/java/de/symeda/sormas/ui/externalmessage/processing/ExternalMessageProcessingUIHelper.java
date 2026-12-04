@@ -152,6 +152,9 @@ public class ExternalMessageProcessingUIHelper {
 		caseCreateComponent.addDiscardListener(callback::cancel);
 
 		caseCreateComponent.getWrappedComponent().setValue(caze);
+		if (labMessage.getExternalMessageCaseData() != null) {
+			caseCreateComponent.getWrappedComponent().setExternalMessagePerson(person);
+		}
 		if (Boolean.TRUE.equals(FacadeProvider.getPersonFacade().isValidPersonUuid(person.getUuid()))) {
 			caseCreateComponent.getWrappedComponent().setSearchedPerson(person);
 		}
@@ -172,7 +175,7 @@ public class ExternalMessageProcessingUIHelper {
 	 *            the external message mapper providing the address/contact data
 	 */
 	public static void updateAddressAndSavePerson(String personUuid, ExternalMessageMapper mapper) {
-		if (personUuid == null) {
+		if (personUuid == null || mapper.getExternalMessage().getExternalMessageCaseData() != null) {
 			return;
 		}
 

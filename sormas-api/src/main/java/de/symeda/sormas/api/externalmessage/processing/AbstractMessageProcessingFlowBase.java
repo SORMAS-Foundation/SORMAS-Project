@@ -40,7 +40,9 @@ import de.symeda.sormas.api.event.EventParticipantCriteria;
 import de.symeda.sormas.api.event.EventParticipantDto;
 import de.symeda.sormas.api.event.EventParticipantReferenceDto;
 import de.symeda.sormas.api.event.SimilarEventParticipantDto;
+import de.symeda.sormas.api.externalmessage.ExternalMessageCaseDataDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
+import de.symeda.sormas.api.externalmessage.ExternalMessageStatus;
 import de.symeda.sormas.api.externalmessage.ExternalMessageType;
 import de.symeda.sormas.api.externalmessage.labmessage.SampleReportDto;
 import de.symeda.sormas.api.externalmessage.processing.labmessage.LabMessageProcessingHelper;
@@ -55,6 +57,8 @@ import de.symeda.sormas.api.sample.PathogenTestDto;
 import de.symeda.sormas.api.sample.SampleCriteria;
 import de.symeda.sormas.api.sample.SampleDto;
 import de.symeda.sormas.api.sample.SampleSimilarityCriteria;
+import de.symeda.sormas.api.therapy.TreatmentDto;
+import de.symeda.sormas.api.therapy.TreatmentReferenceDto;
 import de.symeda.sormas.api.user.UserDto;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.api.utils.dataprocessing.EntitySelection;
@@ -290,6 +294,14 @@ public abstract class AbstractMessageProcessingFlowBase extends AbstractProcessi
 		CaseSelectionDto caseSelection,
 		FlowThen<ExternalMessageProcessingResult> flow) {
 
+		if (externalMessage.getExternalMessageCaseData() != null) {
+			return flow.then(previousResult -> {
+				externalMessage.setStatus(ExternalMessageStatus.ERROR_EXISTING_CASE_UPDATE_UNSUPPORTED);
+				getExternalMessageProcessingFacade().saveExternalMessage(externalMessage);
+				return ProcessingResult.withStatus(ProcessingResultStatus.CANCELED, previousResult.getData()).asCompletedFuture();
+			});
+		}
+
 		CaseDataDto caze = getExternalMessageProcessingFacade().getCaseDataByUuid(caseSelection.getUuid());
 
 		BiFunction<Integer, ExternalMessageProcessingResult, CompletionStage<ProcessingResult<ExternalMessageProcessingResult>>> createSampleForCase =
@@ -494,8 +506,6 @@ public abstract class AbstractMessageProcessingFlowBase extends AbstractProcessi
 	 *
 	 * @param selectedPerson
 	 *            The selected person reference.
-	 * @param externalMessage
-	 *            The external lab message.
 	 * @return A list of similar event participants.
 	 */
 	protected List<SimilarEventParticipantDto> getSimilarEventParticipants(PersonReferenceDto selectedPerson, Disease disease) {
@@ -720,17 +730,67 @@ public abstract class AbstractMessageProcessingFlowBase extends AbstractProcessi
 			return notifyCorrectionsSaved().thenCompose(ignored -> result.asCompletedFuture());
 		} else if (status.isDone()) {
 			SurveillanceReportDto surveillanceReport = null;
+			ExternalMessageCaseDataDto caseData = externalMessage.getExternalMessageCaseData();
 			CaseDataDto caze = result.getData().getCase();
 			if (caze != null) {
-				surveillanceReport = createSurveillanceReport(externalMessage, caze);
-				updateSurveillanceReportAdditionalData(surveillanceReport, externalMessage, caze);
+				if (caseData != null && result.getData().getSelectedCase().isNew()) {
+					surveillanceReport = createNestedSurveillanceReport(caseData, caze);
+					saveNestedCaseDetails(caseData, caze);
+				} else {
+					surveillanceReport = createSurveillanceReport(externalMessage, caze);
+					updateSurveillanceReportAdditionalData(surveillanceReport, externalMessage, caze);
+				}
 				getExternalMessageProcessingFacade().saveSurveillanceReport(surveillanceReport);
+			}
+			if (caseData != null && result.getData().getSamples() != null) {
+				result.getData().getSamples().forEach(selection -> selection.getSampleReport().setSample(selection.getEntity().toReference()));
 			}
 			markExternalMessageAsProcessed(externalMessage, result, surveillanceReport);
 
 		}
 
 		return result.asCompletedFuture();
+	}
+
+	private SurveillanceReportDto createNestedSurveillanceReport(ExternalMessageCaseDataDto caseData, CaseDataDto caze) {
+		if (caseData.getSurveillanceReportDto() == null) {
+			return createSurveillanceReport(externalMessage, caze);
+		}
+
+		SurveillanceReportDto report = ExternalMessageCaseDataMapper.copyForCreation(caseData.getSurveillanceReportDto());
+		report.setCaze(caze.toReference());
+		report.setReportingUser(getUser().toReference());
+		if (report.getReportDate() == null) {
+			report.setReportDate(externalMessage.getMessageDateTime());
+		}
+		if (report.getExternalId() == null) {
+			report.setExternalId(externalMessage.getReportMessageId());
+		}
+		if (report.getReportingType() == null) {
+			setSurvReportingType(report, externalMessage);
+		}
+		return report;
+	}
+
+	private void saveNestedCaseDetails(ExternalMessageCaseDataDto caseData, CaseDataDto caze) {
+		ExternalMessageProcessingFacade facade = getExternalMessageProcessingFacade();
+		if (caseData.getNotifier() != null) {
+			facade.updateAndSetCaseNotifier(caze.getUuid(), ExternalMessageCaseDataMapper.copyForCreation(caseData.getNotifier()));
+		}
+		if (caseData.getTreatments() == null
+			|| externalMessage.getTreatment() != null
+			|| caze.getTherapy() == null
+			|| !facade.hasAllUserRights(UserRight.TREATMENT_CREATE)) {
+			return;
+		}
+		for (TreatmentDto treatment : caseData.getTreatments()) {
+			TreatmentDto newTreatment = ExternalMessageCaseDataMapper.copyForCreation(treatment);
+			newTreatment.setTherapy(caze.getTherapy().toReference());
+			TreatmentDto savedTreatment = facade.saveTreatment(newTreatment);
+			if (externalMessage.getTreatment() == null) {
+				externalMessage.setTreatment(new TreatmentReferenceDto(savedTreatment.getUuid()));
+			}
+		}
 	}
 
 	/**
@@ -1168,7 +1228,7 @@ public abstract class AbstractMessageProcessingFlowBase extends AbstractProcessi
 	}
 
 	protected void mergePerson(EntitySelection<PersonDto> personSelection) {
-		if (personSelection == null) {
+		if (personSelection == null || externalMessage.getExternalMessageCaseData() != null) {
 			return;
 		}
 

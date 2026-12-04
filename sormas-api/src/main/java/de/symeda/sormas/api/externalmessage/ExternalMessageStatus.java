@@ -22,7 +22,8 @@ public enum ExternalMessageStatus {
 	UNPROCESSED(true),
 	PROCESSED(false),
 	FORWARDED(false),
-	UNCLEAR(true);
+	UNCLEAR(true),
+	ERROR_EXISTING_CASE_UPDATE_UNSUPPORTED(false);
 
 	private final boolean processable;
 

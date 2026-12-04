@@ -379,6 +379,9 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	@Nullable
 	private ExternalSurveyResponseData surveyResponseData;
 
+	@Nullable
+	private ExternalMessageCaseDataDto externalMessageCaseData;
+
 	public ExternalMessageType getType() {
 		return type;
 	}
@@ -388,7 +391,9 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	}
 
 	public Disease getDisease() {
-		return disease;
+		return externalMessageCaseData != null && externalMessageCaseData.getCaseData() != null
+			? externalMessageCaseData.getCaseData().getDisease()
+			: disease;
 	}
 
 	public void setDisease(Disease disease) {
@@ -925,6 +930,15 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	 * @return List containing related sample reports or a newly built sample report
 	 */
 	public List<SampleReportDto> getSampleReportsNullSafe() {
+		if (externalMessageCaseData != null) {
+			List<SampleReportDto> nestedReports = externalMessageCaseData.getSampleReports();
+			if (nestedReports != null && !nestedReports.isEmpty()) {
+				return nestedReports;
+			}
+			SampleReportDto sampleReport = SampleReportDto.build();
+			addSampleReport(sampleReport);
+			return externalMessageCaseData.getSampleReports();
+		}
 		if (sampleReports == null) {
 			sampleReports = new ArrayList<>();
 		}
@@ -943,7 +957,7 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	 * @return List of related sample reports (if any)
 	 */
 	public List<SampleReportDto> getSampleReports() {
-		return sampleReports;
+		return externalMessageCaseData == null ? sampleReports : externalMessageCaseData.getSampleReports();
 	}
 
 	/**
@@ -960,6 +974,15 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	public void addSampleReport(SampleReportDto sampleReport) {
 
 		sampleReport.setLabMessage(this.toReference());
+		if (externalMessageCaseData != null) {
+			List<SampleReportDto> reports = new ArrayList<>();
+			if (externalMessageCaseData.getSampleReports() != null) {
+				reports.addAll(externalMessageCaseData.getSampleReports());
+			}
+			reports.add(sampleReport);
+			externalMessageCaseData.setSampleReports(reports);
+			return;
+		}
 		if (sampleReports == null) {
 			sampleReports = new ArrayList<>();
 		}
@@ -1337,5 +1360,14 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 
 	public void setSexWorker(YesNoUnknownOther sexWorker) {
 		this.sexWorker = sexWorker;
+	}
+
+	@Nullable
+	public ExternalMessageCaseDataDto getExternalMessageCaseData() {
+		return externalMessageCaseData;
+	}
+
+	public void setExternalMessageCaseData(@Nullable ExternalMessageCaseDataDto externalMessageCaseDataDto) {
+		this.externalMessageCaseData = externalMessageCaseDataDto;
 	}
 }

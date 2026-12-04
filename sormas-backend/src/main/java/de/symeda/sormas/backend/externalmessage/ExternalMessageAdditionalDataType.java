@@ -3,6 +3,7 @@ package de.symeda.sormas.backend.externalmessage;
 import java.util.Arrays;
 import java.util.Optional;
 
+import de.symeda.sormas.api.externalmessage.ExternalMessageCaseDataDto;
 import de.symeda.sormas.api.externalmessage.survey.ExternalSurveyResponseData;
 
 /**
@@ -13,7 +14,8 @@ import de.symeda.sormas.api.externalmessage.survey.ExternalSurveyResponseData;
  */
 public enum ExternalMessageAdditionalDataType {
 
-	SURVEY_RESPONSE_DATA(ExternalSurveyResponseData.class);
+	SURVEY_RESPONSE_DATA(ExternalSurveyResponseData.class),
+	NEW_EXTERNAL_MESSAGE_FORMAT(ExternalMessageCaseDataDto.class);
 
 	private final Class<?> dataClass;
 
