@@ -11,7 +11,8 @@ env:
   CODEQL_LANGUAGES: 'java'
 on:
   push:
-    branches: [ development, master, hotfix* ]
+    # Remove the feature branch after verifying the package upload.
+    branches: [ development, master, hotfix*, feat/publish-sormas-api ]
   pull_request:
     branches: [ development, hotfix* ]
   workflow_dispatch: # run it manually from the GH Actions web console
@@ -122,3 +123,12 @@ jobs:
             else
               echo "swagger files are already up to date, nothing to commit"
             fi
+
+  publish-api:
+    name: Publish SORMAS API
+    needs: ci
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/development' || github.ref == 'refs/heads/feat/publish-sormas-api')
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish_sormas_api.yml

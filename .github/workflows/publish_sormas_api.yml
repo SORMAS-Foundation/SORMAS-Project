@@ -5,9 +5,7 @@ env:
   JAVA: 17
 
 on:
-  push:
-    # Remove the feature branch after verifying the package upload.
-    branches: [ development, feat/publish-sormas-api ]
+  workflow_call:
 
 concurrency: publish-sormas-api
 
@@ -39,5 +37,5 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         # Include the parent POM so consumers can resolve the API's Maven model.
         run: |
-          mvn -B -ntp -pl :sormas-api -am clean deploy -DdeployAtEnd=true \
+          mvn -B -ntp -pl :sormas-api -am clean deploy -DskipTests -DdeployAtEnd=true \
             "-DaltDeploymentRepository=github::https://maven.pkg.github.com/${GITHUB_REPOSITORY,,}"
