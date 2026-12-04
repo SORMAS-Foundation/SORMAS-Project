@@ -70,6 +70,7 @@ import de.symeda.sormas.backend.deletionconfiguration.DeletionConfiguration;
 import de.symeda.sormas.backend.disease.DiseaseConfiguration;
 import de.symeda.sormas.backend.document.Document;
 import de.symeda.sormas.backend.document.DocumentRelatedEntity;
+import de.symeda.sormas.backend.environment.Environment;
 import de.symeda.sormas.backend.epidata.EpiData;
 import de.symeda.sormas.backend.event.Event;
 import de.symeda.sormas.backend.event.EventGroup;
@@ -167,7 +168,8 @@ public class DatabaseExportService {
 		EXPORT_CONFIGS.put(DatabaseTable.EVENTS, Event.TABLE_NAME);
 		EXPORT_CONFIGS.put(DatabaseTable.EVENTS_EVENTGROUPS, Event.EVENTS_EVENT_GROUPS_TABLE_NAME);
 		EXPORT_CONFIGS.put(DatabaseTable.EVENTGROUPS, EventGroup.TABLE_NAME);
-		EXPORT_CONFIGS.put(DatabaseTable.EVENT_ENVIRONMENTS, EventGroup.TABLE_NAME);
+		EXPORT_CONFIGS.put(DatabaseTable.ENVIRONMENTS, "environments");
+		EXPORT_CONFIGS.put(DatabaseTable.EVENT_ENVIRONMENTS, Environment.EVENTS_ENVIRONMENTS_TABLE_NAME);
 		EXPORT_CONFIGS.put(DatabaseTable.EVENTPARTICIPANTS, EventParticipant.TABLE_NAME);
 		EXPORT_CONFIGS.put(DatabaseTable.ACTIONS, Action.TABLE_NAME);
 		EXPORT_CONFIGS.put(DatabaseTable.EVENT_717_ASSESSMENTS, Event717Assessment.TABLE_NAME);
