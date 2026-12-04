@@ -335,7 +335,6 @@ public class SymptomsDtoHelper extends AdoDtoHelper<Symptoms, SymptomsDto> {
 		target.setNoComplications(source.getNoComplications());
 		target.setNoConcurrentSti(source.getNoConcurrentSti());
 		target.setOcularManifestations(source.getOcularManifestations());
-		target.setOffsetDate(source.getOffsetDate());
 		target.setOrchitis(source.getOrchitis());
 		target.setOtherClinicalCriteria(source.getOtherClinicalCriteria());
 		target.setOtherClinicalCriteriaText(source.getOtherClinicalCriteriaText());
@@ -686,7 +685,6 @@ public class SymptomsDtoHelper extends AdoDtoHelper<Symptoms, SymptomsDto> {
 		target.setNoComplications(source.getNoComplications());
 		target.setNoConcurrentSti(source.getNoConcurrentSti());
 		target.setOcularManifestations(source.getOcularManifestations());
-		target.setOffsetDate(source.getOffsetDate());
 		target.setOrchitis(source.getOrchitis());
 		target.setOtherClinicalCriteria(source.getOtherClinicalCriteria());
 		target.setOtherClinicalCriteriaText(source.getOtherClinicalCriteriaText());

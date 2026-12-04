@@ -3394,7 +3394,6 @@ public class DatabaseHelper extends OrmLiteSqliteOpenHelper {
 				parityColumnsAdded |= addColumnIfMissing("symptoms", "noComplications", "varchar(255)");
 				parityColumnsAdded |= addColumnIfMissing("symptoms", "noConcurrentSti", "varchar(255)");
 				parityColumnsAdded |= addColumnIfMissing("symptoms", "ocularManifestations", "varchar(255)");
-				parityColumnsAdded |= addColumnIfMissing("symptoms", "offsetDate", "timestamp");
 				parityColumnsAdded |= addColumnIfMissing("symptoms", "orchitis", "varchar(255)");
 				parityColumnsAdded |= addColumnIfMissing("symptoms", "otherClinicalCriteria", "varchar(255)");
 				parityColumnsAdded |= addColumnIfMissing("symptoms", "otherClinicalCriteriaText", "varchar(255)");
