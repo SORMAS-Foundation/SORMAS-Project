@@ -82,7 +82,6 @@ public class DatabaseExportServiceTest {
 		LastVaccineType.class,
 		SystemEvent.class,
 		FirstVaccinationDate.class,
-		Environment.class,
 		EnvironmentSample.class,
 		SelfReport.class,
 		DocumentTemplate.class,
