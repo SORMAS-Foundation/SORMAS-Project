@@ -1,0 +1,41 @@
+---
+name: Publish SORMAS API
+
+env:
+  JAVA: 17
+
+on:
+  workflow_call:
+
+concurrency: publish-sormas-api
+
+jobs:
+  publish:
+    name: Publish SORMAS API to GitHub Packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK ${{ env.JAVA }}
+        uses: actions/setup-java@v5
+        with:
+          java-version: ${{ env.JAVA }}
+          distribution: 'zulu'
+          cache: maven
+          server-id: github
+
+      - name: Publish with Maven
+        working-directory: ./sormas-base
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Include the parent POM so consumers can resolve the API's Maven model.
+        run: |
+          mvn -B -ntp -pl :sormas-api -am clean deploy -DskipTests -DdeployAtEnd=true \
+            "-DaltDeploymentRepository=github::https://maven.pkg.github.com/${GITHUB_REPOSITORY,,}"
