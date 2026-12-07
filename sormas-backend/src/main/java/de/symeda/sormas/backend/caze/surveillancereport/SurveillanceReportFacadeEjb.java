@@ -187,6 +187,9 @@ public class SurveillanceReportFacadeEjb
 		target.setTreatmentStarted(source.getTreatmentStarted());
 		target.setTreatmentNotApplicable(source.isTreatmentNotApplicable());
 		target.setTreatmentStartDate(source.getTreatmentStartDate());
+		target.setActiveIngredientUsed(source.getActiveIngredientUsed());
+		target.setNumberOfDoses(source.getNumberOfDoses());
+		target.setFirstDoseDate(source.getFirstDoseDate());
 		target.setCaze(caseService.getByReferenceDto(source.getCaze()));
 
 		if (source.getSormasToSormasOriginInfo() != null) {
@@ -274,6 +277,9 @@ public class SurveillanceReportFacadeEjb
 		target.setTreatmentStarted(source.getTreatmentStarted());
 		target.setTreatmentNotApplicable(source.isTreatmentNotApplicable());
 		target.setTreatmentStartDate(source.getTreatmentStartDate());
+		target.setActiveIngredientUsed(source.getActiveIngredientUsed());
+		target.setNumberOfDoses(source.getNumberOfDoses());
+		target.setFirstDoseDate(source.getFirstDoseDate());
 		target.setCaze(CaseFacadeEjb.toReferenceDto(source.getCaze()));
 
 		target.setSormasToSormasOriginInfo(SormasToSormasOriginInfoFacadeEjb.toDto(source.getSormasToSormasOriginInfo()));

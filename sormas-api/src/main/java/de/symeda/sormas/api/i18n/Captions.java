@@ -3432,6 +3432,7 @@ public interface Captions {
 	String subcontinentAllSubcontinents = "subcontinentAllSubcontinents";
 	String subcontinentArchivedSubcontinents = "subcontinentArchivedSubcontinents";
 	String SurveillanceReport = "SurveillanceReport";
+	String SurveillanceReport_activeIngredientUsed = "SurveillanceReport.activeIngredientUsed";
 	String SurveillanceReport_dateOfDiagnosis = "SurveillanceReport.dateOfDiagnosis";
 	String SurveillanceReport_externalId = "SurveillanceReport.externalId";
 	String SurveillanceReport_facility = "SurveillanceReport.facility";
@@ -3440,7 +3441,9 @@ public interface Captions {
 	String SurveillanceReport_facilityRegion = "SurveillanceReport.facilityRegion";
 	String SurveillanceReport_facilityType = "SurveillanceReport.facilityType";
 	String SurveillanceReport_facilityTypeGroup = "SurveillanceReport.facilityTypeGroup";
+	String SurveillanceReport_firstDoseDate = "SurveillanceReport.firstDoseDate";
 	String SurveillanceReport_notificationDetails = "SurveillanceReport.notificationDetails";
+	String SurveillanceReport_numberOfDoses = "SurveillanceReport.numberOfDoses";
 	String SurveillanceReport_reportDate = "SurveillanceReport.reportDate";
 	String SurveillanceReport_reportingType = "SurveillanceReport.reportingType";
 	String SurveillanceReport_reportingUser = "SurveillanceReport.reportingUser";

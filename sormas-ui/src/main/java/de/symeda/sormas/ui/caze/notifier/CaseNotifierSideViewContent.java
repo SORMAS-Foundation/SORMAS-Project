@@ -33,6 +33,7 @@ import de.symeda.sormas.api.caze.surveillancereport.SurveillanceReportDto;
 import de.symeda.sormas.api.i18n.Captions;
 import de.symeda.sormas.api.i18n.I18nProperties;
 import de.symeda.sormas.api.person.notifier.NotifierDto;
+import de.symeda.sormas.api.utils.DateHelper;
 import de.symeda.sormas.api.utils.YesNoUnknown;
 import de.symeda.sormas.ui.utils.CssStyles;
 
@@ -136,6 +137,16 @@ public class CaseNotifierSideViewContent extends VerticalLayout {
         RadioButtonGroup<TreatmentOption> treatmentGroup = buildTreatmentOptions();
         addComponent(treatmentGroup);
 
+		if (surveillanceReport != null) {
+			addTreatmentDetail(Captions.SurveillanceReport_activeIngredientUsed, surveillanceReport.getActiveIngredientUsed());
+			addTreatmentDetail(Captions.SurveillanceReport_numberOfDoses, surveillanceReport.getNumberOfDoses());
+			if (surveillanceReport.getFirstDoseDate() != null) {
+				addTreatmentDetail(
+					Captions.SurveillanceReport_firstDoseDate,
+					DateHelper.formatLocalDate(surveillanceReport.getFirstDoseDate(), I18nProperties.getUserLanguage()));
+			}
+		}
+
         if ((notifier.getAgentFirstName() != null && !notifier.getAgentFirstName().isBlank())
             || (notifier.getAgentLastName() != null && !notifier.getAgentLastName().isBlank())) {
             // Spacer before Reporting Agent label
@@ -162,6 +173,14 @@ public class CaseNotifierSideViewContent extends VerticalLayout {
         addComponent(notificationTypeLabel);
 
     }
+
+	private void addTreatmentDetail(String caption, String value) {
+		if (value != null && !value.isBlank()) {
+			Label label = new Label(value);
+			label.setCaption(I18nProperties.getCaption(caption));
+			addComponent(label);
+		}
+	}
 
     /**
      * Builds treatment options as a radio button group.

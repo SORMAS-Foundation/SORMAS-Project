@@ -66,6 +66,7 @@ import de.symeda.sormas.api.symptoms.SymptomsComparisonHelper;
 import de.symeda.sormas.api.symptoms.SymptomsDto;
 import de.symeda.sormas.api.therapy.TreatmentDto;
 import de.symeda.sormas.api.therapy.TreatmentReferenceDto;
+import de.symeda.sormas.api.therapy.TreatmentType;
 import de.symeda.sormas.api.user.UserDto;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.api.utils.DataHelper;
@@ -194,15 +195,7 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 			return;
 		}
 
-		final List<TreatmentDto> treatments;
-		try {
-			treatments = deserializeEmbeddedList(externalMessage.getTreatments(), new TypeReference<List<TreatmentDto>>() {
-			});
-		} catch (JsonProcessingException e) {
-			throw new IllegalStateException("Failed to process treatments for case with UUID " + caze.getUuid(), e);
-		}
-
-		for (TreatmentDto treatment : treatments) {
+		for (TreatmentDto treatment : readTreatments(externalMessage, caze)) {
 			final TreatmentDto newTreatment = TreatmentDto.build(caze.getTherapy().toReference());
 			newTreatment.setTreatmentType(treatment.getTreatmentType());
 			newTreatment.setTreatmentDetails(treatment.getTreatmentDetails());
@@ -248,6 +241,27 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 		surveillanceReport.setTreatmentStarted(externalMessage.getTreatmentStarted());
 		surveillanceReport.setTreatmentStartDate(externalMessage.getTreatmentStartedDate());
 		surveillanceReport.setTreatmentNotApplicable(Boolean.TRUE.equals(externalMessage.getTreatmentNotApplicable()));
+
+		readTreatments(externalMessage, caze).stream()
+			.filter(treatment -> TreatmentType.DRUG_INTAKE == treatment.getTreatmentType())
+			.findFirst()
+			.ifPresent(treatment -> {
+				surveillanceReport.setActiveIngredientUsed(treatment.getTreatmentDetails());
+				surveillanceReport.setNumberOfDoses(treatment.getDose());
+				surveillanceReport.setFirstDoseDate(treatment.getTreatmentDateTime());
+			});
+	}
+
+	private List<TreatmentDto> readTreatments(ExternalMessageDto externalMessage, CaseDataDto caze) {
+		if (isEmptyJson(externalMessage.getTreatments())) {
+			return List.of();
+		}
+		try {
+			return deserializeEmbeddedList(externalMessage.getTreatments(), new TypeReference<List<TreatmentDto>>() {
+			});
+		} catch (JsonProcessingException e) {
+			throw new IllegalStateException("Failed to process treatments for case with UUID " + caze.getUuid(), e);
+		}
 	}
 
 	/**

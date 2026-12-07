@@ -33,6 +33,7 @@ import javax.persistence.TemporalType;
 
 import de.symeda.sormas.api.caze.surveillancereport.ReportingType;
 import de.symeda.sormas.api.infrastructure.facility.FacilityType;
+import de.symeda.sormas.api.utils.FieldConstraints;
 import de.symeda.sormas.api.utils.YesNoUnknown;
 import de.symeda.sormas.backend.caze.Case;
 import de.symeda.sormas.backend.common.AbstractDomainObject;
@@ -65,6 +66,9 @@ public class SurveillanceReport extends AbstractDomainObject implements SormasTo
 	public static final String TREATMENT_STARTED = "treatmentStarted";
 	public static final String TREATMENT_NOT_APPLICABLE = "treatmentNotApplicable";
 	public static final String TREATMENT_START_DATE = "treatmentStartDate";
+	public static final String ACTIVE_INGREDIENT_USED = "activeIngredientUsed";
+	public static final String NUMBER_OF_DOSES = "numberOfDoses";
+	public static final String FIRST_DOSE_DATE = "firstDoseDate";
 	public static final String CAZE = "caze";
 	public static final String SORMAS_TO_SORMAS_ORIGIN_INFO = "sormasToSormasOriginInfo";
 	public static final String SORMAS_TO_SORMAS_SHARES = "sormasToSormasShares";
@@ -96,6 +100,12 @@ public class SurveillanceReport extends AbstractDomainObject implements SormasTo
 	private boolean treatmentNotApplicable;
 
 	private Date treatmentStartDate;
+
+	private String activeIngredientUsed;
+
+	private String numberOfDoses;
+
+	private Date firstDoseDate;
 
 	private Case caze;
 
@@ -231,6 +241,33 @@ public class SurveillanceReport extends AbstractDomainObject implements SormasTo
 
 	public void setTreatmentStartDate(Date treatmentStartDate) {
 		this.treatmentStartDate = treatmentStartDate;
+	}
+
+	@Column(length = FieldConstraints.CHARACTER_LIMIT_DEFAULT)
+	public String getActiveIngredientUsed() {
+		return activeIngredientUsed;
+	}
+
+	public void setActiveIngredientUsed(String activeIngredientUsed) {
+		this.activeIngredientUsed = activeIngredientUsed;
+	}
+
+	@Column(length = FieldConstraints.CHARACTER_LIMIT_DEFAULT)
+	public String getNumberOfDoses() {
+		return numberOfDoses;
+	}
+
+	public void setNumberOfDoses(String numberOfDoses) {
+		this.numberOfDoses = numberOfDoses;
+	}
+
+	@Temporal(TemporalType.DATE)
+	public Date getFirstDoseDate() {
+		return firstDoseDate;
+	}
+
+	public void setFirstDoseDate(Date firstDoseDate) {
+		this.firstDoseDate = firstDoseDate;
 	}
 
 	@ManyToOne(fetch = FetchType.LAZY)
