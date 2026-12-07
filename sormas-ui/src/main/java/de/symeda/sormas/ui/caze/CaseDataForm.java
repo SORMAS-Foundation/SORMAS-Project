@@ -1,6 +1,6 @@
 /*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2018 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -64,8 +64,10 @@ import com.vaadin.ui.Window;
 import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.ui.themes.ValoTheme;
 import com.vaadin.v7.data.Property;
+import com.vaadin.v7.data.Validator;
 import com.vaadin.v7.data.util.converter.Converter.ConversionException;
 import com.vaadin.v7.data.validator.DateRangeValidator;
+import com.vaadin.v7.data.validator.EmailValidator;
 import com.vaadin.v7.shared.ui.datefield.Resolution;
 import com.vaadin.v7.ui.AbstractSelect;
 import com.vaadin.v7.ui.CheckBox;
@@ -159,6 +161,7 @@ import de.symeda.sormas.ui.utils.FieldHelper;
 import de.symeda.sormas.ui.utils.InfrastructureFieldsHelper;
 import de.symeda.sormas.ui.utils.NullableOptionGroup;
 import de.symeda.sormas.ui.utils.OutbreakFieldVisibilityChecker;
+import de.symeda.sormas.ui.utils.PhoneNumberValidator;
 import de.symeda.sormas.ui.utils.ResizableTextAreaWrapper;
 import de.symeda.sormas.ui.utils.StringToAngularLocationConverter;
 import de.symeda.sormas.ui.utils.UserField;
@@ -447,6 +450,30 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 		addFields();
 	}
 
+	/**
+	 * Adds {@code validator} to {@code field}, but applies it only while the field is visible and not read-only. A value
+	 * the user can neither see nor change must not block saving the case.
+	 * <p>
+	 * Example: a case stored with clinician phone {@code "abc123"} (e.g. imported before #13401) and no facility type keeps
+	 * the clinician fields hidden, so the case can still be saved. As soon as the facility type is a hospital, the field
+	 * is shown and {@code "abc123"} is rejected until the user corrects it.
+	 * <p>
+	 * Does nothing if {@code field} or {@code validator} is {@code null}, e.g. when the field was not added because the
+	 * user lacks the right to see it.
+	 */
+	private void addValidatorForEditableField(Field<?> field, Validator validator) {
+
+		if (field == null || validator == null) {
+			return;
+		}
+
+		field.addValidator(value -> {
+			if (field.isVisible() && !field.isReadOnly()) {
+				validator.validate(value);
+			}
+		});
+	}
+
 	public static void updateFacilityDetails(ComboBox cbFacility, TextField tfFacilityDetails) {
 		if (cbFacility.getValue() != null) {
 			boolean otherHealthFacility = ((FacilityReferenceDto) cbFacility.getValue()).getUuid().equals(FacilityDto.OTHER_FACILITY_UUID);
@@ -504,6 +531,20 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 			CaseDataDto.CLINICIAN_NAME,
 			CaseDataDto.CLINICIAN_PHONE,
 			CaseDataDto.CLINICIAN_EMAIL);
+
+		// #13401 - e.g. "abc123" is rejected as clinician phone, "12345" as clinician email; empty values stay allowed
+		addValidatorForEditableField(
+			getFieldGroup().getField(CaseDataDto.CLINICIAN_PHONE),
+			new PhoneNumberValidator(
+				I18nProperties.getValidationError(
+					Validations.validPhoneNumber,
+					I18nProperties.getPrefixCaption(CaseDataDto.I18N_PREFIX, CaseDataDto.CLINICIAN_PHONE))));
+		addValidatorForEditableField(
+			getFieldGroup().getField(CaseDataDto.CLINICIAN_EMAIL),
+			new EmailValidator(
+				I18nProperties.getValidationError(
+					Validations.validEmailAddress,
+					I18nProperties.getPrefixCaption(CaseDataDto.I18N_PREFIX, CaseDataDto.CLINICIAN_EMAIL))));
 
 		addField(CaseDataDto.EXCLUDE_FROM_REPORTING, CheckBox.class);
 
