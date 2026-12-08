@@ -44,7 +44,7 @@ public class SurveillanceReportDto extends SormasToSormasShareableDto {
 
 	public static final String REPORTING_TYPE = "reportingType";
 	public static final String EXTERNAL_ID = "externalId";
-	public static final String REPORTING_USER = "reportingUser";
+	public static final String REPORTING_USER = "reporgitingUser";
 	public static final String REPORT_DATE = "reportDate";
 	public static final String DATE_OF_DIAGNOSIS = "dateOfDiagnosis";
 	public static final String FACILITY_REGION = "facilityRegion";
