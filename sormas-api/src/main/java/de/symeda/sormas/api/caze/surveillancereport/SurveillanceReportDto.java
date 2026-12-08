@@ -56,7 +56,7 @@ public class SurveillanceReportDto extends SormasToSormasShareableDto {
 	public static final String TREATMENT_STARTED = "treatmentStarted";
 	public static final String TREATMENT_NOT_APPLICABLE = "treatmentNotApplicable";
 	public static final String TREATMENT_START_DATE = "treatmentStartDate";
-	public static final String ACTIVE_INGREDIENT_USED = "activeIngredientUsed";
+	public static final String TREATMENT = "treatment";
 	public static final String NUMBER_OF_DOSES = "numberOfDoses";
 	public static final String FIRST_DOSE_DATE = "firstDoseDate";
 	private UserReferenceDto reportingUser;
@@ -95,7 +95,7 @@ public class SurveillanceReportDto extends SormasToSormasShareableDto {
 
 	@SensitiveData
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
-	private String activeIngredientUsed;
+	private String treatment;
 
 	@SensitiveData
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
@@ -229,12 +229,12 @@ public class SurveillanceReportDto extends SormasToSormasShareableDto {
 		this.treatmentStartDate = treatmentStartDate;
 	}
 
-	public String getActiveIngredientUsed() {
-		return activeIngredientUsed;
+	public String getTreatment() {
+		return treatment;
 	}
 
-	public void setActiveIngredientUsed(String activeIngredientUsed) {
-		this.activeIngredientUsed = activeIngredientUsed;
+	public void setTreatment(String treatment) {
+		this.treatment = treatment;
 	}
 
 	public String getNumberOfDoses() {

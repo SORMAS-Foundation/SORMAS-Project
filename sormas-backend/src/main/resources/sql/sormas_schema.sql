@@ -18717,13 +18717,13 @@ INSERT INTO schema_version (version_number, comment) VALUES (700, '#14575 - Exte
 
 -- Add drug intake details to surveillance reports and their history.
  ALTER TABLE surveillancereports
-     ADD COLUMN IF NOT EXISTS activeingredientused varchar (512);
+     ADD COLUMN IF NOT EXISTS treatment varchar (512);
  ALTER TABLE surveillancereports
      ADD COLUMN IF NOT EXISTS numberofdoses varchar (512);
  ALTER TABLE surveillancereports
      ADD COLUMN IF NOT EXISTS firstdosedate date;
  ALTER TABLE surveillancereports_history
-     ADD COLUMN IF NOT EXISTS activeingredientused varchar (512);
+     ADD COLUMN IF NOT EXISTS treatment varchar (512);
  ALTER TABLE surveillancereports_history
      ADD COLUMN IF NOT EXISTS numberofdoses varchar (512);
  ALTER TABLE surveillancereports_history

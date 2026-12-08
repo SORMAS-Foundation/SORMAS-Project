@@ -3432,7 +3432,7 @@ public interface Captions {
 	String subcontinentAllSubcontinents = "subcontinentAllSubcontinents";
 	String subcontinentArchivedSubcontinents = "subcontinentArchivedSubcontinents";
 	String SurveillanceReport = "SurveillanceReport";
-	String SurveillanceReport_activeIngredientUsed = "SurveillanceReport.activeIngredientUsed";
+	String SurveillanceReport_treatment = "SurveillanceReport.treatment";
 	String SurveillanceReport_dateOfDiagnosis = "SurveillanceReport.dateOfDiagnosis";
 	String SurveillanceReport_externalId = "SurveillanceReport.externalId";
 	String SurveillanceReport_facility = "SurveillanceReport.facility";

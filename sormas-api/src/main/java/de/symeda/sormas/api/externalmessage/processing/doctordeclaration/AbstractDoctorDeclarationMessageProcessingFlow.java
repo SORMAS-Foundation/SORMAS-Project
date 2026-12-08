@@ -246,7 +246,7 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 			.filter(treatment -> TreatmentType.DRUG_INTAKE == treatment.getTreatmentType())
 			.findFirst()
 			.ifPresent(treatment -> {
-				surveillanceReport.setActiveIngredientUsed(treatment.getTreatmentDetails());
+				surveillanceReport.setTreatment(treatment.getTreatmentDetails());
 				surveillanceReport.setNumberOfDoses(treatment.getDose());
 				surveillanceReport.setFirstDoseDate(treatment.getTreatmentDateTime());
 			});

@@ -66,7 +66,7 @@ public class SurveillanceReport extends AbstractDomainObject implements SormasTo
 	public static final String TREATMENT_STARTED = "treatmentStarted";
 	public static final String TREATMENT_NOT_APPLICABLE = "treatmentNotApplicable";
 	public static final String TREATMENT_START_DATE = "treatmentStartDate";
-	public static final String ACTIVE_INGREDIENT_USED = "activeIngredientUsed";
+	public static final String TREATMENT = "treatment";
 	public static final String NUMBER_OF_DOSES = "numberOfDoses";
 	public static final String FIRST_DOSE_DATE = "firstDoseDate";
 	public static final String CAZE = "caze";
@@ -101,7 +101,7 @@ public class SurveillanceReport extends AbstractDomainObject implements SormasTo
 
 	private Date treatmentStartDate;
 
-	private String activeIngredientUsed;
+	private String treatment;
 
 	private String numberOfDoses;
 
@@ -244,12 +244,12 @@ public class SurveillanceReport extends AbstractDomainObject implements SormasTo
 	}
 
 	@Column(length = FieldConstraints.CHARACTER_LIMIT_DEFAULT)
-	public String getActiveIngredientUsed() {
-		return activeIngredientUsed;
+	public String getTreatment() {
+		return treatment;
 	}
 
-	public void setActiveIngredientUsed(String activeIngredientUsed) {
-		this.activeIngredientUsed = activeIngredientUsed;
+	public void setTreatment(String treatment) {
+		this.treatment = treatment;
 	}
 
 	@Column(length = FieldConstraints.CHARACTER_LIMIT_DEFAULT)

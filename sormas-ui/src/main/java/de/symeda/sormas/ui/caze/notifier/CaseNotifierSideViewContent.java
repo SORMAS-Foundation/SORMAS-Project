@@ -138,7 +138,7 @@ public class CaseNotifierSideViewContent extends VerticalLayout {
         addComponent(treatmentGroup);
 
 		if (surveillanceReport != null) {
-			addTreatmentDetail(Captions.SurveillanceReport_activeIngredientUsed, surveillanceReport.getActiveIngredientUsed());
+			addTreatmentDetail(Captions.SurveillanceReport_treatment, surveillanceReport.getTreatment());
 			addTreatmentDetail(Captions.SurveillanceReport_numberOfDoses, surveillanceReport.getNumberOfDoses());
 			if (surveillanceReport.getFirstDoseDate() != null) {
 				addTreatmentDetail(

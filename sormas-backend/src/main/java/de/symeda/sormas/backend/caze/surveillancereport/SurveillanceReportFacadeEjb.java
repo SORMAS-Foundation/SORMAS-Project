@@ -187,7 +187,7 @@ public class SurveillanceReportFacadeEjb
 		target.setTreatmentStarted(source.getTreatmentStarted());
 		target.setTreatmentNotApplicable(source.isTreatmentNotApplicable());
 		target.setTreatmentStartDate(source.getTreatmentStartDate());
-		target.setActiveIngredientUsed(source.getActiveIngredientUsed());
+		target.setTreatment(source.getTreatment());
 		target.setNumberOfDoses(source.getNumberOfDoses());
 		target.setFirstDoseDate(source.getFirstDoseDate());
 		target.setCaze(caseService.getByReferenceDto(source.getCaze()));
@@ -277,7 +277,7 @@ public class SurveillanceReportFacadeEjb
 		target.setTreatmentStarted(source.getTreatmentStarted());
 		target.setTreatmentNotApplicable(source.isTreatmentNotApplicable());
 		target.setTreatmentStartDate(source.getTreatmentStartDate());
-		target.setActiveIngredientUsed(source.getActiveIngredientUsed());
+		target.setTreatment(source.getTreatment());
 		target.setNumberOfDoses(source.getNumberOfDoses());
 		target.setFirstDoseDate(source.getFirstDoseDate());
 		target.setCaze(CaseFacadeEjb.toReferenceDto(source.getCaze()));
