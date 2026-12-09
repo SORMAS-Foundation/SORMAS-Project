@@ -1,265 +1,158 @@
 package de.symeda.sormas.backend.externalmessage.labmessage;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Collections;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
-import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-import org.jetbrains.annotations.NotNull;
+import de.symeda.sormas.backend.json.ObjectMapperProvider;
+import org.apache.commons.lang3.SerializationUtils;
 import org.junit.jupiter.api.Test;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import de.symeda.sormas.api.Disease;
+import de.symeda.sormas.api.caze.CaseClassification;
 import de.symeda.sormas.api.caze.CaseDataDto;
+import de.symeda.sormas.api.caze.surveillancereport.SurveillanceReportDto;
 import de.symeda.sormas.api.common.DeletionDetails;
 import de.symeda.sormas.api.common.DeletionReason;
 import de.symeda.sormas.api.externalmessage.ExternalMessageCaseDataDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
+import de.symeda.sormas.api.externalmessage.ExternalMessageStatus;
 import de.symeda.sormas.api.externalmessage.ExternalMessageType;
 import de.symeda.sormas.api.externalmessage.labmessage.SampleReportDto;
 import de.symeda.sormas.api.externalmessage.labmessage.TestReportDto;
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageProcessingResult;
 import de.symeda.sormas.api.infrastructure.facility.FacilityDto;
 import de.symeda.sormas.api.infrastructure.facility.FacilityType;
+import de.symeda.sormas.api.person.PersonDto;
+import de.symeda.sormas.api.person.Sex;
 import de.symeda.sormas.api.sample.PathogenTestResultType;
 import de.symeda.sormas.api.sample.PathogenTestType;
 import de.symeda.sormas.api.sample.SampleMaterial;
 import de.symeda.sormas.api.sample.SpecimenCondition;
-import de.symeda.sormas.api.therapy.TreatmentCriteria;
-import de.symeda.sormas.api.therapy.TreatmentIndexDto;
 import de.symeda.sormas.api.user.DefaultUserRole;
-import de.symeda.sormas.api.user.UserDto;
+import de.symeda.sormas.api.utils.DataHelper;
+import de.symeda.sormas.api.utils.YesNoUnknown;
 import de.symeda.sormas.api.utils.dataprocessing.ProcessingResult;
 import de.symeda.sormas.backend.AbstractBeanTest;
-import de.symeda.sormas.backend.TestDataCreator;
 
-/**
- * Meant to compare APIs between new processing for External messages and old ones.
- */
 public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest {
 
-	private AutomaticLabMessageProcessor flow;
-
-	private TestDataCreator.RDCF rdcf;
-	private UserDto reportingUser;
-	private FacilityDto lab;
-
-	@Override
-	public void init() {
-		super.init();
-		flow = getAutomaticLabMessageProcessingFlow();
-		rdcf = creator.createRDCF();
-		reportingUser = creator.createUser(rdcf, DefaultUserRole.SURVEILLANCE_OFFICER);
-		lab = creator.createFacility("Lab", rdcf.region, rdcf.district, f -> {
-			f.setType(FacilityType.LABORATORY);
-			f.setExternalID("test-facility-ext-id-1");
-		});
-	}
+	private static final ObjectMapper MAPPER = ObjectMapperProvider.getInstance();
+	private static final Set<String> GENERATED_FIELDS = Set.of(
+		"uuid", "associatedCaseUuid", "creationDate", "changeDate", "classificationDate", "versionDate",
+		"vaccinationStatusLastUpdated");
 
 	@Test
-	void compare_automaticProcessing() {
-		// PREPARE
-		ExternalMessageDto flatExternalMessage = buildFlatExternalMessage();
-		ProcessingResult<ExternalMessageProcessingResult> flatResult = runFlow(flatExternalMessage);
-		assertTrue(flatResult.getStatus().isDone(), flatResult::toString);
-		ExternalMessageDto nestedExternalMessage = buildNestedExternalMessage(flatExternalMessage, flatResult.getData());
-		String flatCaseUuid = nestedExternalMessage.getExternalMessageCaseData().getCaseData().getUuid();
-		// Exclude the source case from matching so the nested message exercises case creation.
-		getCaseFacade().deleteWithContacts(flatCaseUuid, new DeletionDetails(DeletionReason.OTHER_REASON, "Replay the nested message"));
+	void compare_automaticProcessing() throws InterruptedException, ExecutionException {
+		ExternalMessageDto nestedExternalMessage = buildNestedExternalMessage();
+		ExternalMessageProcessingResult nestedResult = processNewCase(SerializationUtils.clone(nestedExternalMessage));
+		JsonNode nestedActual = readPersistedResult(nestedResult);
 
-		// EXECUTE
-		ProcessingResult<ExternalMessageProcessingResult> nestedResult = runFlow(nestedExternalMessage);
+		JsonNode expected = MAPPER.valueToTree(Map.of(
+			"person", Map.of(
+				"firstName", "Claire",
+				"lastName", "Weber",
+				"externalId", "PAT-00482",
+				"nationalHealthId", "2001051400123",
+				"sex", Sex.FEMALE,
+				"address", Map.of("street", "Rue de la Gare", "houseNumber", "12", "postalCode", "1210", "city", "Luxembourg")),
+			"case", Map.of(
+				"disease", Disease.GONOCOCCAL_INFECTION,
+				"caseClassification", CaseClassification.CONFIRMED,
+				"epidemiologicalConfirmation", YesNoUnknown.UNKNOWN,
+				"additionalDetails", "Patient attended the clinic with dysuria."),
+			"surveillanceReports", List.of(Map.of("externalId", "LAB-2026-00482-01", "facilityType", FacilityType.LABORATORY)),
+			"samples", List.of(Map.of("labSampleID", "S-2026-00482", "sampleMaterial", SampleMaterial.URINE, "specimenCondition", SpecimenCondition.ADEQUATE)),
+			"pathogenTests", List.of(Map.of(
+				"externalId", "PCR-2026-00482",
+				"testType", PathogenTestType.PCR_RT_PCR,
+				"testResult", PathogenTestResultType.POSITIVE,
+				"testResultVerified", true,
+				"testResultText", "Neisseria gonorrhoeae detected.",
+				"viaLims", true))));
+		assertExpectedFields(expected, nestedActual, "result");
 
-		// CHECK
-		assertTrue(nestedResult.getStatus().isDone(), nestedResult::toString);
-		assertTrue(nestedResult.getData().getSelectedCase().isNew());
-		assertNotEquals(flatCaseUuid, nestedResult.getData().getCase().getUuid());
+		String nestedCaseUuid = nestedResult.getCase().getUuid();
+		getCaseFacade().deleteWithContacts(nestedCaseUuid, new DeletionDetails(DeletionReason.OTHER_REASON, "Exercise legacy case creation"));
+		// Keep the legacy run from selecting the person created by the nested run.
+		PersonDto processedPerson = getPersonFacade().getByUuid(nestedResult.getPerson().getUuid());
+		processedPerson.setNationalHealthId(null);
+		getPersonFacade().save(processedPerson);
+
+		ExternalMessageProcessingResult flatResult = processNewCase(buildFlatExternalMessageFrom(nestedExternalMessage));
+		assertNotEquals(nestedCaseUuid, flatResult.getCase().getUuid());
+		assertEquals(nestedActual, readPersistedResult(flatResult));
 	}
 
-	private ExternalMessageDto buildNestedExternalMessage(ExternalMessageDto flatMessage, ExternalMessageProcessingResult flatResult) {
-		assertNotNull(flatResult.getCase(), "The flat message must create a case");
-		CaseDataDto caze = getCaseFacade().getCaseDataByUuid(flatResult.getCase().getUuid());
-		ExternalMessageDto nestedMessage = ExternalMessageDto.build();
-		nestedMessage.setType(flatMessage.getType());
-		nestedMessage.setMessageDateTime(flatMessage.getMessageDateTime());
-		nestedMessage.setReportingUser(flatMessage.getReportingUser());
-		nestedMessage.setReporterName(flatMessage.getReporterName());
-		nestedMessage.setReporterExternalIds(flatMessage.getReporterExternalIds());
-		nestedMessage.setReporterCity(flatMessage.getReporterCity());
-		nestedMessage.setReporterPostalCode(flatMessage.getReporterPostalCode());
-		nestedMessage.setAutomaticProcessingPossible(flatMessage.isAutomaticProcessingPossible());
+	private ExternalMessageDto buildNestedExternalMessage() {
+		var rdcf = creator.createRDCF();
+		var reportingUser = creator.createUser(rdcf, DefaultUserRole.SURVEILLANCE_OFFICER);
+		FacilityDto lab = creator.createFacility("Lab", rdcf.region, rdcf.district, facility -> {
+			facility.setType(FacilityType.LABORATORY);
+			facility.setExternalID("test-facility-ext-id-1");
+		});
+
+		ExternalMessageDto message = ExternalMessageDto.build();
+		message.setType(ExternalMessageType.LAB_MESSAGE);
+		message.setStatus(ExternalMessageStatus.UNPROCESSED);
+		message.setMessageDateTime(Date.from(Instant.parse("2026-01-15T12:00:00Z")));
+		message.setReportId("LAB-2026-00482");
+		message.setReportingUser(reportingUser.toReference());
+		message.setReporterName(lab.getName());
+		message.setReporterExternalIds(List.of(lab.getExternalID()));
+		message.setAutomaticProcessingPossible(true);
+
+		PersonDto person = PersonDto.build();
+		person.setFirstName("Claire");
+		person.setLastName("Weber");
+		person.setExternalId("PAT-00482");
+		person.setNationalHealthId("2001051400123");
+		person.setSex(Sex.FEMALE);
+		person.getAddress().setStreet("Rue de la Gare");
+		person.getAddress().setHouseNumber("12");
+		person.getAddress().setPostalCode("1210");
+		person.getAddress().setCity("Luxembourg");
+		person.getAddress().setRegion(rdcf.region);
+		person.getAddress().setDistrict(rdcf.district);
+		person.getAddress().setFacility(rdcf.facility);
+		person.getAddress().setFacilityType(FacilityType.HOSPITAL);
+
+		CaseDataDto caze = CaseDataDto.build(person.toReference(), Disease.GONOCOCCAL_INFECTION);
+		caze.setCaseClassification(CaseClassification.CONFIRMED);
+		caze.setEpidemiologicalConfirmation(YesNoUnknown.UNKNOWN);
+		caze.setAdditionalDetails("Patient attended the clinic with dysuria.");
+		caze.setResponsibleRegion(rdcf.region);
+		caze.setResponsibleDistrict(rdcf.district);
+		caze.setHealthFacility(rdcf.facility);
+		caze.setFacilityType(FacilityType.HOSPITAL);
 
 		ExternalMessageCaseDataDto caseData = new ExternalMessageCaseDataDto();
+		caseData.setPerson(person);
 		caseData.setCaseData(caze);
-		caseData.setPerson(getPersonFacade().getByUuid(flatResult.getPerson().getUuid()));
-		if (caze.getNotifier() != null) {
-			caseData.setNotifier(getNotifierFacade().getByUuidAndTime(caze.getNotifier().getUuid(), caze.getNotifier().getVersionDate().toInstant()));
-		}
-		List<String> treatmentUuids = getTreatmentFacade().getIndexList(new TreatmentCriteria().therapy(caze.getTherapy().toReference()))
-			.stream()
-			.map(TreatmentIndexDto::getUuid)
-			.collect(Collectors.toList());
-		caseData.setTreatments(treatmentUuids.isEmpty() ? Collections.emptyList() : getTreatmentFacade().getByUuids(treatmentUuids));
-		caseData.setSurveillanceReportDto(
-			getSurveillanceReportFacade().getByCaseUuids(Collections.singletonList(caze.getUuid()))
-				.stream()
-				.filter(report -> report.getUuid().equals(flatMessage.getSurveillanceReport().getUuid()))
-				.findFirst()
-				.orElseThrow());
-		caseData.setSampleReports(flatResult.getSamples().stream().map(selection -> {
-			SampleReportDto report = org.apache.commons.lang3.SerializationUtils.clone(selection.getSampleReport());
-			report.setUuid(de.symeda.sormas.api.utils.DataHelper.createUuid());
-			report.setLabMessage(nestedMessage.toReference());
-			report.setSample(null);
-			for (TestReportDto testReport : report.getTestReports()) {
-				testReport.setUuid(de.symeda.sormas.api.utils.DataHelper.createUuid());
-				testReport.setSampleReport(report.toReference());
-			}
-			return report;
-		}).collect(Collectors.toList()));
-		nestedMessage.setExternalMessageCaseData(caseData);
-		return nestedMessage;
-	}
 
-	private @NotNull ExternalMessageDto buildFlatExternalMessage() {
-		ExternalMessageDto externalMessageDto = buildCommonExternalMessage();
+		SurveillanceReportDto report = SurveillanceReportDto.build(caze.toReference(), reportingUser.toReference());
+		report.setExternalId("LAB-2026-00482-01");
+		report.setFacility(lab.toReference());
+		report.setFacilityType(lab.getType());
+		report.setFacilityRegion(lab.getRegion());
+		report.setFacilityDistrict(lab.getDistrict());
+		caseData.setSurveillanceReportDto(report);
 
-		Date collectedAt = Date.from(externalMessageDto.getMessageDateTime().toInstant().minus(2, java.time.temporal.ChronoUnit.DAYS));
-		Date diagnosedAt = Date.from(externalMessageDto.getMessageDateTime().toInstant().minus(1, java.time.temporal.ChronoUnit.DAYS));
-		var country =
-			de.symeda.sormas.backend.infrastructure.country.CountryFacadeEjb.toReferenceDto(creator.createCountry("Luxembourg", "LU", "442"));
-		var no = de.symeda.sormas.api.utils.YesNoUnknown.NO;
-		var yes = de.symeda.sormas.api.utils.YesNoUnknown.YES;
-
-		externalMessageDto.setUuid(de.symeda.sormas.api.utils.DataHelper.createUuid());
-		externalMessageDto.setCreationDate(externalMessageDto.getMessageDateTime());
-		externalMessageDto.setChangeDate(externalMessageDto.getMessageDateTime());
-		externalMessageDto.setStatus(de.symeda.sormas.api.externalmessage.ExternalMessageStatus.UNPROCESSED);
-		externalMessageDto.setReportId("LAB-2026-00482");
-		externalMessageDto.setReportMessageId("LAB-2026-00482-01");
-		externalMessageDto.setReportingUser(reportingUser.toReference());
-		externalMessageDto.setAssignee(reportingUser.toReference());
-		externalMessageDto.setReporterName(lab.getName());
-		externalMessageDto.setReporterExternalIds(Collections.singletonList(lab.getExternalID()));
-		externalMessageDto.setReporterCity("Luxembourg");
-		externalMessageDto.setReporterPostalCode("1210");
-		externalMessageDto.setExternalMessageDetails("Final laboratory report from the outpatient clinic.");
-		externalMessageDto.setCaseComments("Patient attended the clinic with dysuria.");
-
-		externalMessageDto.setPersonFirstName("Claire");
-		externalMessageDto.setPersonLastName("Weber");
-		externalMessageDto.setPersonExternalId("PAT-00482");
-		externalMessageDto.setPersonNationalHealthId("2001051400123");
-		externalMessageDto.setPersonSex(de.symeda.sormas.api.person.Sex.FEMALE);
-		externalMessageDto.setPersonPresentCondition(de.symeda.sormas.api.person.PresentCondition.DEAD);
-		externalMessageDto.setPersonBirthDateDD(14);
-		externalMessageDto.setPersonBirthDateMM(5);
-		externalMessageDto.setPersonBirthDateYYYY(2001);
-		externalMessageDto.setPersonBirthCountry(country);
-		externalMessageDto.setPersonCitizenship(country);
-		externalMessageDto.setPersonCountry(country);
-		externalMessageDto.setPersonFacility(rdcf.facility);
-		externalMessageDto.setPersonCity("Luxembourg");
-		externalMessageDto.setPersonPostalCode("1210");
-		externalMessageDto.setPersonStreet("Rue de la Gare");
-		externalMessageDto.setPersonHouseNumber("12");
-		externalMessageDto.setPersonPhone("+352621000482");
-		externalMessageDto.setPersonPhoneNumberType(de.symeda.sormas.api.person.PhoneNumberType.MOBILE);
-		externalMessageDto.setPersonEmail("claire.weber@example.test");
-		externalMessageDto.setPersonGuardianFirstName("Marie");
-		externalMessageDto.setPersonGuardianLastName("Weber");
-		externalMessageDto.setPersonGuardianRelationship("Mother");
-		externalMessageDto.setPersonGuardianPhone("+352621000483");
-		externalMessageDto.setPersonGuardianEmail("marie.weber@example.test");
-		externalMessageDto.setPersonOccupation("Library assistant");
-		externalMessageDto.setPersonAdditionalDetails("Prefers contact by phone.");
-		externalMessageDto
-			.setAdditionalPersonContactDetails("[{\"personContactDetailType\":\"EMAIL\",\"contactInformation\":\"claire.secondary@example.test\"}]");
-		externalMessageDto
-			.setAdditionalPersonAddresses("[{\"street\":\"Rue des Fleurs\",\"houseNumber\":\"8\",\"postalCode\":\"1210\",\"city\":\"Luxembourg\"}]");
-		externalMessageDto.setDeceasedDate(externalMessageDto.getMessageDateTime());
-		externalMessageDto.setCauseOfDeath(de.symeda.sormas.api.person.CauseOfDeath.OTHER_CAUSE);
-		externalMessageDto.setCauseOfDeathDisease(Disease.GONOCOCCAL_INFECTION);
-		externalMessageDto.setCauseOfDeathDetails("Injuries following a road traffic collision.");
-
-		var symptoms = de.symeda.sormas.api.symptoms.SymptomsDto.build();
-		symptoms.setDysuria(de.symeda.sormas.api.symptoms.SymptomState.YES);
-		externalMessageDto.setCaseSymptoms(symptoms);
-		externalMessageDto.setCaseClassification(de.symeda.sormas.api.caze.CaseClassification.CONFIRMED);
-		externalMessageDto.setCaseReportDate(externalMessageDto.getMessageDateTime());
-		externalMessageDto.setDiagnosticDate(diagnosedAt);
-		var variant = new de.symeda.sormas.api.disease.DiseaseVariant();
-		variant.setValue("ST-1901");
-		variant.setCaption("Sequence type ST-1901");
-		externalMessageDto.setDiseaseVariant(variant);
-		externalMessageDto.setDiseaseVariantDetails("Isolate sequence type ST-1901.");
-		externalMessageDto.setSyphilisPresentation(de.symeda.sormas.api.caze.SyphilisPresentation.ACQUIRED);
-		externalMessageDto.setStiProphylaxis(no);
-		externalMessageDto.setCasePregnant(yes);
-		externalMessageDto.setCaseTrimester(de.symeda.sormas.api.caze.Trimester.SECOND);
-		externalMessageDto.setVaccinationStatus(de.symeda.sormas.api.caze.VaccinationStatus.UNKNOWN);
-		externalMessageDto.setTreatmentStarted(yes);
-		externalMessageDto.setTreatmentNotApplicable(false);
-		externalMessageDto.setTreatmentStartedDate(diagnosedAt);
-		externalMessageDto.setAdmittedToHealthFacility(yes);
-		externalMessageDto.setHospitalizationFacilityName("Central Hospital");
-		externalMessageDto.setHospitalizationFacilityExternalId("HOSP-001");
-		externalMessageDto.setHospitalizationFacilityDepartment("Emergency medicine");
-		externalMessageDto.setHospitalizationAdmissionDate(collectedAt);
-		externalMessageDto.setHospitalizationDischargeDate(diagnosedAt);
-		externalMessageDto.setRadiographyCompatibility(de.symeda.sormas.api.caze.RadiographyCompatibility.NOT_COMPATIBLE_WITH_TB);
-		externalMessageDto.setOtherDiagnosticCriteria("Positive PCR result.");
-
-		externalMessageDto.setNotifierFirstName("Anne");
-		externalMessageDto.setNotifierLastName("Muller");
-		externalMessageDto.setNotifierRegistrationNumber("MED-01842");
-		externalMessageDto.setNotifierAddress("24 Rue de la Gare, L-1210 Luxembourg");
-		externalMessageDto.setNotifierEmail("anne.muller@example.test");
-		externalMessageDto.setNotifierPhone("+35227001842");
-		externalMessageDto.setActivitiesAsCase("[{\"activityAsCaseType\":\"WORK\",\"description\":\"Worked a shift at the library\"}]");
-		externalMessageDto.setExposures("[{\"exposureType\":\"SEXUAL_CONTACT\",\"description\":\"Contact with a regular partner\"}]");
-		externalMessageDto
-			.setTreatments("[{\"treatmentType\":\"DRUG_INTAKE\",\"treatmentDetails\":\"Antibiotic treatment documented by the clinic\"}]");
-		externalMessageDto.setSurveillanceReport(
-			new de.symeda.sormas.api.caze.surveillancereport.SurveillanceReportReferenceDto(de.symeda.sormas.api.utils.DataHelper.createUuid()));
-		externalMessageDto.setTreatment(
-			new de.symeda.sormas.api.therapy.TreatmentReferenceDto(de.symeda.sormas.api.utils.DataHelper.createUuid(), "Antibiotic treatment"));
-
-		externalMessageDto.setTuberculosis(yes);
-		externalMessageDto.setTuberculosisInfectionYear(2015);
-		externalMessageDto.setPreviousTuberculosisTreatment(yes);
-		externalMessageDto.setComplianceWithTreatment(de.symeda.sormas.api.clinicalcourse.ComplianceWithTreatment.TREATMENT_COMPLETED);
-		externalMessageDto.setTuberculosisDirectlyObservedTreatment(false);
-		externalMessageDto.setTuberculosisMdrXdrTuberculosis(false);
-		externalMessageDto.setTuberculosisBeijingLineage(false);
-		externalMessageDto.setMalaria(yes);
-		externalMessageDto.setMalariaInfectedYear(2019);
-		externalMessageDto.setHiv(yes);
-		externalMessageDto.setHivArt(yes);
-		externalMessageDto.setHivStatus(de.symeda.sormas.api.clinicalcourse.HivStatus.POSITIVE);
-		externalMessageDto.setAirportWorker(no);
-		externalMessageDto.setHealthcareProfessional(no);
-		externalMessageDto.setModeOfTransmission(de.symeda.sormas.api.exposure.ModeOfTransmission.SEXUAL);
-		externalMessageDto.setModeOfTransmissionType("Intimate contact with a regular partner");
-		externalMessageDto.setProbableRouteOfTransmission(de.symeda.sormas.api.epidata.ProbableRouteOfTransmission.HETEROSEXUAL_CONTACT);
-		externalMessageDto.setProbableRouteOfTransmissionOther("Partner exposure reported during interview");
-		externalMessageDto.setContactWithSexWorker(de.symeda.sormas.api.utils.YesNoUnknownOther.NO);
-		externalMessageDto.setContactWithSexWorkerOther("Partner occupation could not be verified");
-		externalMessageDto.setSexWorker(de.symeda.sormas.api.utils.YesNoUnknownOther.NO);
-		externalMessageDto.setSexWorkerOther("Occasional work reported during interview");
-		externalMessageDto.setMotherCountryOfBirth(country);
-		externalMessageDto.setMotherCitizenship(country);
-		externalMessageDto.setClusterIdentifier("STI-2026-014");
-		externalMessageDto.setClusterType(de.symeda.sormas.api.epidata.ClusterType.OTHER);
-		externalMessageDto.setClusterTypeText("Linked cases identified through partner notification");
-		externalMessageDto.setClusterRelated(true);
-		externalMessageDto.setInfectionSource(Collections.singleton(de.symeda.sormas.api.exposure.InfectionSource.OTHER));
-		externalMessageDto.setInfectionSourceText("Known infected partner");
-
+		Date collectedAt = Date.from(message.getMessageDateTime().toInstant().minus(2, ChronoUnit.DAYS));
+		Date diagnosedAt = Date.from(message.getMessageDateTime().toInstant().minus(1, ChronoUnit.DAYS));
 		SampleReportDto sampleReport = SampleReportDto.build();
 		sampleReport.setLabSampleId("S-2026-00482");
 		sampleReport.setSampleDateTime(collectedAt);
@@ -271,75 +164,107 @@ public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest
 		testReport.setSampleReport(sampleReport.toReference());
 		testReport.setExternalId("PCR-2026-00482");
 		testReport.setTestLabName(lab.getName());
-		testReport.setTestLabExternalIds(Collections.singletonList(lab.getExternalID()));
+		testReport.setTestLabExternalIds(List.of(lab.getExternalID()));
 		testReport.setTestDateTime(diagnosedAt);
 		testReport.setDateOfResult(diagnosedAt);
 		testReport.setTestType(PathogenTestType.PCR_RT_PCR);
 		testReport.setTestResult(PathogenTestResultType.POSITIVE);
 		testReport.setTestResultVerified(true);
 		testReport.setTestResultText("Neisseria gonorrhoeae detected.");
-		sampleReport.setTestReports(Collections.singletonList(testReport));
-		externalMessageDto.setSampleReports(Collections.singletonList(sampleReport));
-		var surveyRequest =
-			new de.symeda.sormas.api.externalmessage.survey.ExternalMessageSurveyResponseRequest().setExternalSurveyId("FOLLOW-UP-2026")
-				.setExternalRespondentId("PAT-00482")
-				.setResponseReceivedDate(diagnosedAt);
-		var surveyResponse = new de.symeda.sormas.api.externalmessage.survey.ExternalMessageSurveyResponseWrapper().setRequest(surveyRequest);
-		externalMessageDto
-			.setSurveyResponseData(new de.symeda.sormas.api.externalmessage.survey.ExternalSurveyResponseData().setOriginal(surveyResponse));
+		sampleReport.setTestReports(List.of(testReport));
+		sampleReport.setLabMessage(message.toReference());
+		caseData.setSampleReports(List.of(sampleReport));
+		message.setExternalMessageCaseData(caseData);
 
-		// This one can stay empty
-		externalMessageDto.setExternalMessageCaseData(null);
-
-		return externalMessageDto;
+		return message;
 	}
 
-	private ProcessingResult<ExternalMessageProcessingResult> runFlow(ExternalMessageDto labMessage) {
-		try {
-			return flow.processLabMessage(labMessage);
-		} catch (InterruptedException | ExecutionException e) {
-			throw new RuntimeException(e);
+	private ExternalMessageDto buildFlatExternalMessageFrom(ExternalMessageDto source) {
+		ExternalMessageDto message = SerializationUtils.clone(source);
+		ExternalMessageCaseDataDto caseData = message.getExternalMessageCaseData();
+		message.setExternalMessageCaseData(null);
+		message.setUuid(DataHelper.createUuid());
+
+		PersonDto person = caseData.getPerson();
+		message.setPersonFirstName(person.getFirstName());
+		message.setPersonLastName(person.getLastName());
+		message.setPersonExternalId(person.getExternalId());
+		message.setPersonNationalHealthId(person.getNationalHealthId());
+		message.setPersonSex(person.getSex());
+		message.setPersonStreet(person.getAddress().getStreet());
+		message.setPersonHouseNumber(person.getAddress().getHouseNumber());
+		message.setPersonPostalCode(person.getAddress().getPostalCode());
+		message.setPersonCity(person.getAddress().getCity());
+		message.setPersonFacility(person.getAddress().getFacility());
+
+		CaseDataDto caze = caseData.getCaseData();
+		message.setDisease(caze.getDisease());
+		message.setCaseClassification(caze.getCaseClassification());
+		message.setCaseComments(caze.getAdditionalDetails());
+		message.setReportMessageId(caseData.getSurveillanceReportDto().getExternalId());
+		message.setSampleReports(caseData.getSampleReports());
+		message.getSampleReports().forEach(report -> {
+			report.setUuid(DataHelper.createUuid());
+			report.setLabMessage(message.toReference());
+			report.getTestReports().forEach(test -> {
+				test.setUuid(DataHelper.createUuid());
+				test.setSampleReport(report.toReference());
+			});
+		});
+		return message;
+	}
+
+	private ExternalMessageProcessingResult processNewCase(ExternalMessageDto message) throws InterruptedException, ExecutionException {
+		ProcessingResult<ExternalMessageProcessingResult> result = getAutomaticLabMessageProcessingFlow().processLabMessage(message);
+		assertTrue(result.getStatus().isDone(), result::toString);
+		assertTrue(result.getData().getSelectedCase().isNew());
+		assertTrue(result.getData().getSelectedPerson().isNew());
+		return result.getData();
+	}
+
+	private JsonNode readPersistedResult(ExternalMessageProcessingResult result) {
+		String caseUuid = result.getCase().getUuid();
+		ObjectNode actual = MAPPER.createObjectNode();
+		actual.set("person", MAPPER.valueToTree(getPersonFacade().getByUuid(result.getPerson().getUuid())));
+		actual.set("case", MAPPER.valueToTree(getCaseFacade().getCaseDataByUuid(caseUuid)));
+		actual.set("surveillanceReports", MAPPER.valueToTree(getSurveillanceReportFacade().getByCaseUuids(List.of(caseUuid))));
+		var samples = result.getSamples().stream()
+			.map(selection -> getSampleFacade().getSampleByUuid(selection.getEntity().getUuid()))
+			.collect(Collectors.toList());
+		actual.set("samples", MAPPER.valueToTree(samples));
+		actual.set("pathogenTests", MAPPER.valueToTree(samples.stream()
+			.flatMap(sample -> getPathogenTestFacade().getAllBySample(sample.toReference()).stream())
+			.collect(Collectors.toList())));
+		// Sample report time is assigned at import. The specimen dates come from the fixture.
+		actual.path("samples").forEach(sample -> ((ObjectNode) sample).remove("reportDateTime"));
+		removeGeneratedFields(actual, caseUuid.split("-")[0]);
+		return actual;
+	}
+
+	private static void removeGeneratedFields(JsonNode node, String caseIdPrefix) {
+		if (node.isObject()) {
+			ObjectNode object = (ObjectNode) node;
+			object.remove(GENERATED_FIELDS);
+			// Case and sample reference captions embed the generated case ID.
+			if (object.path("caption").isTextual()) {
+				object.put("caption", object.get("caption").asText().replace("(" + caseIdPrefix + ")", "(case)"));
+			}
+		}
+		node.forEach(child -> removeGeneratedFields(child, caseIdPrefix));
+	}
+
+	private static void assertExpectedFields(JsonNode expected, JsonNode actual, String path) {
+		if (expected.isObject()) {
+			assertTrue(actual.isObject(), path);
+			expected.fields().forEachRemaining(field -> assertExpectedFields(field.getValue(), actual.path(field.getKey()), path + "." + field.getKey()));
+		} else if (expected.isArray()) {
+			assertTrue(actual.isArray(), path);
+			assertEquals(expected.size(), actual.size(), path);
+			for (int i = 0; i < expected.size(); i++) {
+				assertExpectedFields(expected.get(i), actual.get(i), path + "[" + i + "]");
+			}
+		} else {
+			assertEquals(expected, actual, path);
 		}
 	}
-
-	private ExternalMessageDto buildCommonExternalMessage() {
-		ExternalMessageDto externalMessage = new ExternalMessageDto();
-
-		externalMessage.setType(ExternalMessageType.LAB_MESSAGE);
-		externalMessage.setMessageDateTime(new Date());
-		externalMessage.setDisease(Disease.GONOCOCCAL_INFECTION);
-
-		externalMessage.setAutomaticProcessingPossible(true);
-
-		return externalMessage;
-	}
-
-	private ExternalMessageDto createLegacyExternalMessage(Consumer<ExternalMessageDto> extraConfig) {
-		return creator.createExternalMessage(externalMessage -> {
-			externalMessage.setType(ExternalMessageType.LAB_MESSAGE);
-			externalMessage.setMessageDateTime(new Date());
-			externalMessage.setDisease(Disease.CORONAVIRUS);
-			externalMessage.setReporterExternalIds(Collections.singletonList(lab.getExternalID()));
-
-			SampleReportDto sampleReport = new SampleReportDto();
-			sampleReport.setSampleDateTime(new Date());
-			sampleReport.setSpecimenCondition(SpecimenCondition.ADEQUATE);
-			sampleReport.setSampleMaterial(SampleMaterial.CRUST);
-
-			TestReportDto testReport = new TestReportDto();
-			testReport.setTestResult(PathogenTestResultType.PENDING);
-			testReport.setTestDateTime(new Date());
-			testReport.setTestType(PathogenTestType.PCR_RT_PCR);
-
-			sampleReport.setTestReports(Collections.singletonList(testReport));
-			externalMessage.setSampleReports(Collections.singletonList(sampleReport));
-
-			externalMessage.setAutomaticProcessingPossible(true);
-
-			if (extraConfig != null) {
-				extraConfig.accept(externalMessage);
-			}
-		});
-	}
-
 }

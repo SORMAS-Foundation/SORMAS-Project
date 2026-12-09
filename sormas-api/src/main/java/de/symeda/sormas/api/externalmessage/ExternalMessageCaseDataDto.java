@@ -7,14 +7,19 @@ import javax.annotation.Nullable;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
+import de.symeda.sormas.api.audit.AuditedClass;
 import de.symeda.sormas.api.caze.CaseDataDto;
 import de.symeda.sormas.api.caze.surveillancereport.SurveillanceReportDto;
 import de.symeda.sormas.api.externalmessage.labmessage.SampleReportDto;
+import de.symeda.sormas.api.feature.FeatureType;
 import de.symeda.sormas.api.person.PersonDto;
 import de.symeda.sormas.api.person.notifier.NotifierDto;
 import de.symeda.sormas.api.therapy.TreatmentDto;
+import de.symeda.sormas.api.utils.DependingOnFeatureType;
 
 @Valid
+@DependingOnFeatureType(featureType = FeatureType.EXTERNAL_MESSAGES)
+@AuditedClass
 public class ExternalMessageCaseDataDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
