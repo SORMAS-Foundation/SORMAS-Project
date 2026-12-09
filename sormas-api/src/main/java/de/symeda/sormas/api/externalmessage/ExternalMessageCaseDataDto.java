@@ -29,7 +29,6 @@ public class ExternalMessageCaseDataDto implements Serializable {
 	private CaseDataDto caseData;
 
 	/**
-	 * TODO: can it be empty?
 	 */
 	@Valid
 	private List<SampleReportDto> sampleReports;
