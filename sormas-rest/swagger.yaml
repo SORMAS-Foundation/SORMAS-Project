@@ -27991,11 +27991,18 @@ components:
           - CARE_RECIPIENT_HABITATION
           - VISITING_AMBULATORY_AID
           - AFTER_SCHOOL
+        firstDoseDate:
+          type: string
+          format: date-time
         inJurisdiction:
           type: boolean
         notificationDetails:
           type: string
           maxLength: 1000000
+          minLength: 0
+        numberOfDoses:
+          type: string
+          maxLength: 512
           minLength: 0
         ownershipHandedOver:
           type: boolean
@@ -28022,6 +28029,10 @@ components:
           $ref: '#/components/schemas/UserReferenceDto'
         sormasToSormasOriginInfo:
           $ref: '#/components/schemas/SormasToSormasOriginInfoDto'
+        treatment:
+          type: string
+          maxLength: 512
+          minLength: 0
         treatmentNotApplicable:
           type: boolean
         treatmentStartDate:

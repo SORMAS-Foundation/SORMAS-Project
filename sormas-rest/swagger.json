@@ -26021,12 +26021,21 @@
             "type" : "string",
             "enum" : [ "ASSOCIATION", "BUSINESS", "BAR", "CAMPSITE", "CANTINE", "CHILDRENS_DAY_CARE", "CHILDRENS_HOME", "CORRECTIONAL_FACILITY", "CRUISE_SHIP", "ELDERLY_DAY_CARE", "EVENT_VENUE", "FOOD_STALL", "HOLIDAY_CAMP", "HOMELESS_SHELTER", "HOSPITAL", "HOSTEL", "HOTEL", "KINDERGARTEN", "LABORATORY", "MASS_ACCOMMODATION", "MILITARY_BARRACKS", "MOBILE_NURSING_SERVICE", "NIGHT_CLUB", "OTHER_ACCOMMODATION", "OTHER_CARE_FACILITY", "OTHER_CATERING_OUTLET", "OTHER_EDUCATIONAL_FACILITY", "OTHER_LEISURE_FACILITY", "OTHER_MEDICAL_FACILITY", "OTHER_RESIDENCE", "OTHER_WORKING_PLACE", "OTHER_COMMERCE", "OUTPATIENT_TREATMENT_FACILITY", "PLACE_OF_WORSHIP", "PUBLIC_PLACE", "REFUGEE_ACCOMMODATION", "REHAB_FACILITY", "RESTAURANT", "RETIREMENT_HOME", "RETAIL", "WHOLESALE", "SCHOOL", "SWIMMING_POOL", "THEATER", "UNIVERSITY", "ZOO", "AMBULATORY_SURGERY_FACILITY", "DIALYSIS_FACILITY", "DAY_HOSPITAL", "MATERNITY_FACILITY", "MEDICAL_PRACTICE", "DENTAL_PRACTICE", "OTHER_MEDICAL_PRACTICE", "DIAGNOSTIC_PREVENTATIVE_THERAPEUTIC_FACILITY", "EMERGENCY_MEDICAL_SERVICES", "ELDERLY_CARE_FACILITY", "DISABLED_PERSON_HABITATION", "CARE_RECIPIENT_HABITATION", "VISITING_AMBULATORY_AID", "AFTER_SCHOOL" ]
           },
+          "firstDoseDate" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
           "inJurisdiction" : {
             "type" : "boolean"
           },
           "notificationDetails" : {
             "type" : "string",
             "maxLength" : 1000000,
+            "minLength" : 0
+          },
+          "numberOfDoses" : {
+            "type" : "string",
+            "maxLength" : 512,
             "minLength" : 0
           },
           "ownershipHandedOver" : {
@@ -26048,6 +26057,11 @@
           },
           "sormasToSormasOriginInfo" : {
             "$ref" : "#/components/schemas/SormasToSormasOriginInfoDto"
+          },
+          "treatment" : {
+            "type" : "string",
+            "maxLength" : 512,
+            "minLength" : 0
           },
           "treatmentNotApplicable" : {
             "type" : "boolean"
