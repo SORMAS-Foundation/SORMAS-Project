@@ -18715,4 +18715,21 @@ ALTER TABLE symptoms_history ALTER COLUMN otherclinicalpresentationtext TYPE var
 
 INSERT INTO schema_version (version_number, comment) VALUES (700, '#14575 - Extending field to accomodate potential migration');
 
+-- Add drug intake details to surveillance reports and their history.
+ ALTER TABLE surveillancereports
+     ADD COLUMN IF NOT EXISTS treatment varchar (512);
+ ALTER TABLE surveillancereports
+     ADD COLUMN IF NOT EXISTS numberofdoses varchar (512);
+ ALTER TABLE surveillancereports
+     ADD COLUMN IF NOT EXISTS firstdosedate date;
+ ALTER TABLE surveillancereports_history
+     ADD COLUMN IF NOT EXISTS treatment varchar (512);
+ ALTER TABLE surveillancereports_history
+     ADD COLUMN IF NOT EXISTS numberofdoses varchar (512);
+ ALTER TABLE surveillancereports_history
+     ADD COLUMN IF NOT EXISTS firstdosedate date;
+
+ INSERT INTO schema_version (version_number, comment)
+ VALUES (701, 'Add drug intake details to surveillance reports');
+
 -- *** Insert new sql commands BEFORE this line. Remember to always consider _history tables. ***

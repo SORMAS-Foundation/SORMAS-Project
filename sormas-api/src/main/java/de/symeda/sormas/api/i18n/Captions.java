@@ -3440,10 +3440,13 @@ public interface Captions {
 	String SurveillanceReport_facilityRegion = "SurveillanceReport.facilityRegion";
 	String SurveillanceReport_facilityType = "SurveillanceReport.facilityType";
 	String SurveillanceReport_facilityTypeGroup = "SurveillanceReport.facilityTypeGroup";
+	String SurveillanceReport_firstDoseDate = "SurveillanceReport.firstDoseDate";
 	String SurveillanceReport_notificationDetails = "SurveillanceReport.notificationDetails";
+	String SurveillanceReport_numberOfDoses = "SurveillanceReport.numberOfDoses";
 	String SurveillanceReport_reportDate = "SurveillanceReport.reportDate";
 	String SurveillanceReport_reportingType = "SurveillanceReport.reportingType";
 	String SurveillanceReport_reportingUser = "SurveillanceReport.reportingUser";
+	String SurveillanceReport_treatment = "SurveillanceReport.treatment";
 	String SurveillanceReport_uuid = "SurveillanceReport.uuid";
 	String surveillanceReportNewReport = "surveillanceReportNewReport";
 	String surveillanceReportNoReportsForCase = "surveillanceReportNoReportsForCase";
