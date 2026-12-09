@@ -1716,6 +1716,43 @@ class SymptomsFormTest extends AbstractUiBeanTest {
 			SoftWarnings.getText(onsetDate));
 	}
 
+	@Test
+	void temperatureAboveThresholdShowsFeverInlineText() {
+		SymptomsForm form = createForm(Disease.CORONAVIRUS);
+		ComboBox temperature = form.getField(SymptomsDto.TEMPERATURE);
+		NullableOptionGroup fever = form.getField(SymptomsDto.FEVER);
+
+		temperature.setValue(38.5f);
+
+		assertEquals(
+			Optional.of(
+				I18nProperties.getValidationError(
+					Validations.feverTemperatureAboveThreshold,
+					I18nProperties.getPrefixCaption(SymptomsDto.I18N_PREFIX, SymptomsDto.FEVER))),
+			SoftWarnings.getText(fever));
+
+		fever.setNullableValue(SymptomState.YES);
+
+		assertEquals(Optional.empty(), SoftWarnings.getText(fever));
+	}
+
+	@Test
+	void contradictingComplicationsShowsInlineWarningText() {
+		SymptomsForm form = createForm(Disease.MUMPS);
+		NullableOptionGroup noComplications = form.getField(SymptomsDto.NO_COMPLICATIONS);
+		NullableOptionGroup orchitis = form.getField(SymptomsDto.ORCHITIS);
+
+		orchitis.setNullableValue(SymptomState.YES);
+		noComplications.setNullableValue(YesNoUnknown.YES);
+
+		assertEquals(Optional.of(form.getContradictingComplicationsMessage()), SoftWarnings.getText(noComplications));
+		assertEquals(ErrorLevel.WARNING, noComplications.getComponentError().getErrorLevel());
+
+		noComplications.setNullableValue(YesNoUnknown.NO);
+
+		assertEquals(Optional.empty(), SoftWarnings.getText(noComplications));
+	}
+
 	private static SymptomsForm createForm(Disease disease) {
 		SymptomsForm form = new SymptomsForm(null, disease, null, null, SymptomsContext.VISIT, ViewMode.NORMAL, UiFieldAccessCheckers.getNoop());
 		form.setValue(SymptomsDto.build());
