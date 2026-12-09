@@ -23,6 +23,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import javax.validation.constraints.Size;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import de.symeda.sormas.api.CountryHelper;
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.audit.AuditIncludeProperty;
@@ -929,6 +930,7 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	 * 
 	 * @return List containing related sample reports or a newly built sample report
 	 */
+	@JsonIgnore
 	public List<SampleReportDto> getSampleReportsNullSafe() {
 		if (externalMessageCaseData != null) {
 			List<SampleReportDto> nestedReports = externalMessageCaseData.getSampleReports();
