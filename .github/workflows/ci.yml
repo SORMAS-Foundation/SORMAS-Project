@@ -12,7 +12,7 @@ env:
 on:
   push:
     # Remove the feature branch after verifying the package upload.
-    branches: [ development, master, hotfix*, feat/publish-sormas-api ]
+    branches: [ development, master, hotfix* ]
   pull_request:
     branches: [ development, hotfix* ]
   workflow_dispatch: # run it manually from the GH Actions web console
@@ -127,7 +127,7 @@ jobs:
   publish-api:
     name: Publish SORMAS API
     needs: ci
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/development' || github.ref == 'refs/heads/feat/publish-sormas-api')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/development')
     permissions:
       contents: read
       packages: write
