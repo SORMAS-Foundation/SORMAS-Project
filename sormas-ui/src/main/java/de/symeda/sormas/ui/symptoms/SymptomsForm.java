@@ -105,6 +105,7 @@ import de.symeda.sormas.ui.utils.DateComparisonValidator;
 import de.symeda.sormas.ui.utils.FieldHelper;
 import de.symeda.sormas.ui.utils.NullableOptionGroup;
 import de.symeda.sormas.ui.utils.OutbreakFieldVisibilityChecker;
+import de.symeda.sormas.ui.utils.SoftWarnings;
 import de.symeda.sormas.ui.utils.ViewMode;
 import de.symeda.sormas.ui.utils.components.CheckboxSet;
 
@@ -335,23 +336,14 @@ public class SymptomsForm extends AbstractEditForm<SymptomsDto> {
 			onsetDateField.addValueChangeListener(event -> {
 				if (caze.getHospitalization().getAdmissionDate() != null
 					&& DateComparator.getDateInstance().compare(caze.getHospitalization().getAdmissionDate(), onsetDateField.getValue()) < 0) {
-					onsetDateField.setComponentError(new ErrorMessage() {
-
-						@Override
-						public ErrorLevel getErrorLevel() {
-							return ErrorLevel.INFO;
-						}
-
-						@Override
-						public String getFormattedHtmlMessage() {
-							return I18nProperties.getValidationError(
-								Validations.beforeDateSoft,
-								onsetDateField.getCaption(),
-								I18nProperties.getPrefixCaption(HospitalizationDto.I18N_PREFIX, HospitalizationDto.ADMISSION_DATE));
-						}
-					});
+					SoftWarnings.show(
+						onsetDateField,
+						I18nProperties.getValidationError(
+							Validations.beforeDateSoft,
+							onsetDateField.getCaption(),
+							I18nProperties.getPrefixCaption(HospitalizationDto.I18N_PREFIX, HospitalizationDto.ADMISSION_DATE)));
 				} else if (onsetDateField.isValid()) {
-					onsetDateField.setComponentError(null);
+					SoftWarnings.clear(onsetDateField);
 				}
 			});
 		}
