@@ -47,6 +47,8 @@ import de.symeda.sormas.backend.environment.environmentsample.EnvironmentSample;
 import de.symeda.sormas.backend.epipulse.EpipulseExport;
 import de.symeda.sormas.backend.immunization.entity.DirectoryImmunization;
 import de.symeda.sormas.backend.manualmessagelog.ManualMessageLog;
+import de.symeda.sormas.backend.news.EiosBoardConfig;
+import de.symeda.sormas.backend.news.News;
 import de.symeda.sormas.backend.selfreport.SelfReport;
 import de.symeda.sormas.backend.systemevent.SystemEvent;
 import de.symeda.sormas.backend.user.UserReference;
@@ -86,8 +88,9 @@ public class DatabaseExportServiceTest {
 		SelfReport.class,
 		DocumentTemplate.class,
 		EpipulseExport.class,
-		// the climate job queue holds run state, not data; its climate data is exported through the other climate tables
-		ClimateJob.class);
+		ClimateJob.class,
+		News.class,
+		EiosBoardConfig.class);
 
 	@Test
 	public void test_all_entities_have_export_configuration() {

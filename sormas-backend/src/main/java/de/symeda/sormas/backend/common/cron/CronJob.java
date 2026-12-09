@@ -47,7 +47,8 @@ public enum CronJob {
 	@Deprecated
 	SOFT_DELETE_OLD_NEGATIVE_SAMPLES("0 40 2 * * *", CronService::softDeleteOldNegativeSamples),
 	FETCH_CLIMATE_DATA("0 30 3 * * *", CronService::fetchClimateData),
-	PROCESS_CLIMATE_JOBS("0 */5 * * * *", CronService::processClimateJobs);
+	PROCESS_CLIMATE_JOBS("0 */5 * * * *", CronService::processClimateJobs),
+	FETCH_EIOS_BOARD_ARTICLES("0 0 */2 * * *", CronService::fetchEiosBoardArticles);
 
 	public static final String CONFIG_KEY_PREFIX = "CRON.";
 
