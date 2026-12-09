@@ -109,11 +109,10 @@
     font-size: 0.9em;
   }
   .soft-warning-text {
-    font-size: 0.9em;
     white-space: normal;
   }
   .soft-warning-text-info {
-    color: #00a7f5;
+    color: $s-info-color;
   }
   .soft-warning-text-warning {
     color: $s-warning-color;
