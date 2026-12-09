@@ -11,7 +11,6 @@ env:
   CODEQL_LANGUAGES: 'java'
 on:
   push:
-    # Remove the feature branch after verifying the package upload.
     branches: [ development, master, hotfix* ]
   pull_request:
     branches: [ development, hotfix* ]
