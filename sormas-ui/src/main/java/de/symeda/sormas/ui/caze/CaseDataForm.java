@@ -50,11 +50,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.jsoup.safety.Safelist;
 
 import com.vaadin.icons.VaadinIcons;
-import com.vaadin.server.ErrorMessage;
 import com.vaadin.server.ThemeResource;
 import com.vaadin.server.UserError;
 import com.vaadin.shared.ui.ContentMode;
-import com.vaadin.shared.ui.ErrorLevel;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Image;
@@ -160,6 +158,7 @@ import de.symeda.sormas.ui.utils.InfrastructureFieldsHelper;
 import de.symeda.sormas.ui.utils.NullableOptionGroup;
 import de.symeda.sormas.ui.utils.OutbreakFieldVisibilityChecker;
 import de.symeda.sormas.ui.utils.ResizableTextAreaWrapper;
+import de.symeda.sormas.ui.utils.SoftWarnings;
 import de.symeda.sormas.ui.utils.StringToAngularLocationConverter;
 import de.symeda.sormas.ui.utils.UserField;
 import de.symeda.sormas.ui.utils.VaadinUiUtil;
@@ -1498,21 +1497,15 @@ public class CaseDataForm extends AbstractEditForm<CaseDataDto> {
 					.isPropertyValueTrue(FeatureType.CASE_FOLLOWUP, FeatureTypeProperty.ALLOW_FREE_FOLLOW_UP_OVERWRITE)) {
 					dfFollowUpUntil.addValueChangeListener(valueChangeEvent -> {
 
-						if (DateHelper.getEndOfDay(dfFollowUpUntil.getValue()).before(minimumFollowUpUntilDate)) {
-							dfFollowUpUntil.setComponentError(new ErrorMessage() {
-
-								@Override
-								public ErrorLevel getErrorLevel() {
-									return ErrorLevel.INFO;
-								}
-
-								@Override
-								public String getFormattedHtmlMessage() {
-									return I18nProperties.getValidationError(
-										Validations.contactFollowUpUntilDateSoftValidation,
-										I18nProperties.getPrefixCaption(CaseDataDto.I18N_PREFIX, CaseDataDto.FOLLOW_UP_UNTIL));
-								}
-							});
+						if (dfFollowUpUntil.getValue() != null
+							&& DateHelper.getEndOfDay(dfFollowUpUntil.getValue()).before(minimumFollowUpUntilDate)) {
+							SoftWarnings.show(
+								dfFollowUpUntil,
+								I18nProperties.getValidationError(
+									Validations.contactFollowUpUntilDateSoftValidation,
+									I18nProperties.getPrefixCaption(CaseDataDto.I18N_PREFIX, CaseDataDto.FOLLOW_UP_UNTIL)));
+						} else {
+							SoftWarnings.clear(dfFollowUpUntil);
 						}
 					});
 				} else {
