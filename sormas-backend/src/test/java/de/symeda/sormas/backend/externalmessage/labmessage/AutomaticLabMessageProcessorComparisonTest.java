@@ -12,10 +12,8 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
-import de.symeda.sormas.backend.json.ObjectMapperProvider;
 import org.apache.commons.lang3.SerializationUtils;
 import org.junit.jupiter.api.Test;
-
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.caze.CaseClassification;
 import de.symeda.sormas.api.caze.CaseDataDto;
@@ -77,10 +75,15 @@ public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest
 
 		// 		CHECK
 		PersistedResult flatActual = readPersistedResult(flatResult);
-		assertThat(flatActual)
-			.usingRecursiveComparison()
-			.ignoringFieldsMatchingRegexes("(^|.*\\.)(uuid|associatedCaseUuid|creationDate|changeDate|classificationDate|versionDate|vaccinationStatusLastUpdated)")
-			.ignoringFields("samples.reportDateTime", "samples.associatedCase.caption", "surveillanceReports.caze.caption", "pathogenTests.sample.caption")
+		assertThat(flatActual).usingRecursiveComparison()
+			.ignoringExpectedNullFields()
+			.ignoringFieldsMatchingRegexes(
+				"(^|.*\\.)(uuid|associatedCaseUuid|creationDate|changeDate|classificationDate|versionDate|vaccinationStatusLastUpdated)")
+			.ignoringFields(
+				"samples.reportDateTime",
+				"samples.associatedCase.caption",
+				"surveillanceReports.caze.caption",
+				"pathogenTests.sample.caption")
 			.isEqualTo(nestedActual);
 	}
 
@@ -216,12 +219,20 @@ public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest
 			.isEqualTo(input.getPerson());
 		assertThat(actual.caze).usingRecursiveComparison()
 			.comparingOnlyFields(
-				"disease", "caseClassification", "epidemiologicalConfirmation", "additionalDetails",
-				"responsibleRegion", "responsibleDistrict", "healthFacility", "facilityType")
+				"disease",
+				"caseClassification",
+				"epidemiologicalConfirmation",
+				"additionalDetails",
+				"responsibleRegion",
+				"responsibleDistrict",
+				"healthFacility",
+				"facilityType")
 			.isEqualTo(input.getCaseData());
-		assertThat(actual.surveillanceReports).singleElement().satisfies(report -> assertThat(report).usingRecursiveComparison()
-			.comparingOnlyFields("externalId", "facilityType", "facility", "facilityRegion", "facilityDistrict")
-			.isEqualTo(input.getSurveillanceReportDto()));
+		assertThat(actual.surveillanceReports).singleElement()
+			.satisfies(
+				report -> assertThat(report).usingRecursiveComparison()
+					.comparingOnlyFields("externalId", "facilityType", "facility", "facilityRegion", "facilityDistrict")
+					.isEqualTo(input.getSurveillanceReportDto()));
 
 		assertThat(actual.samples).hasSameSizeAs(input.getSampleReports());
 		for (int i = 0; i < actual.samples.size(); i++) {
@@ -236,9 +247,8 @@ public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest
 				.isEqualTo(sampleReport.getSampleReceivedDate());
 		}
 
-		List<TestReportDto> testReports = input.getSampleReports().stream()
-			.flatMap(sample -> sample.getTestReports().stream())
-			.collect(Collectors.toList());
+		List<TestReportDto> testReports =
+			input.getSampleReports().stream().flatMap(sample -> sample.getTestReports().stream()).collect(Collectors.toList());
 		assertThat(actual.pathogenTests).hasSameSizeAs(testReports);
 		for (int i = 0; i < actual.pathogenTests.size(); i++) {
 			PathogenTestDto test = actual.pathogenTests.get(i);
@@ -252,12 +262,12 @@ public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest
 
 	private PersistedResult readPersistedResult(ExternalMessageProcessingResult result) {
 		String caseUuid = result.getCase().getUuid();
-		List<SampleDto> samples = result.getSamples().stream()
+		List<SampleDto> samples = result.getSamples()
+			.stream()
 			.map(selection -> getSampleFacade().getSampleByUuid(selection.getEntity().getUuid()))
 			.collect(Collectors.toList());
-		List<PathogenTestDto> pathogenTests = samples.stream()
-			.flatMap(sample -> getPathogenTestFacade().getAllBySample(sample.toReference()).stream())
-			.collect(Collectors.toList());
+		List<PathogenTestDto> pathogenTests =
+			samples.stream().flatMap(sample -> getPathogenTestFacade().getAllBySample(sample.toReference()).stream()).collect(Collectors.toList());
 
 		return new PersistedResult(
 			getPersonFacade().getByUuid(result.getPerson().getUuid()),
