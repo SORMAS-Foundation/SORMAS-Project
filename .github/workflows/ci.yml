@@ -27,7 +27,7 @@ jobs:
     name: SORMAS CI
     runs-on: ubuntu-latest
     permissions:
-      security-events: write
+      contents: read
 
     steps:
       - name: Checkout repository (with token)
@@ -75,22 +75,6 @@ jobs:
           fi
           mvn $MAVEN_OPTS
 
-      - name: Run Trivy vulnerability scanner in repo mode
-        uses: aquasecurity/trivy-action@0.35.0
-        with:
-          scan-type: 'fs'
-          ignore-unfixed: true
-          format: 'sarif'
-          output: 'trivy-results.sarif'
-          scanners: 'vuln,secret,config'
-
-      - name: Upload Trivy scan results to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@v4
-        with:
-          sarif_file: 'trivy-results.sarif'
-          # needed as codeQL also performs an upload, and they clash otherwise
-          category: 'code-scanning/trivy-repo'
-
       - name: Commit openAPI spec to development
         # Privileged action needing a secret token. Since this only runs on development in our own repo
         # the token will be available through a privileged checkout.
@@ -119,7 +103,7 @@ jobs:
             fi
 
   codeql:
-    name: CodeQL
+    name: Code Analysis
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -151,11 +135,28 @@ jobs:
           languages: java
           build-mode: manual
 
-      - name: Build with Maven for CodeQL
+      - name: Compile Java sources for CodeQL
         working-directory: ./sormas-base
-        run: mvn -B -ntp clean install -DskipTests
+        # Compile application and test Java without Vaadin JavaScript, OpenAPI generation, or JaCoCo setup.
+        run: mvn -B -ntp clean test-compile -Dgwt.compiler.skip=true -Dresolve.skip=true -Djacoco.skip=true
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
         with:
           category: '.github/workflows/ci.yml:ci'
+
+      - name: Run Trivy vulnerability scanner in repo mode
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: 'fs'
+          ignore-unfixed: true
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+          scanners: 'vuln,secret,config'
+
+      - name: Upload Trivy scan results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: 'trivy-results.sarif'
+          # needed as codeQL also performs an upload, and they clash otherwise
+          category: 'code-scanning/trivy-repo'
