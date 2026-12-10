@@ -84,6 +84,7 @@ import de.symeda.sormas.api.task.TaskContext;
 import de.symeda.sormas.api.task.TaskContextIndexCriteria;
 import de.symeda.sormas.api.travelentry.TravelEntryReferenceDto;
 import de.symeda.sormas.api.user.JurisdictionLevel;
+import de.symeda.sormas.api.user.SormasCallerPrincipal;
 import de.symeda.sormas.api.user.UserCriteria;
 import de.symeda.sormas.api.user.UserDto;
 import de.symeda.sormas.api.user.UserFacade;
@@ -631,6 +632,14 @@ public class UserFacadeEjb implements UserFacade {
 	@PermitAll
 	public UserDto getByUserName(String userName) {
 		return toDto(userService.getByUserName(userName));
+	}
+
+	@Override
+	@PermitAll
+	@AuditIgnore
+	public SormasCallerPrincipal createCallerPrincipal(String userName) {
+		User user = userService.getByUserName(userName);
+		return user != null ? new SormasCallerPrincipal(userName, user.getId()) : null;
 	}
 
 	@Override

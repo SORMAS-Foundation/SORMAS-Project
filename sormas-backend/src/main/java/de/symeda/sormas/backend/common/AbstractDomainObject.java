@@ -192,11 +192,15 @@ public abstract class AbstractDomainObject implements Serializable, Cloneable, H
 
 	static class AdoListener {
 
-		private User getCurrentUser() {
+		/**
+		 * A reference to the current user.
+		 * No query should run while the persistence context is being flushed.
+		 */
+		private User getCurrentUserReference() {
 			try {
 				CurrentUserService currentUserService =
 					(CurrentUserService) new InitialContext().lookup("java:global/sormas-ear/sormas-backend/CurrentUserService");
-				return currentUserService.getCurrentUser();
+				return currentUserService.getCurrentUserReference();
 			} catch (NamingException e) {
 				throw new RuntimeException(e);
 			}
@@ -205,8 +209,7 @@ public abstract class AbstractDomainObject implements Serializable, Cloneable, H
 		@PrePersist
 		@PreUpdate
 		private void beforeAnyUpdate(AbstractDomainObject ado) {
-			User currentUser = getCurrentUser();
-			ado.setChangeUser(currentUser);
+			ado.setChangeUser(getCurrentUserReference());
 		}
 	}
 }

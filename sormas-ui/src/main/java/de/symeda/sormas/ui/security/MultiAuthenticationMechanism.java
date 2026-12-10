@@ -25,6 +25,7 @@ import javax.security.enterprise.authentication.mechanism.http.HttpMessageContex
 import javax.security.enterprise.credential.UsernamePasswordCredential;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 import org.glassfish.soteria.cdi.LoginToContinueAnnotationLiteral;
 import org.glassfish.soteria.mechanisms.CustomFormAuthenticationMechanism;
@@ -34,6 +35,7 @@ import org.slf4j.LoggerFactory;
 import de.symeda.sormas.api.AuthProvider;
 import de.symeda.sormas.api.FacadeProvider;
 import de.symeda.sormas.api.user.OidcCallerPrincipal;
+import de.symeda.sormas.api.user.SormasCallerPrincipal;
 import de.symeda.sormas.ui.security.config.DefaultOpenIdAuthenticationDefinition;
 import fish.payara.security.openid.OpenIdAuthenticationMechanism;
 import fish.payara.security.openid.domain.OpenIdContextImpl;
@@ -66,6 +68,9 @@ interface ExtractCallerFromRequest {
 public class MultiAuthenticationMechanism implements HttpAuthenticationMechanism {
 
 	private final static Logger logger = LoggerFactory.getLogger(MultiAuthenticationMechanism.class);
+
+	private static final String SESSION_CALLER_PRINCIPAL = SormasCallerPrincipal.class.getName();
+
 	private final ExtractCallerFromRequest extractor;
 	private final HttpAuthenticationMechanism authenticationMechanism;
 
@@ -111,8 +116,9 @@ public class MultiAuthenticationMechanism implements HttpAuthenticationMechanism
 			&& openIdContext.getAccessToken() != null) {
 			// Session restoration may supply an older principal after token refresh. Use the current OIDC context
 			// on each successful request without registering (and potentially invalidating) the session again.
+			String callerName = openIdContext.getCallerName();
 			authenticationStatus = httpMessageContext.notifyContainerAboutLogin(
-				new OidcCallerPrincipal(openIdContext.getCallerName(), openIdContext.getAccessToken().getToken()),
+				new OidcCallerPrincipal(callerName, getUserId(request, callerName), openIdContext.getAccessToken().getToken()),
 				openIdContext.getCallerGroups());
 		}
 
@@ -121,6 +127,27 @@ public class MultiAuthenticationMechanism implements HttpAuthenticationMechanism
 		}
 
 		return authenticationStatus;
+	}
+
+	/**
+	 * Keep the user id in the HTTP session to avoid lookup per request.
+	 * A user's id never changes.
+	 */
+	private Long getUserId(HttpServletRequest request, String callerName) {
+		HttpSession session = request.getSession(false);
+		Object sessionPrincipal = session != null ? session.getAttribute(SESSION_CALLER_PRINCIPAL) : null;
+		if (sessionPrincipal instanceof SormasCallerPrincipal && ((SormasCallerPrincipal) sessionPrincipal).getName().equals(callerName)) {
+			return ((SormasCallerPrincipal) sessionPrincipal).getUserId();
+		}
+
+		SormasCallerPrincipal principal = FacadeProvider.getUserFacade().createCallerPrincipal(callerName);
+		if (principal == null) {
+			return null;
+		}
+		if (session != null) {
+			session.setAttribute(SESSION_CALLER_PRINCIPAL, principal);
+		}
+		return principal.getUserId();
 	}
 
 	@Override
