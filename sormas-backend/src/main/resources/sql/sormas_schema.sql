@@ -18729,8 +18729,7 @@ INSERT INTO schema_version (version_number, comment) VALUES (700, '#14575 - Exte
  ALTER TABLE surveillancereports_history
      ADD COLUMN IF NOT EXISTS firstdosedate date;
 
- INSERT INTO schema_version (version_number, comment)
- VALUES (701, 'Add drug intake details to surveillance reports');
+INSERT INTO schema_version (version_number, comment) VALUES (701, 'Add drug intake details to surveillance reports');
 
  -- #13131 merge eios pr-13136 into sormas
 CREATE TABLE eiosboardconfig
