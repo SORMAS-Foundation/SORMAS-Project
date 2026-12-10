@@ -15,6 +15,7 @@
 
 package de.symeda.sormas.api.disease;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -23,6 +24,7 @@ import javax.validation.constraints.Size;
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.EntityDto;
 import de.symeda.sormas.api.exposure.ExposureCategory;
+import de.symeda.sormas.api.externalmessage.ExternalMessageType;
 import de.symeda.sormas.api.i18n.Validations;
 import de.symeda.sormas.api.utils.FieldConstraints;
 
@@ -59,6 +61,7 @@ public class DiseaseConfigurationDto extends EntityDto {
 	public static final String EXTENDED_CLASSIFICATION_MULTI = "extendedClassificationMulti";
 	public static final String AGE_GROUPS = "ageGroups";
 	public static final String AUTOMATIC_SAMPLE_ASSIGNMENT_THRESHOLD = "automaticSampleAssignmentThreshold";
+	public static final String ALLOWED_FOR_AUTOMATIC_PROCESSING = "allowedForAutomaticProcessing";
 	public static final String EXPOSURE_CATEGORIES = "exposureCategories";
 	public static final String USUAL_RANGE_EXCLUDED_YEARS = "usualRangeExcludedYears";
 	public static final String EPIPULSE_SUBJECT_CODE = "epipulseSubjectCode";
@@ -102,6 +105,7 @@ public class DiseaseConfigurationDto extends EntityDto {
 	private Integer automaticSampleAssignmentThreshold;
 
 	private Set<ExposureCategory> exposureCategories;
+	private Set<ExternalMessageType> allowedForAutomaticProcessing;
 
 	/** Epidemic years left out of the case usual range on the Climate dashboard. */
 	private Set<Integer> usualRangeExcludedYears;
@@ -256,6 +260,14 @@ public class DiseaseConfigurationDto extends EntityDto {
 
 	public void setAutomaticSampleAssignmentThreshold(Integer automaticSampleAssignmentThreshold) {
 		this.automaticSampleAssignmentThreshold = automaticSampleAssignmentThreshold;
+	}
+
+	public Set<ExternalMessageType> getAllowedForAutomaticProcessing() {
+		return allowedForAutomaticProcessing;
+	}
+
+	public void setAllowedForAutomaticProcessing(Set<ExternalMessageType> allowedForAutomaticProcessing) {
+		this.allowedForAutomaticProcessing = allowedForAutomaticProcessing == null ? null : new HashSet<>(allowedForAutomaticProcessing);
 	}
 
 	public Set<ExposureCategory> getExposureCategories() {

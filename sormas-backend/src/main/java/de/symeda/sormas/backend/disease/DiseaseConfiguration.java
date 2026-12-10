@@ -27,9 +27,12 @@ import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 
+import org.hibernate.annotations.Type;
+
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.audit.AuditIgnore;
 import de.symeda.sormas.api.exposure.ExposureCategory;
+import de.symeda.sormas.api.externalmessage.ExternalMessageType;
 import de.symeda.sormas.backend.common.AbstractDomainObject;
 import de.symeda.sormas.backend.exposure.ExposureCategorySetConverter;
 
@@ -95,6 +98,7 @@ public class DiseaseConfiguration extends AbstractDomainObject {
 	private Integer automaticSampleAssignmentThreshold;
 
 	private Set<ExposureCategory> exposureCategories;
+	private Set<ExternalMessageType> allowedForAutomaticProcessing;
 
 	private Set<Integer> usualRangeExcludedYears;
 
@@ -375,6 +379,16 @@ public class DiseaseConfiguration extends AbstractDomainObject {
 
 	public void setAutomaticSampleAssignmentThreshold(Integer automaticSampleAssignmentThreshold) {
 		this.automaticSampleAssignmentThreshold = automaticSampleAssignmentThreshold;
+	}
+
+	@Type(type = "json")
+	@Column(columnDefinition = "json")
+	public Set<ExternalMessageType> getAllowedForAutomaticProcessing() {
+		return allowedForAutomaticProcessing;
+	}
+
+	public void setAllowedForAutomaticProcessing(Set<ExternalMessageType> allowedForAutomaticProcessing) {
+		this.allowedForAutomaticProcessing = allowedForAutomaticProcessing;
 	}
 
 	@Column

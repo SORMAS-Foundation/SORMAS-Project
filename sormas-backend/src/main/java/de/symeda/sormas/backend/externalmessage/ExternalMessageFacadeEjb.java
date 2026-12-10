@@ -118,6 +118,8 @@ import de.symeda.sormas.backend.caze.surveillancereport.SurveillanceReportServic
 import de.symeda.sormas.backend.common.ConfigFacadeEjb;
 import de.symeda.sormas.backend.common.CriteriaBuilderHelper;
 import de.symeda.sormas.backend.customizableenum.CustomizableEnumFacadeEjb;
+import de.symeda.sormas.backend.disease.DiseaseConfiguration;
+import de.symeda.sormas.backend.disease.DiseaseConfigurationService;
 import de.symeda.sormas.backend.externalmessage.labmessage.AutomaticLabMessageProcessor;
 import de.symeda.sormas.backend.externalmessage.labmessage.SampleReport;
 import de.symeda.sormas.backend.externalmessage.labmessage.SampleReportFacadeEjb;
@@ -186,6 +188,8 @@ public class ExternalMessageFacadeEjb implements ExternalMessageFacade {
 	private CustomizableEnumFacadeEjb.CustomizableEnumFacadeEjbLocal customizableEnumFacade;
 	@EJB
 	private AutomaticLabMessageProcessor automaticLabMessageProcessor;
+	@EJB
+	private DiseaseConfigurationService diseaseConfigurationService;
 	@EJB
 	private FeatureConfigurationFacadeEjbLocal featureConfigurationFacade;
 	@Inject
@@ -460,7 +464,8 @@ public class ExternalMessageFacadeEjb implements ExternalMessageFacade {
 
 	@Override
 	public ExternalMessageDto saveAndProcessLabmessage(@Valid ExternalMessageDto labMessage) {
-		if (!labMessage.isAutomaticProcessingPossible() || !checkAutomaticProcessingAllowed()) {
+		if ((!labMessage.isAutomaticProcessingPossible() && !isAutomaticProcessingAllowedForDisease(labMessage))
+			|| !checkAutomaticProcessingAllowed()) {
 			return save(labMessage);
 		}
 
@@ -484,6 +489,17 @@ public class ExternalMessageFacadeEjb implements ExternalMessageFacade {
 
 	private List<String> extractUuids(List<ExternalMessageDto> dtos) {
 		return dtos.stream().map(EntityDto::getUuid).filter(Objects::nonNull).collect(toList());
+	}
+
+	private boolean isAutomaticProcessingAllowedForDisease(ExternalMessageDto message) {
+		if (message.getDisease() == null || message.getType() == null || message.getType() == ExternalMessageType.SURVEY_RESPONSE) {
+			return false;
+		}
+
+		DiseaseConfiguration configuration = diseaseConfigurationService.getDiseaseConfiguration(message.getDisease());
+		return configuration != null
+			&& configuration.getAllowedForAutomaticProcessing() != null
+			&& configuration.getAllowedForAutomaticProcessing().contains(message.getType());
 	}
 
 	private boolean checkAutomaticProcessingAllowed() {

@@ -49,6 +49,7 @@ import de.symeda.sormas.api.FacadeProvider;
 import de.symeda.sormas.api.climate.ClimateConfiguration;
 import de.symeda.sormas.api.disease.DiseaseConfigurationDto;
 import de.symeda.sormas.api.exposure.ExposureCategory;
+import de.symeda.sormas.api.externalmessage.ExternalMessageType;
 import de.symeda.sormas.api.feature.FeatureType;
 import de.symeda.sormas.api.i18n.Captions;
 import de.symeda.sormas.api.i18n.I18nProperties;
@@ -101,7 +102,8 @@ public class DiseaseConfigurationEditForm extends AbstractEditForm<DiseaseConfig
 			CssStyles.VSPACE_5,
 			DiseaseConfigurationDto.VACCINATION_PROTECTION_DURATION_DAYS,
 			DiseaseConfigurationDto.RECOVERY_PROTECTION_DURATION_DAYS)
-		+ fluidRowLocs(DiseaseConfigurationDto.EXPOSURE_CATEGORIES);
+		+ fluidRowLocs(DiseaseConfigurationDto.EXPOSURE_CATEGORIES)
+		+ fluidRowLocs(DiseaseConfigurationDto.ALLOWED_FOR_AUTOMATIC_PROCESSING);
 	//@formatter:on
 	public static final String MAIN_ACCORDION_LOC = "mainAccordionLoc";
 	private static final String LOC_DEPRECATED_VALUES_WARNING = "locDeprecatedValuesWarning";
@@ -216,6 +218,11 @@ public class DiseaseConfigurationEditForm extends AbstractEditForm<DiseaseConfig
 			Set<ExposureCategory> selectedCategories = (Set<ExposureCategory>) e.getProperty().getValue();
 			updateExposureCategoryItems(selectedCategories);
 		});
+
+		CheckboxSet<ExternalMessageType> messageTypesField = new CheckboxSet<>();
+		messageTypesField.setColumnCount(3);
+		messageTypesField.setItems(Arrays.asList(ExternalMessageType.values()), null, null);
+		addField(generalLayout, DiseaseConfigurationDto.ALLOWED_FOR_AUTOMATIC_PROCESSING, messageTypesField);
 
 		ageGroupsComponent = addField(ageGroupLayout, DiseaseConfigurationDto.AGE_GROUPS, DiseaseConfigurationAgeGroupComponent.class);
 		ageGroupsComponent.setCaption(I18nProperties.getPrefixCaption(DiseaseConfigurationDto.I18N_PREFIX, DiseaseConfigurationDto.AGE_GROUPS));

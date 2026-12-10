@@ -18729,7 +18729,11 @@ INSERT INTO schema_version (version_number, comment) VALUES (700, '#14575 - Exte
  ALTER TABLE surveillancereports_history
      ADD COLUMN IF NOT EXISTS firstdosedate date;
 
- INSERT INTO schema_version (version_number, comment)
- VALUES (701, 'Add drug intake details to surveillance reports');
+INSERT INTO schema_version (version_number, comment) VALUES (701, 'Add drug intake details to surveillance reports');
+
+ALTER TABLE diseaseconfiguration ADD COLUMN IF NOT EXISTS allowedforautomaticprocessing json;
+ALTER TABLE diseaseconfiguration_history ADD COLUMN IF NOT EXISTS allowedforautomaticprocessing json;
+
+INSERT INTO schema_version (version_number, comment) VALUES (702, 'Add disease configuration for automatic external message processing');
 
 -- *** Insert new sql commands BEFORE this line. Remember to always consider _history tables. ***

@@ -283,6 +283,10 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	 */
 	private UserReferenceDto reportingUser;
 
+	/**
+	 * Can be configured through UI: {@link de.symeda.sormas.api.disease.DiseaseConfigurationDto}
+	 */
+	@Deprecated
 	private boolean automaticProcessingPossible;
 
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_TEXT, message = Validations.textTooLong)
