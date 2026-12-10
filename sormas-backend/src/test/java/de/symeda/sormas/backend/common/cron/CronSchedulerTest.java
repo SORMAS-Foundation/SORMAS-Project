@@ -173,7 +173,7 @@ public class CronSchedulerTest extends AbstractBeanTest {
 		TimerService timerService = MockProducer.getTimerService();
 		reset(timerService);
 
-		setConfigurationValue(CronJob.ARCHIVE_CASES, "0 45 3 * * *");
+		CronSchedulerTestExtension.withAutomaticRescheduling(() -> setConfigurationValue(CronJob.ARCHIVE_CASES, "0 45 3 * * *"));
 
 		ArgumentCaptor<ScheduleExpression> expressions = ArgumentCaptor.forClass(ScheduleExpression.class);
 		ArgumentCaptor<TimerConfig> configs = ArgumentCaptor.forClass(TimerConfig.class);
