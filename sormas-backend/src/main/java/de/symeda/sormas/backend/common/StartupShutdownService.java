@@ -112,6 +112,7 @@ import de.symeda.sormas.backend.infrastructure.pointofentry.PointOfEntry;
 import de.symeda.sormas.backend.infrastructure.pointofentry.PointOfEntryService;
 import de.symeda.sormas.backend.infrastructure.region.Region;
 import de.symeda.sormas.backend.infrastructure.region.RegionService;
+import de.symeda.sormas.backend.news.EiosSettings;
 import de.symeda.sormas.backend.sormastosormas.SormasToSormasFacadeEjb;
 import de.symeda.sormas.backend.user.User;
 import de.symeda.sormas.backend.user.UserRole;
@@ -196,6 +197,8 @@ public class StartupShutdownService {
 	private CustomizableEnumValueService customizableEnumValueService;
 	@EJB
 	private DocumentTemplateService documentTemplateService;
+	@EJB
+	private EiosSettings eiosSettings;
 
 	@Inject
 	private Event<PasswordResetEvent> passwordResetEvent;
@@ -261,6 +264,7 @@ public class StartupShutdownService {
 		configFacade.validateConfigUrls();
 
 		centralInfraSync.syncAll();
+		eiosSettings.initializeAtStartup();
 	}
 
 	private void createDefaultInfrastructureData() {

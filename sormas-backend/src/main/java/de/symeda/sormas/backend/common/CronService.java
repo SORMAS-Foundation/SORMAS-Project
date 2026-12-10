@@ -51,6 +51,7 @@ import de.symeda.sormas.backend.externalmessage.ExternalMessageFacadeEjb.Externa
 import de.symeda.sormas.backend.feature.FeatureConfigurationFacadeEjb.FeatureConfigurationFacadeEjbLocal;
 import de.symeda.sormas.backend.immunization.ImmunizationFacadeEjb;
 import de.symeda.sormas.backend.infrastructure.central.CentralInfraSyncFacade;
+import de.symeda.sormas.backend.news.EiosFacadeEjb;
 import de.symeda.sormas.backend.report.WeeklyReportFacadeEjb.WeeklyReportFacadeEjbLocal;
 import de.symeda.sormas.backend.sample.SampleService;
 import de.symeda.sormas.backend.specialcaseaccess.SpecialCaseAccessFacadeEjb.SpecialCaseAccessFacadeEjbLocal;
@@ -105,6 +106,9 @@ public class CronService {
 	private ClimateNightlyRun climateNightlyRun;
 	@EJB
 	private ClimateJobProcessor climateJobProcessor;
+
+	@EJB
+	private EiosFacadeEjb.EiosFacadeEjbLocal eiosFacade;
 
 	public void sendNewAndDueTaskMessages() {
 		taskFacade.sendNewAndDueTaskMessages();
@@ -316,5 +320,11 @@ public class CronService {
 
 	public void processClimateJobs() {
 		climateJobProcessor.processJobs();
+	}
+
+	public void fetchEiosBoardArticles() {
+		if (featureConfigurationFacade.isFeatureEnabled(FeatureType.NEWS_FEATURE)) {
+			eiosFacade.fetchAndSaveBoardArticles();
+		}
 	}
 }

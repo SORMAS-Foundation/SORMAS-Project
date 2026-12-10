@@ -109,6 +109,8 @@ public interface Validations {
 	String districtClimatePointZero = "districtClimatePointZero";
 	String duplicateEpidNumber = "duplicateEpidNumber";
 	String duplicateExternalToken = "duplicateExternalToken";
+	String eiosSettingBoardIds = "eiosSettingBoardIds";
+	String eiosSettingUrl = "eiosSettingUrl";
 	String emailTemplateSubjectInvalid = "emailTemplateSubjectInvalid";
 	String emptyOverwrittenFollowUpUntilDate = "emptyOverwrittenFollowUpUntilDate";
 	String environmentMedia = "environmentMedia";
@@ -253,6 +255,7 @@ public interface Validations {
 	String missingRequiredUserRightsNoDependency = "missingRequiredUserRightsNoDependency";
 	String missingRequiredUserRightsSmallDependency = "missingRequiredUserRightsSmallDependency";
 	String nameOrAnyOtherFieldShouldBeFilled = "nameOrAnyOtherFieldShouldBeFilled";
+	String newsInvalidLink = "newsInvalidLink";
 	String noAddressCommunityInAddressDistrict = "noAddressCommunityInAddressDistrict";
 	String noAddressDistrictInAddressRegion = "noAddressDistrictInAddressRegion";
 	String noAddressFacilityInAddressCommunity = "noAddressFacilityInAddressCommunity";
