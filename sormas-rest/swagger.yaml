@@ -5132,6 +5132,66 @@ paths:
           description: default response
       tags:
       - Line Listing Controller
+  /news/indexList:
+    post:
+      operationId: getNewsIndexList
+      parameters:
+      - in: query
+        name: offset
+        schema:
+          type: integer
+          format: int32
+      - in: query
+        name: size
+        schema:
+          type: integer
+          format: int32
+      responses:
+        default:
+          content:
+            application/json; charset=UTF-8:
+              schema:
+                $ref: '#/components/schemas/PageNewsIndexDto'
+          description: default response
+      tags:
+      - News Controller
+  /news/push:
+    post:
+      description: A uuid will be generated for any entity that doesn't have one yet.
+        Posting entities without uuid multiple times will also create them multiple
+        times.
+      operationId: postEntityDtos_19
+      requestBody:
+        content:
+          application/json; charset=UTF-8:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/NewsDto'
+      responses:
+        "207":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PostResponse'
+          description: "Array of responses, matching the posted array of entities.\
+            \ Provides an HTML status code for every entity and an optional body (e.g.\
+            \ a string with an error message)."
+        default:
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PostResponse'
+          description: When the request body has one or no entry. The status code
+            of the response entry matches the response code and may have an optional
+            body (e.g. a string with an error message).
+      summary: Create or update one or multiple entities.
+      tags:
+      - Entity Dto Controller
   /outbreaks/active/{since}:
     get:
       operationId: getActiveSince
@@ -5202,7 +5262,7 @@ paths:
       description: A uuid will be generated for any entity that doesn't have one yet.
         Posting entities without uuid multiple times will also create them multiple
         times.
-      operationId: postEntityDtos_19
+      operationId: postEntityDtos_20
       requestBody:
         content:
           '*/*':
@@ -5350,7 +5410,7 @@ paths:
       description: A uuid will be generated for any entity that doesn't have one yet.
         Posting entities without uuid multiple times will also create them multiple
         times.
-      operationId: postEntityDtos_20
+      operationId: postEntityDtos_21
       requestBody:
         content:
           application/json; charset=UTF-8:
@@ -5536,7 +5596,7 @@ paths:
       description: A uuid will be generated for any entity that doesn't have one yet.
         Posting entities without uuid multiple times will also create them multiple
         times.
-      operationId: postEntityDtos_21
+      operationId: postEntityDtos_22
       requestBody:
         content:
           application/json; charset=UTF-8:
@@ -5733,7 +5793,7 @@ paths:
       description: A uuid will be generated for any entity that doesn't have one yet.
         Posting entities without uuid multiple times will also create them multiple
         times.
-      operationId: postEntityDtos_22
+      operationId: postEntityDtos_23
       requestBody:
         content:
           '*/*':
@@ -5872,7 +5932,7 @@ paths:
       description: A uuid will be generated for any entity that doesn't have one yet.
         Posting entities without uuid multiple times will also create them multiple
         times.
-      operationId: postEntityDtos_23
+      operationId: postEntityDtos_24
       requestBody:
         content:
           application/json; charset=UTF-8:
@@ -6016,7 +6076,7 @@ paths:
       description: A uuid will be generated for any entity that doesn't have one yet.
         Posting entities without uuid multiple times will also create them multiple
         times.
-      operationId: postEntityDtos_24
+      operationId: postEntityDtos_25
       requestBody:
         content:
           '*/*':
@@ -6227,7 +6287,7 @@ paths:
       description: A uuid will be generated for any entity that doesn't have one yet.
         Posting entities without uuid multiple times will also create them multiple
         times.
-      operationId: postEntityDtos_25
+      operationId: postEntityDtos_26
       requestBody:
         content:
           application/json; charset=UTF-8:
@@ -6746,7 +6806,7 @@ paths:
       description: A uuid will be generated for any entity that doesn't have one yet.
         Posting entities without uuid multiple times will also create them multiple
         times.
-      operationId: postEntityDtos_26
+      operationId: postEntityDtos_27
       requestBody:
         content:
           '*/*':
@@ -6818,7 +6878,7 @@ paths:
       description: A uuid will be generated for any entity that doesn't have one yet.
         Posting entities without uuid multiple times will also create them multiple
         times.
-      operationId: postEntityDtos_27
+      operationId: postEntityDtos_28
       requestBody:
         content:
           application/json; charset=UTF-8:
@@ -7015,7 +7075,7 @@ paths:
       description: A uuid will be generated for any entity that doesn't have one yet.
         Posting entities without uuid multiple times will also create them multiple
         times.
-      operationId: postEntityDtos_28
+      operationId: postEntityDtos_29
       requestBody:
         content:
           application/json; charset=UTF-8:
@@ -7128,7 +7188,7 @@ paths:
       description: A uuid will be generated for any entity that doesn't have one yet.
         Posting entities without uuid multiple times will also create them multiple
         times.
-      operationId: postEntityDtos_29
+      operationId: postEntityDtos_30
       requestBody:
         content:
           application/json; charset=UTF-8:
@@ -7265,7 +7325,7 @@ paths:
       description: A uuid will be generated for any entity that doesn't have one yet.
         Posting entities without uuid multiple times will also create them multiple
         times.
-      operationId: postEntityDtos_30
+      operationId: postEntityDtos_31
       requestBody:
         content:
           application/json; charset=UTF-8:
@@ -7721,6 +7781,8 @@ paths:
                   - EPIPULSE_EXPORT_CREATE
                   - EPIPULSE_EXPORT_DOWNLOAD
                   - EPIPULSE_EXPORT_DELETE
+                  - VIEW_NEWS
+                  - EDIT_NEWS
           description: default response
       tags:
       - User Controller
@@ -7998,6 +8060,8 @@ paths:
                   - EPIPULSE_EXPORT_CREATE
                   - EPIPULSE_EXPORT_DOWNLOAD
                   - EPIPULSE_EXPORT_DELETE
+                  - VIEW_NEWS
+                  - EDIT_NEWS
           description: default response
       tags:
       - User Controller
@@ -8293,7 +8357,7 @@ paths:
       description: A uuid will be generated for any entity that doesn't have one yet.
         Posting entities without uuid multiple times will also create them multiple
         times.
-      operationId: postEntityDtos_31
+      operationId: postEntityDtos_32
       requestBody:
         content:
           application/json; charset=UTF-8:
@@ -8418,7 +8482,7 @@ paths:
       description: A uuid will be generated for any entity that doesn't have one yet.
         Posting entities without uuid multiple times will also create them multiple
         times.
-      operationId: postEntityDtos_32
+      operationId: postEntityDtos_33
       requestBody:
         content:
           application/json; charset=UTF-8:
@@ -14223,6 +14287,17 @@ components:
           $ref: '#/components/schemas/ImmunizationCriteria'
         criteria:
           $ref: '#/components/schemas/ImmunizationCriteria'
+        sortProperties:
+          type: array
+          items:
+            $ref: '#/components/schemas/SortProperty'
+    CriteriaWithSortingNewsCriteria:
+      type: object
+      properties:
+        caseCriteria:
+          $ref: '#/components/schemas/NewsCriteria'
+        criteria:
+          $ref: '#/components/schemas/NewsCriteria'
         sortProperties:
           type: array
           items:
@@ -21203,6 +21278,7 @@ components:
             - TASK_GENERATION_EVENT_SURVEILLANCE
             - TASK_GENERATION_GENERAL
             - CASE_AND_CONTACT_BULK_ACTIONS
+            - NEWS_FEATURE
             - EPIPULSE_EXPORT
         region:
           $ref: '#/components/schemas/RegionReferenceDto'
@@ -21374,6 +21450,7 @@ components:
           - TASK_GENERATION_EVENT_SURVEILLANCE
           - TASK_GENERATION_GENERAL
           - CASE_AND_CONTACT_BULK_ACTIONS
+          - NEWS_FEATURE
           - EPIPULSE_EXPORT
         properties:
           type: object
@@ -23191,6 +23268,373 @@ components:
           maxLength: 36
           minLength: 20
           pattern: "^[0-9a-zA-Z-]*$"
+    NewsCriteria:
+      type: object
+      properties:
+        community:
+          $ref: '#/components/schemas/CommunityReferenceDto'
+        district:
+          $ref: '#/components/schemas/DistrictReferenceDto'
+        endDate:
+          type: string
+          format: date-time
+        newsLike:
+          type: string
+        onlyInMyJurisdiction:
+          type: boolean
+        region:
+          $ref: '#/components/schemas/RegionReferenceDto'
+        riskLevel:
+          type: string
+          enum:
+          - LOW
+          - MODERATE
+          - HIGH
+          - UNKNOWN
+        startDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+          - PENDING
+          - UNUSEFUL
+          - APPROVED
+    NewsDto:
+      type: object
+      properties:
+        changeDate:
+          type: string
+          format: date-time
+        communicableDisease:
+          type: string
+          enum:
+          - AFP
+          - CHOLERA
+          - CONGENITAL_RUBELLA
+          - CSM
+          - DENGUE
+          - EVD
+          - GUINEA_WORM
+          - LASSA
+          - MEASLES
+          - MONKEYPOX
+          - NEW_INFLUENZA
+          - PLAGUE
+          - POLIO
+          - UNSPECIFIED_VHF
+          - WEST_NILE_FEVER
+          - YELLOW_FEVER
+          - RABIES
+          - ANTHRAX
+          - CORONAVIRUS
+          - PNEUMONIA
+          - MALARIA
+          - TYPHOID_FEVER
+          - ACUTE_VIRAL_HEPATITIS
+          - NON_NEONATAL_TETANUS
+          - HIV
+          - SCHISTOSOMIASIS
+          - SOIL_TRANSMITTED_HELMINTHS
+          - TRYPANOSOMIASIS
+          - DIARRHEA_DEHYDRATION
+          - DIARRHEA_BLOOD
+          - SNAKE_BITE
+          - RUBELLA
+          - TUBERCULOSIS
+          - LATENT_TUBERCULOSIS
+          - LEPROSY
+          - LYMPHATIC_FILARIASIS
+          - BURULI_ULCER
+          - PERTUSSIS
+          - NEONATAL_TETANUS
+          - ONCHOCERCIASIS
+          - DIPHTHERIA
+          - TRACHOMA
+          - YAWS_ENDEMIC_SYPHILIS
+          - MATERNAL_DEATHS
+          - PERINATAL_DEATHS
+          - INFLUENZA
+          - INFLUENZA_A
+          - INFLUENZA_B
+          - H_METAPNEUMOVIRUS
+          - RESPIRATORY_SYNCYTIAL_VIRUS
+          - PARAINFLUENZA_1_4
+          - ADENOVIRUS
+          - RHINOVIRUS
+          - ENTEROVIRUS
+          - M_PNEUMONIAE
+          - C_PNEUMONIAE
+          - ARI
+          - CHIKUNGUNYA
+          - POST_IMMUNIZATION_ADVERSE_EVENTS_MILD
+          - POST_IMMUNIZATION_ADVERSE_EVENTS_SEVERE
+          - FHA
+          - INVASIVE_PNEUMOCOCCAL_INFECTION
+          - INVASIVE_MENINGOCOCCAL_INFECTION
+          - GIARDIASIS
+          - CRYPTOSPORIDIOSIS
+          - SHIGELLOSIS
+          - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
+          - OTHER
+          - UNDEFINED
+        community:
+          $ref: '#/components/schemas/CommunityReferenceDto'
+        creationDate:
+          type: string
+          format: date-time
+        description:
+          type: string
+        disease:
+          type: string
+          enum:
+          - AFP
+          - CHOLERA
+          - CONGENITAL_RUBELLA
+          - CSM
+          - DENGUE
+          - EVD
+          - GUINEA_WORM
+          - LASSA
+          - MEASLES
+          - MONKEYPOX
+          - NEW_INFLUENZA
+          - PLAGUE
+          - POLIO
+          - UNSPECIFIED_VHF
+          - WEST_NILE_FEVER
+          - YELLOW_FEVER
+          - RABIES
+          - ANTHRAX
+          - CORONAVIRUS
+          - PNEUMONIA
+          - MALARIA
+          - TYPHOID_FEVER
+          - ACUTE_VIRAL_HEPATITIS
+          - NON_NEONATAL_TETANUS
+          - HIV
+          - SCHISTOSOMIASIS
+          - SOIL_TRANSMITTED_HELMINTHS
+          - TRYPANOSOMIASIS
+          - DIARRHEA_DEHYDRATION
+          - DIARRHEA_BLOOD
+          - SNAKE_BITE
+          - RUBELLA
+          - TUBERCULOSIS
+          - LATENT_TUBERCULOSIS
+          - LEPROSY
+          - LYMPHATIC_FILARIASIS
+          - BURULI_ULCER
+          - PERTUSSIS
+          - NEONATAL_TETANUS
+          - ONCHOCERCIASIS
+          - DIPHTHERIA
+          - TRACHOMA
+          - YAWS_ENDEMIC_SYPHILIS
+          - MATERNAL_DEATHS
+          - PERINATAL_DEATHS
+          - INFLUENZA
+          - INFLUENZA_A
+          - INFLUENZA_B
+          - H_METAPNEUMOVIRUS
+          - RESPIRATORY_SYNCYTIAL_VIRUS
+          - PARAINFLUENZA_1_4
+          - ADENOVIRUS
+          - RHINOVIRUS
+          - ENTEROVIRUS
+          - M_PNEUMONIAE
+          - C_PNEUMONIAE
+          - ARI
+          - CHIKUNGUNYA
+          - POST_IMMUNIZATION_ADVERSE_EVENTS_MILD
+          - POST_IMMUNIZATION_ADVERSE_EVENTS_SEVERE
+          - FHA
+          - INVASIVE_PNEUMOCOCCAL_INFECTION
+          - INVASIVE_MENINGOCOCCAL_INFECTION
+          - GIARDIASIS
+          - CRYPTOSPORIDIOSIS
+          - SHIGELLOSIS
+          - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
+          - OTHER
+          - UNDEFINED
+        district:
+          $ref: '#/components/schemas/DistrictReferenceDto'
+        eiosId:
+          type: string
+        eiosUrl:
+          type: string
+        link:
+          type: string
+        newsDate:
+          type: string
+          format: date-time
+        otherNewsCategory:
+          type: string
+        region:
+          $ref: '#/components/schemas/RegionReferenceDto'
+        riskLevel:
+          type: string
+          enum:
+          - LOW
+          - MODERATE
+          - HIGH
+          - UNKNOWN
+        status:
+          type: string
+          enum:
+          - PENDING
+          - UNUSEFUL
+          - APPROVED
+        title:
+          type: string
+        uuid:
+          type: string
+          maxLength: 36
+          minLength: 20
+          pattern: "^[0-9a-zA-Z-]*$"
+    NewsIndexDto:
+      type: object
+      properties:
+        area:
+          type: string
+        categories:
+          type: string
+        changeDate:
+          type: string
+          format: date-time
+        community:
+          type: string
+        communityUuid:
+          type: string
+        creationDate:
+          type: string
+          format: date-time
+        description:
+          type: string
+        disease:
+          type: string
+          enum:
+          - AFP
+          - CHOLERA
+          - CONGENITAL_RUBELLA
+          - CSM
+          - DENGUE
+          - EVD
+          - GUINEA_WORM
+          - LASSA
+          - MEASLES
+          - MONKEYPOX
+          - NEW_INFLUENZA
+          - PLAGUE
+          - POLIO
+          - UNSPECIFIED_VHF
+          - WEST_NILE_FEVER
+          - YELLOW_FEVER
+          - RABIES
+          - ANTHRAX
+          - CORONAVIRUS
+          - PNEUMONIA
+          - MALARIA
+          - TYPHOID_FEVER
+          - ACUTE_VIRAL_HEPATITIS
+          - NON_NEONATAL_TETANUS
+          - HIV
+          - SCHISTOSOMIASIS
+          - SOIL_TRANSMITTED_HELMINTHS
+          - TRYPANOSOMIASIS
+          - DIARRHEA_DEHYDRATION
+          - DIARRHEA_BLOOD
+          - SNAKE_BITE
+          - RUBELLA
+          - TUBERCULOSIS
+          - LATENT_TUBERCULOSIS
+          - LEPROSY
+          - LYMPHATIC_FILARIASIS
+          - BURULI_ULCER
+          - PERTUSSIS
+          - NEONATAL_TETANUS
+          - ONCHOCERCIASIS
+          - DIPHTHERIA
+          - TRACHOMA
+          - YAWS_ENDEMIC_SYPHILIS
+          - MATERNAL_DEATHS
+          - PERINATAL_DEATHS
+          - INFLUENZA
+          - INFLUENZA_A
+          - INFLUENZA_B
+          - H_METAPNEUMOVIRUS
+          - RESPIRATORY_SYNCYTIAL_VIRUS
+          - PARAINFLUENZA_1_4
+          - ADENOVIRUS
+          - RHINOVIRUS
+          - ENTEROVIRUS
+          - M_PNEUMONIAE
+          - C_PNEUMONIAE
+          - ARI
+          - CHIKUNGUNYA
+          - POST_IMMUNIZATION_ADVERSE_EVENTS_MILD
+          - POST_IMMUNIZATION_ADVERSE_EVENTS_SEVERE
+          - FHA
+          - INVASIVE_PNEUMOCOCCAL_INFECTION
+          - INVASIVE_MENINGOCOCCAL_INFECTION
+          - GIARDIASIS
+          - CRYPTOSPORIDIOSIS
+          - SHIGELLOSIS
+          - SALMONELLOSIS
+          - SYPHILIS
+          - YERSINIOSIS
+          - MUMPS
+          - GONOCOCCAL_INFECTION
+          - OTHER
+          - UNDEFINED
+        district:
+          type: string
+        districtUuid:
+          type: string
+        id:
+          type: integer
+          format: int64
+        newsDate:
+          type: string
+          format: date-time
+        newsLink:
+          type: string
+        newsSource:
+          type: string
+        region:
+          type: string
+        regionUuid:
+          type: string
+        riskLevel:
+          type: string
+          enum:
+          - LOW
+          - MODERATE
+          - HIGH
+          - UNKNOWN
+        status:
+          type: string
+          enum:
+          - PENDING
+          - UNUSEFUL
+          - APPROVED
+        title:
+          type: string
+        uuid:
+          type: string
+          maxLength: 36
+          minLength: 20
+          pattern: "^[0-9a-zA-Z-]*$"
+        village:
+          type: string
     NotifierReferenceDto:
       type: object
       properties:
@@ -23779,6 +24223,24 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ImmunizationIndexDto'
+        hasNext:
+          type: boolean
+        offset:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElementCount:
+          type: integer
+          format: int64
+    PageNewsIndexDto:
+      type: object
+      properties:
+        elements:
+          type: array
+          items:
+            $ref: '#/components/schemas/NewsIndexDto'
         hasNext:
           type: boolean
         offset:
@@ -32488,6 +32950,8 @@ components:
             - EPIPULSE_EXPORT_CREATE
             - EPIPULSE_EXPORT_DOWNLOAD
             - EPIPULSE_EXPORT_DELETE
+            - VIEW_NEWS
+            - EDIT_NEWS
           uniqueItems: true
         uuid:
           type: string
