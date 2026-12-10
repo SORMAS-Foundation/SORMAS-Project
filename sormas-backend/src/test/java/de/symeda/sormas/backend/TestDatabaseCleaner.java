@@ -15,22 +15,12 @@ public class TestDatabaseCleaner implements DatabaseCleaner {
 
 		if (isPostgres(connection)) {
 			// The schema was built once from sormas_schema.sql when the container started and
-			// must not be regenerated from the entities. Truncating users also requires
-			// truncating diseaseconfiguration because of its change-user foreign key.
+			// must not be regenerated from the entities, so only the data is cleared. Emptying
+			// every table matches what the H2 path leaves behind, which is what AbstractBeanTest
+			// expects: it recreates disease configurations and users in init().
 			truncateAllTables(connection);
 			connection.commit();
 			return;
-		}
-
-		boolean keepDiseaseConfigurations = false;
-		if (AbstractBeanTest.diseaseConfigurationVersion >= 0) {
-			try (Statement statement = connection.createStatement();
-				ResultSet version = statement.executeQuery(AbstractBeanTest.DISEASE_CONFIGURATION_VERSION_SQL)) {
-				keepDiseaseConfigurations = version.next() && version.getLong(1) == AbstractBeanTest.diseaseConfigurationVersion;
-			}
-		}
-		if (!keepDiseaseConfigurations) {
-			AbstractBeanTest.diseaseConfigurationVersion = -1;
 		}
 
 		// Notifier tests add their own history objects to the shared schema.
@@ -42,19 +32,13 @@ public class TestDatabaseCleaner implements DatabaseCleaner {
 			try {
 				try (ResultSet tables = connection.getMetaData().getTables(null, connection.getSchema(), "%", new String[] { "BASE TABLE" })) {
 					while (tables.next()) {
-						String table = tables.getString("TABLE_NAME");
-						if (!keepDiseaseConfigurations || !table.equalsIgnoreCase("diseaseconfiguration")) {
-							statement.addBatch("TRUNCATE TABLE " + quoteIdentifier(table) + " RESTART IDENTITY");
-						}
+						statement.addBatch("TRUNCATE TABLE " + quoteIdentifier(tables.getString("TABLE_NAME")) + " RESTART IDENTITY");
 					}
 				}
 				try (ResultSet sequences = statement.executeQuery(
 					"SELECT sequence_name, start_value FROM information_schema.sequences WHERE sequence_schema = CURRENT_SCHEMA")) {
 					while (sequences.next()) {
-						String sequence = sequences.getString(1);
-						if (!keepDiseaseConfigurations || !sequence.equalsIgnoreCase("entity_seq")) {
-							statement.addBatch("ALTER SEQUENCE " + quoteIdentifier(sequence) + " RESTART WITH " + sequences.getLong(2));
-						}
+						statement.addBatch("ALTER SEQUENCE " + quoteIdentifier(sequences.getString(1)) + " RESTART WITH " + sequences.getLong(2));
 					}
 				}
 				statement.executeBatch();

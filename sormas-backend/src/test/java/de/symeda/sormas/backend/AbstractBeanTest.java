@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -303,12 +304,6 @@ import de.symeda.sormas.backend.visit.VisitService;
 @MockitoSettings(strictness = Strictness.LENIENT)
 public abstract class AbstractBeanTest {
 
-	static final String DISEASE_CONFIGURATION_VERSION_SQL =
-		"SELECT last_modification FROM information_schema.tables WHERE table_schema = CURRENT_SCHEMA AND table_name = 'diseaseconfiguration'";
-	static long diseaseConfigurationVersion = -1;
-
-	protected boolean resetDiseaseConfigurations;
-
 	protected final Logger logger = LoggerFactory.getLogger(getClass());
 
 	protected final TestDataCreator creator = new TestDataCreator(this);
@@ -347,8 +342,6 @@ public abstract class AbstractBeanTest {
 			e.printStackTrace();
 		}
 
-		// Seed before login so the shared rows do not reference the per-test admin.
-		createDiseaseConfigurations();
 		useNationalAdminLogin();
 
 		when(MockProducer.getSessionContext().isCallerInRole(any(String.class))).thenAnswer(invocationOnMock -> {
@@ -361,25 +354,17 @@ public abstract class AbstractBeanTest {
 		});
 
 		I18nProperties.setUserLanguage(Language.EN);
+
+		createDiseaseConfigurations();
 	}
 
 	private void createDiseaseConfigurations() {
-		boolean seeded = executeInTransaction(entityManager -> {
-			if (diseaseConfigurationVersion >= 0) {
-				if (!resetDiseaseConfigurations) {
-					return false;
-				}
-				entityManager.createQuery("DELETE FROM DiseaseConfiguration").executeUpdate();
-			}
-			for (Disease disease : Disease.values()) {
-				entityManager.persist(DiseaseConfiguration.build(disease));
-			}
-			return true;
+		List<DiseaseConfiguration> diseaseConfigurations = getDiseaseConfigurationService().getAll();
+		List<Disease> configuredDiseases = diseaseConfigurations.stream().map(DiseaseConfiguration::getDisease).collect(Collectors.toList());
+		Arrays.stream(Disease.values()).filter(d -> !configuredDiseases.contains(d)).forEach(d -> {
+			DiseaseConfiguration configuration = DiseaseConfiguration.build(d);
+			getDiseaseConfigurationService().ensurePersisted(configuration);
 		});
-		if (seeded && "beanTestPU".equals(EntityManagerTestProducer.BEAN_TEST_PU)) {
-			// H2 updates this version when the insert transaction commits.
-			diseaseConfigurationVersion = ((Number) getEntityManager().createNativeQuery(DISEASE_CONFIGURATION_VERSION_SQL).getSingleResult()).longValue();
-		}
 	}
 
 	protected <T> T getBean(Class<T> beanClass, Annotation... qualifiers) {

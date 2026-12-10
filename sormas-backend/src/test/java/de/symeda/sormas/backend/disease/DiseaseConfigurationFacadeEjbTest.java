@@ -39,10 +39,6 @@ import de.symeda.sormas.backend.disease.DiseaseConfigurationFacadeEjb.DiseaseCon
 
 public class DiseaseConfigurationFacadeEjbTest extends AbstractBeanTest {
 
-	public DiseaseConfigurationFacadeEjbTest() {
-		resetDiseaseConfigurations = true;
-	}
-
 	@Test
 	public void testGetAllDiseases() {
 
