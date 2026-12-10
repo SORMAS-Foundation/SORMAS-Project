@@ -1,6 +1,6 @@
 /*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2022 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -51,6 +51,7 @@ import de.symeda.sormas.api.i18n.Validations;
 import de.symeda.sormas.api.infrastructure.facility.FacilityDto;
 import de.symeda.sormas.api.infrastructure.facility.FacilityReferenceDto;
 import de.symeda.sormas.api.infrastructure.facility.FacilityType;
+import de.symeda.sormas.api.person.PersonDto;
 import de.symeda.sormas.api.symptoms.SymptomsDto;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.api.utils.DateComparator;
@@ -450,6 +451,44 @@ public class HospitalizationForm extends AbstractEditForm<HospitalizationDto> {
 
 		hospitalizedPreviouslyField.addValueChangeListener(e -> updatePrevHospHint(hospitalizedPreviouslyField, previousHospitalizationsField));
 		previousHospitalizationsField.addValueChangeListener(e -> updatePrevHospHint(hospitalizedPreviouslyField, previousHospitalizationsField));
+
+		// #13414: no hospitalization start after the date of death, no current hospitalization of a deceased person
+		// registration order = order of the fields in the single message for a dead person with a date of death
+		final HospitalizationDeathDateRules deathDateRules = new HospitalizationDeathDateRules(caze, loadCasePerson());
+		deathDateRules.addNotHospitalizedNowValidator(currentlyHospitalizedField, Validations.deceasedPersonCurrentlyHospitalized);
+		for (Field<?> dateField : Arrays.asList(admissionDateField, intensiveCareUnitStart, isolationDateField)) {
+			deathDateRules.addLatestDateValidator(dateField);
+		}
+		deathDateRules.addNotHospitalizedNowValidator(stillHospitalizedField, Validations.deceasedPersonStillHospitalized);
+		// discharge and ICU end of a patient who died in hospital are often recorded later: only a warning
+		deathDateRules.addLatestDateWarning(dischargeDateField);
+		deathDateRules.addLatestDateWarning(intensiveCareUnitEnd);
+		deathDateRules.updateDeathDateUnknownWarning(admittedToHealthFacilityField);
+		// these two fields enable or disable the other fields, which shows or hides their warnings
+		admittedToHealthFacilityField.addValueChangeListener(e -> {
+			deathDateRules.updateDeathDateUnknownWarning(admittedToHealthFacilityField);
+			deathDateRules.updateWarnings();
+		});
+		currentlyHospitalizedField.addValueChangeListener(e -> deathDateRules.updateWarnings());
+		previousHospitalizationsField.setDeathDateRules(deathDateRules);
+	}
+
+	/**
+	 * @return the person of the case with present condition, date of death and date of burial, or {@code null} if the case has
+	 *         no person or the user may not view persons; then only the case outcome is checked. Example: a user without the
+	 *         right to view persons opens the Hospitalization tab -> the tab opens, "currently hospitalized" = YES is still blocked
+	 *         for a case with outcome Deceased, dates are not limited.
+	 */
+	private PersonDto loadCasePerson() {
+
+		if (caze.getPerson() == null || caze.getPerson().getUuid() == null) {
+			return null;
+		}
+		// PersonFacade#getByUuid requires this right and would otherwise throw, so that the tab could not be opened
+		if (!UiUtil.permitted(UserRight.PERSON_VIEW)) {
+			return null;
+		}
+		return FacadeProvider.getPersonFacade().getByUuid(caze.getPerson().getUuid());
 	}
 
 	private void updatePrevHospHint(NullableOptionGroup hospitalizedPreviouslyField, PreviousHospitalizationsField previousHospitalizationsField) {
