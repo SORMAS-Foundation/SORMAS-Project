@@ -71,6 +71,10 @@ jobs:
       - name: Build with Maven
         working-directory: ./sormas-base
         run: |
+          if [ "${CI+x}" = "x" ]; then
+            export SORMAS_TEST_LOG_LEVEL=OFF
+            export SORMAS_TEST_LOGBACK_DEBUG=false
+          fi
           MAVEN_OPTS="-B -ntp clean install"
           if [ "${{ inputs.skip_tests }}" = "true" ]; then
             MAVEN_OPTS="$MAVEN_OPTS -DskipTests"
