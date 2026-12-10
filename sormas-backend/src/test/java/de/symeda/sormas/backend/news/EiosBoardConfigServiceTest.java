@@ -12,32 +12,32 @@ import de.symeda.sormas.backend.util.DtoHelper;
 class EiosBoardConfigServiceTest extends AbstractBeanTest {
 
 	@Test
-	void manageEiosConfigAtStartUp() {
+	void syncBoards() {
 		EiosBoardConfigService eiosBoardConfigService = getEiosBoardConfigService();
-		eiosBoardConfigService.manageEiosConfigAtStartUp("1,2,3,4");
+		eiosBoardConfigService.syncBoards("1,2,3,4");
 		List<EiosBoardConfig> boardConfigs = eiosBoardConfigService.getAll();
 		Assertions.assertEquals(4, boardConfigs.size());
 	}
 
 	@Test
-	void manageEiosConfigAtStartUp_WithEmptyBoardIds() {
+	void syncBoards_WithEmptyBoardIds() {
 		EiosBoardConfigService eiosBoardConfigService = getEiosBoardConfigService();
-		eiosBoardConfigService.manageEiosConfigAtStartUp("");
+		eiosBoardConfigService.syncBoards("");
 		List<EiosBoardConfig> boardConfigs = eiosBoardConfigService.getAll();
 		Assertions.assertEquals(0, boardConfigs.size());
 	}
 
 	@Test
-	void manageEiosConfigAtStartUp_WithWhitespaceAndInvalidBoardIds() {
+	void syncBoards_WithWhitespaceAndInvalidBoardIds() {
 		EiosBoardConfigService eiosBoardConfigService = getEiosBoardConfigService();
-		eiosBoardConfigService.manageEiosConfigAtStartUp(" 1, ,2,abc, 3 ,2,");
+		eiosBoardConfigService.syncBoards(" 1, ,2,abc, 3 ,2,");
 		List<EiosBoardConfig> boardConfigs = eiosBoardConfigService.getAll();
 		Assertions.assertEquals(3, boardConfigs.size());
 		Assertions.assertEquals(3, eiosBoardConfigService.getEnabledBoards().size());
 	}
 
 	@Test
-	void manageEiosConfigAtStartUp_EnableBoardToDisable() {
+	void syncBoards_EnableBoardToDisable() {
 		EiosBoardConfigService eiosBoardConfigService = getEiosBoardConfigService();
 		EiosBoardConfig eiosBoardConfig = DtoHelper.fillOrBuildEntity(new EntityDto() {
 		}, new EiosBoardConfig(), EiosBoardConfig::new, false);
@@ -45,7 +45,7 @@ class EiosBoardConfigServiceTest extends AbstractBeanTest {
 		eiosBoardConfig.setEnabled(true);
 		eiosBoardConfigService.ensurePersisted(eiosBoardConfig);
 
-		eiosBoardConfigService.manageEiosConfigAtStartUp("1,2,3,4");
+		eiosBoardConfigService.syncBoards("1,2,3,4");
 		List<EiosBoardConfig> boardConfigs = eiosBoardConfigService.getAll();
 		Assertions.assertEquals(5, boardConfigs.size());
 

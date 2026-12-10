@@ -2548,6 +2548,7 @@ public interface Captions {
 	String HealthConditions_tuberculosis = "HealthConditions.tuberculosis";
 	String HealthConditions_tuberculosisInfectionYear = "HealthConditions.tuberculosisInfectionYear";
 	String HealthConditions_vaccinatedAgainstMosquitoBorneViruses = "HealthConditions.vaccinatedAgainstMosquitoBorneViruses";
+	String hideDescription = "hideDescription";
 	String hierarchicalImportChange = "hierarchicalImportChange";
 	String hierarchicalImportChanges = "hierarchicalImportChanges";
 	String hierarchicalImportColumn = "hierarchicalImportColumn";
@@ -2565,7 +2566,6 @@ public interface Captions {
 	String hierarchicalImportProblems = "hierarchicalImportProblems";
 	String hierarchicalImportRecord = "hierarchicalImportRecord";
 	String hierarchicalImportRecordType = "hierarchicalImportRecordType";
-	String hideDescription = "hideDescription";
 	String humanSampleViewType = "humanSampleViewType";
 	String Immunization = "Immunization";
 	String Immunization_additionalDetails = "Immunization.additionalDetails";
@@ -3899,6 +3899,7 @@ public interface Captions {
 	String system = "system";
 	String SystemConfigurationValue_category = "SystemConfigurationValue.category";
 	String SystemConfigurationValue_categoryClimate = "SystemConfigurationValue.categoryClimate";
+	String SystemConfigurationValue_categoryEios = "SystemConfigurationValue.categoryEios";
 	String SystemConfigurationValue_categoryEpipulse = "SystemConfigurationValue.categoryEpipulse";
 	String SystemConfigurationValue_categoryName = "SystemConfigurationValue.categoryName";
 	String SystemConfigurationValue_encrytp = "SystemConfigurationValue.encrytp";

@@ -9,11 +9,6 @@ import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.verify;
-import static de.symeda.sormas.backend.common.ConfigFacadeEjb.EIOS_CLIENT_ID;
-import static de.symeda.sormas.backend.common.ConfigFacadeEjb.EIOS_CLIENT_SECRET;
-import static de.symeda.sormas.backend.common.ConfigFacadeEjb.EIOS_ODI_URL;
-import static de.symeda.sormas.backend.common.ConfigFacadeEjb.EIOS_SCOPE;
-import static de.symeda.sormas.backend.common.ConfigFacadeEjb.EIOS_URL;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,9 +34,9 @@ import de.symeda.sormas.api.news.eios.ArticleDto;
 import de.symeda.sormas.api.news.eios.EiosArticleCriteria;
 import de.symeda.sormas.api.news.eios.EiosArticlesResponse;
 import de.symeda.sormas.api.news.eios.EiosConfig;
+import de.symeda.sormas.api.news.eios.EiosConfiguration;
 import de.symeda.sormas.api.news.eios.NewsStatus;
 import de.symeda.sormas.backend.AbstractBeanTest;
-import de.symeda.sormas.backend.MockProducer;
 import de.symeda.sormas.backend.util.DtoHelper;
 
 class EiosFacadeEjbTest extends AbstractBeanTest {
@@ -72,7 +67,7 @@ class EiosFacadeEjbTest extends AbstractBeanTest {
 		criteria.setTimeUntil(ZonedDateTime.of(2024, 5, 2, 6, 30, 0, 0, ZoneOffset.ofHours(2)));
 		criteria.setStart(0);
 		criteria.setLimit(40);
-		EiosConfig eiosConfig = getConfigFacade().getEIOSConfig();
+		EiosConfig eiosConfig = getEiosSettings().getConfig();
 		EiosArticlesResponse eiosArticlesResponse = getEiosFacade().fetchEiosArticle(criteria, eiosConfig);
 
 		List<ArticleDto> articles = eiosArticlesResponse.getArticles();
@@ -96,7 +91,7 @@ class EiosFacadeEjbTest extends AbstractBeanTest {
 	void fetchEiosArticleReadsCurrentResponseFormat() throws Exception {
 		stubBoardItems("mockFiles/eiosArticleBatchResponse.json");
 
-		EiosArticlesResponse eiosArticlesResponse = getEiosFacade().fetchEiosArticle(boardCriteria(), getConfigFacade().getEIOSConfig());
+		EiosArticlesResponse eiosArticlesResponse = getEiosFacade().fetchEiosArticle(boardCriteria(), getEiosSettings().getConfig());
 
 		Assertions.assertEquals(400L, eiosArticlesResponse.getCount());
 		ArticleDto article = eiosArticlesResponse.getArticles().get(0);
@@ -118,7 +113,7 @@ class EiosFacadeEjbTest extends AbstractBeanTest {
 					.withBody(
 						"{\"count\":1,\"result\":[{\"id\":\"a-1\",\"pubDate\":\"2024-05-09T01:28\",\"source\":{\"language\":\"English\",\"country\":\"China\"}}]}")));
 
-		ArticleDto article = getEiosFacade().fetchEiosArticle(boardCriteria(), getConfigFacade().getEIOSConfig()).getArticles().get(0);
+		ArticleDto article = getEiosFacade().fetchEiosArticle(boardCriteria(), getEiosSettings().getConfig()).getArticles().get(0);
 
 		Assertions.assertEquals("a-1", article.getEiosId());
 		Assertions.assertEquals(ZonedDateTime.of(2024, 5, 9, 1, 28, 0, 0, ZoneOffset.UTC), article.getProcessedOnDate());
@@ -132,7 +127,7 @@ class EiosFacadeEjbTest extends AbstractBeanTest {
 		stubFor(get(urlPathEqualTo(BOARD_ITEMS_PATH)).willReturn(aResponse().withStatus(500).withBody("boom")));
 
 		WebApplicationException exception = Assertions
-			.assertThrows(WebApplicationException.class, () -> getEiosFacade().fetchEiosArticle(boardCriteria(), getConfigFacade().getEIOSConfig()));
+			.assertThrows(WebApplicationException.class, () -> getEiosFacade().fetchEiosArticle(boardCriteria(), getEiosSettings().getConfig()));
 		Assertions.assertTrue(exception.getMessage().contains("500"));
 	}
 
@@ -226,11 +221,11 @@ class EiosFacadeEjbTest extends AbstractBeanTest {
 
 	private void setUpWireMockServer() {
 		int mockServerPort = 8081;
-		MockProducer.mockProperty(EIOS_URL, "http://localhost:" + mockServerPort);
-		MockProducer.mockProperty(EIOS_ODI_URL, String.format("http://localhost:%s/token", mockServerPort));
-		MockProducer.mockProperty(EIOS_CLIENT_ID, "eios-client");
-		MockProducer.mockProperty(EIOS_CLIENT_SECRET, "eios-secret");
-		MockProducer.mockProperty(EIOS_SCOPE, "eios-scope");
+		EiosTestSettings.set(this, EiosConfiguration.URL, "http://localhost:" + mockServerPort);
+		EiosTestSettings.set(this, EiosConfiguration.OIDC_URL, String.format("http://localhost:%s/token", mockServerPort));
+		EiosTestSettings.set(this, EiosConfiguration.CLIENT_ID, "eios-client");
+		EiosTestSettings.set(this, EiosConfiguration.CLIENT_SECRET, "eios-secret");
+		EiosTestSettings.set(this, EiosConfiguration.SCOPE, "eios-scope");
 		wireMockServer = new WireMockServer(mockServerPort);
 		WireMock.configureFor("localhost", mockServerPort);
 		wireMockServer.start();

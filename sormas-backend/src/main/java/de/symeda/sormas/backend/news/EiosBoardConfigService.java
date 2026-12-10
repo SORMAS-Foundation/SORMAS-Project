@@ -30,7 +30,13 @@ public class EiosBoardConfigService extends BaseAdoService<EiosBoardConfig> {
 		super(EiosBoardConfig.class);
 	}
 
-	public void manageEiosConfigAtStartUp(String boardIds) {
+	/**
+	 * Enables the boards with the given ids, creating those not known yet, and disables all others.
+	 *
+	 * @param boardIds
+	 *            comma-separated board ids, e.g. "133,23432,234"; invalid ids are ignored
+	 */
+	public void syncBoards(String boardIds) {
 		List<Long> boardIdList = parseBoardIds(boardIds);
 		List<EiosBoardConfig> currentConfigs = getAll();
 		enableBoard(boardIdList, currentConfigs);

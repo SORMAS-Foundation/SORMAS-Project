@@ -29,7 +29,6 @@ import de.symeda.sormas.api.news.eios.EiosArticleCriteria;
 import de.symeda.sormas.api.news.eios.EiosArticlesResponse;
 import de.symeda.sormas.api.news.eios.EiosConfig;
 import de.symeda.sormas.api.news.eios.EiosFacade;
-import de.symeda.sormas.backend.common.ConfigFacadeEjb;
 import de.symeda.sormas.backend.util.DtoHelper;
 import de.symeda.sormas.backend.util.ModelConstants;
 
@@ -47,7 +46,7 @@ public class EiosFacadeEjb implements EiosFacade {
 	private NewsService newsService;
 
 	@EJB
-	private ConfigFacadeEjb.ConfigFacadeEjbLocal configFacade;
+	private EiosSettings eiosSettings;
 
 	@EJB
 	private EiosBoardConfigService eiosBoardConfigService;
@@ -80,7 +79,11 @@ public class EiosFacadeEjb implements EiosFacade {
 		LOGGER.info("Started fetching article at: {}", new Date());
 		ZonedDateTime currentTime = ZonedDateTime.now(ZoneOffset.UTC);
 
-		EiosConfig eiosConfig = configFacade.getEIOSConfig();
+		EiosConfig eiosConfig = eiosSettings.getConfig();
+		if (eiosConfig.getEiosUrl().isEmpty()) {
+			LOGGER.warn("No EIOS articles are fetched: the system configuration value EIOS_URL is empty");
+			return;
+		}
 		List<EiosBoardConfig> enabledBoards = eiosBoardConfigService.getEnabledBoards();
 		enabledBoards.forEach(eiosBoardConfig -> {
 			try {

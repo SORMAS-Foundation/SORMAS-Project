@@ -224,6 +224,7 @@ import de.symeda.sormas.backend.manualmessagelog.ManualMessageLogFacadeEjb.Manua
 import de.symeda.sormas.backend.manualmessagelog.ManualMessageLogService;
 import de.symeda.sormas.backend.news.EiosBoardConfigService;
 import de.symeda.sormas.backend.news.EiosFacadeEjb;
+import de.symeda.sormas.backend.news.EiosSettings;
 import de.symeda.sormas.backend.news.NewsFacadeEjb;
 import de.symeda.sormas.backend.news.NewsService;
 import de.symeda.sormas.backend.outbreak.OutbreakFacadeEjb.OutbreakFacadeEjbLocal;
@@ -1218,5 +1219,9 @@ public abstract class AbstractBeanTest {
 
 	public EiosBoardConfigService getEiosBoardConfigService() {
 		return getBean(EiosBoardConfigService.class);
+	}
+
+	public EiosSettings getEiosSettings() {
+		return getBean(EiosSettings.class);
 	}
 }

@@ -18825,4 +18825,44 @@ INSERT INTO userroles_userrights (userrole_id, userright) SELECT id, 'EDIT_NEWS'
 
 INSERT INTO schema_version (version_number, comment) VALUES (702, '#13131 Setup EIOS board configuration and news');
 
+-- 2026-12-10 EIOS settings moved from sormas.properties to system configuration - #13131
+DO $$
+DECLARE
+    eios_category_id bigint;
+    setting record;
+BEGIN
+    SELECT id INTO eios_category_id FROM systemconfigurationcategory WHERE name = 'EIOS';
+
+    IF eios_category_id IS NULL THEN
+        INSERT INTO systemconfigurationcategory(id, uuid, changedate, creationdate, name, caption, description)
+        VALUES (nextval('entity_seq'), generate_base32_uuid(), now(), now(), 'EIOS',
+                'i18n/EIOS/categoryEios', 'i18n/EIOS/categoryEios')
+        RETURNING id INTO eios_category_id;
+    END IF;
+
+    FOR setting IN
+        SELECT * FROM (VALUES
+            ('EIOS_URL',           'https?://\S+',                      false, 'eiosSettingUrl',                       'EiosUrl'),
+            ('EIOS_OIDC_URL',      'https?://\S+',                      false, 'eiosSettingUrl',                       'EiosOidcUrl'),
+            ('EIOS_CLIENT_ID',     '',                                  false, 'systemConfigurationValueInvalidValue', 'EiosClientId'),
+            ('EIOS_CLIENT_SECRET', '',                                  true,  'systemConfigurationValueInvalidValue', 'EiosClientSecret'),
+            ('EIOS_SCOPE',         '',                                  false, 'systemConfigurationValueInvalidValue', 'EiosScope'),
+            ('EIOS_BOARD_IDS',     '\s*[0-9]+\s*(,\s*[0-9]+\s*)*',      false, 'eiosSettingBoardIds',                  'EiosBoardIds')
+        ) AS t(config_key, value_pattern, value_encrypt, validation_key, description_suffix)
+    LOOP
+        INSERT INTO systemconfigurationvalue(config_key, config_value, value_description, category_id, value_optional,
+                                             value_pattern, value_encrypt, data_provider, validation_message,
+                                             changedate, creationdate, id, uuid)
+        VALUES (setting.config_key, '',
+                'i18n/infoSystemConfigurationValueDescription' || setting.description_suffix,
+                eios_category_id, true, setting.value_pattern, setting.value_encrypt, null,
+                'i18n/' || setting.validation_key,
+                now(), now(), nextval('entity_seq'), generate_base32_uuid())
+        ON CONFLICT (config_key) DO NOTHING;
+    END LOOP;
+END $$
+LANGUAGE plpgsql;
+
+INSERT INTO schema_version (version_number, comment) VALUES (703, '#13131 - EIOS settings in system configuration instead of sormas.properties');
+
 -- *** Insert new sql commands BEFORE this line. Remember to always consider _history tables. ***
