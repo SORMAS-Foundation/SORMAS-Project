@@ -80,6 +80,8 @@ class DoctorDeclarationMessageProcessingFlowComparisonTest extends AbstractUiBea
 
 	@Test
 	void nestedAndFlatDeclarationsPersistEquivalentCaseData() throws Exception {
+		// TODO: the real test should be: actual output from flat (expected) must match with actual from nested
+
 		// PREPARE
 		ExternalMessageDto nestedMessage = createDoctorDeclarationMessage(m -> m.setExternalMessageCaseData(buildNestedCaseData()));
 		ExternalMessageDto flatMessage = buildFlatExternalMessageFrom(nestedMessage);

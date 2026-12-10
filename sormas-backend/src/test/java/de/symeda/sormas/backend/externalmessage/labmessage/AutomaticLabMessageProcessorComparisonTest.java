@@ -47,6 +47,8 @@ public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest
 
 	@Test
 	void compare_automaticProcessing() throws InterruptedException, ExecutionException {
+		// TODO: the real test should be: actual output from flat (expected) must match with actual from nested
+
 		// NESTED APPROACH
 		// 		PREPARE
 		ExternalMessageDto nestedExternalMessage = buildNestedExternalMessage();

@@ -14,6 +14,7 @@ import de.symeda.sormas.api.externalmessage.labmessage.SampleReportDto;
 import de.symeda.sormas.api.feature.FeatureType;
 import de.symeda.sormas.api.person.PersonDto;
 import de.symeda.sormas.api.person.notifier.NotifierDto;
+import de.symeda.sormas.api.task.TaskDto;
 import de.symeda.sormas.api.therapy.TreatmentDto;
 import de.symeda.sormas.api.utils.DependingOnFeatureType;
 
@@ -49,6 +50,11 @@ public class ExternalMessageCaseDataDto implements Serializable {
 	@Valid
 	@Nullable
 	private SurveillanceReportDto surveillanceReportDto;
+
+	/**
+	 * TODO: not yet saved during creation flow
+	 */
+	private List<TaskDto> tasks;
 
 	public PersonDto getPerson() {
 		return person;
@@ -99,6 +105,14 @@ public class ExternalMessageCaseDataDto implements Serializable {
 		this.surveillanceReportDto = surveillanceReportDto;
 	}
 
+	public List<TaskDto> getTasks() {
+		return tasks;
+	}
+
+	public void setTasks(List<TaskDto> tasks) {
+		this.tasks = tasks;
+	}
+
 	@Override
 	public boolean equals(Object o) {
 		if (o == null || getClass() != o.getClass())
@@ -109,11 +123,12 @@ public class ExternalMessageCaseDataDto implements Serializable {
 			&& Objects.equals(person, that.person)
 			&& Objects.equals(treatments, that.treatments)
 			&& Objects.equals(notifier, that.notifier)
-			&& Objects.equals(surveillanceReportDto, that.surveillanceReportDto);
+			&& Objects.equals(surveillanceReportDto, that.surveillanceReportDto)
+			&& Objects.equals(tasks, that.tasks);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(caseData, sampleReports, person, treatments, notifier, surveillanceReportDto);
+		return Objects.hash(caseData, sampleReports, person, treatments, notifier, surveillanceReportDto, tasks);
 	}
 }

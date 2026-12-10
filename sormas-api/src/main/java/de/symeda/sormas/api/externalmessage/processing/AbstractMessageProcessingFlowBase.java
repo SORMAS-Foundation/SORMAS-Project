@@ -740,6 +740,7 @@ public abstract class AbstractMessageProcessingFlowBase extends AbstractProcessi
 					surveillanceReport = createSurveillanceReport(externalMessage, caze);
 					updateSurveillanceReportAdditionalData(surveillanceReport, externalMessage, caze);
 				}
+				// TODO: save the tasks
 				getExternalMessageProcessingFacade().saveSurveillanceReport(surveillanceReport);
 			}
 			if (caseData != null && result.getData().getSamples() != null) {
@@ -1212,6 +1213,7 @@ public abstract class AbstractMessageProcessingFlowBase extends AbstractProcessi
 	 * @param surveillanceReport
 	 *            The surveillance report associated with the message.
 	 */
+	// TODO: those implementations must store everything
 	protected abstract void markExternalMessageAsProcessed(
 		ExternalMessageDto externalMessage,
 		ProcessingResult<ExternalMessageProcessingResult> result,
