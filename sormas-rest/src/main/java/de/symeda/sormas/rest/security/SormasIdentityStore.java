@@ -26,6 +26,7 @@ import javax.security.enterprise.identitystore.IdentityStore;
 import org.apache.commons.collections4.CollectionUtils;
 
 import de.symeda.sormas.api.FacadeProvider;
+import de.symeda.sormas.api.user.SormasCallerPrincipal;
 import de.symeda.sormas.api.user.UserRight;
 
 /**
@@ -43,9 +44,10 @@ public class SormasIdentityStore implements IdentityStore {
 			.getValidLoginRights(usernamePasswordCredential.getCaller(), usernamePasswordCredential.getPasswordAsString());
 
 		if (CollectionUtils.isNotEmpty(userRights) && userRights.contains(UserRight.SORMAS_REST)) {
-			return new CredentialValidationResult(
-				usernamePasswordCredential.getCaller(),
-				userRights.stream().map(Enum::name).collect(Collectors.toSet()));
+			SormasCallerPrincipal principal = FacadeProvider.getUserFacade().createCallerPrincipal(usernamePasswordCredential.getCaller());
+			if (principal != null) {
+				return new CredentialValidationResult(principal, userRights.stream().map(Enum::name).collect(Collectors.toSet()));
+			}
 		}
 
 		return CredentialValidationResult.INVALID_RESULT;

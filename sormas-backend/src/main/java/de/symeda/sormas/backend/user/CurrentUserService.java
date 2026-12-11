@@ -11,34 +11,32 @@ import javax.ejb.LocalBean;
 import javax.ejb.SessionContext;
 import javax.ejb.Stateless;
 import javax.persistence.EntityManager;
+import javax.persistence.FlushModeType;
 import javax.persistence.PersistenceContext;
-import javax.persistence.TypedQuery;
-import javax.persistence.criteria.CriteriaBuilder;
-import javax.persistence.criteria.CriteriaQuery;
-import javax.persistence.criteria.Fetch;
-import javax.persistence.criteria.JoinType;
-import javax.persistence.criteria.ParameterExpression;
-import javax.persistence.criteria.Predicate;
-import javax.persistence.criteria.Root;
-import javax.transaction.Transactional;
-
-import org.hibernate.Hibernate;
-import org.hibernate.proxy.HibernateProxy;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import de.symeda.sormas.api.audit.AuditIgnore;
 import de.symeda.sormas.api.user.OidcCallerPrincipal;
+import de.symeda.sormas.api.user.SormasCallerPrincipal;
 import de.symeda.sormas.api.user.UserRight;
-import de.symeda.sormas.backend.location.Location;
 import de.symeda.sormas.backend.util.ModelConstants;
 
+/**
+ * Resolves the current user from the caller principal.
+ * <p>
+ * The user is identified by the ID carried by {@link SormasCallerPrincipal} and is read from the caller's persistence
+ * context. The result is therefore a managed entity in the current transaction: repeated calls return the same instance
+ * without a query, lazy associations can be loaded, and changes to the user's rights and jurisdiction take effect in the
+ * next transaction.
+ * <p>
+ * Nothing is cached across transactions.
+ */
 @Stateless
 @LocalBean
 @AuditIgnore
 public class CurrentUserService {
 
-	private final Logger logger = LoggerFactory.getLogger(getClass());
+	private static final String SYSTEM_USER_NAME = "SYSTEM";
+	private static final String ANONYMOUS_USER_NAME = "ANONYMOUS";
 
 	@Resource
 	private SessionContext context;
@@ -46,52 +44,27 @@ public class CurrentUserService {
 	@PersistenceContext(unitName = ModelConstants.PERSISTENCE_UNIT_NAME)
 	private EntityManager em;
 
-	private final UserCache userCache;
-
-	public CurrentUserService() {
-		this.userCache = UserCache.getInstance();
+	/**
+	 * @return the current user as a managed entity of the caller's persistence context, or {@code null} for system and anonymous
+	 *         callers
+	 */
+	public User getCurrentUser() {
+		Long userId = getCurrentUserId();
+		return userId != null ? em.find(User.class, userId) : null;
 	}
 
 	/**
-	 * Returns the User entity corresponding to the current user.
-	 *
-	 * @TransactionScoped would be better for performance, but is not supported by the CDI based testing framework
+	 * @return a reference to the current user for use as the value of an association, without loading the user; {@code null} for
+	 *         system and anonymous callers
 	 */
-	//@RequestScoped
-	@Transactional(Transactional.TxType.REQUIRED)
-	public User getCurrentUser() {
-		final String currentUsername = context.getCallerPrincipal().getName();
-
-		if (currentUsername == null) {
-			return null;
-		}
-
-		User cachedUser = userCache.get(currentUsername);
-		if (cachedUser != null) {
-			unProxyUserAddress(cachedUser);
-
-			return cachedUser;
-		}
-
-		// todo prohibit these names
-		if (currentUsername.equals("ANONYMOUS") || currentUsername.equals("SYSTEM")) {
-			return null;
-		}
-
-		final User currentUser = fetchUser(currentUsername);
-
-		if (currentUser == null) {
-			return null;
-		} else {
-
-			userCache.put(currentUsername, currentUser);
-			return currentUser;
-		}
+	public User getCurrentUserReference() {
+		Long userId = getCurrentUserId();
+		return userId != null ? em.getReference(User.class, userId) : null;
 	}
 
 	/**
 	 * Returns the current caller's access token, if authenticated through OIDC.
-	 * The token belongs to this invocation, not to the cached User entity.
+	 * The token belongs to this invocation, not to the User entity.
 	 */
 	public Optional<String> getCurrentAccessToken() {
 		Principal principal = context.getCallerPrincipal();
@@ -105,88 +78,61 @@ public class CurrentUserService {
 		// this only works for user rights that are used in RolesAllowed or DeclareRoles annotations.
 		// return context.isCallerInRole(userRight.name());
 		// We don't want to have to do this for all the user rights, so we check against the user rights of the current user instead
-		if (getCurrentUser() == null || getCurrentUser().getUserRoles() == null) {
+		User currentUser = getCurrentUser();
+		if (currentUser == null || currentUser.getUserRoles() == null) {
 			return false;
 		}
 
-		return getCurrentUser().hasUserRight(userRight); // todo cache this?
+		return currentUser.hasUserRight(userRight);
 	}
 
 	public boolean hasAnyUserRight(Set<UserRight> userRights) {
 		// this only works for user rights that are used in RolesAllowed or DeclareRoles annotations.
 		// return context.isCallerInRole(userRight.name());
 		// We don't want to have to do this for all the user rights, so we check against the user rights of the current user instead
-		if (getCurrentUser() == null || getCurrentUser().getUserRoles() == null) {
+		User currentUser = getCurrentUser();
+		if (currentUser == null || currentUser.getUserRoles() == null) {
 			return false;
 		}
 
-		return getCurrentUser().hasAnyUserRight(userRights);
+		return currentUser.hasAnyUserRight(userRights);
 	}
 
 	public boolean isRestrictedToAssignedEntities() {
 		return isRestrictedToAssignEntities(getCurrentUser());
 	}
 
-	// We need a clean transaction as we do not want call potential entity listeners which would lead to recursion
-	@Transactional(Transactional.TxType.REQUIRES_NEW)
-	User fetchUser(String userName) {
-		final CriteriaBuilder cb = em.getCriteriaBuilder();
-		final ParameterExpression<String> userNameParam = cb.parameter(String.class, User.USER_NAME);
-		final CriteriaQuery<User> cq = cb.createQuery(User.class);
-
-		// avoid "Hibernate could not initialize proxy – no Session" Exception
-		// do eager loading in this case
-		final Root<User> user = cq.from(User.class);
-		user.fetch(User.ADDRESS);
-		Fetch<Object, Object> fetch = user.fetch(User.USER_ROLES);
-		fetch.fetch(UserRole.EMAIL_NOTIFICATIONS, JoinType.LEFT);
-		fetch.fetch(UserRole.SMS_NOTIFICATIONS, JoinType.LEFT);
-
-		final Predicate equal = cb.equal(cb.lower(user.get(User.USER_NAME)), userNameParam);
-		cq.select(user).distinct(true);
-		cq.where(equal);
-
-		final TypedQuery<User> q = em.createQuery(cq).setParameter(userNameParam, userName.toLowerCase());
-
-		User currentUser = q.getResultList().stream().findFirst().orElse(null);
-		if (currentUser != null) {
-			unproxy(currentUser.getRegion());
-			unproxy(currentUser.getDistrict());
-			unproxy(currentUser.getCommunity());
-			unproxy(currentUser.getHealthFacility());
-			unproxy(currentUser.getPointOfEntry());
-			unproxy(currentUser.getLaboratory());
-			unproxy(currentUser.getAssociatedOfficer());
-
-			unProxyUserAddress(currentUser);
-
+	private Long getCurrentUserId() {
+		Principal principal = context.getCallerPrincipal();
+		if (principal == null) {
+			return null;
 		}
 
-		return currentUser;
+		if (principal instanceof SormasCallerPrincipal) {
+			Long userId = ((SormasCallerPrincipal) principal).getUserId();
+			if (userId != null) {
+				return userId;
+			}
+		}
+
+		String userName = principal.getName();
+		if (userName == null || SYSTEM_USER_NAME.equals(userName) || ANONYMOUS_USER_NAME.equals(userName)) {
+			return null;
+		}
+
+		// a caller authenticated without a SormasCallerPrincipal: look the user up by name
+		return findUserIdByUserName(userName);
 	}
 
-	private void unProxyUserAddress(User currentUser) {
-		if (currentUser.getAddress() != null) {
-			Location deProxiedAddress = unproxy(currentUser.getAddress());
-			deProxiedAddress.setContinent(unproxy(deProxiedAddress.getContinent()));
-			deProxiedAddress.setSubcontinent(unproxy(deProxiedAddress.getSubcontinent()));
-			deProxiedAddress.setCountry(unproxy(deProxiedAddress.getCountry()));
-			deProxiedAddress.setRegion(unproxy(deProxiedAddress.getRegion()));
-			deProxiedAddress.setDistrict(unproxy(deProxiedAddress.getDistrict()));
-			deProxiedAddress.setCommunity(unproxy(deProxiedAddress.getCommunity()));
-			deProxiedAddress.setFacility(unproxy(deProxiedAddress.getFacility()));
-			currentUser.setAddress(deProxiedAddress);
-		}
-	}
-
-	public static <T> T unproxy(T proxied) {
-		if (proxied instanceof HibernateProxy) {
-			Hibernate.initialize(proxied);
-			@SuppressWarnings("unchecked")
-			T obj = (T) ((HibernateProxy) proxied).getHibernateLazyInitializer().getImplementation();
-			return obj;
-		} else {
-			return proxied;
-		}
+	private Long findUserIdByUserName(String userName) {
+		// this may run while the  context is being flushed (change user listener), 
+		// avoid the trigger another flush
+		return em.createQuery("SELECT u.id FROM " + User.TABLE_NAME + " u WHERE LOWER(u." + User.USER_NAME + ") = :userName", Long.class)
+			.setParameter("userName", userName.toLowerCase())
+			.setFlushMode(FlushModeType.COMMIT)
+			.setMaxResults(1)
+			.getResultStream()
+			.findFirst()
+			.orElse(null);
 	}
 }

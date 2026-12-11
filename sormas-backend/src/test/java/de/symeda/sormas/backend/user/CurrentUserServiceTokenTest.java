@@ -26,8 +26,9 @@ public class CurrentUserServiceTokenTest {
 
 	@Test
 	public void testTokenComesFromCurrentInvocation() {
-		when(context.getCallerPrincipal())
-			.thenReturn(new OidcCallerPrincipal("same-user", "first-session-token"), new OidcCallerPrincipal("same-user", "second-session-token"));
+		when(context.getCallerPrincipal()).thenReturn(
+			new OidcCallerPrincipal("same-user", 1L, "first-session-token"),
+			new OidcCallerPrincipal("same-user", 1L, "second-session-token"));
 
 		assertEquals("first-session-token", service.getCurrentAccessToken().get());
 		assertEquals("second-session-token", service.getCurrentAccessToken().get());

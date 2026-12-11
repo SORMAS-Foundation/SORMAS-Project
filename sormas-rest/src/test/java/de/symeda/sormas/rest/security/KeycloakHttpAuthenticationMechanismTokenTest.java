@@ -33,15 +33,17 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 
 import de.symeda.sormas.api.user.OidcCallerPrincipal;
+import de.symeda.sormas.api.user.SormasCallerPrincipal;
 
 public class KeycloakHttpAuthenticationMechanismTokenTest {
 
 	@Test
-	public void testValidatedTokenAndGroupsReachContainer() {
+	public void testValidatedTokenUserIdAndGroupsReachContainer() {
 		Set<String> groups = Collections.singleton("SORMAS_REST");
-		CredentialValidationResult result = authenticate(new CredentialValidationResult("test-user", groups));
+		CredentialValidationResult result = authenticate(new CredentialValidationResult(new SormasCallerPrincipal("test-user", 42L), groups));
 		OidcCallerPrincipal principal = assertInstanceOf(OidcCallerPrincipal.class, result.getCallerPrincipal());
 		assertEquals("test-user", principal.getName());
+		assertEquals(Long.valueOf(42L), principal.getUserId());
 		assertEquals("validated-access-token", principal.getAccessToken());
 		assertEquals(groups, result.getCallerGroups());
 	}

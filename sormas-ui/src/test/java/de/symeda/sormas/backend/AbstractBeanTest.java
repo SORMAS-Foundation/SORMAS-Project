@@ -33,8 +33,6 @@ import javax.naming.NamingException;
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
 
-import de.symeda.sormas.api.environment.environmentsample.EnvironmentSampleFacade;
-import de.symeda.sormas.backend.environment.environmentsample.EnvironmentSampleFacadeEjb;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -70,6 +68,7 @@ import de.symeda.sormas.api.docgeneneration.DocumentTemplateFacade;
 import de.symeda.sormas.api.docgeneneration.EventDocumentFacade;
 import de.symeda.sormas.api.docgeneneration.QuarantineOrderFacade;
 import de.symeda.sormas.api.document.DocumentFacade;
+import de.symeda.sormas.api.environment.environmentsample.EnvironmentSampleFacade;
 import de.symeda.sormas.api.externalmessage.ExternalMessageFacade;
 import de.symeda.sormas.api.externalmessage.labmessage.SampleReportFacade;
 import de.symeda.sormas.api.externalmessage.labmessage.TestReportFacade;
@@ -111,6 +110,7 @@ import de.symeda.sormas.api.therapy.TherapyFacade;
 import de.symeda.sormas.api.therapy.TreatmentFacade;
 import de.symeda.sormas.api.travelentry.TravelEntryFacade;
 import de.symeda.sormas.api.user.DefaultUserRole;
+import de.symeda.sormas.api.user.SormasCallerPrincipal;
 import de.symeda.sormas.api.user.UserDto;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.api.utils.DataHelper;
@@ -155,6 +155,7 @@ import de.symeda.sormas.backend.docgeneration.QuarantineOrderFacadeEjb;
 import de.symeda.sormas.backend.document.DocumentFacadeEjb;
 import de.symeda.sormas.backend.document.DocumentService;
 import de.symeda.sormas.backend.environment.EnvironmentFacadeEjb.EnvironmentFacadeEjbLocal;
+import de.symeda.sormas.backend.environment.environmentsample.EnvironmentSampleFacadeEjb;
 import de.symeda.sormas.backend.event.EventFacadeEjb.EventFacadeEjbLocal;
 import de.symeda.sormas.backend.event.EventParticipantFacadeEjb.EventParticipantFacadeEjbLocal;
 import de.symeda.sormas.backend.event.EventParticipantService;
@@ -815,8 +816,9 @@ public abstract class AbstractBeanTest {
 
 	protected UserDto loginWith(UserDto user) {
 		when(MockProducer.getPrincipal().getName()).thenReturn(user.getUserName());
-		// load into cache, to work-around CurrentUserService.fetchUser @Transactional annotation not working in tests
-		getCurrentUserService().getCurrentUser();
+		// authenticate like the identity stores do, so that the current user is resolved by id
+		SormasCallerPrincipal principal = getUserFacade().createCallerPrincipal(user.getUserName());
+		when(MockProducer.getSessionContext().getCallerPrincipal()).thenReturn(principal);
 		return user;
 	}
 
@@ -850,6 +852,7 @@ public abstract class AbstractBeanTest {
 
 	protected void useSystemUser() {
 		when(MockProducer.getPrincipal().getName()).thenReturn("SYSTEM");
+		when(MockProducer.getSessionContext().getCallerPrincipal()).thenReturn(MockProducer.getPrincipal());
 	}
 
 	public PathogenTestService getPathogenTestService() {
