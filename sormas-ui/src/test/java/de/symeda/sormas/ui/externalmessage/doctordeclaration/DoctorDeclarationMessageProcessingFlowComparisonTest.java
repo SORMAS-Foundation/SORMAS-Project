@@ -50,6 +50,9 @@ import de.symeda.sormas.api.person.PersonDto;
 import de.symeda.sormas.api.person.Sex;
 import de.symeda.sormas.api.person.notifier.NotifierDto;
 import de.symeda.sormas.api.symptoms.SymptomState;
+import de.symeda.sormas.api.task.TaskContext;
+import de.symeda.sormas.api.task.TaskDto;
+import de.symeda.sormas.api.task.TaskType;
 import de.symeda.sormas.api.user.DefaultUserRole;
 import de.symeda.sormas.api.user.UserDto;
 import de.symeda.sormas.api.utils.DataHelper;
@@ -101,6 +104,27 @@ class DoctorDeclarationMessageProcessingFlowComparisonTest extends AbstractUiBea
 				.withComparatorForType(Comparator.comparingLong(Date::getTime), Date.class)
 				.isEqualTo(flatActual));
 
+	}
+
+	@Test
+	void nestedDeclarationSavesTaskForNewCaseWithoutTreatments() throws Exception {
+		// PREPARE
+		ExternalMessageCaseDataDto caseData = buildNestedCaseData();
+		TaskDto task = TaskDto.build(TaskContext.CASE, caseData.getCaseData().toReference());
+		task.setTaskType(TaskType.CASE_MANAGEMENT);
+		task.setCreatorUser(user.toReference());
+		task.setAssigneeUser(user.toReference());
+		caseData.setTasks(List.of(task));
+		ExternalMessageDto message = createDoctorDeclarationMessage(m -> m.setExternalMessageCaseData(caseData));
+
+		// EXECUTE
+		CaseDataDto caze = processNewCase(message).getCaseData();
+
+		// CHECK
+		assertThat(getTaskFacade().getAllActiveTasksAfter(new Date(0)))
+			.filteredOn(saved -> saved.getTaskType() == TaskType.CASE_MANAGEMENT && caze.toReference().equals(saved.getCaze()))
+			.singleElement()
+			.satisfies(saved -> assertNotEquals(task.getUuid(), saved.getUuid()));
 	}
 
 	private ExternalMessageDto buildFlatExternalMessageFrom(ExternalMessageDto source) {

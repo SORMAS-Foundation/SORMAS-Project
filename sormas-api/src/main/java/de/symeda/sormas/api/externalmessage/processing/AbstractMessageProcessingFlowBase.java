@@ -57,8 +57,9 @@ import de.symeda.sormas.api.sample.PathogenTestDto;
 import de.symeda.sormas.api.sample.SampleCriteria;
 import de.symeda.sormas.api.sample.SampleDto;
 import de.symeda.sormas.api.sample.SampleSimilarityCriteria;
+import de.symeda.sormas.api.task.TaskContext;
+import de.symeda.sormas.api.task.TaskDto;
 import de.symeda.sormas.api.therapy.TreatmentDto;
-import de.symeda.sormas.api.therapy.TreatmentReferenceDto;
 import de.symeda.sormas.api.user.UserDto;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.api.utils.dataprocessing.EntitySelection;
@@ -740,7 +741,6 @@ public abstract class AbstractMessageProcessingFlowBase extends AbstractProcessi
 					surveillanceReport = createSurveillanceReport(externalMessage, caze);
 					updateSurveillanceReportAdditionalData(surveillanceReport, externalMessage, caze);
 				}
-				// TODO: save the tasks
 				getExternalMessageProcessingFacade().saveSurveillanceReport(surveillanceReport);
 			}
 			if (caseData != null && result.getData().getSamples() != null) {
@@ -778,18 +778,22 @@ public abstract class AbstractMessageProcessingFlowBase extends AbstractProcessi
 		if (caseData.getNotifier() != null) {
 			facade.updateAndSetCaseNotifier(caze.getUuid(), ExternalMessageCaseDataMapper.copyForCreation(caseData.getNotifier()));
 		}
-		if (caseData.getTreatments() == null
-			|| externalMessage.getTreatment() != null
-			|| caze.getTherapy() == null
-			|| !facade.hasAllUserRights(UserRight.TREATMENT_CREATE)) {
-			return;
+		if (caseData.getTreatments() != null
+			&& externalMessage.getTreatment() == null
+			&& caze.getTherapy() != null
+			&& facade.hasAllUserRights(UserRight.TREATMENT_CREATE)) {
+			for (TreatmentDto treatment : caseData.getTreatments()) {
+				TreatmentDto newTreatment = ExternalMessageCaseDataMapper.copyForCreation(treatment);
+				newTreatment.setTherapy(caze.getTherapy().toReference());
+				facade.saveTreatment(newTreatment);
+			}
 		}
-		for (TreatmentDto treatment : caseData.getTreatments()) {
-			TreatmentDto newTreatment = ExternalMessageCaseDataMapper.copyForCreation(treatment);
-			newTreatment.setTherapy(caze.getTherapy().toReference());
-			TreatmentDto savedTreatment = facade.saveTreatment(newTreatment);
-			if (externalMessage.getTreatment() == null) {
-				externalMessage.setTreatment(new TreatmentReferenceDto(savedTreatment.getUuid()));
+		if (caseData.getTasks() != null && facade.hasAllUserRights(UserRight.TASK_CREATE)) {
+			for (TaskDto task : caseData.getTasks()) {
+				TaskDto newTask = ExternalMessageCaseDataMapper.copyForCreation(task);
+				newTask.setTaskContext(TaskContext.CASE);
+				newTask.setCaze(caze.toReference());
+				facade.saveTask(newTask);
 			}
 		}
 	}

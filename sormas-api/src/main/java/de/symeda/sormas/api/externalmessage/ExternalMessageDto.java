@@ -969,7 +969,6 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	 *
 	 */
 	public void setSampleReports(List<SampleReportDto> sampleReports) {
-
 		this.sampleReports = new ArrayList<>(sampleReports);
 	}
 

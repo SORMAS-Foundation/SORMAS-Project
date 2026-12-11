@@ -348,6 +348,14 @@ public class ExternalMessageFacadeEjb implements ExternalMessageFacade {
 		return target;
 	}
 
+	/**
+	 * Fields must be set to avoid breaking searches.
+	 * 
+	 * @param target
+	 *            entity
+	 * @param caseData
+	 *            source nested DTO
+	 */
 	private void applyCaseDataIndexFields(ExternalMessage target, ExternalMessageCaseDataDto caseData) {
 		CaseDataDto caze = caseData.getCaseData();
 		target.setDiseaseVariant(caze.getDiseaseVariant());

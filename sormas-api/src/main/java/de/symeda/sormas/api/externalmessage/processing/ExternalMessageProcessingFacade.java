@@ -67,6 +67,8 @@ import de.symeda.sormas.api.sample.SampleDto;
 import de.symeda.sormas.api.sample.SampleFacade;
 import de.symeda.sormas.api.sample.SampleReferenceDto;
 import de.symeda.sormas.api.sample.SampleSimilarityCriteria;
+import de.symeda.sormas.api.task.TaskDto;
+import de.symeda.sormas.api.task.TaskFacade;
 import de.symeda.sormas.api.therapy.TreatmentDto;
 import de.symeda.sormas.api.therapy.TreatmentFacade;
 import de.symeda.sormas.api.utils.dataprocessing.AbstractProcessingFacade;
@@ -86,6 +88,7 @@ public abstract class ExternalMessageProcessingFacade extends AbstractProcessing
 	private final SurveillanceReportFacade surveillanceReportFacade;
 	private final NotifierFacade notifierFacade;
 	private final TreatmentFacade treatmentFacade;
+	private final TaskFacade taskFacade;
 
 	public ExternalMessageProcessingFacade(
 		ExternalMessageFacade externalMessageFacade,
@@ -106,7 +109,8 @@ public abstract class ExternalMessageProcessingFacade extends AbstractProcessing
 		CountryFacade countryFacade,
 		SurveillanceReportFacade surveillanceReportFacade,
 		NotifierFacade notifierFacade,
-		TreatmentFacade treatmentFacade) {
+		TreatmentFacade treatmentFacade,
+		TaskFacade taskFacade) {
 		super(featureConfigurationFacade, caseFacade, contactFacade, regionFacade, districtFacade, communityFacade);
 		this.externalMessageFacade = externalMessageFacade;
 		this.configFacade = configFacade;
@@ -121,6 +125,7 @@ public abstract class ExternalMessageProcessingFacade extends AbstractProcessing
 		this.surveillanceReportFacade = surveillanceReportFacade;
 		this.notifierFacade = notifierFacade;
 		this.treatmentFacade = treatmentFacade;
+		this.taskFacade = taskFacade;
 	}
 
 	public boolean existsForwardedExternalMessageWith(String reportId) {
@@ -241,6 +246,10 @@ public abstract class ExternalMessageProcessingFacade extends AbstractProcessing
 
 	public TreatmentDto saveTreatment(TreatmentDto treatment) {
 		return treatmentFacade.saveTreatment(treatment);
+	}
+
+	public TaskDto saveTask(TaskDto task) {
+		return taskFacade.saveTask(task);
 	}
 
 	public List<SampleDto> getSamplesByLabSampleId(String labSampleId) {

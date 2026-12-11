@@ -41,6 +41,7 @@ import de.symeda.sormas.backend.person.PersonFacadeEjb.PersonFacadeEjbLocal;
 import de.symeda.sormas.backend.person.notifier.NotifierEjb;
 import de.symeda.sormas.backend.sample.PathogenTestFacadeEjb.PathogenTestFacadeEjbLocal;
 import de.symeda.sormas.backend.sample.SampleFacadeEjb.SampleFacadeEjbLocal;
+import de.symeda.sormas.backend.task.TaskFacadeEjb.TaskFacadeEjbLocal;
 import de.symeda.sormas.backend.therapy.TreatmentFacadeEjb.TreatmentFacadeEjbLocal;
 import de.symeda.sormas.backend.user.UserService;
 
@@ -71,6 +72,7 @@ public class ExternalMessageProcessingFacadeEjbLocal extends ExternalMessageProc
 		SurveillanceReportFacadeEjbLocal surveillanceReportFacade,
 		NotifierEjb.NotifierEjbLocal notifierFacade,
 		TreatmentFacadeEjbLocal treatmentFacade,
+		TaskFacadeEjbLocal taskFacade,
 		UserService userService) {
 		super(
 			externalMessageFacade,
@@ -83,15 +85,16 @@ public class ExternalMessageProcessingFacadeEjbLocal extends ExternalMessageProc
 			eventParticipantFacade,
 			sampleFacade,
 			pathogenTestFacade,
-				regionFacade,
-				districtFacade,
-				communityFacade,
+			regionFacade,
+			districtFacade,
+			communityFacade,
 			facilityFacade,
 			customizableEnumFacade,
 			countryFacade,
 			surveillanceReportFacade,
 			notifierFacade,
-			treatmentFacade);
+			treatmentFacade,
+			taskFacade);
 		this.userService = userService;
 	}
 

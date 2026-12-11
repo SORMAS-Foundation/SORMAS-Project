@@ -7,6 +7,8 @@ import javax.annotation.Nullable;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import de.symeda.sormas.api.audit.AuditedClass;
 import de.symeda.sormas.api.caze.CaseDataDto;
 import de.symeda.sormas.api.caze.surveillancereport.SurveillanceReportDto;
@@ -51,9 +53,8 @@ public class ExternalMessageCaseDataDto implements Serializable {
 	@Nullable
 	private SurveillanceReportDto surveillanceReportDto;
 
-	/**
-	 * TODO: not yet saved during creation flow
-	 */
+	@JsonIgnoreProperties("contextReference")
+	@Valid
 	private List<TaskDto> tasks;
 
 	public PersonDto getPerson() {
