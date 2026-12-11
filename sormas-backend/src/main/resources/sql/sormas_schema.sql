@@ -18864,4 +18864,10 @@ LANGUAGE plpgsql;
 
 INSERT INTO schema_version (version_number, comment) VALUES (703, '#13131 - EIOS settings in system configuration instead of sormas.properties');
 
+-- Configurable disease configuration
+ALTER TABLE diseaseconfiguration ADD COLUMN IF NOT EXISTS allowedforautomaticprocessing json;
+ALTER TABLE diseaseconfiguration_history ADD COLUMN IF NOT EXISTS allowedforautomaticprocessing json;
+
+INSERT INTO schema_version (version_number, comment) VALUES (704, 'Add disease configuration for automatic external message processing');
+
 -- *** Insert new sql commands BEFORE this line. Remember to always consider _history tables. ***

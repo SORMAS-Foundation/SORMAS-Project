@@ -45,6 +45,7 @@ import de.symeda.sormas.api.caze.CaseDataDto;
 import de.symeda.sormas.api.common.DeletionDetails;
 import de.symeda.sormas.api.contact.ContactDto;
 import de.symeda.sormas.api.customizableenum.CustomizableEnumType;
+import de.symeda.sormas.api.disease.DiseaseConfigurationDto;
 import de.symeda.sormas.api.disease.DiseaseVariant;
 import de.symeda.sormas.api.event.EventDto;
 import de.symeda.sormas.api.event.EventParticipantDto;
@@ -398,6 +399,30 @@ public class ExternalMessageFacadeEjbTest extends AbstractBeanTest {
 		assertThat(sample, is(notNullValue()));
 		// the associated case of sample is the sample resulted by processing the sample report
 		assertThat(getSampleFacade().getByCaseUuids(caseUuids).get(0).toReference(), is(sample));
+	}
+
+	@Test
+	public void testDiseaseConfigurationOverridesFalseAutomaticProcessingFlag() {
+		createFeatureConfiguration(FeatureType.EXTERNAL_MESSAGES, true, Map.of(FeatureTypeProperty.FORCE_AUTOMATIC_PROCESSING, true));
+
+		ExternalMessageDto labMessage = createLabMessage(message -> message.setAutomaticProcessingPossible(false));
+		DiseaseConfigurationDto configuration = getDiseaseConfigurationFacade().getDiseaseConfiguration(labMessage.getDisease());
+		configuration.setAllowedForAutomaticProcessing(Set.of(ExternalMessageType.SURVEY_RESPONSE));
+		getDiseaseConfigurationFacade().saveDiseaseConfiguration(configuration);
+
+		ExternalMessageDto savedLabMessage = getExternalMessageFacade().saveAndProcessLabmessage(labMessage);
+		assertThat(savedLabMessage.getStatus(), is(ExternalMessageStatus.UNPROCESSED));
+
+		Set<ExternalMessageType> allowedTypes = Set.of(ExternalMessageType.LAB_MESSAGE, ExternalMessageType.SURVEY_RESPONSE);
+		configuration = getDiseaseConfigurationFacade().getDiseaseConfiguration(labMessage.getDisease());
+		configuration.setAllowedForAutomaticProcessing(allowedTypes);
+		getDiseaseConfigurationFacade().saveDiseaseConfiguration(configuration);
+		assertThat(
+			getDiseaseConfigurationFacade().getDiseaseConfiguration(labMessage.getDisease()).getAllowedForAutomaticProcessing(),
+			is(allowedTypes));
+
+		savedLabMessage = getExternalMessageFacade().saveAndProcessLabmessage(savedLabMessage);
+		assertThat(savedLabMessage.getStatus(), is(ExternalMessageStatus.PROCESSED));
 	}
 
 	@Test

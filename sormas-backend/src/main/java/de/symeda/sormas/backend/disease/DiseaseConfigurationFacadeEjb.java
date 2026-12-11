@@ -492,6 +492,7 @@ public class DiseaseConfigurationFacadeEjb implements DiseaseConfigurationFacade
 		target.setAgeGroups(source.getAgeGroups());
 		target.setAutomaticSampleAssignmentThreshold(source.getAutomaticSampleAssignmentThreshold());
 		target.setExposureCategories(source.getExposureCategories());
+		target.setAllowedForAutomaticProcessing(source.getAllowedForAutomaticProcessing());
 		target.setUsualRangeExcludedYears(source.getUsualRangeExcludedYears());
 
 		return target;
@@ -621,6 +622,7 @@ public class DiseaseConfigurationFacadeEjb implements DiseaseConfigurationFacade
 		target.setEpipulseSubjectCode(StringUtils.trimToNull(source.getEpipulseSubjectCode()));
 		target.setEpipulseDatasource(StringUtils.trimToNull(source.getEpipulseDatasource()));
 		target.setExposureCategories(source.getExposureCategories());
+		target.setAllowedForAutomaticProcessing(source.getAllowedForAutomaticProcessing());
 		target.setIsContagious(source.getIsContagious());
 		target.setMaxContagiousPeriod(source.getMaxContagiousPeriod());
 		target.setMinContagiousPeriod(source.getMinContagiousPeriod());
