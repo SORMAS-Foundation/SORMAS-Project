@@ -29,6 +29,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -51,9 +52,12 @@ import com.vaadin.v7.ui.TextField;
 
 import de.symeda.sormas.api.CountryHelper;
 import de.symeda.sormas.api.Disease;
+import de.symeda.sormas.api.caze.CaseDataDto;
+import de.symeda.sormas.api.hospitalization.HospitalizationDto;
 import de.symeda.sormas.api.i18n.Captions;
 import de.symeda.sormas.api.i18n.I18nProperties;
 import de.symeda.sormas.api.i18n.Strings;
+import de.symeda.sormas.api.i18n.Validations;
 import de.symeda.sormas.api.symptoms.ClinicalPresentationStatus;
 import de.symeda.sormas.api.symptoms.CongenitalHeartDiseaseType;
 import de.symeda.sormas.api.symptoms.DiagnosisType;
@@ -70,6 +74,7 @@ import de.symeda.sormas.backend.MockProducer;
 import de.symeda.sormas.backend.common.ConfigFacadeEjb;
 import de.symeda.sormas.ui.AbstractUiBeanTest;
 import de.symeda.sormas.ui.utils.NullableOptionGroup;
+import de.symeda.sormas.ui.utils.SoftWarnings;
 import de.symeda.sormas.ui.utils.ViewMode;
 
 /**
@@ -1690,6 +1695,62 @@ class SymptomsFormTest extends AbstractUiBeanTest {
 
 		symptomEndDate.setValue(DateHelper.addDays(onset, 2));
 		assertTrue(symptomEndDate.isValid());
+	}
+
+	@Test
+	void onsetAfterAdmissionShowsInlineText() {
+		CaseDataDto caze = CaseDataDto.build(null, Disease.CORONAVIRUS);
+		caze.getHospitalization().setAdmissionDate(DateHelper.getDateZero(2024, 3, 1));
+		SymptomsForm form = new SymptomsForm(caze, Disease.CORONAVIRUS, null, null, SymptomsContext.CASE, ViewMode.NORMAL, UiFieldAccessCheckers.getNoop());
+		form.setValue(caze.getSymptoms());
+		DateField onsetDate = form.getField(SymptomsDto.ONSET_DATE);
+
+		onsetDate.setValue(DateHelper.getDateZero(2024, 3, 10));
+
+		assertEquals(
+			Optional.of(
+				I18nProperties.getValidationError(
+					Validations.beforeDateSoft,
+					onsetDate.getCaption(),
+					I18nProperties.getPrefixCaption(HospitalizationDto.I18N_PREFIX, HospitalizationDto.ADMISSION_DATE))),
+			SoftWarnings.getText(onsetDate));
+	}
+
+	@Test
+	void temperatureAboveThresholdShowsFeverInlineText() {
+		SymptomsForm form = createForm(Disease.CORONAVIRUS);
+		ComboBox temperature = form.getField(SymptomsDto.TEMPERATURE);
+		NullableOptionGroup fever = form.getField(SymptomsDto.FEVER);
+
+		temperature.setValue(38.5f);
+
+		assertEquals(
+			Optional.of(
+				I18nProperties.getValidationError(
+					Validations.feverTemperatureAboveThreshold,
+					I18nProperties.getPrefixCaption(SymptomsDto.I18N_PREFIX, SymptomsDto.FEVER))),
+			SoftWarnings.getText(fever));
+
+		fever.setNullableValue(SymptomState.YES);
+
+		assertEquals(Optional.empty(), SoftWarnings.getText(fever));
+	}
+
+	@Test
+	void contradictingComplicationsShowsInlineWarningText() {
+		SymptomsForm form = createForm(Disease.MUMPS);
+		NullableOptionGroup noComplications = form.getField(SymptomsDto.NO_COMPLICATIONS);
+		NullableOptionGroup orchitis = form.getField(SymptomsDto.ORCHITIS);
+
+		orchitis.setNullableValue(SymptomState.YES);
+		noComplications.setNullableValue(YesNoUnknown.YES);
+
+		assertEquals(Optional.of(form.getContradictingComplicationsMessage()), SoftWarnings.getText(noComplications));
+		assertEquals(ErrorLevel.WARNING, noComplications.getComponentError().getErrorLevel());
+
+		noComplications.setNullableValue(YesNoUnknown.NO);
+
+		assertEquals(Optional.empty(), SoftWarnings.getText(noComplications));
 	}
 
 	private static SymptomsForm createForm(Disease disease) {

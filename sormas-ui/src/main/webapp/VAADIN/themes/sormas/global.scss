@@ -108,6 +108,15 @@
   .fieldextrainfo {
     font-size: 0.9em;
   }
+  .soft-warning-text {
+    white-space: normal;
+  }
+  .soft-warning-text-info {
+    color: $s-info-color;
+  }
+  .soft-warning-text-warning {
+    color: $s-warning-color;
+  }
   .v-textarea.resizable {
     resize: vertical;
   }

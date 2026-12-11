@@ -19,10 +19,15 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import javax.enterprise.inject.spi.CDI;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,6 +39,10 @@ import de.symeda.sormas.api.systemconfiguration.SystemConfigurationValueIndexDto
 import de.symeda.sormas.api.utils.DataHelper;
 import de.symeda.sormas.api.utils.ValidationRuntimeException;
 import de.symeda.sormas.backend.AbstractBeanTest;
+import de.symeda.sormas.backend.MockProducer;
+import de.symeda.sormas.backend.common.cron.CronJob;
+import de.symeda.sormas.backend.common.cron.CronScheduler;
+import de.symeda.sormas.backend.systemconfiguration.event.SystemConfigurationValueChangedEvent;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -42,6 +51,14 @@ class SystemConfigurationValueFacadeEJbTest extends AbstractBeanTest {
     @BeforeEach
     void setUp() {
         createSystemConfigurationDefaultCategory();
+    }
+
+    @Test
+    void cronTimersAreNotRegisteredAutomaticallyInBeanTests() {
+        getBean(CronScheduler.class).getNextFireTimes();
+        CDI.current().getBeanManager().getEvent().fire(new SystemConfigurationValueChangedEvent(CronJob.ARCHIVE_CASES.getConfigKey()));
+
+        verify(MockProducer.getTimerService(), never()).createCalendarTimer(any(), any());
     }
 
     @Test

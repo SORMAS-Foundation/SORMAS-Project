@@ -927,6 +927,9 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	/**
 	 * This method does never return null. When there are no sample reports, a new sample report is built and returned (in a list).
 	 * Alternatively, {@link ExternalMessageDto#getSampleReports()} can be used.
+	 * <p>
+	 * WHY: we are assuming that this was done to have a link between an external message and a case. Because there is no other hard link
+	 * between both.
 	 * 
 	 * @return List containing related sample reports or a newly built sample report
 	 */

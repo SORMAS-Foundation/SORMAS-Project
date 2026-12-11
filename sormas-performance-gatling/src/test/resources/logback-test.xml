@@ -5,9 +5,9 @@
         </encoder>
     </appender>
 
-    <logger name="io.gatling" level="TRACE"/>
+    <logger name="io.gatling" level="${SORMAS_TEST_LOG_LEVEL:-TRACE}"/>
 
-    <root level="INFO">
+    <root level="${SORMAS_TEST_LOG_LEVEL:-INFO}">
         <appender-ref ref="CONSOLE"/>
     </root>
 </configuration>

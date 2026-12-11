@@ -15,7 +15,11 @@
 
 package de.symeda.sormas.ui.docgeneration;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -32,14 +36,15 @@ import com.vaadin.ui.UI;
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.docgeneneration.DocumentTemplateDto;
 import de.symeda.sormas.api.docgeneneration.DocumentWorkflow;
+import de.symeda.sormas.api.feature.FeatureType;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.ui.AbstractUiBeanTest;
 import de.symeda.sormas.ui.UserProvider;
 
 /**
- * The text of the "also upload" checkbox in the document creation windows (#14513): a window for one record said "the
- * selected entities" whenever its page had no document list, e.g. with the documents feature switched off. None of the
- * windows below has a document list.
+ * The "also upload" checkbox in the document creation windows: its text (#14513) — a window for one record said "the
+ * selected entities" whenever its page had no document list — and that it is only offered with the documents feature
+ * switched on (#14511). None of the windows below has a document list.
  */
 class DocgenerationUploadTextTest extends AbstractUiBeanTest {
 
@@ -49,12 +54,65 @@ class DocgenerationUploadTextTest extends AbstractUiBeanTest {
 	@BeforeEach
 	void permitDocumentUpload() {
 
-		// the checkbox is only shown to users who may upload documents
+		// the checkbox is only shown to users who may upload documents, and only with the documents feature switched on
 		UserProvider userProvider = mock(UserProvider.class);
 		when(userProvider.hasUserRight(any(UserRight.class))).thenReturn(true);
 		UI ui = mock(UI.class, withSettings().extraInterfaces(UserProvider.HasUserProvider.class));
 		when(((UserProvider.HasUserProvider) ui).getUserProvider()).thenReturn(userProvider);
 		UI.setCurrent(ui);
+		getFeatureConfigurationFacade().setServerFeatureEnabled(FeatureType.DOCUMENTS, true);
+	}
+
+	/**
+	 * #14511: with the documents feature switched off there is no Documents card, so the windows of a single record must
+	 * not offer to upload the generated document there.
+	 */
+	@Test
+	void shouldNotOfferUploadInTheWindowsOfASingleRecordWhenDocumentsAreSwitchedOff() {
+
+		getFeatureConfigurationFacade().setServerFeatureEnabled(FeatureType.DOCUMENTS, false);
+
+		QuarantineOrderLayout quarantineOrderWindow = quarantineOrderWindow(false);
+		assertNull(quarantineOrderWindow.checkBoxUploadGeneratedDoc);
+		assertFalse(quarantineOrderWindow.shouldUploadGeneratedDocument());
+
+		EventDocumentLayout eventWindow = eventWindow(false);
+		assertNull(eventWindow.checkBoxUploadGeneratedDoc);
+		assertFalse(eventWindow.shouldUploadGeneratedDocument());
+	}
+
+	/**
+	 * #14511: the bulk actions use the same windows and must not offer the upload either.
+	 */
+	@Test
+	void shouldNotOfferUploadInTheWindowsOfSeveralRecordsWhenDocumentsAreSwitchedOff() {
+
+		getFeatureConfigurationFacade().setServerFeatureEnabled(FeatureType.DOCUMENTS, false);
+
+		assertNull(quarantineOrderWindow(true).checkBoxUploadGeneratedDoc);
+		assertNull(eventWindow(true).checkBoxUploadGeneratedDoc);
+	}
+
+	/**
+	 * #14511: the bulk email form ticked the checkbox in its constructor. Without the checkbox it must still open, and
+	 * the generated documents are only attached to the emails, not uploaded.
+	 */
+	@Test
+	void shouldOpenTheBulkEmailTemplatePartWithoutUploadWhenDocumentsAreSwitchedOff() {
+
+		getFeatureConfigurationFacade().setServerFeatureEnabled(FeatureType.DOCUMENTS, false);
+
+		QuarantineOrderLayout bulkEmailPart = assertDoesNotThrow(() -> bulkEmailTemplatePart());
+		assertNull(bulkEmailPart.checkBoxUploadGeneratedDoc);
+		assertEquals(Boolean.FALSE, bulkEmailPart.getFieldValues().getShouldUploadGeneratedDoc());
+	}
+
+	@Test
+	void shouldTickTheUploadInTheBulkEmailTemplatePartWhenDocumentsAreSwitchedOn() {
+
+		QuarantineOrderLayout bulkEmailPart = bulkEmailTemplatePart();
+		assertNotNull(bulkEmailPart.checkBoxUploadGeneratedDoc);
+		assertEquals(Boolean.TRUE, bulkEmailPart.getFieldValues().getShouldUploadGeneratedDoc());
 	}
 
 	@Test
@@ -104,6 +162,17 @@ class DocgenerationUploadTextTest extends AbstractUiBeanTest {
 			(template, sample, pathogenTest, vaccination, properties, upload) -> null,
 			template -> "order.docx",
 			severalRecords) {
+
+			@Override
+			protected List<DocumentTemplateDto> getAvailableTemplates(Disease disease) {
+				return Collections.emptyList();
+			}
+		};
+	}
+
+	private static QuarantineOrderLayout bulkEmailTemplatePart() {
+
+		return new QuarantineOrderLayout(DocumentWorkflow.QUARANTINE_ORDER_CONTACT) {
 
 			@Override
 			protected List<DocumentTemplateDto> getAvailableTemplates(Disease disease) {

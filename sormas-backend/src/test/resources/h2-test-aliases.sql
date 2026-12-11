@@ -1,0 +1,9 @@
+CREATE ALIAS similarity FOR "de.symeda.sormas.backend.H2Function.similarity";
+CREATE ALIAS date_part FOR "de.symeda.sormas.backend.H2Function.date_part";
+CREATE ALIAS epi_week FOR "de.symeda.sormas.backend.H2Function.epi_week";
+CREATE ALIAS epi_year FOR "de.symeda.sormas.backend.H2Function.epi_year";
+CREATE ALIAS similarity_operator FOR "de.symeda.sormas.backend.H2Function.similarity_operator";
+CREATE ALIAS set_limit FOR "de.symeda.sormas.backend.H2Function.set_limit";
+CREATE ALIAS date FOR "de.symeda.sormas.backend.H2Function.date";
+CREATE ALIAS timestamp_subtract_14_days FOR "de.symeda.sormas.backend.H2Function.timestamp_subtract_14_days";
+CREATE ALIAS at_end_of_day FOR "de.symeda.sormas.backend.H2Function.at_end_of_day";

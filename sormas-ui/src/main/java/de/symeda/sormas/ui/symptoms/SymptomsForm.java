@@ -39,7 +39,6 @@ import java.util.stream.Stream;
 import org.apache.commons.lang3.StringUtils;
 
 import com.google.common.collect.ImmutableList;
-import com.vaadin.server.ErrorMessage;
 import com.vaadin.server.ThemeResource;
 import com.vaadin.shared.ui.ContentMode;
 import com.vaadin.shared.ui.ErrorLevel;
@@ -105,6 +104,7 @@ import de.symeda.sormas.ui.utils.DateComparisonValidator;
 import de.symeda.sormas.ui.utils.FieldHelper;
 import de.symeda.sormas.ui.utils.NullableOptionGroup;
 import de.symeda.sormas.ui.utils.OutbreakFieldVisibilityChecker;
+import de.symeda.sormas.ui.utils.SoftWarnings;
 import de.symeda.sormas.ui.utils.ViewMode;
 import de.symeda.sormas.ui.utils.components.CheckboxSet;
 
@@ -335,23 +335,14 @@ public class SymptomsForm extends AbstractEditForm<SymptomsDto> {
 			onsetDateField.addValueChangeListener(event -> {
 				if (caze.getHospitalization().getAdmissionDate() != null
 					&& DateComparator.getDateInstance().compare(caze.getHospitalization().getAdmissionDate(), onsetDateField.getValue()) < 0) {
-					onsetDateField.setComponentError(new ErrorMessage() {
-
-						@Override
-						public ErrorLevel getErrorLevel() {
-							return ErrorLevel.INFO;
-						}
-
-						@Override
-						public String getFormattedHtmlMessage() {
-							return I18nProperties.getValidationError(
-								Validations.beforeDateSoft,
-								onsetDateField.getCaption(),
-								I18nProperties.getPrefixCaption(HospitalizationDto.I18N_PREFIX, HospitalizationDto.ADMISSION_DATE));
-						}
-					});
+					SoftWarnings.show(
+						onsetDateField,
+						I18nProperties.getValidationError(
+							Validations.beforeDateSoft,
+							onsetDateField.getCaption(),
+							I18nProperties.getPrefixCaption(HospitalizationDto.I18N_PREFIX, HospitalizationDto.ADMISSION_DATE)));
 				} else if (onsetDateField.isValid()) {
-					onsetDateField.setComponentError(null);
+					SoftWarnings.clear(onsetDateField);
 				}
 			});
 		}
@@ -1422,25 +1413,16 @@ public class SymptomsForm extends AbstractEditForm<SymptomsDto> {
 		} else if (temperatureValue != null && temperatureValue < 38.0f && feverValue != SymptomState.NO) {
 			setFeverComponentError(feverField, false);
 		} else {
-			feverField.setComponentError(null);
+			SoftWarnings.clear(feverField);
 		}
 	}
 
 	private void setFeverComponentError(NullableOptionGroup feverField, boolean feverSuggested) {
-		feverField.setComponentError(new ErrorMessage() {
-
-			@Override
-			public ErrorLevel getErrorLevel() {
-				return ErrorLevel.INFO;
-			}
-
-			@Override
-			public String getFormattedHtmlMessage() {
-				return I18nProperties.getValidationError(
-					feverSuggested ? Validations.feverTemperatureAboveThreshold : Validations.feverTemperatureBelowThreshold,
-					I18nProperties.getPrefixCaption(SymptomsDto.I18N_PREFIX, FEVER));
-			}
-		});
+		SoftWarnings.show(
+			feverField,
+			I18nProperties.getValidationError(
+				feverSuggested ? Validations.feverTemperatureAboveThreshold : Validations.feverTemperatureBelowThreshold,
+				I18nProperties.getPrefixCaption(SymptomsDto.I18N_PREFIX, FEVER)));
 	}
 
 	/**
@@ -1473,10 +1455,10 @@ public class SymptomsForm extends AbstractEditForm<SymptomsDto> {
 	}
 
 	/**
-	 * Sets or removes the yellow warning marker on "No complications", depending on
-	 * {@link #hasContradictingComplications()}. The marker uses
-	 * {@link ErrorLevel#WARNING}, so it is shown in yellow and doesn't count as a
-	 * validation error.
+	 * Sets or removes the yellow warning marker and the text under "No
+	 * complications", depending on {@link #hasContradictingComplications()}. The
+	 * marker uses {@link ErrorLevel#WARNING}, so it is shown in yellow and doesn't
+	 * count as a validation error.
 	 * <p>
 	 * Example (Mumps): No complications Yes, Orchitis Yes -> marker with the text of
 	 * {@link #getContradictingComplicationsMessage()}; No complications No -> no
@@ -1491,23 +1473,11 @@ public class SymptomsForm extends AbstractEditForm<SymptomsDto> {
 
 		AbstractComponent noComplicationsComponent = (AbstractComponent) noComplicationsField;
 		if (!hasContradictingComplications()) {
-			noComplicationsComponent.setComponentError(null);
+			SoftWarnings.clear(noComplicationsComponent);
 			return;
 		}
 
-		String message = getContradictingComplicationsMessage();
-		noComplicationsComponent.setComponentError(new ErrorMessage() {
-
-			@Override
-			public ErrorLevel getErrorLevel() {
-				return ErrorLevel.WARNING;
-			}
-
-			@Override
-			public String getFormattedHtmlMessage() {
-				return message;
-			}
-		});
+		SoftWarnings.show(noComplicationsComponent, getContradictingComplicationsMessage(), ErrorLevel.WARNING);
 	}
 
 	/**
