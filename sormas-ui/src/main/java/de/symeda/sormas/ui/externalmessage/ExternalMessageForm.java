@@ -17,22 +17,38 @@ package de.symeda.sormas.ui.externalmessage;
 
 import static de.symeda.sormas.ui.utils.LayoutUtil.fluidRowLocs;
 
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.vaadin.server.ExternalResource;
 import com.vaadin.shared.ui.ContentMode;
+import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Link;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
 
 import de.symeda.sormas.api.FacadeProvider;
+import de.symeda.sormas.api.caze.CaseReferenceDto;
+import de.symeda.sormas.api.caze.surveillancereport.SurveillanceReportDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageResult;
+import de.symeda.sormas.api.externalmessage.ExternalMessageType;
+import de.symeda.sormas.api.externalmessage.labmessage.SampleReportDto;
 import de.symeda.sormas.api.i18n.Captions;
 import de.symeda.sormas.api.i18n.I18nProperties;
+import de.symeda.sormas.api.sample.SampleDto;
+import de.symeda.sormas.api.sample.SampleReferenceDto;
+import de.symeda.sormas.api.user.UserRight;
+import de.symeda.sormas.ui.UiUtil;
+import de.symeda.sormas.ui.caze.CaseDataView;
 import de.symeda.sormas.ui.utils.AbstractEditForm;
 import de.symeda.sormas.ui.utils.VaadinUiUtil;
 
@@ -43,10 +59,12 @@ import de.symeda.sormas.ui.utils.VaadinUiUtil;
 public class ExternalMessageForm extends AbstractEditForm<ExternalMessageDto> {
 
 	private static final long serialVersionUID = -3859401780981133265L;
+	private static final String CASE_LINKS_LOC = "caseLinks";
 
 	//@formatter:off
 	private static final String HTML_LAYOUT =
 			fluidRowLocs(ExternalMessageDto.UUID, ExternalMessageDto.MESSAGE_DATE_TIME) +
+			fluidRowLocs(CASE_LINKS_LOC) +
 			fluidRowLocs(ExternalMessageDto.EXTERNAL_MESSAGE_DETAILS);
 	//@formatter:on
 
@@ -56,6 +74,7 @@ public class ExternalMessageForm extends AbstractEditForm<ExternalMessageDto> {
 	private Panel detailedViewPanel;
 	private VerticalLayout structuredViewContainer;
 	private VerticalLayout detailedViewContainer;
+	private VerticalLayout caseLink;
 	private boolean structuredViewLoaded;
 	private boolean detailedViewLoaded;
 
@@ -69,6 +88,11 @@ public class ExternalMessageForm extends AbstractEditForm<ExternalMessageDto> {
 	@Override
 	protected void addFields() {
 		addFields(ExternalMessageDto.UUID, ExternalMessageDto.MESSAGE_DATE_TIME);
+
+		caseLink = new VerticalLayout();
+		caseLink.setMargin(new MarginInfo(false, false, true, false));
+		caseLink.setVisible(false);
+		getContent().addComponent(caseLink, CASE_LINKS_LOC);
 
 		structuredViewContainer = new VerticalLayout();
 		structuredViewContainer.setMargin(false);
@@ -119,12 +143,65 @@ public class ExternalMessageForm extends AbstractEditForm<ExternalMessageDto> {
 	public void setValue(ExternalMessageDto externalMessage) {
 		super.setValue(externalMessage);
 		getFieldGroup().setReadOnly(true);
+		addLinkedCaseLinkFrom(externalMessage);
 		structuredViewLoaded = false;
 		detailedViewLoaded = false;
 		structuredViewContainer.removeAllComponents();
 		detailedViewContainer.removeAllComponents();
 		loadStructuredView(externalMessage);
 		detailsTabSheet.setSelectedTab(structuredViewPanel);
+	}
+
+	private void addLinkedCaseLinkFrom(ExternalMessageDto externalMessage) {
+		caseLink.removeAllComponents();
+		caseLink.setVisible(false);
+
+		ExternalMessageType type = externalMessage.getType();
+		if (type != ExternalMessageType.LAB_MESSAGE && type != ExternalMessageType.PHYSICIANS_REPORT) {
+			return;
+		}
+		if (!UiUtil.getCurrentUserProvider().hasAllUserRights(UserRight.CASE_VIEW)) {
+			return;
+		}
+
+		if (externalMessage.getSurveillanceReport() != null) {
+			SurveillanceReportDto report = FacadeProvider.getSurveillanceReportFacade().getByUuid(externalMessage.getSurveillanceReport().getUuid());
+			if (report != null && report.getCaze() != null) {
+				addCaseLink(report.getCaze().getUuid());
+				return;
+			}
+		}
+
+		if (type == ExternalMessageType.LAB_MESSAGE
+			&& externalMessage.getSampleReports() != null
+			&& UiUtil.getCurrentUserProvider().hasAllUserRights(UserRight.SAMPLE_VIEW)) {
+			List<String> sampleUuids = externalMessage.getSampleReports()
+				.stream()
+				.map(SampleReportDto::getSample)
+				.filter(Objects::nonNull)
+				.map(SampleReferenceDto::getUuid)
+				.distinct()
+				.collect(Collectors.toList());
+			if (!sampleUuids.isEmpty()) {
+				FacadeProvider.getSampleFacade()
+					.getByUuids(sampleUuids)
+					.stream()
+					.map(SampleDto::getAssociatedCase)
+					.filter(Objects::nonNull)
+					.map(CaseReferenceDto::getUuid)
+					.distinct()
+					.forEach(this::addCaseLink);
+			}
+		}
+	}
+
+	private void addCaseLink(String caseUuid) {
+		Link caseLink = new Link(
+			I18nProperties.getCaption(Captions.CaseData) + ": " + caseUuid,
+			new ExternalResource("#!" + CaseDataView.VIEW_NAME + "/" + caseUuid));
+		caseLink.setTargetName("_blank");
+		this.caseLink.addComponent(caseLink);
+		this.caseLink.setVisible(true);
 	}
 
 	private void loadStructuredView(ExternalMessageDto externalMessage) {
