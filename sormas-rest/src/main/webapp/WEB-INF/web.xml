@@ -1036,4 +1036,12 @@
         <role-name>EXTERNAL_PERSON_DATA_PROVIDER_ACCESS</role-name>
     </security-role>
 
+	<security-role>
+		<role-name>VIEW_NEWS</role-name>
+	</security-role>
+
+	<security-role>
+		<role-name>EDIT_NEWS</role-name>
+	</security-role>
+
 </web-app>
