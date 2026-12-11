@@ -4,28 +4,13 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.HashMap;
-import java.util.Map;
-
-import javax.persistence.Persistence;
-
-import org.hibernate.cfg.AvailableSettings;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import de.symeda.junit.cdi.jee.jpa.DatabaseCleaner;
 
-/**
- * Cleanup database.
- *
- * <p>
- * Brute force implementation.
- * </p>
- */
+/** Resets the test database before each test that uses persistence. */
 public class TestDatabaseCleaner implements DatabaseCleaner {
 
-	protected final Logger logger = LoggerFactory.getLogger(getClass());
-
+	@Override
 	public void run(Connection connection) throws SQLException {
 
 		if (isPostgres(connection)) {
@@ -38,14 +23,34 @@ public class TestDatabaseCleaner implements DatabaseCleaner {
 			return;
 		}
 
-		// needed to drop h2 functions
-		connection.prepareStatement("DROP ALL OBJECTS").execute();
+		// Notifier tests add their own history objects to the shared schema.
+		try (Statement statement = connection.createStatement()) {
+			statement.execute("DROP TRIGGER IF EXISTS notifier_insert_history");
+			statement.execute("DROP TRIGGER IF EXISTS notifier_update_history");
+			statement.execute("DROP TABLE IF EXISTS notifier_history");
+			statement.execute("SET REFERENTIAL_INTEGRITY FALSE");
+			try {
+				try (ResultSet tables = connection.getMetaData().getTables(null, connection.getSchema(), "%", new String[] { "BASE TABLE" })) {
+					while (tables.next()) {
+						statement.addBatch("TRUNCATE TABLE " + quoteIdentifier(tables.getString("TABLE_NAME")) + " RESTART IDENTITY");
+					}
+				}
+				try (ResultSet sequences = statement.executeQuery(
+					"SELECT sequence_name, start_value FROM information_schema.sequences WHERE sequence_schema = CURRENT_SCHEMA")) {
+					while (sequences.next()) {
+						statement.addBatch("ALTER SEQUENCE " + quoteIdentifier(sequences.getString(1)) + " RESTART WITH " + sequences.getLong(2));
+					}
+				}
+				statement.executeBatch();
+			} finally {
+				statement.execute("SET REFERENTIAL_INTEGRITY TRUE");
+			}
+		}
 		connection.commit();
+	}
 
-		Map<String, String> properties = new HashMap<>();
-		// TODO #11032 Switch to org.hibernate.tool.schema.Action.CREATE.getExternalJpaName());
-		properties.put(AvailableSettings.HBM2DDL_DATABASE_ACTION, "create");
-		Persistence.generateSchema(EntityManagerTestProducer.BEAN_TEST_PU, properties);
+	private static String quoteIdentifier(String name) {
+		return "\"" + name.replace("\"", "\"\"") + "\"";
 	}
 
 	private static void truncateAllTables(Connection connection) throws SQLException {

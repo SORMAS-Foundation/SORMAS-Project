@@ -45,6 +45,7 @@ public class HibernateConnectionWrapper implements ConnectionWrapper {
 			SessionImpl session = (SessionImpl) delegate;
 			if (!cleaner.isUnsatisfied()) {
 				session.doWork(connection -> cleaner.get().run(connection));
+				session.getSessionFactory().getCache().evictAllRegions();
 			}
 		}
 	}

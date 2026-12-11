@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE xml>
 <!-- scan disabled as precaution for CVE-2021-42550 and similar -->
-<configuration scan="false" scanPeriod="30 seconds" debug="true">
+<configuration scan="false" scanPeriod="30 seconds" debug="${SORMAS_TEST_LOGBACK_DEBUG:-false}">
 
     <!-- allow JMX configuration (http://logback.qos.ch/manual/jmxConfig.html) -->
     <!-- <jmxConfigurator /> -->
@@ -12,36 +12,7 @@
         </encoder>
     </appender>
 
-    <!-- Don't log personal data when copying to/from dto -->
-    <logger name="org.apache.commons.beanutils.BeanUtils" level="INFO"/>
-
-    <!-- Log only errors and warnings for document generation -->
-    <logger name="fr.opensagres.xdocreport" level="WARN"/>
-
-    <!-- Lower this log level to DEBUG or TRACE to have EJB method invocations logged with duration in ms to find performance leaks -->
-    <logger name="de.symeda.sormas.backend.util.PerformanceLoggingInterceptor" level="INFO"/>
-
-    <!-- Prevent the org.apache.http.impl.conn.Wire to log debug data which could contain plain Basic Auth credentials -->
-    <logger name="org.apache.http" level="INFO"/>
-
-    <!-- Prevent the TLSManager and ClientGenerator from outputting sensitive information -->
-    <logger name="de.rki.demis.importer" level="INFO"/>
-
-    <!-- Don't log bean test internal debug logs -->
-    <logger name="info.novatec.beantest" level="ERROR"/>
-
-    <!-- Don't log ArchUnit internal debug logs -->
-    <logger name="com.tngtech.archunit.core.importer" level="ERROR"/>
-
-    <!-- Don't log KeycloakService warnings and info as it doesn't provide much information for tests -->
-    <logger name="de.symeda.sormas.backend.user.KeycloakService" level="ERROR"/>
-
-    <!-- Suppress noisy logging on more detailed level -->
-    <logger name="net.sf.ehcache" level="WARN"/>
-    <!-- Suppress "No configuration found" -->
-    <logger name="net.sf.ehcache.config.ConfigurationFactory" level="ERROR"/>
-
-    <root level="INFO">
+    <root level="${SORMAS_TEST_LOG_LEVEL:-WARN}">
         <appender-ref ref="STDOUT"/>
     </root>
 

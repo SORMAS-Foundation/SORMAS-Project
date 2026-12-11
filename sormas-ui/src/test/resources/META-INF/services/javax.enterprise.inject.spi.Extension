@@ -1,1 +1,2 @@
 de.symeda.junit.cdi.jee.ejb.TransactionalEjbAnnotatorExtension
+de.symeda.sormas.backend.common.cron.CronSchedulerTestExtension

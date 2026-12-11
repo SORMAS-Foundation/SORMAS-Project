@@ -338,8 +338,6 @@ public abstract class AbstractBeanTest {
 	 */
 	public void init() {
 
-		initH2Functions();
-
 		MockProducer.resetMocks();
 
 		// this is used to provide the current user to the ADO Listener taking care of updating the last change user
@@ -364,38 +362,6 @@ public abstract class AbstractBeanTest {
 		I18nProperties.setUserLanguage(Language.EN);
 
 		createDiseaseConfigurations();
-	}
-
-	protected void initH2Functions() {
-
-		// These are H2 replacements for functions PostgreSQL provides natively, and CREATE ALIAS is
-		// H2 syntax that PostgreSQL rejects outright. init() runs before every test, so without
-		// this guard no test could run against the PostgreSQL persistence unit.
-		if (EntityManagerTestProducer.isPostgres()) {
-			return;
-		}
-
-		executeInTransaction(em -> {
-			Query nativeQuery = em.createNativeQuery("CREATE ALIAS similarity FOR \"de.symeda.sormas.backend.H2Function.similarity\"");
-			nativeQuery.executeUpdate();
-			nativeQuery = em.createNativeQuery("CREATE ALIAS date_part FOR \"de.symeda.sormas.backend.H2Function.date_part\"");
-			nativeQuery.executeUpdate();
-			nativeQuery = em.createNativeQuery("CREATE ALIAS epi_week FOR \"de.symeda.sormas.backend.H2Function.epi_week\"");
-			nativeQuery.executeUpdate();
-			nativeQuery = em.createNativeQuery("CREATE ALIAS epi_year FOR \"de.symeda.sormas.backend.H2Function.epi_year\"");
-			nativeQuery.executeUpdate();
-			nativeQuery = em.createNativeQuery("CREATE ALIAS similarity_operator FOR \"de.symeda.sormas.backend.H2Function.similarity_operator\"");
-			nativeQuery.executeUpdate();
-			nativeQuery = em.createNativeQuery("CREATE ALIAS set_limit FOR \"de.symeda.sormas.backend.H2Function.set_limit\"");
-			nativeQuery.executeUpdate();
-			nativeQuery = em.createNativeQuery("CREATE ALIAS date FOR \"de.symeda.sormas.backend.H2Function.date\"");
-			nativeQuery.executeUpdate();
-			nativeQuery = em
-				.createNativeQuery("CREATE ALIAS timestamp_subtract_14_days FOR \"de.symeda.sormas.backend.H2Function.timestamp_subtract_14_days\"");
-			nativeQuery.executeUpdate();
-			nativeQuery = em.createNativeQuery("CREATE ALIAS at_end_of_day FOR \"de.symeda.sormas.backend.H2Function.at_end_of_day\"");
-			nativeQuery.executeUpdate();
-		});
 	}
 
 	private void createDiseaseConfigurations() {
