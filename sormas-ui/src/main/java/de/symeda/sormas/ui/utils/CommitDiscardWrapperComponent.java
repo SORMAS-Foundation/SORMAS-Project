@@ -1,20 +1,17 @@
-/*******************************************************************************
+/*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2018 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
- *
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
- *
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
- *******************************************************************************/
+ */
 package de.symeda.sormas.ui.utils;
 
 import static java.util.Objects.nonNull;
@@ -25,6 +22,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -43,7 +41,9 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.Component;
+import com.vaadin.ui.HasComponents;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.JavaScript;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Notification.Type;
 import com.vaadin.ui.Panel;
@@ -135,6 +135,19 @@ public class CommitDiscardWrapperComponent<C extends Component> extends Vertical
 	private Button commitButton;
 	private Button discardButton;
 
+	/**
+	 * Optional second Save/Discard bar above the content, see {@link #setStickyTopButtons(boolean)}; {@code null} while
+	 * the feature is off.
+	 */
+	private HorizontalLayout topButtonsPanel;
+	private Button topCommitButton;
+	private Button topDiscardButton;
+	/**
+	 * {@code true} once a caller decided via {@link #setStickyTopButtons(boolean)}; the automatic default for detail views
+	 * (see {@link #attach()}) then no longer applies, so a view can opt out with {@code setStickyTopButtons(false)}.
+	 */
+	private boolean stickyTopButtonsSetExplicitly;
+
 	private Button deleteButton;
 
 	private boolean commited = false;
@@ -202,7 +215,26 @@ public class CommitDiscardWrapperComponent<C extends Component> extends Vertical
 		setExpandRatio(contentPanel, 1);
 
 		if (!hideButtons) {
-			buttonsPanel = new HorizontalLayout();
+			// several controllers hide the bar via getButtonsPanel().setVisible(..); the sticky top bar follows it,
+			// so it never offers Save/Discard while the bottom bar is hidden
+			buttonsPanel = new HorizontalLayout() {
+
+				private static final long serialVersionUID = 1L;
+
+				@Override
+				public void setVisible(boolean visible) {
+					boolean becomesVisible = visible && !isVisible();
+					super.setVisible(visible);
+					if (topButtonsPanel != null) {
+						topButtonsPanel.setVisible(visible);
+						if (becomesVisible) {
+							// hidden components are not rendered in the browser; showing them again creates new DOM
+							// elements, so the client script has to observe those
+							registerStickyTopButtonsScript();
+						}
+					}
+				}
+			};
 			buttonsPanel.setMargin(false);
 			buttonsPanel.setSpacing(true);
 			buttonsPanel.setWidth(100, Unit.PERCENTAGE);
@@ -416,7 +448,10 @@ public class CommitDiscardWrapperComponent<C extends Component> extends Vertical
 	 */
 	public Button getCommitButton() {
 		if (commitButton == null) {
-			commitButton = ButtonHelper.createButton("commit", I18nProperties.getCaption(Captions.actionSave), new ClickListener() {
+			// a MirroringButton, so a sticky top Save button follows its enabled/visible state and caption
+			commitButton =
+				ButtonHelper.createButton(MirroringButton::new, "commit", I18nProperties.getCaption(Captions.actionSave), false, ValoTheme.BUTTON_PRIMARY);
+			commitButton.addClickListener(new ClickListener() {
 
 				private static final long serialVersionUID = 1L;
 
@@ -424,7 +459,7 @@ public class CommitDiscardWrapperComponent<C extends Component> extends Vertical
 				public void buttonClick(ClickEvent event) {
 					commitAndHandle();
 				}
-			}, ValoTheme.BUTTON_PRIMARY);
+			});
 		}
 
 		return commitButton;
@@ -439,7 +474,9 @@ public class CommitDiscardWrapperComponent<C extends Component> extends Vertical
 	 */
 	public Button getDiscardButton() {
 		if (discardButton == null) {
-			discardButton = ButtonHelper.createButton("discard", I18nProperties.getCaption(Captions.actionDiscard), new ClickListener() {
+			// a MirroringButton, so a sticky top Discard button follows its enabled/visible state and caption
+			discardButton = ButtonHelper.createButton(MirroringButton::new, "discard", I18nProperties.getCaption(Captions.actionDiscard), false);
+			discardButton.addClickListener(new ClickListener() {
 
 				private static final long serialVersionUID = 1L;
 
@@ -1106,5 +1143,329 @@ public class CommitDiscardWrapperComponent<C extends Component> extends Vertical
 
 	public void setButtonsVisible(boolean visible) {
 		buttonsPanel.setVisible(visible);
+	}
+
+	/**
+	 * Shows a second Save/Discard bar above the content that stays pinned to the top of the view while the user scrolls,
+	 * so long forms can be saved without scrolling to the end. As soon as the regular bar at the bottom scrolls into view,
+	 * the top bar is hidden, so only one bar is visible at a time.
+	 * <p>
+	 * The top buttons delegate to the bottom ones ({@link Button#click()}), so all commit/discard listeners, confirmations
+	 * and the double-click protection behave exactly the same. Their enabled/visible state and caption follow the bottom
+	 * buttons; when the bottom bar is hidden (e.g. {@code getButtonsPanel().setVisible(false)}), the top bar is hidden too.
+	 * Delete/restore buttons stay at the bottom only.
+	 * <p>
+	 * Example: in {@code UserRoleView}, after ticking a user right in the middle of the long rights list, the user clicks
+	 * Save in the pinned top bar instead of scrolling down.
+	 * <p>
+	 * Does nothing for wrappers without buttons ({@link #withoutButtons(Component, FieldGroup...)}).
+	 * <p>
+	 * The top bar is switched on automatically for the main edit component of a full-page detail view (see
+	 * {@link #attach()}), so this method is only needed to opt out ({@code false}) or to enable it elsewhere ({@code true}).
+	 * Once called, the automatic default no longer applies to this wrapper.
+	 *
+	 * @param sticky
+	 *            {@code true} to add the top bar, {@code false} to remove it again
+	 */
+	public void setStickyTopButtons(boolean sticky) {
+		stickyTopButtonsSetExplicitly = true;
+		applyStickyTopButtons(sticky);
+	}
+
+	private void applyStickyTopButtons(boolean sticky) {
+
+		if (buttonsPanel == null || commitButton == null || discardButton == null) {
+			return;
+		}
+
+		if (!sticky) {
+			if (topButtonsPanel != null) {
+				removeComponent(topButtonsPanel);
+				topButtonsPanel = null;
+				linkMirror(commitButton, null);
+				linkMirror(discardButton, null);
+				topCommitButton = null;
+				topDiscardButton = null;
+			}
+			return;
+		}
+
+		if (topButtonsPanel != null) {
+			return;
+		}
+
+		topDiscardButton = ButtonHelper.createButton("discardTop", discardButton.getCaption(), event -> discardButton.click());
+		topCommitButton = ButtonHelper.createButton("commitTop", commitButton.getCaption(), event -> commitButton.click(), ValoTheme.BUTTON_PRIMARY);
+		linkMirror(discardButton, topDiscardButton);
+		linkMirror(commitButton, topCommitButton);
+
+		topButtonsPanel = new HorizontalLayout();
+		topButtonsPanel.setMargin(false);
+		topButtonsPanel.setSpacing(true);
+		topButtonsPanel.setWidth(100, Unit.PERCENTAGE);
+		topButtonsPanel.addStyleName(CssStyles.STICKY_TOP_BUTTONS);
+		topButtonsPanel.setId("stickyTopButtons-" + UUID.randomUUID());
+		topButtonsPanel.addComponent(topDiscardButton);
+		topButtonsPanel.setComponentAlignment(topDiscardButton, Alignment.TOP_RIGHT);
+		topButtonsPanel.setExpandRatio(topDiscardButton, 1);
+		topButtonsPanel.addComponent(topCommitButton);
+		topButtonsPanel.setComponentAlignment(topCommitButton, Alignment.TOP_RIGHT);
+		topButtonsPanel.setExpandRatio(topCommitButton, 0);
+		topButtonsPanel.setVisible(buttonsPanel.isVisible());
+
+		// the client script finds the bottom bar by its id; keep an id set by a caller (e.g. for tests)
+		if (StringUtils.isBlank(buttonsPanel.getId())) {
+			buttonsPanel.setId("commitDiscardButtons-" + UUID.randomUUID());
+		}
+
+		addComponentAsFirst(topButtonsPanel);
+
+		if (isAttached()) {
+			registerStickyTopButtonsScript();
+		}
+	}
+
+	/**
+	 * Besides the regular attach, switches the sticky top bar on by default when this wrapper is the main edit component of
+	 * a full-page detail view, i.e. the component returned by the supplier of the enclosing {@link DetailSubComponentWrapper}
+	 * (case data, symptoms, epi data, contact, event, sample, user role, ...) or the sub component of the enclosing
+	 * {@link AbstractSubNavigationView} (hospitalization, therapy, maternal history, port health info, contact epi data).
+	 * Popups, dialogs and wrappers nested inside other forms have no such ancestor (or are not its main component) and stay
+	 * unchanged.
+	 * <p>
+	 * Example: {@code CaseSymptomsView} puts the symptoms wrapper into a {@code DetailSubComponentWrapper} whose supplier
+	 * returns that wrapper, so the symptoms form gets the top bar without calling {@link #setStickyTopButtons(boolean)}.
+	 */
+	@Override
+	public void attach() {
+		super.attach();
+
+		if (!stickyTopButtonsSetExplicitly && topButtonsPanel == null && isMainComponentOfDetailView()) {
+			// also registers the client script, as the wrapper is attached now
+			applyStickyTopButtons(true);
+		} else {
+			// the DOM elements are re-created on every attach (e.g. navigating back to the view), so observe them again
+			registerStickyTopButtonsScript();
+		}
+	}
+
+	/**
+	 * Walks up the parents to the nearest {@link DetailSubComponentWrapper} or {@link AbstractSubNavigationView}, whichever
+	 * comes first, and asks it whether this wrapper is its main component. Returns {@code false} if there is no such
+	 * ancestor, e.g. inside a popup window.
+	 * <p>
+	 * Examples:
+	 * <ul>
+	 * <li>{@code CaseSymptomsView} puts the symptoms wrapper into a {@code DetailSubComponentWrapper} whose supplier returns
+	 * it: {@code true}.</li>
+	 * <li>{@code HospitalizationView} passes the hospitalization wrapper directly to {@code setSubComponent}, without a
+	 * {@code DetailSubComponentWrapper}: {@code true}, via {@link AbstractSubNavigationView#isSubComponent(Component)}.</li>
+	 * <li>The wrapper of a previous hospitalization popup has neither ancestor: {@code false}.</li>
+	 * </ul>
+	 */
+	private boolean isMainComponentOfDetailView() {
+		HasComponents parent = getParent();
+		while (parent != null) {
+			if (parent instanceof DetailSubComponentWrapper) {
+				return ((DetailSubComponentWrapper) parent).wraps(this);
+			}
+			if (parent instanceof AbstractSubNavigationView) {
+				return ((AbstractSubNavigationView<?>) parent).isSubComponent(this);
+			}
+			parent = parent.getParent();
+		}
+		return false;
+	}
+
+	/**
+	 * Links the bottom button to its top copy, or unlinks it when {@code mirror} is {@code null}. Only buttons created by
+	 * this wrapper are {@link MirroringButton}s; for any other button (e.g. returned by an overridden
+	 * {@link #getCommitButton()}) the top copy keeps the state it had when it was created, and a click is still delegated
+	 * to (and checked by) the bottom button.
+	 */
+	private void linkMirror(Button source, Button mirror) {
+		if (source instanceof MirroringButton) {
+			((MirroringButton) source).setMirror(mirror);
+		} else if (mirror != null && source != null) {
+			mirror.setEnabled(source.isEnabled());
+			mirror.setVisible(source.isVisible());
+		}
+	}
+
+	/**
+	 * Hides the sticky top bar while the bottom Save/Discard bar is visible in the browser window, by setting
+	 * {@code data-sticky-hidden} on the slot of the top bar (styled in orderedlayout.scss).
+	 * <p>
+	 * Modern browsers report the visibility via an IntersectionObserver. Browsers without it (Internet Explorer 11,
+	 * Safari before 12.1) check the position of the bottom bar on every scroll (of the page or any inner scroll
+	 * container) and resize, at most once per animation frame, and additionally every 500 ms for layout changes without
+	 * scrolling (e.g. an expanding section).
+	 * <p>
+	 * Every observer or listener is kept in {@code window.sormasStickyTopButtons} under the id of the top bar. A new run
+	 * for the same id replaces the old entry, and every run removes the entries whose bars are no longer in the page
+	 * (e.g. after navigating to another view); an entry also removes itself when it notices that. So nothing piles up,
+	 * whether the script runs again on attach, when the bars become visible again or never again.
+	 * <p>
+	 * Example: in {@code HospitalizationView} the user leaves the case and comes back; the second attach re-creates the
+	 * DOM, this method runs again, drops the entry of the first visit and observes the new bottom bar.
+	 * <p>
+	 * If anything is missing (no top bar, no page, element not rendered, browser without either way), the top bar simply
+	 * stays visible.
+	 */
+	private void registerStickyTopButtonsScript() {
+
+		if (topButtonsPanel == null || buttonsPanel == null || StringUtils.isBlank(buttonsPanel.getId())) {
+			return;
+		}
+		UI ui = getUI();
+		if (ui == null || ui.getPage() == null) {
+			return;
+		}
+		JavaScript javaScript = ui.getPage().getJavaScript();
+		if (javaScript == null) {
+			return;
+		}
+
+		//@formatter:off
+		String script = "(function run(topId, bottomId, attempt) {"
+			+ "  var registry = window.sormasStickyTopButtons || (window.sormasStickyTopButtons = {});"
+			// replace the entry of an earlier run for this bar, drop entries of bars no longer in the page
+			+ "  for (var id in registry) {"
+			+ "    if (!registry.hasOwnProperty(id)) { continue; }"
+			+ "    var old = registry[id];"
+			+ "    var valid = !!old && typeof old.isConnected === 'function' && typeof old.cleanup === 'function';"
+			+ "    if (!valid || id === topId || !old.isConnected()) {"
+			+ "      if (valid) { old.cleanup(); }"
+			+ "      delete registry[id];"
+			+ "    }"
+			+ "  }"
+			+ "  var top = document.getElementById(topId);"
+			+ "  var bottom = document.getElementById(bottomId);"
+			+ "  if (!top || !bottom || !top.parentElement) {"
+			// not rendered yet: retry for about 2 seconds, then give up (top bar stays visible)
+			+ "    if (attempt < 20) { setTimeout(function () { run(topId, bottomId, attempt + 1); }, 100); }"
+			+ "    return;"
+			+ "  }"
+			+ "  var slot = top.parentElement;"
+			+ "  var entry = {};"
+			+ "  entry.isConnected = function () {"
+			+ "    return !!document.body && document.body.contains(slot) && document.body.contains(bottom);"
+			+ "  };"
+			// stops this entry once its bars left the page; never removes a newer entry for the same id
+			+ "  function removeIfDisconnected() {"
+			+ "    if (entry.isConnected()) { return false; }"
+			+ "    entry.cleanup();"
+			+ "    if (registry[topId] === entry) { delete registry[topId]; }"
+			+ "    return true;"
+			+ "  }"
+			+ "  function setHidden(hidden) {"
+			+ "    if (hidden) { slot.setAttribute('data-sticky-hidden', 'true'); }"
+			+ "    else { slot.removeAttribute('data-sticky-hidden'); }"
+			+ "  }"
+			+ "  if (typeof IntersectionObserver !== 'undefined') {"
+			+ "    var observer = new IntersectionObserver(function (changes) {"
+			+ "      if (removeIfDisconnected()) { return; }"
+			+ "      for (var i = 0; i < changes.length; i++) {"
+			// early implementations (Chrome 51-57, Edge 15) have no isIntersecting
+			+ "        var change = changes[i];"
+			+ "        setHidden(typeof change.isIntersecting === 'boolean' ? change.isIntersecting : change.intersectionRatio > 0);"
+			+ "      }"
+			+ "    });"
+			+ "    entry.cleanup = function () { observer.disconnect(); };"
+			+ "    registry[topId] = entry;"
+			+ "    observer.observe(bottom);"
+			+ "    return;"
+			+ "  }"
+			// fallback for Internet Explorer 11 and Safari before 12.1: check the position on scroll, resize and every 500 ms
+			+ "  if (!document.addEventListener || !window.addEventListener || !bottom.getBoundingClientRect) { return; }"
+			+ "  var pending = false;"
+			+ "  var timer = null;"
+			+ "  function check() {"
+			+ "    pending = false;"
+			+ "    if (removeIfDisconnected()) { return; }"
+			+ "    var rect = bottom.getBoundingClientRect();"
+			+ "    var viewportHeight = window.innerHeight || document.documentElement.clientHeight;"
+			+ "    setHidden(rect.height > 0 && rect.top < viewportHeight && rect.bottom > 0);"
+			+ "  }"
+			+ "  function onChange() {"
+			+ "    if (pending) { return; }"
+			+ "    pending = true;"
+			+ "    if (window.requestAnimationFrame) { window.requestAnimationFrame(check); } else { setTimeout(check, 16); }"
+			+ "  }"
+			+ "  entry.cleanup = function () {"
+			+ "    document.removeEventListener('scroll', onChange, true);"
+			+ "    window.removeEventListener('resize', onChange, false);"
+			+ "    if (timer !== null) { clearInterval(timer); timer = null; }"
+			+ "  };"
+			+ "  registry[topId] = entry;"
+			// capture phase, as scroll events of inner scroll containers (Vaadin panels) do not bubble
+			+ "  document.addEventListener('scroll', onChange, true);"
+			+ "  window.addEventListener('resize', onChange, false);"
+			// catches layout changes without scrolling, e.g. an expanding section
+			+ "  timer = setInterval(onChange, 500);"
+			+ "  check();"
+			+ "})('" + escapeJsString(topButtonsPanel.getId()) + "', '" + escapeJsString(buttonsPanel.getId()) + "', 0);";
+		//@formatter:on
+
+		javaScript.execute(script);
+	}
+
+	/**
+	 * Escapes a value for a single-quoted JavaScript string literal, e.g. {@code it's} becomes {@code it\'s}.
+	 */
+	private String escapeJsString(String value) {
+		if (value == null) {
+			return "";
+		}
+		return value.replace("\\", "\\\\").replace("'", "\\'");
+	}
+
+	/**
+	 * Button that forwards changes of its enabled/visible state and caption to an optional mirror button, e.g. the bottom
+	 * Save button disabled by {@link #setEditable(boolean, String...)} also disables the sticky top Save button.
+	 */
+	private static class MirroringButton extends Button {
+
+		private static final long serialVersionUID = 1L;
+
+		private Button mirror;
+
+		MirroringButton(String caption) {
+			super(caption);
+		}
+
+		void setMirror(Button mirror) {
+			this.mirror = mirror;
+			if (mirror != null) {
+				mirror.setEnabled(isEnabled());
+				mirror.setVisible(isVisible());
+				mirror.setCaption(getCaption());
+				mirror.setDescription(getDescription());
+			}
+		}
+
+		@Override
+		public void setEnabled(boolean enabled) {
+			super.setEnabled(enabled);
+			if (mirror != null) {
+				mirror.setEnabled(enabled);
+			}
+		}
+
+		@Override
+		public void setVisible(boolean visible) {
+			super.setVisible(visible);
+			if (mirror != null) {
+				mirror.setVisible(visible);
+			}
+		}
+
+		@Override
+		public void setCaption(String caption) {
+			super.setCaption(caption);
+			if (mirror != null) {
+				mirror.setCaption(caption);
+			}
+		}
 	}
 }

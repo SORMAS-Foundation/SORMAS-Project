@@ -1,6 +1,6 @@
 /*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2021 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -37,6 +37,14 @@ public final class CssStyles {
 	public static final String H5 = "h5";
 
 	public static final String VR = "vertical-rule";
+
+	/**
+	 * Style of the Save/Discard bar that a {@link CommitDiscardWrapperComponent} shows above its content when
+	 * {@link CommitDiscardWrapperComponent#setStickyTopButtons(boolean)} is enabled. The theme pins the slot of this bar to
+	 * the top of the scrolled view (see orderedlayout.scss), e.g. a long user role form keeps Save reachable while the
+	 * user scrolls through its rights.
+	 */
+	public static final String STICKY_TOP_BUTTONS = "sticky-top-buttons";
 
 	public static final String RICH_TEXT_CONTENT_CONTAINER = "rich-text-content-container";
 	public static final String REPLY = "reply";
