@@ -47,8 +47,6 @@ public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest
 
 	@Test
 	void compare_automaticProcessing() throws InterruptedException, ExecutionException {
-		// TODO: the real test should be: actual output from flat (expected) must match with actual from nested
-
 		// NESTED APPROACH
 		// 		PREPARE
 		ExternalMessageDto nestedExternalMessage = buildNestedExternalMessage();
@@ -77,7 +75,7 @@ public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest
 
 		// 		CHECK
 		PersistedResult flatActual = readPersistedResult(flatResult);
-		assertThat(flatActual).usingRecursiveComparison()
+		assertThat(nestedActual).usingRecursiveComparison()
 			.ignoringExpectedNullFields()
 			.ignoringFieldsMatchingRegexes(
 				"(^|.*\\.)(uuid|associatedCaseUuid|creationDate|changeDate|classificationDate|versionDate|vaccinationStatusLastUpdated)")
@@ -86,7 +84,7 @@ public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest
 				"samples.associatedCase.caption",
 				"surveillanceReports.caze.caption",
 				"pathogenTests.sample.caption")
-			.isEqualTo(nestedActual);
+			.isEqualTo(flatActual);
 	}
 
 	private ExternalMessageDto buildNestedExternalMessage() {
