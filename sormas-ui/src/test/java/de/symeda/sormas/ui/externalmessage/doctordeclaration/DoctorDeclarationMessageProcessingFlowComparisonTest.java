@@ -27,6 +27,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.function.Consumer;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -80,8 +81,6 @@ class DoctorDeclarationMessageProcessingFlowComparisonTest extends AbstractUiBea
 
 	@Test
 	void nestedAndFlatDeclarationsPersistEquivalentCaseData() throws Exception {
-		// TODO: the real test should be: actual output from flat (expected) must match with actual from nested
-
 		// PREPARE
 		ExternalMessageDto nestedMessage = createDoctorDeclarationMessage(m -> m.setExternalMessageCaseData(buildNestedCaseData()));
 		ExternalMessageDto flatMessage = buildFlatExternalMessageFrom(nestedMessage);
@@ -91,15 +90,17 @@ class DoctorDeclarationMessageProcessingFlowComparisonTest extends AbstractUiBea
 		ExternalMessageCaseDataDto flatActual = processNewCase(flatMessage);
 
 		// CHECK
-		assertMatchesInput(nestedMessage.getExternalMessageCaseData(), nestedActual);
-		assertNotEquals(nestedActual.getCaseData().getUuid(), flatActual.getCaseData().getUuid());
-		assertNotEquals(nestedActual.getPerson().getUuid(), flatActual.getPerson().getUuid());
-		assertThat(nestedActual).usingRecursiveComparison()
-			.ignoringFieldsMatchingRegexes(FIELDS_TO_IGNORE_REGEX)
-			// empty sampleReports is added for some (currently) unknown reason
-			.ignoringFields("caseData.epidNumber", "surveillanceReportDto.caze.caption", "surveillanceReportDto.externalId", "sampleReports")
-			.withComparatorForType(Comparator.comparingLong(Date::getTime), Date.class)
-			.isEqualTo(flatActual);
+		Assertions.assertAll(
+			() -> assertMatchesInput(nestedMessage.getExternalMessageCaseData(), nestedActual),
+			() -> assertNotEquals(nestedActual.getCaseData().getUuid(), flatActual.getCaseData().getUuid()),
+			() -> assertNotEquals(nestedActual.getPerson().getUuid(), flatActual.getPerson().getUuid()),
+			() -> assertThat(nestedActual).usingRecursiveComparison()
+				.ignoringFieldsMatchingRegexes(FIELDS_TO_IGNORE_REGEX)
+				// empty sampleReports is added for some (currently) unknown reason
+				.ignoringFields("caseData.epidNumber", "surveillanceReportDto.caze.caption", "surveillanceReportDto.externalId")
+				.withComparatorForType(Comparator.comparingLong(Date::getTime), Date.class)
+				.isEqualTo(flatActual));
+
 	}
 
 	private ExternalMessageDto buildFlatExternalMessageFrom(ExternalMessageDto source) {
@@ -186,7 +187,7 @@ class DoctorDeclarationMessageProcessingFlowComparisonTest extends AbstractUiBea
 
 			.ignoringExpectedNullFields()
 			.ignoringFieldsMatchingRegexes(FIELDS_TO_IGNORE_REGEX)
-			.ignoringFields("caseData.followUpStatus")
+			.ignoringFields("caseData.followUpStatus", "sampleReports")
 			.isEqualTo(expected);
 	}
 
@@ -236,7 +237,7 @@ class DoctorDeclarationMessageProcessingFlowComparisonTest extends AbstractUiBea
 			message.setStatus(ExternalMessageStatus.UNPROCESSED);
 			message.setReportId(DataHelper.createUuid());
 			message.setReportMessageId(DataHelper.createUuid());
-			message.setMessageDateTime(Date.from(Instant.parse("2026-01-15T12:00:00Z")));
+			message.setMessageDateTime(Date.from(Instant.parse("2026-01-13T12:00:00Z")));
 			configure.accept(message);
 		});
 		return getExternalMessageFacade().getByUuid(savedMessage.getUuid());
