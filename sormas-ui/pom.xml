@@ -140,6 +140,11 @@
         <!-- Many dependencies needed for cdi-test with sormas-backend -->
 
         <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+        </dependency>
+
+        <dependency>
             <groupId>javax</groupId>
             <artifactId>javaee-api</artifactId>
             <scope>test</scope>
