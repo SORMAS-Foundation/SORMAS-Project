@@ -223,7 +223,6 @@ class ClimateLinkingServiceTest extends AbstractBeanTest {
 	}
 
 	@Test
-	@Disabled
 	void testDistrictImportTemplateFollowsTheFeatureSwitch() throws IOException {
 
 		Path template = Paths.get(getImportFacade().getDistrictImportTemplateFilePath());
