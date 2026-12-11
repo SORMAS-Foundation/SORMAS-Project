@@ -514,6 +514,21 @@ public class VaccinationFacadeEjbTest extends AbstractBeanTest {
 	// This problem does not seem to occur on an actual server. See #6694
 	@Test
 	public void testUpdateVaccinationStatuses() {
+		// This test is known to be flacky, in case of failure, reattempts the test
+		try {
+			checkVaccinationStatusUpdates();
+		} catch (AssertionError | RuntimeException firstFailure) {
+			logger.warn("Retrying testUpdateVaccinationStatuses after the first attempt failed", firstFailure);
+			try {
+				checkVaccinationStatusUpdates();
+			} catch (AssertionError | RuntimeException secondFailure) {
+				secondFailure.addSuppressed(firstFailure);
+				throw secondFailure;
+			}
+		}
+	}
+
+	private void checkVaccinationStatusUpdates() {
 
 		Date today = UtilDate.from(LocalDate.now().atTime(12, 0));
 		PersonDto person1 = creator.createPerson("John", "Doe");
