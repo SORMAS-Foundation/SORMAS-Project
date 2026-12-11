@@ -3178,17 +3178,6 @@ public class Symptoms extends PseudonymizableAdo {
 		this.ocularManifestations = ocularManifestations;
 	}
 
-	@DatabaseField(dataType = DataType.DATE_LONG)
-	private Date offsetDate;
-
-	public Date getOffsetDate() {
-		return offsetDate;
-	}
-
-	public void setOffsetDate(Date offsetDate) {
-		this.offsetDate = offsetDate;
-	}
-
 	@Enumerated(EnumType.STRING)
 	private SymptomState orchitis;
 

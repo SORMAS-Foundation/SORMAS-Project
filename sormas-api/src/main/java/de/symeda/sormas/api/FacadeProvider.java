@@ -94,6 +94,7 @@ import de.symeda.sormas.api.infrastructure.pointofentry.PointOfEntryFacade;
 import de.symeda.sormas.api.infrastructure.region.RegionFacade;
 import de.symeda.sormas.api.infrastructure.subcontinent.SubcontinentFacade;
 import de.symeda.sormas.api.manualmessagelog.ManualMessageLogFacade;
+import de.symeda.sormas.api.news.NewsFacade;
 import de.symeda.sormas.api.outbreak.OutbreakFacade;
 import de.symeda.sormas.api.person.PersonFacade;
 import de.symeda.sormas.api.person.notifier.NotifierFacade;
@@ -642,6 +643,10 @@ public class FacadeProvider {
 
 	public static ExternalPersonDataProviderFacade getExternalPersonDataProviderFacade() {
 		return get().lookupEjbRemote(ExternalPersonDataProviderFacade.class);
+	}
+
+	public static NewsFacade getNewsFacade() {
+		return get().lookupEjbRemote(NewsFacade.class);
 	}
 
 	@SuppressWarnings("unchecked")

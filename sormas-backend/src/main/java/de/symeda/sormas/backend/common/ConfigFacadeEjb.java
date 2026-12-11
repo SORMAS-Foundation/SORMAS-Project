@@ -202,6 +202,14 @@ public class ConfigFacadeEjb implements ConfigFacade {
 	@Resource(lookup = "sormas/Properties")
 	private Properties props;
 
+	/**
+	 * @return the value of the property in sormas.properties as it is set there, or null when it is not set; for moving a
+	 *         retired property to system configuration
+	 */
+	public String getRawProperty(String name) {
+		return props.getProperty(name);
+	}
+
 	protected String getProperty(String name, String defaultValue) {
 
 		String prop = props.getProperty(name);
