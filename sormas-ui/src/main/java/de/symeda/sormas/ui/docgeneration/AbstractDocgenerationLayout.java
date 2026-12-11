@@ -1,6 +1,6 @@
 /*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2020 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -48,6 +48,7 @@ import de.symeda.sormas.api.docgeneneration.DocumentTemplateDto;
 import de.symeda.sormas.api.docgeneneration.DocumentTemplateException;
 import de.symeda.sormas.api.docgeneneration.DocumentTemplateReferenceDto;
 import de.symeda.sormas.api.docgeneneration.DocumentVariables;
+import de.symeda.sormas.api.feature.FeatureType;
 import de.symeda.sormas.api.i18n.Captions;
 import de.symeda.sormas.api.i18n.I18nProperties;
 import de.symeda.sormas.api.i18n.Strings;
@@ -66,6 +67,10 @@ public abstract class AbstractDocgenerationLayout extends VerticalLayout {
 	public final VerticalLayout additionalParametersComponent;
 	public FileDownloader fileDownloader;
 	public DocumentVariables documentVariables;
+	/**
+	 * The "Also upload the generated document..." checkbox, or null when it is not offered (see
+	 * {@link #addCheckboxUploadButton(boolean)}). Always check for null before use.
+	 */
 	public CheckBox checkBoxUploadGeneratedDoc;
 	public HorizontalLayout buttonBar;
 	private Disease defaultDisease;
@@ -117,8 +122,22 @@ public abstract class AbstractDocgenerationLayout extends VerticalLayout {
 		setComponentAlignment(buttonBar, Alignment.BOTTOM_RIGHT);
 	}
 
+	/**
+	 * Adds the "Also upload the generated document..." checkbox, but only when the documents feature is switched on and
+	 * the user may upload documents. With the documents feature switched off the record pages show no Documents card,
+	 * so an uploaded document could not be seen or downloaded anywhere. Without the checkbox
+	 * {@link #checkBoxUploadGeneratedDoc} stays null and {@link #shouldUploadGeneratedDocument()} returns false, so
+	 * nothing is uploaded.
+	 * <p>
+	 * Example: documents feature off, National User with the right to upload documents → the quarantine order window
+	 * shows the disease and template selectors but no upload checkbox; the document is only downloaded. Documents feature
+	 * on → the checkbox is offered, as before.
+	 *
+	 * @param isMultiFilesMode
+	 *            whether the window creates documents for several records; decides the text of the checkbox
+	 */
 	private void addCheckboxUploadButton(boolean isMultiFilesMode) {
-		if (UiUtil.permitted(UserRight.DOCUMENT_UPLOAD)) {
+		if (UiUtil.permitted(FeatureType.DOCUMENTS, UserRight.DOCUMENT_UPLOAD)) {
 			checkBoxUploadGeneratedDoc = new CheckBox(
 				I18nProperties.getPrefixCaption(
 					ExportConfigurationDto.I18N_PREFIX,

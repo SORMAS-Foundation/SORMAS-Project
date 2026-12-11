@@ -1,6 +1,6 @@
 /*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2020 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -107,15 +107,30 @@ public class QuarantineOrderLayout extends AbstractDocgenerationLayout {
 		}
 	}
 
+	/**
+	 * Creates the template part of the bulk email form: no buttons, because the email form sends the documents itself.
+	 * When the upload checkbox is offered (see {@link AbstractDocgenerationLayout#checkBoxUploadGeneratedDoc}) it is
+	 * ticked, so by default the generated documents are also uploaded to the records. Without the checkbox (documents
+	 * feature switched off, or no right to upload documents) the documents are only attached to the emails.
+	 * <p>
+	 * Example: documents feature off → the form opens without the checkbox and
+	 * {@code getFieldValues().getShouldUploadGeneratedDoc()} is {@code false}; documents feature on and right to upload
+	 * documents → the checkbox is shown ticked and the value is {@code true}.
+	 */
 	public QuarantineOrderLayout(DocumentWorkflow workflow) {
 		super(null, I18nProperties.getCaption(Captions.DocumentTemplate_QuarantineOrder), null, true, true);
 
 		this.workflow = workflow;
 		this.documentStreamSupplier = null;
 		init();
-		buttonBar.setVisible(false);
-		checkBoxUploadGeneratedDoc.setValue(true);
-		checkBoxUploadGeneratedDoc.setStyleName(CssStyles.VSPACE_3);
+		if (buttonBar != null) {
+			buttonBar.setVisible(false);
+		}
+
+		if (checkBoxUploadGeneratedDoc != null) {
+			checkBoxUploadGeneratedDoc.setValue(true);
+			checkBoxUploadGeneratedDoc.setStyleName(CssStyles.VSPACE_3);
+		}
 	}
 
 	protected void createSampleSelector(SampleCriteria sampleCriteria) {
