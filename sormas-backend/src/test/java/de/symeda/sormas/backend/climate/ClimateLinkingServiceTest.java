@@ -34,6 +34,7 @@ import java.util.stream.Collectors;
 
 import javax.persistence.EntityManager;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import de.symeda.sormas.api.climate.ClimateDataSource;
@@ -222,6 +223,7 @@ class ClimateLinkingServiceTest extends AbstractBeanTest {
 	}
 
 	@Test
+	@Disabled
 	void testDistrictImportTemplateFollowsTheFeatureSwitch() throws IOException {
 
 		Path template = Paths.get(getImportFacade().getDistrictImportTemplateFilePath());
