@@ -40,7 +40,9 @@ import de.symeda.sormas.api.event.EventDto;
 import de.symeda.sormas.api.event.EventParticipantDto;
 import de.symeda.sormas.api.event.SimilarEventParticipantDto;
 import de.symeda.sormas.api.exposure.ModeOfTransmission;
+import de.symeda.sormas.api.externalmessage.ExternalMessageCaseDataDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
+import de.symeda.sormas.api.externalmessage.ExternalMessageStatus;
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageMapper;
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageProcessingFacade;
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageProcessingResult;
@@ -59,11 +61,33 @@ import de.symeda.sormas.api.utils.YesNoUnknownOther;
 import de.symeda.sormas.api.utils.dataprocessing.EntitySelection;
 import de.symeda.sormas.api.utils.dataprocessing.HandlerCallback;
 import de.symeda.sormas.api.utils.dataprocessing.ProcessingResult;
+import de.symeda.sormas.api.utils.dataprocessing.ProcessingResultStatus;
+import de.symeda.sormas.api.utils.dataprocessing.flow.FlowThen;
 
 @MockitoSettings(strictness = Strictness.LENIENT)
 class AbstractDoctorDeclarationMessageProcessingFlowTest extends AbstractUnitTest {
 
 	private TestDoctorDeclarationFlow victim;
+
+	@Test
+	void marksNestedMessageForAnExistingCaseAsAnUnsupportedUpdate() {
+		// PREPARE
+		ExternalMessageDto message = ExternalMessageDto.build();
+		message.setExternalMessageCaseData(new ExternalMessageCaseDataDto());
+		ExternalMessageProcessingFacade processingFacade = mock(ExternalMessageProcessingFacade.class);
+		victim = new TestDoctorDeclarationFlow(message, processingFacade);
+		CaseSelectionDto selectedCase = mock(CaseSelectionDto.class);
+
+		// EXECUTE
+		ProcessingResult<ExternalMessageProcessingResult> result = victim.selectExistingCase(selectedCase);
+
+		// CHECK
+		assertEquals(ProcessingResultStatus.CANCELED, result.getStatus());
+		assertEquals(ExternalMessageStatus.ERROR_EXISTING_CASE_UPDATE_UNSUPPORTED, message.getStatus());
+		assertFalse(message.getStatus().isProcessable());
+		verify(processingFacade).saveExternalMessage(message);
+		verify(processingFacade, never()).saveCase(any());
+	}
 
 	@ParameterizedTest
 	@EnumSource(YesNoUnknownOther.class)
@@ -544,6 +568,10 @@ class AbstractDoctorDeclarationMessageProcessingFlowTest extends AbstractUnitTes
 
 		private TestDoctorDeclarationFlow(ExternalMessageDto externalMessage, ExternalMessageProcessingFacade processingFacade) {
 			super(externalMessage, mock(UserDto.class), mock(ExternalMessageMapper.class), processingFacade);
+		}
+
+		private ProcessingResult<ExternalMessageProcessingResult> selectExistingCase(CaseSelectionDto selectedCase) {
+			return doCaseSelectedFlow(selectedCase, new FlowThen<>()).getResult().toCompletableFuture().join();
 		}
 
 		private CaseDataDto exposePrepareSelectedCase(CaseDataDto caze, ExternalMessageDto externalMessage) {

@@ -874,16 +874,19 @@ public class CaseController {
 					}
 				} else if (createdByProcessing) {
 					PersonDto dbPerson = FacadeProvider.getPersonFacade().getByUuid(dto.getPerson().getUuid());
+					PersonDto externalMessagePerson = createForm.getExternalMessagePerson();
 					if (dbPerson == null) {
-						PersonDto personDto = PersonDto.build();
+						PersonDto personDto = externalMessagePerson == null ? PersonDto.build() : externalMessagePerson;
 						transferDataToPerson(createForm, personDto);
 						FacadeProvider.getPersonFacade().save(personDto);
 						dto.getSymptoms().setOnsetDate(createForm.getOnsetDate());
 						dto.setPerson(personDto.toReference());
 						saveCase(dto, fromLabMessageOnly);
 					} else {
-						transferDataToPerson(createForm, dbPerson);
-						FacadeProvider.getPersonFacade().save(dbPerson);
+						if (externalMessagePerson == null) {
+							transferDataToPerson(createForm, dbPerson);
+							FacadeProvider.getPersonFacade().save(dbPerson);
+						}
 						dto.getSymptoms().setOnsetDate(createForm.getOnsetDate());
 						saveCase(dto, fromLabMessageOnly);
 					}

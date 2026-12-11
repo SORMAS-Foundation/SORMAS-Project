@@ -24,6 +24,7 @@ import org.slf4j.LoggerFactory;
 
 import de.symeda.sormas.api.CountryHelper;
 import de.symeda.sormas.api.caze.CaseDataDto;
+import de.symeda.sormas.api.externalmessage.ExternalMessageCaseDataDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
 import de.symeda.sormas.api.feature.FeatureType;
 import de.symeda.sormas.api.infrastructure.facility.FacilityDto;
@@ -173,6 +174,11 @@ public abstract class AbstractProcessingFlow {
 
 	private PersonDto buildPerson() {
 
+		ExternalMessageCaseDataDto caseData = mapper.getExternalMessage().getExternalMessageCaseData();
+		if (caseData != null) {
+			return ExternalMessageCaseDataMapper.buildPerson(caseData);
+		}
+
 		final PersonDto personDto = PersonDto.build();
 
 		mapper.mapToPerson(personDto);
@@ -185,6 +191,20 @@ public abstract class AbstractProcessingFlow {
 	}
 
 	protected CaseDataDto buildCase(PersonDto person, ExternalMessageDto externalMessageDto) {
+
+		if (externalMessageDto.getExternalMessageCaseData() != null) {
+			CaseDataDto caze = ExternalMessageCaseDataMapper.buildCase(externalMessageDto.getExternalMessageCaseData(), person);
+			caze.setReportingUser(user.toReference());
+			if (caze.getReportDate() == null) {
+				caze.setReportDate(externalMessageDto.getMessageDateTime());
+			}
+			if (caze.getResponsibleRegion() == null && processingFacade.isFeatureEnabled(FeatureType.HIDE_JURISDICTION_FIELDS)) {
+				caze.setResponsibleRegion(processingFacade.getDefaultRegionReference());
+				caze.setResponsibleDistrict(processingFacade.getDefaultDistrictReference());
+				caze.setResponsibleCommunity(processingFacade.getDefaultCommunityReference());
+			}
+			return caze;
+		}
 
 		CaseDataDto caseDto = CaseDataDto.build(person.toReference(), externalMessageDto.getDisease());
 		caseDto.setDiseaseVariant(externalMessageDto.getDiseaseVariant());

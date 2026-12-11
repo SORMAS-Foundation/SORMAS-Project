@@ -117,7 +117,8 @@ public class ExternalMessageController {
 			FacadeProvider.getCountryFacade(),
 			FacadeProvider.getSurveillanceReportFacade(),
 			FacadeProvider.getNotifierFacade(),
-			FacadeProvider.getTreatmentFacade()) {
+			FacadeProvider.getTreatmentFacade(),
+			FacadeProvider.getTaskFacade()) {
 
 			@Override
 			public boolean hasAllUserRights(UserRight... userRights) {
