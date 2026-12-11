@@ -60,6 +60,7 @@ import de.symeda.sormas.api.user.UserFacade;
 import de.symeda.sormas.api.user.UserReferenceDto;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.api.utils.AccessDeniedException;
+import de.symeda.sormas.api.utils.PasswordHelper;
 import de.symeda.sormas.api.utils.SortProperty;
 import de.symeda.sormas.backend.AbstractBeanTest;
 import de.symeda.sormas.backend.TestDataCreator.RDCF;
@@ -195,12 +196,12 @@ public class UserFacadeEjbTest extends AbstractBeanTest {
 		lower.setExternalId("a-ext");
 		getUserFacade().saveUser(lower, false);
 
-		List<String> externalIds = getUserFacade()
-			.getIndexList(new UserCriteria(), 0, 100, Collections.singletonList(new SortProperty(UserDto.EXTERNAL_ID, true)))
-			.stream()
-			.map(UserDto::getExternalId)
-			.filter(Objects::nonNull)
-			.collect(Collectors.toList());
+		List<String> externalIds =
+			getUserFacade().getIndexList(new UserCriteria(), 0, 100, Collections.singletonList(new SortProperty(UserDto.EXTERNAL_ID, true)))
+				.stream()
+				.map(UserDto::getExternalId)
+				.filter(Objects::nonNull)
+				.collect(Collectors.toList());
 
 		assertEquals(Arrays.asList("a-ext", "B-ext"), externalIds);
 	}
@@ -250,6 +251,50 @@ public class UserFacadeEjbTest extends AbstractBeanTest {
 
 		//Important: release static mock.
 		mockAuthProvider.closeOnDemand();
+	}
+
+	@Test
+	public void testGetValidLoginRightsUpgradesLegacyPasswordHash() {
+
+		RDCF rdcf = creator.createRDCF();
+		UserDto user = creator.createUser(rdcf, creator.getUserRoleReference(SURVEILLANCE_SUPERVISOR));
+		String password = "legacy-Password-1";
+		String seed = PasswordHelper.createPass(16);
+		String legacyHash = PasswordHelper.encodePassword(password, seed);
+		executeInTransaction(em -> {
+			User entity = getUserService().getByUuid(user.getUuid());
+			entity.setSeed(seed);
+			entity.setPassword(legacyHash);
+		});
+
+		// a wrong password does not touch the stored hash
+		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), "wrong"), nullValue());
+		assertEquals(legacyHash, getUserService().getByUuid(user.getUuid()).getPassword());
+
+		// the first successful login replaces the legacy hash
+		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), password), not(nullValue()));
+		User upgraded = getUserService().getByUuid(user.getUuid());
+		assertTrue(PasswordHashing.isArgon2id(upgraded.getPassword()));
+		assertNull(upgraded.getSeed());
+		assertTrue(PasswordHashing.verify(password, upgraded.getPassword(), null));
+
+		// further logins keep the new hash
+		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), password), not(nullValue()));
+		assertEquals(upgraded.getPassword(), getUserService().getByUuid(user.getUuid()).getPassword());
+		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), "wrong"), nullValue());
+	}
+
+	@Test
+	public void testResetPasswordUsesArgon2id() {
+
+		RDCF rdcf = creator.createRDCF();
+		UserDto user = creator.createUser(rdcf, creator.getUserRoleReference(SURVEILLANCE_SUPERVISOR));
+		String password = getUserFacade().resetPassword(user.getUuid());
+
+		User entity = getUserService().getByUuid(user.getUuid());
+		assertTrue(PasswordHashing.isArgon2id(entity.getPassword()));
+		assertNull(entity.getSeed());
+		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), password), not(nullValue()));
 	}
 
 	@Test
