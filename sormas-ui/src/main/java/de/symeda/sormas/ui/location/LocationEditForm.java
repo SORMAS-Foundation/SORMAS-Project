@@ -32,9 +32,7 @@ import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import com.vaadin.icons.VaadinIcons;
-import com.vaadin.server.ErrorMessage;
 import com.vaadin.shared.ui.ContentMode;
-import com.vaadin.shared.ui.ErrorLevel;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Component;
@@ -95,6 +93,7 @@ import de.symeda.sormas.ui.utils.CssStyles;
 import de.symeda.sormas.ui.utils.FieldHelper;
 import de.symeda.sormas.ui.utils.InfrastructureFieldsHelper;
 import de.symeda.sormas.ui.utils.PhoneNumberValidator;
+import de.symeda.sormas.ui.utils.SoftWarnings;
 import de.symeda.sormas.ui.utils.StringToAngularLocationConverter;
 import de.symeda.sormas.ui.utils.VaadinUiUtil;
 
@@ -380,8 +379,7 @@ public class LocationEditForm extends AbstractEditForm<LocationDto> {
 				FieldHelper.removeItems(facility);
 				showFacilityNeedsDistrictHint();
 			} else if (facilityType.getValue() != null) {
-				facility.setComponentError(null);
-				facility.markAsDirty();
+				SoftWarnings.clear(facility);
 				FieldHelper.updateItems(
 					facility,
 					FacadeProvider.getFacilityFacade()
@@ -416,8 +414,7 @@ public class LocationEditForm extends AbstractEditForm<LocationDto> {
 		});
 		facilityType.addValueChangeListener(e -> {
 			FieldHelper.removeItems(facility);
-			facility.setComponentError(null);
-			facility.markAsDirty();
+			SoftWarnings.clear(facility);
 			if (facilityType.getValue() != null && facilityTypeGroup.getValue() == null) {
 				facilityTypeGroup.setValue(((FacilityType) facilityType.getValue()).getFacilityTypeGroup());
 			}
@@ -572,18 +569,7 @@ public class LocationEditForm extends AbstractEditForm<LocationDto> {
 			return;
 		}
 
-		facility.setComponentError(new ErrorMessage() {
-
-			@Override
-			public ErrorLevel getErrorLevel() {
-				return ErrorLevel.INFO;
-			}
-
-			@Override
-			public String getFormattedHtmlMessage() {
-				return I18nProperties.getString(Strings.infoFacilityNeedsDistrict);
-			}
-		});
+		SoftWarnings.show(facility, I18nProperties.getString(Strings.infoFacilityNeedsDistrict));
 	}
 
 	private void hideAndFillJurisdictionFields() {
@@ -632,7 +618,7 @@ public class LocationEditForm extends AbstractEditForm<LocationDto> {
 				facilityTypeGroup.setValue(null);
 			}
 			facility.setValue(locationDto.getFacility());
-			facility.setComponentError(null);
+			SoftWarnings.clear(facility);
 			facilityDetails.setValue(locationDto.getFacilityDetails());
 
 			if (UiUtil.enabled(FeatureType.HIDE_JURISDICTION_FIELDS)) {
@@ -833,7 +819,7 @@ public class LocationEditForm extends AbstractEditForm<LocationDto> {
 			facilityDetails.clear();
 			facilityType.clear();
 			facilityTypeGroup.clear();
-			facility.setComponentError(null);
+			SoftWarnings.clear(facility);
 		}
 	}
 

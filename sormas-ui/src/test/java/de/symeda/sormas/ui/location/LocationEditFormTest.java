@@ -20,12 +20,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
 
 import com.vaadin.v7.ui.ComboBox;
 
 import de.symeda.sormas.api.feature.FeatureConfigurationIndexDto;
 import de.symeda.sormas.api.feature.FeatureType;
+import de.symeda.sormas.api.i18n.I18nProperties;
+import de.symeda.sormas.api.i18n.Strings;
 import de.symeda.sormas.api.infrastructure.InfrastructureDtoWithDefault;
 import de.symeda.sormas.api.infrastructure.InfrastructureFacade;
 import de.symeda.sormas.api.infrastructure.country.CountryReferenceDto;
@@ -37,6 +41,7 @@ import de.symeda.sormas.api.utils.fieldaccess.UiFieldAccessCheckers;
 import de.symeda.sormas.api.utils.fieldvisibility.FieldVisibilityCheckers;
 import de.symeda.sormas.backend.TestDataCreator.RDCF;
 import de.symeda.sormas.ui.AbstractUiBeanTest;
+import de.symeda.sormas.ui.utils.SoftWarnings;
 
 class LocationEditFormTest extends AbstractUiBeanTest {
 
@@ -111,6 +116,23 @@ class LocationEditFormTest extends AbstractUiBeanTest {
 		assertTrue(getFacilityField(form).getItemIds().isEmpty());
 		// the district can not be chosen while it is hidden, so the hint asking for it must not be shown
 		assertNull(getFacilityField(form).getComponentError());
+	}
+
+	@Test
+	void facilityWithoutDistrictShowsInlineHint() {
+		FeatureConfigurationIndexDto featureConfiguration =
+			new FeatureConfigurationIndexDto(DataHelper.createUuid(), null, null, null, null, null, false, null);
+		getFeatureConfigurationFacade().saveFeatureConfiguration(featureConfiguration, FeatureType.HIDE_JURISDICTION_FIELDS);
+		LocationEditForm form = createForm();
+
+		selectHospitalFacilityType(form);
+
+		assertEquals(Optional.of(I18nProperties.getString(Strings.infoFacilityNeedsDistrict)), SoftWarnings.getText(getFacilityField(form)));
+
+		((ComboBox) form.getField(LocationDto.REGION)).setValue(defaultRdcf.region);
+		((ComboBox) form.getField(LocationDto.DISTRICT)).setValue(defaultRdcf.district);
+
+		assertEquals(Optional.empty(), SoftWarnings.getText(getFacilityField(form)));
 	}
 
 	private static <DTO extends InfrastructureDtoWithDefault> void markAsDefault(InfrastructureFacade<DTO, ?, ?, ?> facade, String uuid) {

@@ -28,9 +28,7 @@ import java.util.function.BooleanSupplier;
 
 import org.apache.commons.lang3.StringUtils;
 
-import com.vaadin.server.ErrorMessage;
 import com.vaadin.server.UserError;
-import com.vaadin.shared.ui.ErrorLevel;
 import com.vaadin.ui.Label;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.DateField;
@@ -65,6 +63,7 @@ import de.symeda.sormas.ui.utils.FieldAccessHelper;
 import de.symeda.sormas.ui.utils.FieldHelper;
 import de.symeda.sormas.ui.utils.NullableOptionGroup;
 import de.symeda.sormas.ui.utils.OutbreakFieldVisibilityChecker;
+import de.symeda.sormas.ui.utils.SoftWarnings;
 import de.symeda.sormas.ui.utils.ViewMode;
 
 public class HospitalizationForm extends AbstractEditForm<HospitalizationDto> {
@@ -337,29 +336,19 @@ public class HospitalizationForm extends AbstractEditForm<HospitalizationDto> {
 			true);
 
 		// Validations
-		// Add a visual-only validator to check if symptomonsetdate<admissiondate, as saving should be possible either way
+		// Add a visual-only warning to check if symptomonsetdate<admissiondate, as saving should be possible either way
 		admissionDateField.addValueChangeListener(event -> {
 			if (caze.getSymptoms().getOnsetDate() != null
 				&& DateComparator.getDateInstance().compare(admissionDateField.getValue(), caze.getSymptoms().getOnsetDate()) < 0) {
-				admissionDateField.setComponentError(new ErrorMessage() {
-
-					@Override
-					public ErrorLevel getErrorLevel() {
-						return ErrorLevel.INFO;
-					}
-
-					@Override
-					public String getFormattedHtmlMessage() {
-						return I18nProperties.getValidationError(
-							Validations.afterDateSoft,
-							admissionDateField.getCaption(),
-							I18nProperties.getPrefixCaption(SymptomsDto.I18N_PREFIX, SymptomsDto.ONSET_DATE));
-					}
-				});
+				SoftWarnings.show(
+					admissionDateField,
+					I18nProperties.getValidationError(
+						Validations.afterDateSoft,
+						admissionDateField.getCaption(),
+						I18nProperties.getPrefixCaption(SymptomsDto.I18N_PREFIX, SymptomsDto.ONSET_DATE)));
 			} else {
 				// remove all invalidity-indicators and re-evaluate field
-				admissionDateField.setComponentError(null);
-				admissionDateField.markAsDirty();
+				SoftWarnings.clear(admissionDateField);
 			}
 			// re-evaluate validity of dischargeDate (necessary because discharge has to be after admission)
 			dischargeDateField.markAsDirty();

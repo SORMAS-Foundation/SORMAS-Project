@@ -35,8 +35,6 @@ import java.util.Date;
 import java.util.Set;
 import java.util.stream.Stream;
 
-import com.vaadin.server.ErrorMessage;
-import com.vaadin.shared.ui.ErrorLevel;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Link;
@@ -102,6 +100,7 @@ import de.symeda.sormas.ui.utils.FieldAccessHelper;
 import de.symeda.sormas.ui.utils.FieldHelper;
 import de.symeda.sormas.ui.utils.LayoutUtil;
 import de.symeda.sormas.ui.utils.NullableOptionGroup;
+import de.symeda.sormas.ui.utils.SoftWarnings;
 import de.symeda.sormas.ui.utils.UserField;
 import de.symeda.sormas.ui.utils.VaadinUiUtil;
 import de.symeda.sormas.ui.utils.ValidationUtils;
@@ -737,21 +736,15 @@ public class ContactDataForm extends AbstractEditForm<ContactDto> {
 					.isPropertyValueTrue(FeatureType.CONTACT_TRACING, FeatureTypeProperty.ALLOW_FREE_FOLLOW_UP_OVERWRITE)) {
 					dfFollowUpUntil.addValueChangeListener(valueChangeEvent -> {
 
-						if (DateHelper.getEndOfDay(dfFollowUpUntil.getValue()).before(minimumFollowUpUntilDate)) {
-							dfFollowUpUntil.setComponentError(new ErrorMessage() {
-
-								@Override
-								public ErrorLevel getErrorLevel() {
-									return ErrorLevel.INFO;
-								}
-
-								@Override
-								public String getFormattedHtmlMessage() {
-									return I18nProperties.getValidationError(
-										Validations.contactFollowUpUntilDateSoftValidation,
-										I18nProperties.getPrefixCaption(ContactDto.I18N_PREFIX, ContactDto.FOLLOW_UP_UNTIL));
-								}
-							});
+						if (dfFollowUpUntil.getValue() != null
+							&& DateHelper.getEndOfDay(dfFollowUpUntil.getValue()).before(minimumFollowUpUntilDate)) {
+							SoftWarnings.show(
+								dfFollowUpUntil,
+								I18nProperties.getValidationError(
+									Validations.contactFollowUpUntilDateSoftValidation,
+									I18nProperties.getPrefixCaption(ContactDto.I18N_PREFIX, ContactDto.FOLLOW_UP_UNTIL)));
+						} else {
+							SoftWarnings.clear(dfFollowUpUntil);
 						}
 					});
 				} else {
