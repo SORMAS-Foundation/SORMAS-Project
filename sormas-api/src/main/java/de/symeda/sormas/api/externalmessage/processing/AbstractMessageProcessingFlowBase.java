@@ -296,6 +296,7 @@ public abstract class AbstractMessageProcessingFlowBase extends AbstractProcessi
 		FlowThen<ExternalMessageProcessingResult> flow) {
 
 		if (externalMessage.getExternalMessageCaseData() != null) {
+			// temporary workflow, will be updated once fully clarified with business.
 			return flow.then(previousResult -> {
 				externalMessage.setStatus(ExternalMessageStatus.ERROR_EXISTING_CASE_UPDATE_UNSUPPORTED);
 				getExternalMessageProcessingFacade().saveExternalMessage(externalMessage);
