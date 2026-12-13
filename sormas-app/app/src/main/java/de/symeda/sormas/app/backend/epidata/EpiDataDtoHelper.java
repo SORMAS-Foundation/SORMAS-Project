@@ -70,6 +70,7 @@ public class EpiDataDtoHelper extends AdoDtoHelper<EpiData, EpiDataDto> {
 	@Override
 	public void fillInnerFromDto(EpiData target, EpiDataDto source) {
 
+		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setExposureDetailsKnown(source.getExposureDetailsKnown());
 		target.setActivityAsCaseDetailsKnown(source.getActivityAsCaseDetailsKnown());
 		target.setContactWithSourceCaseKnown(source.getContactWithSourceCaseKnown());
@@ -131,6 +132,7 @@ public class EpiDataDtoHelper extends AdoDtoHelper<EpiData, EpiDataDto> {
 	@Override
 	public void fillInnerFromAdo(EpiDataDto target, EpiData source) {
 
+		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setExposureDetailsKnown(source.getExposureDetailsKnown());
 		target.setActivityAsCaseDetailsKnown(source.getActivityAsCaseDetailsKnown());
 		target.setContactWithSourceCaseKnown(source.getContactWithSourceCaseKnown());

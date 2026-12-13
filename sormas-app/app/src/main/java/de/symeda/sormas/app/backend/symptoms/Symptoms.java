@@ -58,10 +58,14 @@ public class Symptoms extends PseudonymizableAdo {
 	private static final long serialVersionUID = 392886645668778670L;
 
 	public static final String TABLE_NAME = "symptoms";
+	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 	public static final String I18N_PREFIX = "Symptoms";
 
 	@DatabaseField(dataType = DataType.DATE_LONG)
 	private Date onsetDate;
+
+	@DatabaseField(columnName = "additionalFields")
+	private String additionalFieldsJson;
 	@Column(length = CHARACTER_LIMIT_DEFAULT)
 	private String onsetSymptom;
 	@Column(length = CHARACTER_LIMIT_DEFAULT)
@@ -3741,5 +3745,13 @@ public class Symptoms extends PseudonymizableAdo {
 
 	public void setWateryDiarrhea(SymptomState wateryDiarrhea) {
 		this.wateryDiarrhea = wateryDiarrhea;
+	}
+
+	public String getAdditionalFieldsJson() {
+		return additionalFieldsJson;
+	}
+
+	public void setAdditionalFieldsJson(String additionalFieldsJson) {
+		this.additionalFieldsJson = additionalFieldsJson;
 	}
 }

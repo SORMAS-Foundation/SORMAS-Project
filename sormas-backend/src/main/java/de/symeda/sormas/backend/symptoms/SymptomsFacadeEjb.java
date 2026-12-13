@@ -53,6 +53,7 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setDigestedBloodVomit(source.getDigestedBloodVomit());
 		target.setEyePainLightSensitive(source.getEyePainLightSensitive());
 		target.setFatigueWeakness(source.getFatigueWeakness());
+		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setFever(source.getFever());
 		target.setGumsBleeding(source.getGumsBleeding());
 		target.setHeadache(source.getHeadache());
@@ -423,6 +424,7 @@ public class SymptomsFacadeEjb implements SymptomsFacade {
 		target.setDigestedBloodVomit(source.getDigestedBloodVomit());
 		target.setEyePainLightSensitive(source.getEyePainLightSensitive());
 		target.setFatigueWeakness(source.getFatigueWeakness());
+		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setFever(source.getFever());
 		target.setGumsBleeding(source.getGumsBleeding());
 		target.setHeadache(source.getHeadache());

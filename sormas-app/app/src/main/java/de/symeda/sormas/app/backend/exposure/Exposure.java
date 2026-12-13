@@ -62,6 +62,7 @@ public class Exposure extends PseudonymizableAdo {
 	private static final long serialVersionUID = -5570515874416024604L;
 
 	public static final String TABLE_NAME = "exposures";
+	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 	public static final String I18N_PREFIX = "Exposure";
 
 	public static final String EPI_DATA = "epiData";
@@ -80,6 +81,9 @@ public class Exposure extends PseudonymizableAdo {
 
 	@DatabaseField(foreign = true, foreignAutoRefresh = true)
 	private EpiData epiData;
+
+	@DatabaseField(columnName = "additionalFields")
+	private String additionalFieldsJson;
 	@DatabaseField(foreign = true, foreignAutoRefresh = true)
 	private User reportingUser;
 	@DatabaseField
@@ -1096,5 +1100,13 @@ public class Exposure extends PseudonymizableAdo {
 
 	public void setTypeOfChildcareFacility(TypeOfChildcareFacility typeOfChildcareFacility) {
 		this.typeOfChildcareFacility = typeOfChildcareFacility;
+	}
+
+	public String getAdditionalFieldsJson() {
+		return additionalFieldsJson;
+	}
+
+	public void setAdditionalFieldsJson(String additionalFieldsJson) {
+		this.additionalFieldsJson = additionalFieldsJson;
 	}
 }

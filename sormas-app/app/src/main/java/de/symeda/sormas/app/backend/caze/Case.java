@@ -97,6 +97,7 @@ public class Case extends PseudonymizableAdo {
 	private static final long serialVersionUID = -2697795184163562129L;
 
 	public static final String TABLE_NAME = "cases";
+	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 	public static final String I18N_PREFIX = "CaseData";
 
 	public static final String CASE_CLASSIFICATION = "caseClassification";
@@ -128,6 +129,9 @@ public class Case extends PseudonymizableAdo {
 
 	@DatabaseField(foreign = true, foreignAutoRefresh = true, canBeNull = false, maxForeignAutoRefreshLevel = 3)
 	private Person person;
+
+	@DatabaseField(columnName = "additionalFields")
+	private String additionalFieldsJson;
 
 	@Column(length = CHARACTER_LIMIT_BIG)
 	private String description;
@@ -1767,5 +1771,13 @@ public class Case extends PseudonymizableAdo {
 
 	public void setVaccinationStatusLastUpdated(Date vaccinationStatusLastUpdated) {
 		this.vaccinationStatusLastUpdated = vaccinationStatusLastUpdated;
+	}
+
+	public String getAdditionalFieldsJson() {
+		return additionalFieldsJson;
+	}
+
+	public void setAdditionalFieldsJson(String additionalFieldsJson) {
+		this.additionalFieldsJson = additionalFieldsJson;
 	}
 }
