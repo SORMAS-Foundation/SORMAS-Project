@@ -62,6 +62,7 @@ public class TestReport extends AbstractDomainObject {
 	private static final long serialVersionUID = -9164498173635523905L;
 
 	public static final String TABLE_NAME = "testreport";
+	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 
 	public static final String SAMPLE_REPORT = "sampleReport";
 
@@ -96,6 +97,7 @@ public class TestReport extends AbstractDomainObject {
 	public static final String PRESCRIBER_COUNTRY = "prescriberCountry";
 
 	private String testLabName;
+	private String additionalFieldsJson;
 	private List<String> testLabExternalIds;
 	private String testLabPostalCode;
 	private String testLabCity;
@@ -1332,4 +1334,13 @@ public class TestReport extends AbstractDomainObject {
 		this.virulenceGenesDetected = virulenceGenesDetected;
 	}
 
+	@Column(name = "additionalFields", columnDefinition = "jsonb")
+	@Type(type = "jsonb")
+	public String getAdditionalFieldsJson() {
+		return additionalFieldsJson;
+	}
+
+	public void setAdditionalFieldsJson(String additionalFieldsJson) {
+		this.additionalFieldsJson = additionalFieldsJson;
+	}
 }

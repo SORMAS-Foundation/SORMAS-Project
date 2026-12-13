@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import javax.annotation.Nullable;
 import javax.validation.constraints.NotNull;
 
 import de.symeda.sormas.api.caze.CaseDataDto;
@@ -12,13 +13,13 @@ import de.symeda.sormas.api.patch.PlainSinglePatchResult;
 
 public final class CustomizableFieldDataPatchRequest {
 
-	@NotNull
+	@Nullable
 	private CaseDataPatchRequest caseDataPatchRequest;
 
 	@NotNull
 	private List<PlainSinglePatchResult> patchingTuples;
 
-	@NotNull
+	@Nullable
 	private CaseDataDto caseDataDto;
 
 	@NotNull

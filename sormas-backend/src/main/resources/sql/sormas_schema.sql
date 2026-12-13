@@ -18864,6 +18864,7 @@ LANGUAGE plpgsql;
 
 INSERT INTO schema_version (version_number, comment) VALUES (703, '#13131 - EIOS settings in system configuration instead of sormas.properties');
 
+-- Adding JSONB columns for additionalFields
 ALTER TABLE cases ADD COLUMN additionalFields jsonb;
 ALTER TABLE cases_history ADD COLUMN additionalFields jsonb;
 ALTER TABLE epidata ADD COLUMN additionalFields jsonb;
@@ -18872,6 +18873,8 @@ ALTER TABLE exposures ADD COLUMN additionalFields jsonb;
 ALTER TABLE exposures_history ADD COLUMN additionalFields jsonb;
 ALTER TABLE symptoms ADD COLUMN additionalFields jsonb;
 ALTER TABLE symptoms_history ADD COLUMN additionalFields jsonb;
+ALTER TABLE testreport ADD COLUMN additionalFields jsonb;
+ALTER TABLE testreport_history ADD COLUMN additionalFields jsonb;
 
 INSERT INTO schema_version (version_number, comment) VALUES (704, 'Add additional fields to cases, epidemiological data, exposures and symptoms');
 
