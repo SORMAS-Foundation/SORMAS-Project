@@ -24,6 +24,11 @@ public class PlainSinglePatchResult implements SinglePatchResult {
 	public PlainSinglePatchResult() {
 	}
 
+	public PlainSinglePatchResult(PatchField field, @Nullable Object value) {
+		this.field = field;
+		this.value = value;
+	}
+
 	public PlainSinglePatchResult(PatchField field, @Nullable DataPatchFailure failure, @Nullable Object value) {
 		this.field = field;
 		this.failure = failure;

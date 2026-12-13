@@ -437,7 +437,7 @@ public class DataPatcherImpl implements DataPatcher {
 				}
 
 				if (!patchFieldHelper.isMultipleFieldFormat(path)) {
-					return Stream.of(new PlainSinglePatchResult(entry.getKey(), null, entry.getValue()));
+					return Stream.of(new PlainSinglePatchResult(entry.getKey(), entry.getValue()));
 				}
 
 				return splitMultipleFieldsPath(entry);
@@ -454,7 +454,7 @@ public class DataPatcherImpl implements DataPatcher {
 		PatchField patchField = entry.getKey();
 		return patchFieldHelper.splitMultipleFieldsPath(patchField.getField())
 			.map(field -> new PatchField().setField(field).setGroupIndex(patchField.getGroupIndex()))
-			.map(singlePath -> new PlainSinglePatchResult(singlePath, null, entry.getValue()));
+			.map(singlePath -> new PlainSinglePatchResult(singlePath, entry.getValue()));
 	}
 
 	private @NotNull Predicate<Map.Entry<PatchField, Object>> buildAdequateDictionaryValuePredicate(CaseDataPatchRequest request) {

@@ -23,6 +23,7 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+import de.symeda.sormas.api.person.notifier.NotifierDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -755,11 +756,12 @@ public abstract class AbstractMessageProcessingFlowBase extends AbstractProcessi
 	}
 
 	private SurveillanceReportDto createNestedSurveillanceReport(ExternalMessageCaseDataDto caseData, CaseDataDto caze) {
-		if (caseData.getSurveillanceReportDto() == null) {
+		SurveillanceReportDto surveillanceReportDto = caseData.getSurveillanceReportDto();
+		if (surveillanceReportDto == null) {
 			return createSurveillanceReport(externalMessage, caze);
 		}
 
-		SurveillanceReportDto report = ExternalMessageCaseDataMapper.copyForCreation(caseData.getSurveillanceReportDto());
+		SurveillanceReportDto report = ExternalMessageCaseDataMapper.copyForCreation(surveillanceReportDto);
 		report.setCaze(caze.toReference());
 		report.setReportingUser(getUser().toReference());
 		if (report.getReportDate() == null) {
@@ -776,27 +778,32 @@ public abstract class AbstractMessageProcessingFlowBase extends AbstractProcessi
 
 	private void saveNestedCaseDetails(ExternalMessageCaseDataDto caseData, CaseDataDto caze) {
 		ExternalMessageProcessingFacade facade = getExternalMessageProcessingFacade();
-		if (caseData.getNotifier() != null) {
-			facade.updateAndSetCaseNotifier(caze.getUuid(), ExternalMessageCaseDataMapper.copyForCreation(caseData.getNotifier()));
+		NotifierDto notifier = caseData.getNotifier();
+		if (notifier != null) {
+			facade.updateAndSetCaseNotifier(caze.getUuid(), ExternalMessageCaseDataMapper.copyForCreation(notifier));
 		}
-		if (caseData.getTreatments() != null
+		List<TreatmentDto> treatments = caseData.getTreatments();
+		if (treatments != null
 			&& externalMessage.getTreatment() == null
 			&& caze.getTherapy() != null
 			&& facade.hasAllUserRights(UserRight.TREATMENT_CREATE)) {
-			for (TreatmentDto treatment : caseData.getTreatments()) {
+			for (TreatmentDto treatment : treatments) {
 				TreatmentDto newTreatment = ExternalMessageCaseDataMapper.copyForCreation(treatment);
 				newTreatment.setTherapy(caze.getTherapy().toReference());
 				facade.saveTreatment(newTreatment);
 			}
 		}
-		if (caseData.getTasks() != null && facade.hasAllUserRights(UserRight.TASK_CREATE)) {
-			for (TaskDto task : caseData.getTasks()) {
+		List<TaskDto> tasks = caseData.getTasks();
+		if (tasks != null && facade.hasAllUserRights(UserRight.TASK_CREATE)) {
+			for (TaskDto task : tasks) {
 				TaskDto newTask = ExternalMessageCaseDataMapper.copyForCreation(task);
 				newTask.setTaskContext(TaskContext.CASE);
 				newTask.setCaze(caze.toReference());
 				facade.saveTask(newTask);
 			}
 		}
+
+		// TODO: here
 	}
 
 	/**
