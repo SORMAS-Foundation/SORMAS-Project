@@ -53,6 +53,9 @@ import de.symeda.sormas.api.infrastructure.facility.FacilityFacade;
 import de.symeda.sormas.api.infrastructure.facility.FacilityReferenceDto;
 import de.symeda.sormas.api.infrastructure.facility.FacilityType;
 import de.symeda.sormas.api.infrastructure.region.RegionFacade;
+import de.symeda.sormas.api.patch.DataPatchResponse;
+import de.symeda.sormas.api.patch.DataPatcher;
+import de.symeda.sormas.api.patch.CustomizableFieldsOnlyPatchRequest;
 import de.symeda.sormas.api.person.OccupationType;
 import de.symeda.sormas.api.person.PersonContext;
 import de.symeda.sormas.api.person.PersonDto;
@@ -88,9 +91,11 @@ public abstract class ExternalMessageProcessingFacade extends AbstractProcessing
 	private final SurveillanceReportFacade surveillanceReportFacade;
 	private final NotifierFacade notifierFacade;
 	private final TreatmentFacade treatmentFacade;
+	private final DataPatcher dataPatcher;
 	private final TaskFacade taskFacade;
 
 	public ExternalMessageProcessingFacade(
+		DataPatcher dataPatcher,
 		ExternalMessageFacade externalMessageFacade,
 		ConfigFacade configFacade,
 		FeatureConfigurationFacade featureConfigurationFacade,
@@ -112,6 +117,7 @@ public abstract class ExternalMessageProcessingFacade extends AbstractProcessing
 		TreatmentFacade treatmentFacade,
 		TaskFacade taskFacade) {
 		super(featureConfigurationFacade, caseFacade, contactFacade, regionFacade, districtFacade, communityFacade);
+		this.dataPatcher = dataPatcher;
 		this.externalMessageFacade = externalMessageFacade;
 		this.configFacade = configFacade;
 		this.personFacade = personFacade;
@@ -246,6 +252,10 @@ public abstract class ExternalMessageProcessingFacade extends AbstractProcessing
 
 	public TreatmentDto saveTreatment(TreatmentDto treatment) {
 		return treatmentFacade.saveTreatment(treatment);
+	}
+
+	public DataPatchResponse saveNestedCustomizableFields(CustomizableFieldsOnlyPatchRequest request) {
+		return dataPatcher.saveNestedCustomizableFields(request);
 	}
 
 	public TaskDto saveTask(TaskDto task) {

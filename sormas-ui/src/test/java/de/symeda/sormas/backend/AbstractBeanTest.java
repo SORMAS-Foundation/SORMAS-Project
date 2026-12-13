@@ -90,6 +90,7 @@ import de.symeda.sormas.api.infrastructure.subcontinent.SubcontinentFacade;
 import de.symeda.sormas.api.outbreak.OutbreakFacade;
 import de.symeda.sormas.api.report.AggregateReportFacade;
 import de.symeda.sormas.api.report.WeeklyReportFacade;
+import de.symeda.sormas.api.patch.DataPatcher;
 import de.symeda.sormas.api.sample.AdditionalTestFacade;
 import de.symeda.sormas.api.sample.PathogenTestFacade;
 import de.symeda.sormas.api.sample.SampleFacade;
@@ -987,6 +988,7 @@ public abstract class AbstractBeanTest {
 	@NotNull
 	public ExternalMessageProcessingFacade getExternalMessageProcessingFacade() {
 		return new ExternalMessageProcessingFacade(
+			getBean(DataPatcher.class),
 			getExternalMessageFacade(),
 			getConfigFacade(),
 			getFeatureConfigurationFacade(),

@@ -1,5 +1,6 @@
 package de.symeda.sormas.api.patch;
 
+import java.io.Serializable;
 import java.util.Objects;
 
 import javax.annotation.Nullable;
@@ -10,7 +11,9 @@ import de.symeda.sormas.api.externalmessage.survey.PatchField;
 /**
  * In this context: plain means non-CustomizableField.
  */
-public class PlainSinglePatchResult implements SinglePatchResult {
+public class PlainSinglePatchResult implements SinglePatchResult, Serializable {
+
+	private static final long serialVersionUID = 1L;
 
 	@NotNull
 	private PatchField field;

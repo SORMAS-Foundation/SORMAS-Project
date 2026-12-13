@@ -53,9 +53,18 @@ public class ExternalMessageCaseDataDto implements Serializable {
 	@Nullable
 	private SurveillanceReportDto surveillanceReportDto;
 
+	/**
+	 * Create tasks that will be linked to the created / updated case.
+	 */
 	@JsonIgnoreProperties("contextReference")
 	@Valid
 	private List<TaskDto> tasks;
+
+	/**
+	 * Optional patch for a newly created case and its nested entities.
+	 */
+	@Valid
+	private ExternalMessageCustomizableFieldsPatchRequest customizableFieldsPatchRequest;
 
 	public PersonDto getPerson() {
 		return person;
@@ -114,6 +123,14 @@ public class ExternalMessageCaseDataDto implements Serializable {
 		this.tasks = tasks;
 	}
 
+	public ExternalMessageCustomizableFieldsPatchRequest getCustomizableFieldsPatchRequest() {
+		return customizableFieldsPatchRequest;
+	}
+
+	public void setCustomizableFieldsPatchRequest(ExternalMessageCustomizableFieldsPatchRequest customizableFieldsPatchRequest) {
+		this.customizableFieldsPatchRequest = customizableFieldsPatchRequest;
+	}
+
 	@Override
 	public boolean equals(Object o) {
 		if (o == null || getClass() != o.getClass())
@@ -125,11 +142,12 @@ public class ExternalMessageCaseDataDto implements Serializable {
 			&& Objects.equals(treatments, that.treatments)
 			&& Objects.equals(notifier, that.notifier)
 			&& Objects.equals(surveillanceReportDto, that.surveillanceReportDto)
-			&& Objects.equals(tasks, that.tasks);
+			&& Objects.equals(tasks, that.tasks)
+			&& Objects.equals(customizableFieldsPatchRequest, that.customizableFieldsPatchRequest);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(caseData, sampleReports, person, treatments, notifier, surveillanceReportDto, tasks);
+		return Objects.hash(caseData, sampleReports, person, treatments, notifier, surveillanceReportDto, tasks, customizableFieldsPatchRequest);
 	}
 }

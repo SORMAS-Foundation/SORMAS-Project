@@ -6,7 +6,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -28,7 +27,7 @@ import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.EntityDto;
 import de.symeda.sormas.api.caze.CaseDataDto;
 import de.symeda.sormas.api.customizablefield.CustomizableFieldContext;
-import de.symeda.sormas.api.customizablefield.CustomizableFieldValueDto;
+import de.symeda.sormas.api.epidata.EpiDataDto;
 import de.symeda.sormas.api.externalmessage.survey.PatchDictionary;
 import de.symeda.sormas.api.externalmessage.survey.PatchField;
 import de.symeda.sormas.api.patch.CaseDataPatchRequest;
@@ -38,6 +37,7 @@ import de.symeda.sormas.api.patch.DataPatchResponse;
 import de.symeda.sormas.api.patch.DataPatcher;
 import de.symeda.sormas.api.patch.DataReplacementStrategy;
 import de.symeda.sormas.api.patch.EmptyValueBehavior;
+import de.symeda.sormas.api.patch.CustomizableFieldsOnlyPatchRequest;
 import de.symeda.sormas.api.patch.PlainSinglePatchResult;
 import de.symeda.sormas.api.patch.SinglePatchResult;
 import de.symeda.sormas.api.patch.mapping.FieldCustomMapper;
@@ -114,6 +114,45 @@ public class DataPatcherImpl implements DataPatcher {
 
 	@Transactional(rollbackOn = Exception.class)
 	@Override
+	public DataPatchResponse saveNestedCustomizableFields(CustomizableFieldsOnlyPatchRequest request) {
+		CaseDataDto caze = request.getCaseData();
+		Map<CustomizableContextIndexKey, String> uuids = new LinkedHashMap<>();
+		uuids.put(new CustomizableContextIndexKey().setContext(CustomizableFieldContext.CASE), caze.getUuid());
+		EpiDataDto epiData = caze.getEpiData();
+		if (epiData != null) {
+			uuids.put(new CustomizableContextIndexKey().setContext(CustomizableFieldContext.EPIDATA), epiData.getUuid());
+			if (epiData.getExposures() != null) {
+				for (int index = 0; index < epiData.getExposures().size(); index++) {
+					uuids.put(
+						new CustomizableContextIndexKey().setContext(CustomizableFieldContext.EXPOSURE).setGroupIndex(index),
+						epiData.getExposures().get(index).getUuid());
+				}
+			}
+		}
+
+		CustomizableFieldDataPatchRequest patchRequest =
+			new CustomizableFieldDataPatchRequest().setPatchingTuples(request.getFields()).setEntityUuidDictionary(uuids);
+		List<CustomizableFieldSinglePatchingResult> results =
+			customizableFieldDataPatcher.patch(patchRequest, request.getReplacementStrategy(), request.getEmptyValueBehavior());
+		DataPatchResponse response = new DataPatchResponse().setApplied(false);
+		for (CustomizableFieldSinglePatchingResult result : results) {
+			if (result.getFailure() != null) {
+				response.getFailures().put(result.getField(), result.getFailure());
+			} else if (result.getCustomizableFieldValue() != null) {
+				response.getValidPatchDictionary().put(result.getField(), result.getValue());
+			}
+		}
+
+		if (response.getValidPatchDictionary().isEmpty() || (response.hasFailures() && !request.isPatchedInCaseOfFailures())) {
+			return response;
+		}
+
+		customizableFieldDataPatcher.saveFieldsIfAppropriate(results);
+		return response.setApplied(true);
+	}
+
+	@Transactional(rollbackOn = Exception.class)
+	@Override
 	public DataPatchResponse patch(CaseDataPatchRequest request) {
 		logger.debug("patch: [{}]", request);
 
@@ -182,7 +221,7 @@ public class DataPatcherImpl implements DataPatcher {
 
 		saveDTOsIfAppropriate(entityCache);
 
-		saveCustomizableFieldsIfAppropriate(customizableResults);
+		customizableFieldDataPatcher.saveFieldsIfAppropriate(customizableResults);
 
 		logger.debug("dataPatchResponse: [{}]", response);
 
@@ -215,21 +254,6 @@ public class DataPatcherImpl implements DataPatcher {
 					new CustomizableContextIndexKey().setContext(CustomizableFieldContext.EPIDATA),
 					caseData.getEpiData().getUuid())))
 			.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-	}
-
-	private void saveCustomizableFieldsIfAppropriate(List<CustomizableFieldSinglePatchingResult> customizableResults) {
-		List<CustomizableFieldValueDto> toSave = customizableResults.stream()
-			.filter(result -> result.getFailure() == null)
-			.map(CustomizableFieldSinglePatchingResult::getCustomizableFieldValue)
-			.filter(Objects::nonNull)
-			.collect(Collectors.toList());
-
-		if (toSave.isEmpty()) {
-			logger.info("No customizable field values were modified / created, nothing to save");
-			return;
-		}
-
-		customizableFieldDataPatcher.save(toSave);
 	}
 
 	@NotNull

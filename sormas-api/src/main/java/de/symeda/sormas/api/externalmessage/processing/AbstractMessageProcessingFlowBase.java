@@ -42,6 +42,7 @@ import de.symeda.sormas.api.event.EventParticipantDto;
 import de.symeda.sormas.api.event.EventParticipantReferenceDto;
 import de.symeda.sormas.api.event.SimilarEventParticipantDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageCaseDataDto;
+import de.symeda.sormas.api.externalmessage.ExternalMessageCustomizableFieldsPatchRequest;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageStatus;
 import de.symeda.sormas.api.externalmessage.ExternalMessageType;
@@ -803,7 +804,12 @@ public abstract class AbstractMessageProcessingFlowBase extends AbstractProcessi
 			}
 		}
 
-		// TODO: here
+		ExternalMessageCustomizableFieldsPatchRequest customizableFields = caseData.getCustomizableFieldsPatchRequest();
+		if (customizableFields != null && customizableFields.getFields() != null && !customizableFields.getFields().isEmpty()) {
+			// TODO: add error handling
+			logger.warn("Error handling is not yet supported.");
+			facade.saveNestedCustomizableFields(customizableFields.toPatchRequest(caze));
+		}
 	}
 
 	/**

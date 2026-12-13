@@ -23,6 +23,8 @@ import de.symeda.sormas.api.customizablefield.CustomizableFieldMetadataDto;
 import de.symeda.sormas.api.customizablefield.CustomizableFieldValueDto;
 import de.symeda.sormas.api.patch.DataPatchFailure;
 import de.symeda.sormas.api.patch.DataPatchFailureCause;
+import de.symeda.sormas.api.patch.DataReplacementStrategy;
+import de.symeda.sormas.api.patch.EmptyValueBehavior;
 import de.symeda.sormas.api.patch.PlainSinglePatchResult;
 import de.symeda.sormas.api.patch.mapping.ValueMappingResult;
 import de.symeda.sormas.api.utils.Tuple;
@@ -53,6 +55,13 @@ public class CustomizableFieldDataPatcher {
 	private CustomizableFieldHelper customizableFieldHelper;
 
 	public List<CustomizableFieldSinglePatchingResult> patch(CustomizableFieldDataPatchRequest request) {
+		return patch(request, DataReplacementStrategy.ALWAYS, EmptyValueBehavior.REPLACE);
+	}
+
+	public List<CustomizableFieldSinglePatchingResult> patch(
+		CustomizableFieldDataPatchRequest request,
+		DataReplacementStrategy replacementStrategy,
+		EmptyValueBehavior emptyValueBehavior) {
 		logger.debug("patch: [{}]", request);
 		List<PlainSinglePatchResult> patchingTuples = request.getPatchingTuples();
 
@@ -64,6 +73,7 @@ public class CustomizableFieldDataPatcher {
 		logger.info("Customizable patch will be attempted, enable debug to see request and response");
 
 		List<CustomizableFieldPatchWrapper> initialWrappers = patchingTuples.stream()
+			.filter(tuple -> emptyValueBehavior == EmptyValueBehavior.REPLACE || (tuple.getValue() != null && !"".equals(tuple.getValue())))
 			.map(
 				singleFieldResult -> customizableFieldHelper.from(singleFieldResult.getField())
 					.map(patchField -> new CustomizableFieldPatchWrapper().setPatchField(patchField).setPlainSinglePatchResult(singleFieldResult))
@@ -79,7 +89,7 @@ public class CustomizableFieldDataPatcher {
 			.peek(customizableFieldPatchWrapper -> enrichWrapper(customizableFieldPatchWrapper, customizableByContextDictionary))
 			.map(customizableFieldPatchWrapper -> {
 				try {
-					return buildPatchResult(customizableFieldPatchWrapper);
+					return buildPatchResult(customizableFieldPatchWrapper, replacementStrategy);
 				} catch (RuntimeException e) {
 					logger.error("Unhandled patching for wrapper: [{}]", customizableFieldPatchWrapper);
 
@@ -97,7 +107,9 @@ public class CustomizableFieldDataPatcher {
 		return results;
 	}
 
-	private CustomizableFieldSinglePatchingResult buildPatchResult(CustomizableFieldPatchWrapper customizableFieldPatchWrapper) {
+	private CustomizableFieldSinglePatchingResult buildPatchResult(
+		CustomizableFieldPatchWrapper customizableFieldPatchWrapper,
+		DataReplacementStrategy replacementStrategy) {
 		PlainSinglePatchResult singleFieldPatchResult = customizableFieldPatchWrapper.getPlainSinglePatchResult();
 
 		DataPatchFailure patchFailure = singleFieldPatchResult.getFailure();
@@ -114,10 +126,24 @@ public class CustomizableFieldDataPatcher {
 								.orElseGet(singleFieldPatchResult::getValue)));
 		}
 
+		CustomizableFieldValueDto target = customizableFieldPatchWrapper.getCustomizableFieldValue();
+		if (target == null) {
+			return new CustomizableFieldSinglePatchingResult().setField(singleFieldPatchResult.getField())
+				.setFailure(new DataPatchFailure().setDataPatchFailureCause(DataPatchFailureCause.INVALID_CUSTOM_CONTEXT));
+		}
+		if (replacementStrategy == DataReplacementStrategy.IF_NOT_ALREADY_PRESENT && target.getValue() != null && !target.getValue().isEmpty()) {
+			return new CustomizableFieldSinglePatchingResult().setField(singleFieldPatchResult.getField()).setValue(target.getValue());
+		}
+
+		if (singleFieldPatchResult.getValue() == null || "".equals(singleFieldPatchResult.getValue())) {
+			target.setValue(null);
+			return new CustomizableFieldSinglePatchingResult().setField(singleFieldPatchResult.getField()).setCustomizableFieldValue(target);
+		}
+
 		ValueMappingResult<CustomizableFieldValueDto> mapResult = registry.map(
 			new CustomizableFieldValuePatchRequest().setValue(singleFieldPatchResult.getValue())
 				.setTargetType(customizableFieldPatchWrapper.getMetadata().getFieldType())
-				.setCustomizableFieldValueDto(customizableFieldPatchWrapper.getCustomizableFieldValue()));
+				.setCustomizableFieldValueDto(target));
 
 		DataPatchFailure failure = null;
 		if (mapResult.getDataPatchFailureCause() != null) {
@@ -194,6 +220,10 @@ public class CustomizableFieldDataPatcher {
 							new CustomizableContextIndexKey().setContext(customizablePatchField.getContext())
 								.setGroupIndex(customizablePatchField.getGroupIndex()));
 
+						if (entityUuid == null) {
+							return null;
+						}
+
 						Map<CustomizableFieldMetadataDto, CustomizableFieldValueDto> alreadyExistingValuesForEntity =
 							entityValuesCache.computeIfAbsent(entityUuid, uuid -> valueFacade.getValuesForEntity(uuid, context));
 
@@ -216,6 +246,21 @@ public class CustomizableFieldDataPatcher {
 				return Tuple.of(context, valueProviderDictionary);
 			}).collect(Collectors.toMap(Tuple::getFirst, Tuple::getSecond));
 		return customizableByContextDictionary;
+	}
+
+	public void saveFieldsIfAppropriate(List<CustomizableFieldSinglePatchingResult> customizableResults) {
+		List<CustomizableFieldValueDto> toSave = customizableResults.stream()
+			.filter(result -> result.getFailure() == null)
+			.map(CustomizableFieldSinglePatchingResult::getCustomizableFieldValue)
+			.filter(Objects::nonNull)
+			.collect(Collectors.toList());
+
+		if (toSave.isEmpty()) {
+			logger.info("No customizable field values were modified / created, nothing to save");
+			return;
+		}
+
+		save(toSave);
 	}
 
 	public void save(List<CustomizableFieldValueDto> values) {

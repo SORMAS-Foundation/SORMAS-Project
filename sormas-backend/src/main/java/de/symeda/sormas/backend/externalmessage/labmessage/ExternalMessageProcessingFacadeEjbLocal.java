@@ -22,6 +22,7 @@ import javax.ejb.Stateless;
 import javax.inject.Inject;
 
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageProcessingFacade;
+import de.symeda.sormas.api.patch.DataPatcher;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.backend.caze.CaseFacadeEjb.CaseFacadeEjbLocal;
 import de.symeda.sormas.backend.caze.surveillancereport.SurveillanceReportFacadeEjb.SurveillanceReportFacadeEjbLocal;
@@ -53,6 +54,7 @@ public class ExternalMessageProcessingFacadeEjbLocal extends ExternalMessageProc
 
 	@Inject
 	public ExternalMessageProcessingFacadeEjbLocal(
+		DataPatcher dataPatcher,
 		ExternalMessageFacadeEjbLocal externalMessageFacade,
 		ConfigFacadeEjbLocal configFacade,
 		FeatureConfigurationFacadeEjbLocal featureConfigurationFacade,
@@ -75,6 +77,7 @@ public class ExternalMessageProcessingFacadeEjbLocal extends ExternalMessageProc
 		TaskFacadeEjbLocal taskFacade,
 		UserService userService) {
 		super(
+			dataPatcher,
 			externalMessageFacade,
 			configFacade,
 			featureConfigurationFacade,
