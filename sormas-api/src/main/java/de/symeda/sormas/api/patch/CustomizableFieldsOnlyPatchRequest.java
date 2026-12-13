@@ -1,11 +1,14 @@
 package de.symeda.sormas.api.patch;
 
 import java.util.List;
+import java.util.Objects;
 
 import javax.validation.constraints.NotNull;
 
+import de.symeda.sormas.api.audit.AuditedClass;
 import de.symeda.sormas.api.caze.CaseDataDto;
 
+@AuditedClass
 public final class CustomizableFieldsOnlyPatchRequest {
 
 	@NotNull
@@ -60,5 +63,17 @@ public final class CustomizableFieldsOnlyPatchRequest {
 	public CustomizableFieldsOnlyPatchRequest setEmptyValueBehavior(EmptyValueBehavior emptyValueBehavior) {
 		this.emptyValueBehavior = emptyValueBehavior;
 		return this;
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		if (o == null || getClass() != o.getClass()) return false;
+		CustomizableFieldsOnlyPatchRequest that = (CustomizableFieldsOnlyPatchRequest) o;
+		return patchedInCaseOfFailures == that.patchedInCaseOfFailures && Objects.equals(caseData, that.caseData) && Objects.equals(fields, that.fields) && replacementStrategy == that.replacementStrategy && emptyValueBehavior == that.emptyValueBehavior;
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(caseData, fields, patchedInCaseOfFailures, replacementStrategy, emptyValueBehavior);
 	}
 }

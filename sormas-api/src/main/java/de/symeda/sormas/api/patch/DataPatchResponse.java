@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.LinkedHashMap;
 import java.util.Objects;
 
+import de.symeda.sormas.api.audit.AuditedClass;
 import org.apache.commons.collections4.MapUtils;
 
 import de.symeda.sormas.api.externalmessage.survey.PatchDictionary;
@@ -12,6 +13,7 @@ import de.symeda.sormas.api.externalmessage.survey.PatchField;
 /**
  * Response to a patch request.
  */
+@AuditedClass
 public class DataPatchResponse implements Serializable {
 
 	private static final long serialVersionUID = 1L;
