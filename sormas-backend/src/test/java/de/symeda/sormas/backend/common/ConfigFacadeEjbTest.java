@@ -33,6 +33,9 @@ import org.mockito.Mockito;
 import de.symeda.sormas.api.CaseClassificationCalculationMode;
 import de.symeda.sormas.api.ConfigFacade;
 import de.symeda.sormas.api.Disease;
+import de.symeda.sormas.api.news.eios.EiosConfiguration;
+import de.symeda.sormas.api.systemconfiguration.SystemConfigurationCategoryDto;
+import de.symeda.sormas.api.systemconfiguration.SystemConfigurationValueDto;
 import de.symeda.sormas.api.utils.InfoProvider;
 import de.symeda.sormas.backend.AbstractBeanTest;
 import de.symeda.sormas.backend.MockProducer;
@@ -233,5 +236,43 @@ public class ConfigFacadeEjbTest extends AbstractBeanTest {
 				ConfigFacadeEjb.CASE_CLASSIFICATION_CALCULATION_PREFIX + Disease.CORONAVIRUS,
 				CaseClassificationCalculationMode.DISABLED.name());
 		assertThat(getConfigFacade().isAnyCaseClassificationCalculationEnabled(), is(true));
+	}
+
+	@Test
+	public void testPropertyMovedToSystemConfigurationIsReadFromItFirst() {
+
+		// eios.url is mapped to EiosConfiguration.URL in LegacyPropertyMigration
+		String property = "eios.url";
+		ConfigFacadeEjb configFacade = getBean(ConfigFacadeEjb.ConfigFacadeEjbLocal.class);
+		MockProducer.getProperties().setProperty(property, "https://file.example");
+
+		// no system configuration value: sormas.properties
+		assertThat(configFacade.getProperty(property, null), is("https://file.example"));
+
+		SystemConfigurationCategoryDto category = SystemConfigurationCategoryDto.build();
+		category.setName("CONFIG_FACADE_TEST");
+		category.setCaption("Config facade test");
+		category = getSystemConfigurationCategoryFacade().save(category);
+
+		SystemConfigurationValueDto value = SystemConfigurationValueDto.build();
+		value.setKey(EiosConfiguration.URL);
+		value.setCategory(getSystemConfigurationCategoryFacade().getReferenceByUuid(category.getUuid()));
+		value.setOptional(true);
+		value.setEncrypt(false);
+		value.setValue("");
+		value = getSystemConfigurationValueFacade().save(value);
+
+		// blank system configuration value: sormas.properties
+		assertThat(configFacade.getProperty(property, null), is("https://file.example"));
+
+		value.setValue("https://db.example");
+		getSystemConfigurationValueFacade().save(value);
+
+		// the database wins
+		assertThat(configFacade.getProperty(property, null), is("https://db.example"));
+
+		// a property not moved is only read from sormas.properties, even when a system configuration key has its name
+		MockProducer.getProperties().setProperty(EiosConfiguration.URL, "https://not-moved.example");
+		assertThat(configFacade.getProperty(EiosConfiguration.URL, null), is("https://not-moved.example"));
 	}
 }

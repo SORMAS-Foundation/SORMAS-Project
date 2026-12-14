@@ -114,6 +114,8 @@ import de.symeda.sormas.backend.infrastructure.region.Region;
 import de.symeda.sormas.backend.infrastructure.region.RegionService;
 import de.symeda.sormas.backend.news.EiosSettings;
 import de.symeda.sormas.backend.sormastosormas.SormasToSormasFacadeEjb;
+import de.symeda.sormas.backend.systemconfiguration.LegacyPropertyMigration;
+import de.symeda.sormas.backend.systemconfiguration.SystemConfigurationStore;
 import de.symeda.sormas.backend.user.User;
 import de.symeda.sormas.backend.user.UserRole;
 import de.symeda.sormas.backend.user.UserRoleService;
@@ -199,6 +201,10 @@ public class StartupShutdownService {
 	private DocumentTemplateService documentTemplateService;
 	@EJB
 	private EiosSettings eiosSettings;
+	@EJB
+	private LegacyPropertyMigration legacyPropertyMigration;
+	@EJB
+	private SystemConfigurationStore systemConfigurationStore;
 
 	@Inject
 	private Event<PasswordResetEvent> passwordResetEvent;
@@ -227,6 +233,10 @@ public class StartupShutdownService {
 
 		logger.info("Initiating automatic database update of main database...");
 		updateDatabase(em, SORMAS_SCHEMA);
+
+		// system configuration values exist from here on; properties moved there are read from it after this
+		legacyPropertyMigration.copyLegacyProperties();
+		systemConfigurationStore.reload();
 
 		I18nProperties.setDefaultLanguage(Language.fromLocaleString(configFacade.getCountryLocale()));
 

@@ -25,6 +25,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import javax.annotation.Resource;
+import javax.ejb.EJB;
 import javax.ejb.LocalBean;
 import javax.ejb.Stateless;
 
@@ -53,6 +54,8 @@ import de.symeda.sormas.api.utils.CompatibilityCheckResponse;
 import de.symeda.sormas.api.utils.DataHelper;
 import de.symeda.sormas.api.utils.InfoProvider;
 import de.symeda.sormas.api.utils.VersionHelper;
+import de.symeda.sormas.backend.systemconfiguration.LegacyPropertyMigration;
+import de.symeda.sormas.backend.systemconfiguration.SystemConfigurationStore;
 
 /**
  * Provides the application configuration settings
@@ -202,6 +205,9 @@ public class ConfigFacadeEjb implements ConfigFacade {
 	@Resource(lookup = "sormas/Properties")
 	private Properties props;
 
+	@EJB
+	private SystemConfigurationStore systemConfigurationStore;
+
 	/**
 	 * @return the value of the property in sormas.properties as it is set there, or null when it is not set; for moving a
 	 *         retired property to system configuration
@@ -210,9 +216,25 @@ public class ConfigFacadeEjb implements ConfigFacade {
 		return props.getProperty(name);
 	}
 
+	/**
+	 * @return for a property moved to system configuration (see {@link LegacyPropertyMigration}) its system configuration
+	 *         value when that is set, otherwise the value in sormas.properties, or null when it is not set there either
+	 */
+	private String lookupProperty(String name) {
+
+		String configKey = LegacyPropertyMigration.getConfigKey(name);
+		if (configKey != null) {
+			String value = systemConfigurationStore.getValue(configKey);
+			if (StringUtils.isNotBlank(value)) {
+				return value;
+			}
+		}
+		return props.getProperty(name);
+	}
+
 	protected String getProperty(String name, String defaultValue) {
 
-		String prop = props.getProperty(name);
+		String prop = lookupProperty(name);
 		if (prop == null) {
 			return defaultValue;
 		} else {
@@ -222,7 +244,7 @@ public class ConfigFacadeEjb implements ConfigFacade {
 
 	private <T> T parseProperty(String propertyName, T defaultValue, Function<String, T> parse) {
 
-		String prop = props.getProperty(propertyName);
+		String prop = lookupProperty(propertyName);
 		if (prop == null) {
 			return defaultValue;
 		}
