@@ -47,4 +47,27 @@
 		    white-space: normal !important;
 		}
 	}
+
+	// Save/Discard bar of a CommitDiscardWrapperComponent with setStickyTopButtons(true):
+	// the slot is pinned to the top of the scrolled view while the wrapper is in view.
+	// The slot (not the bar) must be sticky, because a sticky element only sticks inside
+	// its parent and the bar's slot is exactly as high as the bar itself.
+	.v-slot-sticky-top-buttons {
+		// prefixed value for Safari 6.1 - 12 (unprefixed only from Safari 13); browsers that know
+		// neither (Internet Explorer 11) ignore both and show the bar at the top without pinning it
+		position: -webkit-sticky;
+		position: sticky;
+		top: 0;
+		z-index: 2;
+		background: $v-background-color;
+		padding-bottom: 8px;
+		border-bottom: 1px solid #e0e0e0;
+
+		// set by the client script as soon as the bottom Save/Discard bar is visible;
+		// visibility (not display) keeps the layout height, so the content does not jump
+		&[data-sticky-hidden="true"] {
+			visibility: hidden;
+			pointer-events: none;
+		}
+	}
 }
