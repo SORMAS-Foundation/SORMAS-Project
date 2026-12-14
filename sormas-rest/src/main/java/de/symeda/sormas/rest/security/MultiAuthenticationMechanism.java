@@ -24,24 +24,23 @@ import javax.security.enterprise.AuthenticationStatus;
 import javax.security.enterprise.authentication.mechanism.http.BasicAuthenticationMechanismDefinition;
 import javax.security.enterprise.authentication.mechanism.http.HttpAuthenticationMechanism;
 import javax.security.enterprise.authentication.mechanism.http.HttpMessageContext;
-import javax.security.enterprise.credential.CallerOnlyCredential;
-import javax.security.enterprise.credential.Credential;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.xml.bind.DatatypeConverter;
 
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpHeaders;
-import org.glassfish.soteria.Utils;
 import org.glassfish.soteria.cdi.BasicAuthenticationMechanismDefinitionAnnotationLiteral;
 import org.glassfish.soteria.mechanisms.BasicAuthenticationMechanism;
 import org.keycloak.KeycloakSecurityContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import de.symeda.sormas.api.AuthProvider;
 import de.symeda.sormas.api.ConfigFacade;
 import de.symeda.sormas.api.FacadeProvider;
 import de.symeda.sormas.api.sormastosormas.SormasToSormasApiConstants;
+import de.symeda.sormas.api.user.SormasCallerPrincipal;
 import de.symeda.sormas.api.user.UserDto;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.api.utils.DefaultEntityHelper;
@@ -50,8 +49,6 @@ import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Mechanism which allows configuration of multiple providers trough a system property.
@@ -174,7 +171,8 @@ public class MultiAuthenticationMechanism implements HttpAuthenticationMechanism
 
 		UserDto s2sUser = FacadeProvider.getUserFacade().getByUserName(DefaultEntityHelper.SORMAS_TO_SORMAS_USER_NAME);
 		if (s2sUser == null) {
-			logger.warn("validateRequestS2S failed. Could not find a SORMAS to SORMAS user by name '" + DefaultEntityHelper.SORMAS_TO_SORMAS_USER_NAME + "'");
+			logger.warn(
+				"validateRequestS2S failed. Could not find a SORMAS to SORMAS user by name '" + DefaultEntityHelper.SORMAS_TO_SORMAS_USER_NAME + "'");
 			return AuthenticationStatus.SEND_FAILURE;
 		}
 		Set<UserRight> userRights = FacadeProvider.getUserFacade()
@@ -183,8 +181,13 @@ public class MultiAuthenticationMechanism implements HttpAuthenticationMechanism
 			.flatMap(userRoleDto -> userRoleDto.getUserRights().stream())
 			.collect(Collectors.toSet());
 
-		return context.notifyContainerAboutLogin(
-			() -> DefaultEntityHelper.SORMAS_TO_SORMAS_USER_NAME,
-			userRights.stream().map(Enum::name).collect(Collectors.toSet()));
+		SormasCallerPrincipal principal = FacadeProvider.getUserFacade().createCallerPrincipal(DefaultEntityHelper.SORMAS_TO_SORMAS_USER_NAME);
+		if (principal == null) {
+			logger.warn(
+				"validateRequestS2S failed. Could not find a SORMAS to SORMAS user by name '" + DefaultEntityHelper.SORMAS_TO_SORMAS_USER_NAME + "'");
+			return AuthenticationStatus.SEND_FAILURE;
+		}
+
+		return context.notifyContainerAboutLogin(principal, userRights.stream().map(Enum::name).collect(Collectors.toSet()));
 	}
 }

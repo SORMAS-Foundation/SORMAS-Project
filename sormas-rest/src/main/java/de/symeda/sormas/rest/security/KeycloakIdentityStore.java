@@ -25,6 +25,7 @@ import javax.security.enterprise.identitystore.IdentityStore;
 import org.apache.commons.collections4.CollectionUtils;
 
 import de.symeda.sormas.api.FacadeProvider;
+import de.symeda.sormas.api.user.SormasCallerPrincipal;
 import de.symeda.sormas.api.user.UserDto;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.api.user.UserRoleDto;
@@ -44,7 +45,10 @@ public class KeycloakIdentityStore implements IdentityStore {
 			Set<UserRight> userRights = UserRoleDto.getUserRights(FacadeProvider.getUserFacade().getUserRoles(user));
 
 			if (CollectionUtils.isNotEmpty(userRights) && userRights.contains(UserRight.SORMAS_REST)) {
-				return new CredentialValidationResult(credential.getCaller(), userRights.stream().map(Enum::name).collect(Collectors.toSet()));
+				SormasCallerPrincipal principal = FacadeProvider.getUserFacade().createCallerPrincipal(credential.getCaller());
+				if (principal != null) {
+					return new CredentialValidationResult(principal, userRights.stream().map(Enum::name).collect(Collectors.toSet()));
+				}
 			}
 		}
 
