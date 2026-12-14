@@ -1,6 +1,6 @@
 /*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2022 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -4032,12 +4032,24 @@ public class CaseFacadeEjb extends AbstractCoreFacadeEjb<Case, CaseDataDto, Case
 		List<Sample> samples = sampleService.findBy(new SampleCriteria().caze(otherCase.toReference()), null);
 		for (Sample sample : samples) {
 			if (cloning) {
+				// #14493: copy only the pathogen tests for the new case's disease; skip samples without such tests
+				List<PathogenTest> samplePathogenTests = sample.getPathogenTests() != null ? sample.getPathogenTests() : Collections.emptyList();
+				List<PathogenTest> pathogenTestsForNewDisease = samplePathogenTests.stream()
+					.filter(
+						pathogenTest -> pathogenTest != null
+							&& !pathogenTest.isDeleted()
+							&& pathogenTest.getTestedDisease() == leadCase.getDisease())
+					.collect(Collectors.toList());
+				if (pathogenTestsForNewDisease.isEmpty()) {
+					continue;
+				}
+
 				SampleDto newSample = SampleDto.build(sample.getReportingUser().toReference(), leadCase.toReference());
 				DtoCopyHelper.copyDtoValues(newSample, SampleFacadeEjb.toDto(sample), cloning);
 				sampleFacade.saveSample(newSample, false, true, true);
 
 				// 2.2.1 Pathogen Tests
-				for (PathogenTest pathogenTest : sample.getPathogenTests()) {
+				for (PathogenTest pathogenTest : pathogenTestsForNewDisease) {
 					PathogenTestDto newPathogenTest = PathogenTestDto.build(newSample.toReference(), pathogenTest.getLabUser().toReference());
 					DtoCopyHelper.copyDtoValues(newPathogenTest, PathogenTestFacadeEjbLocal.toDto(pathogenTest), cloning);
 					sampleTestFacade.savePathogenTest(newPathogenTest);
