@@ -254,8 +254,8 @@ public abstract class ExternalMessageProcessingFacade extends AbstractProcessing
 		return treatmentFacade.saveTreatment(treatment);
 	}
 
-	public DataPatchResponse saveCustomizableFields(CustomizableFieldsOnlyPatchRequest request) {
-		return dataPatcher.saveCustomizableFields(request);
+	public DataPatchResponse patchCustomizableFields(CustomizableFieldsOnlyPatchRequest request) {
+		return dataPatcher.patchCustomizableFields(request);
 	}
 
 	public TaskDto saveTask(TaskDto task) {

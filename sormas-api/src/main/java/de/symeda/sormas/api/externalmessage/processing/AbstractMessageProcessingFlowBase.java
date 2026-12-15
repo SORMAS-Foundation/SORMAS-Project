@@ -807,7 +807,7 @@ public abstract class AbstractMessageProcessingFlowBase extends AbstractProcessi
 		if (customizableFields != null && customizableFields.getFields() != null && !customizableFields.getFields().isEmpty()) {
 			// TODO: add error handling
 			logger.warn("Error handling is not yet supported.");
-			facade.saveCustomizableFields(customizableFields.toPatchRequest(caze));
+			facade.patchCustomizableFields(customizableFields.toPatchRequest(caze));
 		}
 	}
 
