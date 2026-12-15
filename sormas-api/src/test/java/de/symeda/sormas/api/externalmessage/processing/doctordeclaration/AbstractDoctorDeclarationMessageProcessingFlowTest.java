@@ -83,7 +83,7 @@ class AbstractDoctorDeclarationMessageProcessingFlowTest extends AbstractUnitTes
 
 		// CHECK
 		assertEquals(ProcessingResultStatus.CANCELED, result.getStatus());
-		assertEquals(ExternalMessageStatus.ERROR_EXISTING_CASE_UPDATE_UNSUPPORTED, message.getStatus());
+		assertEquals(ExternalMessageStatus.ERROR_EXISTING_DATA_UPDATE_UNSUPPORTED, message.getStatus());
 		assertFalse(message.getStatus().isProcessable());
 		verify(processingFacade).saveExternalMessage(message);
 		verify(processingFacade, never()).saveCase(any());
