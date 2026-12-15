@@ -1607,6 +1607,7 @@ public interface Strings {
 	String infoSystemConfigurationValueDescriptionSymptomJournalUrl = "infoSystemConfigurationValueDescriptionSymptomJournalUrl";
 	String infoSystemConfigurationValueDescriptionUseDeterminedVaccinationStatus = "infoSystemConfigurationValueDescriptionUseDeterminedVaccinationStatus";
 	String infoSystemConfigurationValueDescriptionUseQuickImmunizationCreation = "infoSystemConfigurationValueDescriptionUseQuickImmunizationCreation";
+	String infoSystemConfigurationValueRestartRequired = "infoSystemConfigurationValueRestartRequired";
 	String infoTasksWithMultipleJurisdictionsSelected = "infoTasksWithMultipleJurisdictionsSelected";
 	String infoToxGeneDetected = "infoToxGeneDetected";
 	String infoUploadDocumentTemplate = "infoUploadDocumentTemplate";

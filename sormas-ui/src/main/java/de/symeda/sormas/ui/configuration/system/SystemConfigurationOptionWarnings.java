@@ -26,16 +26,33 @@ import de.symeda.sormas.api.i18n.I18nProperties;
 import de.symeda.sormas.api.i18n.Strings;
 
 /**
- * Warnings shown under a system configuration input while a particular value is selected, for example about the cost of
- * choosing it. Register a setting here by its key; the function receives the selected value and returns the warning, or
- * null when that value needs none.
+ * Warnings shown under a system configuration input, for example about the cost of choosing a particular value or about a
+ * value that only takes effect after a restart. Register a setting here by its key; the function receives the selected
+ * value and returns the warning, or null when that value needs none.
  */
 public final class SystemConfigurationOptionWarnings {
 
-	private static final Map<String, Function<String, String>> WARNINGS =
-		Map.of(ClimateConfiguration.HISTORY_SOURCE, SystemConfigurationOptionWarnings::climateHistorySourceWarning);
+	/**
+	 * Read once when each pooled GeoShapeProvider bean is created.
+	 * Requires restart for all of them get the changed value.
+	 * The key is defined by the backend's LegacyPropertyMigration.
+	 */
+	static final String GEOCODING_EPSG4326_WKT = "GEOCODING_EPSG4326_WKT";
+
+	private static final Map<String, Function<String, String>> WARNINGS = Map.of(
+		ClimateConfiguration.HISTORY_SOURCE,
+		SystemConfigurationOptionWarnings::climateHistorySourceWarning,
+		GEOCODING_EPSG4326_WKT,
+		SystemConfigurationOptionWarnings::restartRequiredWarning);
 
 	private SystemConfigurationOptionWarnings() {
+	}
+
+	/**
+	 * @return whether a warning is registered for the setting
+	 */
+	public static boolean hasWarning(String configKey) {
+		return configKey != null && WARNINGS.containsKey(configKey);
 	}
 
 	/**
@@ -45,6 +62,10 @@ public final class SystemConfigurationOptionWarnings {
 
 		Function<String, String> warning = configKey != null ? WARNINGS.get(configKey) : null;
 		return warning != null ? warning.apply(selectedValue) : null;
+	}
+
+	private static String restartRequiredWarning(String selectedValue) {
+		return I18nProperties.getString(Strings.infoSystemConfigurationValueRestartRequired);
 	}
 
 	/**
