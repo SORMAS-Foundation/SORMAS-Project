@@ -104,7 +104,7 @@ class ExternalMessageCustomizableFieldsTest extends AbstractUnitTest {
 		assertEquals(Map.of(fields.get(0).getField(), "test"), response.getValidPatchDictionary().getDictionary());
 		assertEquals(Map.of(fields.get(1).getField(), failure), response.getFailures());
 		ArgumentCaptor<CustomizableFieldDataPatchRequest> captor = ArgumentCaptor.forClass(CustomizableFieldDataPatchRequest.class);
-		verify(patcher).patch(captor.capture(), eq(DataReplacementStrategy.IF_NOT_ALREADY_PRESENT), eq(EmptyValueBehavior.IGNORE));
+		verify(patcher).patch(captor.capture());
 		CustomizableFieldDataPatchRequest request = captor.getValue();
 		assertSame(fields, request.getPatchingTuples());
 		assertNull(request.getCaseDataDto());

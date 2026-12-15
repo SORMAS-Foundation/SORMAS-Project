@@ -14,13 +14,10 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
-
 import de.symeda.sormas.api.customizablefield.CustomizableFieldContext;
 import de.symeda.sormas.api.customizablefield.CustomizableFieldMetadataDto;
 import de.symeda.sormas.api.customizablefield.CustomizableFieldValueDto;
 import de.symeda.sormas.api.externalmessage.survey.PatchField;
-import de.symeda.sormas.api.patch.DataReplacementStrategy;
-import de.symeda.sormas.api.patch.EmptyValueBehavior;
 import de.symeda.sormas.api.patch.PlainSinglePatchResult;
 import de.symeda.sormas.backend.AbstractUnitTest;
 import de.symeda.sormas.backend.customizablefield.CustomizableFieldMetadataFacadeEjb.CustomizableFieldMetadataFacadeEjbLocal;
@@ -53,10 +50,10 @@ class CustomizableFieldDataPatcherTest extends AbstractUnitTest {
 			.setEntityUuidDictionary(Map.of(new CustomizableContextIndexKey().setContext(CustomizableFieldContext.CASE), "case"))
 			.setPatchingTuples(List.of(new PlainSinglePatchResult(PatchField.of("Custom.CaseData.example"), input)));
 
-		assertTrue(patcher.patch(request, DataReplacementStrategy.ALWAYS, EmptyValueBehavior.IGNORE).isEmpty());
-		assertNull(patcher.patch(request, DataReplacementStrategy.IF_NOT_ALREADY_PRESENT, EmptyValueBehavior.REPLACE).get(0).getCustomizableFieldValue());
+		assertTrue(patcher.patch(request).isEmpty());
+		assertNull(patcher.patch(request).get(0).getCustomizableFieldValue());
 		assertEquals("original", stored.getValue());
-		assertSame(stored, patcher.patch(request, DataReplacementStrategy.ALWAYS, EmptyValueBehavior.REPLACE).get(0).getCustomizableFieldValue());
+		assertSame(stored, patcher.patch(request).get(0).getCustomizableFieldValue());
 		assertNull(stored.getValue());
 	}
 }
