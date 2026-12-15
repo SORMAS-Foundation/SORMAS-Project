@@ -69,7 +69,6 @@ public class ExposureDtoHelper extends AdoDtoHelper<Exposure, ExposureDto> {
 		target.setDescription(source.getDescription());
 		target.setEatingRawAnimalProducts(source.getEatingRawAnimalProducts());
 		target.setEndDate(source.getEndDate());
-		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setExposureType(source.getExposureType());
 		target.setExposureTypeDetails(source.getExposureTypeDetails());
 		target.setGatheringDetails(source.getGatheringDetails());
@@ -185,7 +184,6 @@ public class ExposureDtoHelper extends AdoDtoHelper<Exposure, ExposureDto> {
 		target.setDescription(source.getDescription());
 		target.setEatingRawAnimalProducts(source.getEatingRawAnimalProducts());
 		target.setEndDate(source.getEndDate());
-		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setExposureType(source.getExposureType());
 		target.setExposureTypeDetails(source.getExposureTypeDetails());
 		target.setGatheringDetails(source.getGatheringDetails());

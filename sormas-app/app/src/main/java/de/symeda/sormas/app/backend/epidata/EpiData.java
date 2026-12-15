@@ -58,14 +58,10 @@ public class EpiData extends PseudonymizableAdo {
 	private static final long serialVersionUID = -8294812479501735785L;
 
 	public static final String TABLE_NAME = "epidata";
-	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 	public static final String I18N_PREFIX = "EpiData";
 
 	@Enumerated(EnumType.STRING)
 	private YesNoUnknown exposureDetailsKnown;
-
-	@DatabaseField(columnName = "additionalFields")
-	private String additionalFieldsJson;
 	@Enumerated(EnumType.STRING)
 	private YesNoUnknown activityAsCaseDetailsKnown;
 	@Enumerated(EnumType.STRING)
@@ -468,13 +464,5 @@ public class EpiData extends PseudonymizableAdo {
 
 	public void setTypeOfClinicalService(TypeOfClinicalService typeOfClinicalService) {
 		this.typeOfClinicalService = typeOfClinicalService;
-	}
-
-	public String getAdditionalFieldsJson() {
-		return additionalFieldsJson;
-	}
-
-	public void setAdditionalFieldsJson(String additionalFieldsJson) {
-		this.additionalFieldsJson = additionalFieldsJson;
 	}
 }

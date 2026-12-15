@@ -122,7 +122,6 @@ public class CaseDtoHelper extends PersonDependentDtoHelper<Case, CaseDataDto> {
 		target.setInvestigatedDate(source.getInvestigatedDate());
 		target.setDistrictLevelDate(source.getDistrictLevelDate());
 
-		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setReportDate(source.getReportDate());
 		target.setReportingUser(DatabaseHelper.getUserDao().getByReferenceDto(source.getReportingUser()));
 
@@ -315,7 +314,6 @@ public class CaseDtoHelper extends PersonDependentDtoHelper<Case, CaseDataDto> {
 		}
 
 		target.setInvestigatedDate(source.getInvestigatedDate());
-		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setReportDate(source.getReportDate());
 		target.setDistrictLevelDate(source.getDistrictLevelDate());
 
