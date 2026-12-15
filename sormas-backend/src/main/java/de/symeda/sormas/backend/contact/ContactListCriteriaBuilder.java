@@ -1,3 +1,17 @@
+/*
+ * SORMAS® - Surveillance Outbreak Response Management & Analysis System
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
 package de.symeda.sormas.backend.contact;
 
 import java.util.ArrayList;
@@ -6,7 +20,6 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.function.BiFunction;
-import java.util.stream.Collectors;
 
 import javax.ejb.EJB;
 import javax.ejb.LocalBean;
@@ -25,11 +38,14 @@ import javax.persistence.criteria.Selection;
 
 import org.apache.commons.collections4.CollectionUtils;
 
+import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.contact.ContactCriteria;
 import de.symeda.sormas.api.contact.ContactIndexDetailedDto;
 import de.symeda.sormas.api.contact.ContactIndexDto;
+import de.symeda.sormas.api.contact.ContactRelation;
 import de.symeda.sormas.api.person.PersonContactDetailType;
 import de.symeda.sormas.api.utils.SortProperty;
+import de.symeda.sormas.backend.CaptionFunctions;
 import de.symeda.sormas.backend.ExtendedPostgreSQL94Dialect;
 import de.symeda.sormas.backend.caze.Case;
 import de.symeda.sormas.backend.caze.CaseQueryContext;
@@ -57,6 +73,8 @@ public class ContactListCriteriaBuilder {
 
 	@EJB
 	private ContactService contactService;
+
+	private final CaptionFunctions captionFunctions = new CaptionFunctions();
 
 	public CriteriaQuery<Tuple> buildIndexCriteria(ContactCriteria contactCriteria, List<SortProperty> sortProperties, List<Long> ids) {
 		return buildIndexCriteria(Tuple.class, this::getContactIndexSelections, contactCriteria, this::getIndexOrders, sortProperties, ids);
@@ -190,19 +208,23 @@ public class ContactListCriteriaBuilder {
 		case ContactIndexDto.FOLLOW_UP_STATUS:
 		case ContactIndexDto.FOLLOW_UP_UNTIL:
 		case ContactIndexDto.REPORT_DATE_TIME:
-		case ContactIndexDto.DISEASE:
 		case ContactIndexDto.CASE_CLASSIFICATION:
 		case ContactIndexDto.VACCINATION_STATUS:
 		case ContactIndexDto.PROPHYLAXIS_PRESCRIBED:
 		case ContactIndexDto.PRESCRIBED_DRUG:
-		case ContactIndexDto.PRESCRIBED_DRUG_TEXT:
 			expressions.add(contact.get(sortProperty.propertyName));
 			break;
+		case ContactIndexDto.DISEASE:
+			// the list shows the short caption, and for OTHER the disease details: OTHER contacts sort by their details among the other diseases
+			expressions.add(captionFunctions.enumCaption(cb, Disease.class, contact.get(Contact.DISEASE), contact.get(Contact.DISEASE_DETAILS)));
+			break;
+		// free text: '' is treated like NULL, so empty values sort last (in both directions, see buildIndexCriteria)
+		case ContactIndexDto.PRESCRIBED_DRUG_TEXT:
 		case ContactIndexDto.EXTERNAL_ID:
 		case ContactIndexDto.EXTERNAL_TOKEN:
 		case ContactIndexDto.INTERNAL_TOKEN:
 		case ContactIndexDto.CASE_REFERENCE_NUMBER:
-			expressions.add(cb.lower(contact.get(sortProperty.propertyName)));
+			expressions.add(CriteriaBuilderHelper.lowerAndEmptyToNull(cb, contact.get(sortProperty.propertyName)));
 			break;
 		case ContactIndexDto.PERSON_UUID:
 			expressions.add(joins.getPerson().get(Person.UUID));
@@ -210,14 +232,14 @@ public class ContactListCriteriaBuilder {
 		case ContactIndexDto.PERSON_NATIONAL_HEALTH_ID:
 		case ContactIndexDto.PERSON_FIRST_NAME:
 		case ContactIndexDto.PERSON_LAST_NAME:
-			expressions.add(cb.lower(joins.getPerson().get(sortProperty.propertyName)));
+			expressions.add(CriteriaBuilderHelper.lowerAndEmptyToNull(cb, joins.getPerson().get(sortProperty.propertyName)));
 			break;
 		case ContactIndexDto.SYMPTOM_JOURNAL_STATUS:
 			expressions.add(joins.getPerson().get(sortProperty.propertyName));
 			break;
 		case ContactIndexDto.CAZE:
-			expressions.add(cb.lower(joins.getCasePerson().get(Person.FIRST_NAME)));
-			expressions.add(cb.lower(joins.getCasePerson().get(Person.LAST_NAME)));
+			expressions.add(CriteriaBuilderHelper.lowerAndEmptyToNull(cb, joins.getCasePerson().get(Person.FIRST_NAME)));
+			expressions.add(CriteriaBuilderHelper.lowerAndEmptyToNull(cb, joins.getCasePerson().get(Person.LAST_NAME)));
 			break;
 		case ContactIndexDto.REGION_UUID:
 			expressions.add(cb.lower(joins.getRegion().get(Region.NAME)));
@@ -269,19 +291,24 @@ public class ContactListCriteriaBuilder {
 		case ContactIndexDetailedDto.APPROXIMATE_AGE:
 			return Collections.singletonList(joins.getPerson().get(sortProperty.propertyName));
 		case ContactIndexDetailedDto.PHONE:
-			return Collections.singletonList(joins.getPersonJoins().getPhone().get(PersonContactDetail.CONTACT_INFORMATION));
+			return Collections.singletonList(
+				CriteriaBuilderHelper.lowerAndEmptyToNull(cb, joins.getPersonJoins().getPhone().get(PersonContactDetail.CONTACT_INFORMATION)));
 		case ContactIndexDetailedDto.DISTRICT_NAME:
 			return Collections.singletonList(cb.lower(joins.getDistrict().get(District.NAME)));
+		case ContactIndexDetailedDto.HOUSE_NUMBER:
+			// Normally not reached: buildIndexCriteria sorts house numbers with CriteriaBuilderHelper.naturalSortOrders.
+			// Kept as a fallback, so a call that bypasses it still sorts by the text instead of throwing.
 		case ContactIndexDetailedDto.CITY:
 		case ContactIndexDetailedDto.STREET:
-		case ContactIndexDetailedDto.HOUSE_NUMBER:
 		case ContactIndexDetailedDto.ADDITIONAL_INFORMATION:
 		case ContactIndexDetailedDto.POSTAL_CODE:
-			return Collections.singletonList(cb.lower(joins.getAddress().get(sortProperty.propertyName)));
+			// '' is treated like NULL, so empty values sort last (in both directions, see buildIndexCriteria)
+			return Collections.singletonList(CriteriaBuilderHelper.lowerAndEmptyToNull(cb, joins.getAddress().get(sortProperty.propertyName)));
 		case ContactIndexDetailedDto.REPORTING_USER:
 			return Arrays.asList(cb.lower(joins.getReportingUser().get(User.FIRST_NAME)), cb.lower(joins.getReportingUser().get(User.LAST_NAME)));
 		case ContactIndexDetailedDto.RELATION_TO_CASE:
-			return Collections.singletonList(contact.get(Contact.RELATION_TO_CASE));
+			// by the caption shown in the list, not by the stored enum name
+			return Collections.singletonList(captionFunctions.enumCaption(cb, ContactRelation.class, contact.get(Contact.RELATION_TO_CASE)));
 		default:
 			return this.getIndexOrders(sortProperty, contact, joins, cb);
 		}
@@ -315,9 +342,16 @@ public class ContactListCriteriaBuilder {
 		} else {
 			List<Order> order = new ArrayList<>(sortProperties.size());
 			for (SortProperty sortProperty : sortProperties) {
-				List<Expression<?>> expressions = orderExpressionProvider.forProperty(sortProperty, contact, joins, cb);
-				orderBySelections.addAll(expressions);
-				order.addAll(expressions.stream().map(e -> sortProperty.ascending ? cb.asc(e) : cb.desc(e)).collect(Collectors.toList()));
+				// house numbers: shared natural sort; all others: shared orders. Both put empty values last in both directions.
+				List<Order> propertyOrders = ContactIndexDetailedDto.HOUSE_NUMBER.equals(sortProperty.propertyName)
+					? CriteriaBuilderHelper.naturalSortOrders(cb, joins.getAddress().get(Location.HOUSE_NUMBER), sortProperty.ascending)
+					: CriteriaBuilderHelper.orders(
+						cb,
+						sortProperty.ascending,
+						orderExpressionProvider.forProperty(sortProperty, contact, joins, cb).toArray(new Expression<?>[0]));
+				// select the orders' expressions, not the provided ones: for text they differ
+				propertyOrders.forEach(propertyOrder -> orderBySelections.add(propertyOrder.getExpression()));
+				order.addAll(propertyOrders);
 			}
 			cq.orderBy(order);
 		}

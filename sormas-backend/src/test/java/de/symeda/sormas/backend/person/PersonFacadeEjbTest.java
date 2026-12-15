@@ -1,3 +1,17 @@
+/*
+ * SORMAS® - Surveillance Outbreak Response Management & Analysis System
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
 package de.symeda.sormas.backend.person;
 
 import static org.hamcrest.CoreMatchers.equalTo;
@@ -232,6 +246,56 @@ public class PersonFacadeEjbTest extends AbstractBeanTest {
 		// ALL
 		List<PersonIndexDto> allList = cut.getIndexList(new PersonCriteria().personAssociation(PersonAssociation.ALL), offset, limit, sortProperties);
 		assertThat(allList, hasSize(allCount));
+	}
+
+	/**
+	 * Sorting the person directory by house number orders like the case directory:
+	 * <ol>
+	 * <li>by leading number: "5" (H6), "6" (H2), "12a" (H5), "12b" (H4), "60" (H1), "456" (H3)</li>
+	 * <li>no leading number, by text: "Lot B" (H7)</li>
+	 * <li>no value: "" (H8), not set (H9)</li>
+	 * </ol>
+	 * Descending reverses the numbers and the "12a"/"12b" text, but "Lot B" and the empty values stay last. The person directory has no
+	 * tie-breaker, so H8 and H9 can come in either order.
+	 */
+	@Test
+	public void testGetIndexListSortedByHouseNumber() {
+
+		loginWith(nationalUser);
+
+		createCaseWithHouseNumber("H1", "60");
+		createCaseWithHouseNumber("H2", "6");
+		createCaseWithHouseNumber("H3", "456");
+		createCaseWithHouseNumber("H4", "12b");
+		createCaseWithHouseNumber("H5", "12a");
+		createCaseWithHouseNumber("H6", "5");
+		createCaseWithHouseNumber("H7", "Lot B");
+		createCaseWithHouseNumber("H8", "");
+		createCaseWithHouseNumber("H9", null);
+
+		List<String> ascending = getFirstNamesSortedBy(PersonIndexDto.HOUSE_NUMBER, true);
+		assertEquals(9, ascending.size());
+		assertEquals(Arrays.asList("H6", "H2", "H5", "H4", "H1", "H3", "H7"), ascending.subList(0, 7));
+		assertThat(ascending.subList(7, 9), containsInAnyOrder("H8", "H9"));
+
+		List<String> descending = getFirstNamesSortedBy(PersonIndexDto.HOUSE_NUMBER, false);
+		assertEquals(9, descending.size());
+		assertEquals(Arrays.asList("H3", "H1", "H4", "H5", "H2", "H6", "H7"), descending.subList(0, 7));
+		assertThat(descending.subList(7, 9), containsInAnyOrder("H8", "H9"));
+	}
+
+	private void createCaseWithHouseNumber(String firstName, String houseNumber) {
+
+		PersonDto person = creator.createPerson(firstName, "Person", p -> p.getAddress().setHouseNumber(houseNumber));
+		creator.createCase(nationalUser.toReference(), person.toReference(), rdcf);
+	}
+
+	private List<String> getFirstNamesSortedBy(String propertyName, boolean ascending) {
+
+		return getPersonFacade().getIndexList(new PersonCriteria(), 0, 100, Collections.singletonList(new SortProperty(propertyName, ascending)))
+			.stream()
+			.map(PersonIndexDto::getFirstName)
+			.collect(Collectors.toList());
 	}
 
 	@Test

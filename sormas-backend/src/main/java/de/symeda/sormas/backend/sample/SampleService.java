@@ -1,20 +1,18 @@
-/*******************************************************************************
+/*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2018 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
- *
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
- *
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
- *******************************************************************************/
+ */
+
 package de.symeda.sormas.backend.sample;
 
 import java.sql.Timestamp;
@@ -86,6 +84,7 @@ import de.symeda.sormas.api.utils.DataHelper;
 import de.symeda.sormas.api.utils.DateHelper;
 import de.symeda.sormas.api.utils.SortProperty;
 import de.symeda.sormas.api.utils.fieldaccess.checkers.AnnotationBasedFieldAccessChecker;
+import de.symeda.sormas.backend.CaptionFunctions;
 import de.symeda.sormas.backend.caze.Case;
 import de.symeda.sormas.backend.caze.CaseFacadeEjb;
 import de.symeda.sormas.backend.caze.CaseQueryContext;
@@ -154,6 +153,8 @@ public class SampleService extends AbstractDeletableAdoService<Sample>
 	@EJB
 	private ConfigFacadeEjbLocal configFacade;
 
+	private final CaptionFunctions captionFunctions = new CaptionFunctions();
+
 	public SampleService() {
 		super(Sample.class, DeletableEntityType.SAMPLE);
 	}
@@ -201,13 +202,6 @@ public class SampleService extends AbstractDeletableAdoService<Sample>
 			SampleJoins joins = sampleQueryContext.getJoins();
 
 			final Join<Sample, Case> caze = joins.getCaze();
-			final Join<Sample, Contact> contact = joins.getContact();
-			final Join<EventParticipant, Event> event = joins.getEvent();
-
-			Expression<Object> diseaseDetailsSelect = cb.selectCase()
-				.when(cb.isNotNull(caze), caze.get(Case.DISEASE_DETAILS))
-				.otherwise(
-					cb.selectCase().when(cb.isNotNull(contact), contact.get(Contact.DISEASE_DETAILS)).otherwise(event.get(Event.DISEASE_DETAILS)));
 
 			List<Selection<?>> selections = new ArrayList<>(
 				Arrays.asList(
@@ -236,7 +230,7 @@ public class SampleService extends AbstractDeletableAdoService<Sample>
 					joins.getEventParticipantPerson().get(Person.FIRST_NAME),
 					joins.getEventParticipantPerson().get(Person.LAST_NAME),
 					sampleQueryContext.getDiseaseExpression(),
-					diseaseDetailsSelect,
+					sampleQueryContext.getDiseaseDetailsExpression(),
 					sample.get(Sample.PATHOGEN_TEST_RESULT),
 					sample.get(Sample.ADDITIONAL_TESTING_REQUESTED),
 					cb.isNotEmpty(sample.get(Sample.ADDITIONAL_TESTS)),
@@ -413,7 +407,13 @@ public class SampleService extends AbstractDeletableAdoService<Sample>
 					order = orderBuilder.build(cb.lower(sample.get(sortProperty.propertyName)));
 					break;
 				case SampleIndexDto.DISEASE:
-					order = orderBuilder.build(sampleQueryContext.getDiseaseExpression());
+					// the list shows the short caption, and for OTHER the disease details: OTHER samples sort by their details among the other diseases
+					order = orderBuilder.build(
+						captionFunctions.enumCaption(
+							cb,
+							Disease.class,
+							sampleQueryContext.getDiseaseExpression(),
+							sampleQueryContext.getDiseaseDetailsExpression()));
 					break;
 				case SampleIndexDto.EPID_NUMBER:
 					order = orderBuilder.build(cb.lower(joins.getCaze().get(Case.EPID_NUMBER)));
@@ -435,7 +435,14 @@ public class SampleService extends AbstractDeletableAdoService<Sample>
 					order = orderBuilder.build(cb.lower(sampleQueryContext.getDistrictNameExpression()));
 					break;
 				case SampleIndexDto.LAB:
-					order = orderBuilder.build(cb.lower(joins.getLab().get(Facility.NAME)));
+					// the list shows the caption of the constant facilities ("Other facility", "Home or other place"), not their stored names
+					// "OTHER_FACILITY" / "NO_FACILITY", and the name of all other labs
+					order = orderBuilder.build(
+						cb.function(
+							captionFunctions.facilityFunctionName(I18nProperties.getUserLanguage()),
+							String.class,
+							joins.getLab().get(Facility.UUID),
+							joins.getLab().get(Facility.NAME)));
 					break;
 				default:
 					throw new IllegalArgumentException(sortProperty.propertyName);

@@ -1,6 +1,6 @@
 /*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2023 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -346,14 +346,18 @@ public class EnvironmentSampleFacadeEjb
 					expression = cb.lower(joins.getEnvironment().get(Environment.ENVIRONMENT_NAME));
 					break;
 				case EnvironmentSampleIndexDto.LOCATION:
+					// Street, house number (shared natural sort), postal code, city as separate keys. Concatenating them would make
+					// the whole key NULL as soon as one part is NULL, so such addresses would not be sorted at all.
+					// The orders are added here, so the single-expression handling below the switch is skipped.
 					Join<EnvironmentSample, Location> location = joins.getLocation();
-					expression = cb.lower(
-						cb.concat(
-							cb.concat(
-								cb.concat(location.get(Location.STREET), location.get(Location.HOUSE_NUMBER)),
-								location.get(Location.POSTAL_CODE)),
-							location.get(Location.CITY)));
-					break;
+					List<Order> locationOrders = new ArrayList<>(CriteriaBuilderHelper.orders(cb, sortProperty.ascending, cb.lower(location.get(Location.STREET))));
+					locationOrders.addAll(CriteriaBuilderHelper.naturalSortOrders(cb, location.get(Location.HOUSE_NUMBER), sortProperty.ascending));
+					locationOrders.addAll(
+						CriteriaBuilderHelper
+							.orders(cb, sortProperty.ascending, cb.lower(location.get(Location.POSTAL_CODE)), cb.lower(location.get(Location.CITY))));
+					locationOrders.forEach(locationOrder -> selections.add(locationOrder.getExpression()));
+					order.addAll(locationOrders);
+					continue;
 				case EnvironmentSampleIndexDto.DISTRICT:
 					expression = cb.lower(joins.getLocationJoins().getDistrict().get(District.NAME));
 					break;

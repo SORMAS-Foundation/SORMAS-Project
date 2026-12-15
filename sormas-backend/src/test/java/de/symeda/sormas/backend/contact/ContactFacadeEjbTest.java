@@ -1,24 +1,22 @@
-/*******************************************************************************
+/*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2018 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
- *
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
- *
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
- *******************************************************************************/
+ */
 package de.symeda.sormas.backend.contact;
 
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.emptyOrNullString;
 import static org.hamcrest.Matchers.hasSize;
@@ -75,6 +73,7 @@ import de.symeda.sormas.api.contact.ContactFacade;
 import de.symeda.sormas.api.contact.ContactIndexDetailedDto;
 import de.symeda.sormas.api.contact.ContactIndexDto;
 import de.symeda.sormas.api.contact.ContactReferenceDto;
+import de.symeda.sormas.api.contact.ContactRelation;
 import de.symeda.sormas.api.contact.ContactSimilarityCriteria;
 import de.symeda.sormas.api.contact.ContactStatus;
 import de.symeda.sormas.api.contact.FollowUpStatus;
@@ -149,6 +148,203 @@ import de.symeda.sormas.backend.infrastructure.region.Region;
 import de.symeda.sormas.backend.visit.Visit;
 
 public class ContactFacadeEjbTest extends AbstractBeanTest {
+
+	/**
+	 * Sorting the detailed contact directory by house number orders like the case directory (shared
+	 * CriteriaBuilderHelper.naturalSortOrders):
+	 * <ol>
+	 * <li>by leading number: "5" (H6), "6" (H2), "12a" (H5), "12b" (H4), "60" (H1), "456" (H3)</li>
+	 * <li>no leading number, by text: "Lot B" (H7)</li>
+	 * <li>no value: "" (H8), not set (H9)</li>
+	 * </ol>
+	 * Descending reverses the numbers and the "12a"/"12b" text, but "Lot B" and the empty values stay last. The contact directory has no
+	 * tie-breaker, so H8 and H9 can come in either order.
+	 */
+	@Test
+	public void testGetIndexDetailedListSortedByHouseNumber() {
+
+		RDCF rdcf = creator.createRDCF();
+		UserDto user = creator.createNationalUser();
+		loginWith(user);
+
+		createContactWithHouseNumber(rdcf, user, "H1", "60");
+		createContactWithHouseNumber(rdcf, user, "H2", "6");
+		createContactWithHouseNumber(rdcf, user, "H3", "456");
+		createContactWithHouseNumber(rdcf, user, "H4", "12b");
+		createContactWithHouseNumber(rdcf, user, "H5", "12a");
+		createContactWithHouseNumber(rdcf, user, "H6", "5");
+		createContactWithHouseNumber(rdcf, user, "H7", "Lot B");
+		createContactWithHouseNumber(rdcf, user, "H8", "");
+		createContactWithHouseNumber(rdcf, user, "H9", null);
+
+		List<String> ascending = getDetailedFirstNamesSortedBy(ContactIndexDetailedDto.HOUSE_NUMBER, true);
+		assertEquals(9, ascending.size());
+		assertEquals(Arrays.asList("H6", "H2", "H5", "H4", "H1", "H3", "H7"), ascending.subList(0, 7));
+		assertThat(ascending.subList(7, 9), containsInAnyOrder("H8", "H9"));
+
+		List<String> descending = getDetailedFirstNamesSortedBy(ContactIndexDetailedDto.HOUSE_NUMBER, false);
+		assertEquals(9, descending.size());
+		assertEquals(Arrays.asList("H3", "H1", "H4", "H5", "H2", "H6", "H7"), descending.subList(0, 7));
+		assertThat(descending.subList(7, 9), containsInAnyOrder("H8", "H9"));
+	}
+
+	/**
+	 * Rows without a value come last in the contact directory, in ascending and in descending order, and '' counts as no value
+	 * (CriteriaBuilderHelper.orders with hibernate.order_by.default_null_ordering=last). External IDs: "b" (E1), "A" (E2), "" (E3), not
+	 * set (E4).
+	 * <ul>
+	 * <li>ascending: E2, E1, then E3/E4</li>
+	 * <li>descending: E1, E2, then E3/E4 (by default PostgreSQL would put E4 first). This also checks that the setting applies to
+	 * Criteria queries.</li>
+	 * </ul>
+	 * The contact directory has no tie-breaker, so E3 and E4 can come in either order.
+	 */
+	@Test
+	public void testGetIndexListSortsEmptyValuesLast() {
+
+		RDCF rdcf = creator.createRDCF();
+		UserDto user = creator.createNationalUser();
+		loginWith(user);
+
+		createContactWithExternalId(rdcf, user, "E1", "b");
+		createContactWithExternalId(rdcf, user, "E2", "A");
+		createContactWithExternalId(rdcf, user, "E3", "");
+		createContactWithExternalId(rdcf, user, "E4", null);
+
+		for (boolean detailed : Arrays.asList(false, true)) {
+			List<String> ascending = getFirstNamesSortedBy(ContactIndexDto.EXTERNAL_ID, true, detailed);
+			assertEquals(4, ascending.size());
+			assertEquals(Arrays.asList("E2", "E1"), ascending.subList(0, 2), "detailed: " + detailed);
+			assertThat(ascending.subList(2, 4), containsInAnyOrder("E3", "E4"));
+
+			List<String> descending = getFirstNamesSortedBy(ContactIndexDto.EXTERNAL_ID, false, detailed);
+			assertEquals(4, descending.size());
+			assertEquals(Arrays.asList("E1", "E2"), descending.subList(0, 2), "detailed: " + detailed);
+			assertThat(descending.subList(2, 4), containsInAnyOrder("E3", "E4"));
+		}
+	}
+
+	/**
+	 * Sorting the detailed contact directory by relationship with the case uses the caption shown in the list (English), not the stored
+	 * value. Stored order would be FAMILY_MEMBER_OR_FRIEND (R1), MEDICAL_CARE (R2), OTHER (R3), SAME_ENVIRONMENT (R4), SAME_HOUSEHOLD (R5);
+	 * caption order is "Live in the same household" (R5), "Other" (R3), "Other family member or friend" (R1), "Provided medical care for
+	 * the case" (R2), "Work in the same environment" (R4). R6 has no relationship and is last in both directions.
+	 */
+	@Test
+	public void testGetIndexDetailedListSortedByRelationToCaseCaption() {
+
+		RDCF rdcf = creator.createRDCF();
+		UserDto user = creator.createNationalUser();
+		loginWith(user);
+		I18nProperties.setUserLanguage(Language.EN);
+		try {
+			createContactWithRelationToCase(rdcf, user, "R1", ContactRelation.FAMILY_MEMBER_OR_FRIEND);
+			createContactWithRelationToCase(rdcf, user, "R2", ContactRelation.MEDICAL_CARE);
+			createContactWithRelationToCase(rdcf, user, "R3", ContactRelation.OTHER);
+			createContactWithRelationToCase(rdcf, user, "R4", ContactRelation.SAME_ENVIRONMENT);
+			createContactWithRelationToCase(rdcf, user, "R5", ContactRelation.SAME_HOUSEHOLD);
+			createContactWithRelationToCase(rdcf, user, "R6", null);
+
+			assertEquals(
+				Arrays.asList("R5", "R3", "R1", "R2", "R4", "R6"),
+				getDetailedFirstNamesSortedBy(ContactIndexDetailedDto.RELATION_TO_CASE, true));
+			assertEquals(
+				Arrays.asList("R4", "R2", "R1", "R3", "R5", "R6"),
+				getDetailedFirstNamesSortedBy(ContactIndexDetailedDto.RELATION_TO_CASE, false));
+		} finally {
+			I18nProperties.removeUserLanguage();
+		}
+	}
+
+	/**
+	 * Sorting the contact directory by contact status uses the caption shown in the list, not the stored value. FR captions: "Contact
+	 * actif" (S1, ACTIVE), "Converti en cas" (S2, CONVERTED), "Abandonné" (S3, DROPPED). Caption order: S3, S1, S2; the stored order would
+	 * be S1, S2, S3, and descending S3, S2, S1 (as reported: "Abandonné", "Converti en cas", "Contact actif").
+	 */
+	@Test
+	public void testGetIndexListSortedByContactStatusCaption() {
+
+		RDCF rdcf = creator.createRDCF();
+		UserDto user = creator.createNationalUser();
+		loginWith(user);
+		createContactWithContactStatus(rdcf, user, "S1", ContactStatus.ACTIVE);
+		createContactWithContactStatus(rdcf, user, "S2", ContactStatus.CONVERTED);
+		createContactWithContactStatus(rdcf, user, "S3", ContactStatus.DROPPED);
+
+		I18nProperties.setUserLanguage(Language.FR);
+		try {
+			for (boolean detailed : new boolean[] {
+				false,
+				true }) {
+				assertEquals(
+					Arrays.asList("S3", "S1", "S2"),
+					getFirstNamesSortedBy(ContactIndexDto.CONTACT_STATUS, true, detailed),
+					"detailed: " + detailed);
+				assertEquals(
+					Arrays.asList("S2", "S1", "S3"),
+					getFirstNamesSortedBy(ContactIndexDto.CONTACT_STATUS, false, detailed),
+					"detailed: " + detailed);
+			}
+		} finally {
+			I18nProperties.removeUserLanguage();
+		}
+	}
+
+	/**
+	 * Saving recalculates the contact status (e.g. CONVERTED needs a resulting case), so the status is written directly to the database.
+	 * JPQL uses the entity name "contact" from {@code @Entity(name = "contact")}, not the class name.
+	 */
+	private void createContactWithContactStatus(RDCF rdcf, UserDto user, String firstName, ContactStatus contactStatus) {
+
+		PersonDto person = creator.createPerson(firstName, "Person");
+		ContactDto contact = creator.createContact(rdcf, user.toReference(), person.toReference());
+		executeInTransaction(em -> {
+			em.createQuery("UPDATE contact c SET c.contactStatus = :contactStatus WHERE c.uuid = :uuid")
+				.setParameter("contactStatus", contactStatus)
+				.setParameter("uuid", contact.getUuid())
+				.executeUpdate();
+		});
+	}
+
+	private void createContactWithRelationToCase(RDCF rdcf, UserDto user, String firstName, ContactRelation relationToCase) {
+
+		PersonDto person = creator.createPerson(firstName, "Person");
+		ContactDto contact = creator.createContact(rdcf, user.toReference(), person.toReference());
+		contact.setRelationToCase(relationToCase);
+		getContactFacade().save(contact);
+	}
+
+	private void createContactWithExternalId(RDCF rdcf, UserDto user, String firstName, String externalId) {
+
+		PersonDto person = creator.createPerson(firstName, "Person");
+		ContactDto contact = creator.createContact(rdcf, user.toReference(), person.toReference());
+		contact.setExternalID(externalId);
+		getContactFacade().save(contact);
+	}
+
+	private List<String> getFirstNamesSortedBy(String propertyName, boolean ascending, boolean detailed) {
+
+		List<SortProperty> sortProperties = Collections.singletonList(new SortProperty(propertyName, ascending));
+		List<? extends ContactIndexDto> contacts = detailed
+			? getContactFacade().getIndexDetailedList(new ContactCriteria(), 0, 100, sortProperties)
+			: getContactFacade().getIndexList(new ContactCriteria(), 0, 100, sortProperties);
+		return contacts.stream().map(ContactIndexDto::getFirstName).collect(Collectors.toList());
+	}
+
+	private void createContactWithHouseNumber(RDCF rdcf, UserDto user, String firstName, String houseNumber) {
+
+		PersonDto person = creator.createPerson(firstName, "Person", p -> p.getAddress().setHouseNumber(houseNumber));
+		creator.createContact(rdcf, user.toReference(), person.toReference());
+	}
+
+	private List<String> getDetailedFirstNamesSortedBy(String propertyName, boolean ascending) {
+
+		return getContactFacade()
+			.getIndexDetailedList(new ContactCriteria(), 0, 100, Collections.singletonList(new SortProperty(propertyName, ascending)))
+			.stream()
+			.map(ContactIndexDto::getFirstName)
+			.collect(Collectors.toList());
+	}
 
 	@Test
 	public void testValidateWithNullReportingUser() {

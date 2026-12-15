@@ -120,6 +120,13 @@
 		<properties>
 			<property name="hibernate.dialect" value="de.symeda.sormas.backend.ExtendedPostgreSQL94Dialect"/>
 			<property name="hibernate.criteria.literal_handling_mode" value="bind"/>
+			<!--
+				Every ORDER BY of a JPQL or Criteria query without its own NULLS FIRST/LAST gets NULLS LAST,
+				so rows without a value end up after all rows with one, in ascending and in descending order.
+				Example: sorting by report date descending gives 2026-12-14, 2026-11-02, (no date).
+				Native SQL queries and sorting in Java are not affected.
+			-->
+			<property name="hibernate.order_by.default_null_ordering" value="last"/>
 			<property name="hibernate.transaction.jta.platform"
 					  value="org.hibernate.service.jta.platform.internal.SunOneJtaPlatform"/>
 			<property name="hibernate.show_sql" value="false"/>

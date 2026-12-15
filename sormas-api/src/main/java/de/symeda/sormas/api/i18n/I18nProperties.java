@@ -240,6 +240,29 @@ public final class I18nProperties {
 		return result;
 	}
 
+	/**
+	 * Same as {@link #getPrefixCaption(String, String, String)}, but in the given language instead of the current user's language: the
+	 * caption of "prefix.key", else the caption of "key", else {@code defaultValue}. A {@code null} language counts as the default
+	 * language. Example: {@code getPrefixCaption(Language.FR, "Facility", "OTHER_FACILITY", null)} gives "Autre établissement",
+	 * with {@link Language#EN} it gives "Other facility".
+	 */
+	public static String getPrefixCaption(Language language, String prefix, String key, String defaultValue) {
+
+		if (key == null) {
+			return defaultValue;
+		}
+
+		I18nProperties instance = getInstance(language);
+		String result = null;
+		if (prefix != null) {
+			result = instance.captionProperties.getString(prefix + "." + key);
+		}
+		if (result == null) {
+			result = instance.captionProperties.getString(key, defaultValue);
+		}
+		return result;
+	}
+
 	public static String getPrefixCaptionShort(String prefix, String key) {
 		return getPrefixCaption(prefix, key, null, "short");
 	}

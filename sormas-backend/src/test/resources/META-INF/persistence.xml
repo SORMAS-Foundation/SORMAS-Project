@@ -117,6 +117,8 @@
 		<properties>
       		<property name="hibernate.dialect" value="de.symeda.sormas.backend.ExtendedH2Dialect"/>
 			<property name="hibernate.criteria.literal_handling_mode" value="bind" />
+			<!-- same as in the main persistence.xml, so tests sort NULLs like production -->
+			<property name="hibernate.order_by.default_null_ordering" value="last"/>
 			<property name="hibernate.transaction.jta.platform"
 					  value="org.hibernate.service.jta.platform.internal.SunOneJtaPlatform"/>
 			<property name="javax.persistence.jdbc.driver" value="org.h2.Driver" />
@@ -269,6 +271,8 @@
 			-->
 			<property name="hibernate.dialect" value="de.symeda.sormas.backend.ExtendedPostgreSQL94Dialect"/>
 			<property name="hibernate.criteria.literal_handling_mode" value="bind"/>
+			<!-- same as in the main persistence.xml, so tests sort NULLs like production -->
+			<property name="hibernate.order_by.default_null_ordering" value="last"/>
 			<property name="hibernate.transaction.jta.platform"
 					  value="org.hibernate.service.jta.platform.internal.SunOneJtaPlatform"/>
 			<!--

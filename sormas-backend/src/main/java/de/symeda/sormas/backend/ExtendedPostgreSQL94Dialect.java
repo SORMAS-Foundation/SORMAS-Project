@@ -1,3 +1,18 @@
+/*
+ * SORMAS® - Surveillance Outbreak Response Management & Analysis System
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package de.symeda.sormas.backend;
 
 import java.sql.Types;
@@ -30,6 +45,40 @@ public class ExtendedPostgreSQL94Dialect extends PostgreSQL94Dialect {
 	public final static String AT_END_OF_DAY = "at_end_of_day";
 	public final static String FULLTEXT_SEARCH = "fulltext_search";
 	public final static String EMPTY_TO_NULL = "empty_to_null";
+	/**
+	 * Leading digits of a text value as a number, ignoring leading whitespace; {@code NULL} if the value does not start with a digit.
+	 * Examples: "456" → 456, " 12a" → 12, "12-14" → 12, "0012" → 12, "Lot B" → NULL, "" → NULL, NULL → NULL.
+	 * The result is {@code numeric} (unbounded), so a long digit sequence cannot overflow.
+	 */
+	public final static String LEADING_NUMBER = "leading_number";
+	/**
+	 * Age of a person as a sortable number (higher = older), from (?1) birth year, (?2) birth month, (?3) birth day, (?4) approximate age,
+	 * (?5) approximate age type ('YEARS', 'MONTHS', 'DAYS').
+	 * <ul>
+	 * <li>Birth year set: age = today - birth date. A missing month counts as January, a missing day as the 1st of the month.</li>
+	 * <li>No birth year, approximate age set: the approximate age in the same unit; a missing type counts as years.</li>
+	 * <li>Neither: {@code NULL}.</li>
+	 * </ul>
+	 * Dates are counted as year * 372 + (month - 1) * 31 + (day - 1), i.e. every month has 31 days. This keeps the order of real dates,
+	 * never builds a date (so invalid parts like day 31 in February or month 0 cannot throw), and puts approximate ages on the same
+	 * scale (1 year = 372, 1 month = 31, 1 day = 1). All arithmetic is bigint, so large values cannot overflow.
+	 * Examples with today = 2026-12-14 (key 2026 * 372 + 11 * 31 + 13 = 754,026):
+	 * born 1996, no month/day (counts as 1996-01-01, key 742,512) → 11,514 (30 years + 11 months + 13 days);
+	 * born 1996-12, no day (counts as 1996-12-01, key 742,853) → 11,173 (30 years + 13 days);
+	 * approximately 7 years, no birth year → 2,604; approximately 8 months → 248; nothing set → NULL.
+	 */
+	public final static String AGE_SORT_KEY = "age_sort_key";
+	/**
+	 * SQL of {@link #AGE_SORT_KEY}, valid for PostgreSQL and H2.
+	 */
+	public final static String AGE_SORT_KEY_SQL = "CASE"
+		+ " WHEN ?1 IS NOT NULL THEN"
+		+ " (CAST(EXTRACT(YEAR FROM CURRENT_DATE) AS bigint) * 372 + (CAST(EXTRACT(MONTH FROM CURRENT_DATE) AS bigint) - 1) * 31"
+		+ " + CAST(EXTRACT(DAY FROM CURRENT_DATE) AS bigint) - 1)"
+		+ " - (CAST(?1 AS bigint) * 372 + (CAST(COALESCE(?2, 1) AS bigint) - 1) * 31 + CAST(COALESCE(?3, 1) AS bigint) - 1)"
+		+ " WHEN ?4 IS NOT NULL THEN"
+		+ " CAST(?4 AS bigint) * CASE ?5 WHEN 'MONTHS' THEN 31 WHEN 'DAYS' THEN 1 ELSE 372 END"
+		+ " ELSE NULL END";
 
 	public ExtendedPostgreSQL94Dialect() {
 		super();
@@ -61,5 +110,8 @@ public class ExtendedPostgreSQL94Dialect extends PostgreSQL94Dialect {
 		registerFunction(AT_END_OF_DAY, new SQLFunctionTemplate(StandardBasicTypes.DATE, "?1::date + interval '1 day' - interval '1 microsecond'"));
 		registerFunction(FULLTEXT_SEARCH, new SQLFunctionTemplate(StandardBasicTypes.BOOLEAN, "?1 @@ plainto_tsquery('simple', unaccent(?2))"));
 		registerFunction(EMPTY_TO_NULL, new SQLFunctionTemplate(StandardBasicTypes.STRING, "NULLIF(TRIM(?1), '')"));
+		registerFunction(LEADING_NUMBER, new SQLFunctionTemplate(StandardBasicTypes.BIG_DECIMAL, "CAST(SUBSTRING(?1 FROM '^\\s*([0-9]+)') AS numeric)"));
+		registerFunction(AGE_SORT_KEY, new SQLFunctionTemplate(StandardBasicTypes.LONG, AGE_SORT_KEY_SQL));
+		new CaptionFunctions().register(this::registerFunction);
 	}
 }

@@ -1,20 +1,18 @@
-/*******************************************************************************
+/*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2018 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
- *
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
- *
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
- *******************************************************************************/
+ */
+
 package de.symeda.sormas.backend.sample;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -37,13 +35,16 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.Test;
 
 import de.symeda.sormas.api.Disease;
+import de.symeda.sormas.api.DiseaseHelper;
 import de.symeda.sormas.api.EntityRelevanceStatus;
+import de.symeda.sormas.api.Language;
 import de.symeda.sormas.api.caze.CaseClassification;
 import de.symeda.sormas.api.caze.CaseCriteria;
 import de.symeda.sormas.api.caze.CaseDataDto;
@@ -273,6 +274,156 @@ public class SampleFacadeEjbTest extends AbstractBeanTest {
 		assertEquals(
 			1,
 			getSampleFacade().getIndexList(new SampleCriteria().sampleAssociationType(SampleAssociationType.EVENT_PARTICIPANT), 0, 100, null).size());
+	}
+
+	/**
+	 * #14093: the disease, lab, sample material and test result columns sort by the text the list shows, not by the stored value. Six case
+	 * samples, FR:
+	 * <ul>
+	 * <li>Disease (short caption, for OTHER the disease details): "Buruli", "Choléra", "CoV", "Dengue", "Ebola", "PFA". Sorting by the
+	 * stored value would give PFA (AFP), Choléra, CoV (CORONAVIRUS), Dengue, Ebola (EVD), Buruli (OTHER).</li>
+	 * <li>Lab: "Autre établissement", "biolab Sud", "Centre Pasteur", "Institut Mérieux", "Laboratoire National", "Unilabs". Sorting by the
+	 * stored name would put the other lab (stored as "OTHER_FACILITY") between "Laboratoire National" and "Unilabs".</li>
+	 * <li>Sample material: "Flux de Cerebrospinal", "Le sang", "Selle", "Serum", "Skin lesion crust", "Urine". Stored order: BLOOD,
+	 * CEREBROSPINAL_FLUID, CRUST, SERA, STOOL, URINE.</li>
+	 * <li>Test result: "En attente", "Indéterminé", "Non terminé", "Not applicable", "Positif", then the sample without a result, last in
+	 * both directions. Stored order: INDETERMINATE, NOT_APPLICABLE, NOT_DONE, PENDING, POSITIVE.</li>
+	 * </ul>
+	 * Values with an accent at the deciding position (e.g. "Négatif" vs. "Non terminé") are avoided: the test database compares by code
+	 * point, PostgreSQL by the database collation.
+	 */
+	@Test
+	public void testGetIndexListSortedByShownText() {
+
+		RDCF rdcf = creator.createRDCF("Region", "District", "Community", "Facility");
+		UserDto user = useNationalAdminLogin();
+		getFacilityService().createConstantFacilities();
+		FacilityReferenceDto otherLab = getFacilityFacade().getReferenceByUuid(FacilityDto.OTHER_FACILITY_UUID);
+
+		createCaseSample(rdcf, user, Disease.AFP, null, createLab("Unilabs", rdcf), SampleMaterial.BLOOD, PathogenTestResultType.POSITIVE);
+		createCaseSample(rdcf, user, Disease.CHOLERA, null, otherLab, SampleMaterial.STOOL, PathogenTestResultType.PENDING);
+		createCaseSample(
+			rdcf,
+			user,
+			Disease.CORONAVIRUS,
+			null,
+			createLab("Centre Pasteur", rdcf),
+			SampleMaterial.CRUST,
+			PathogenTestResultType.NOT_DONE);
+		createCaseSample(
+			rdcf,
+			user,
+			Disease.DENGUE,
+			null,
+			createLab("Laboratoire National", rdcf),
+			SampleMaterial.SERA,
+			PathogenTestResultType.INDETERMINATE);
+		createCaseSample(
+			rdcf,
+			user,
+			Disease.EVD,
+			null,
+			createLab("biolab Sud", rdcf),
+			SampleMaterial.URINE,
+			PathogenTestResultType.NOT_APPLICABLE);
+		createCaseSample(rdcf, user, Disease.OTHER, "Buruli", createLab("Institut Mérieux", rdcf), SampleMaterial.CEREBROSPINAL_FLUID, null);
+
+		try {
+			I18nProperties.setUserLanguage(Language.FR);
+			assertSampleIndexListSortedBy(
+				SampleIndexDto.DISEASE,
+				s -> DiseaseHelper.toString(s.getDisease(), s.getDiseaseDetails()),
+				"Buruli",
+				"Choléra",
+				"CoV",
+				"Dengue",
+				"Ebola",
+				"PFA");
+			assertSampleIndexListSortedBy(
+				SampleIndexDto.LAB,
+				s -> s.getLab().getCaption(),
+				"Autre établissement",
+				"biolab Sud",
+				"Centre Pasteur",
+				"Institut Mérieux",
+				"Laboratoire National",
+				"Unilabs");
+			assertSampleIndexListSortedBy(
+				SampleIndexDto.SAMPLE_MATERIAL,
+				s -> s.getSampleMaterial().toString(),
+				"Flux de Cerebrospinal",
+				"Le sang",
+				"Selle",
+				"Serum",
+				"Skin lesion crust",
+				"Urine");
+			assertSampleIndexListSortedBy(
+				SampleIndexDto.PATHOGEN_TEST_RESULT,
+				s -> s.getPathogenTestResult() != null ? s.getPathogenTestResult().toString() : "",
+				"En attente",
+				"Indéterminé",
+				"Non terminé",
+				"Not applicable",
+				"Positif",
+				"");
+		} finally {
+			I18nProperties.removeUserLanguage();
+		}
+	}
+
+	private FacilityReferenceDto createLab(String name, RDCF rdcf) {
+		return creator.createFacility(name, rdcf.region, rdcf.district, rdcf.community, FacilityType.LABORATORY).toReference();
+	}
+
+	private void createCaseSample(
+		RDCF rdcf,
+		UserDto user,
+		Disease disease,
+		String diseaseDetails,
+		FacilityReferenceDto lab,
+		SampleMaterial material,
+		PathogenTestResultType result) {
+
+		PersonDto person = creator.createPerson("Case", "Person");
+		CaseDataDto caze = creator.createCase(
+			user.toReference(),
+			person.toReference(),
+			disease,
+			CaseClassification.PROBABLE,
+			InvestigationStatus.PENDING,
+			new Date(),
+			rdcf,
+			c -> c.setDiseaseDetails(diseaseDetails));
+		creator.createSample(caze.toReference(), user.toReference(), lab, s -> {
+			s.setSampleMaterial(material);
+			s.setPathogenTestResult(result);
+			if (FacilityDto.OTHER_FACILITY_UUID.equals(lab.getUuid())) {
+				s.setLabDetails("Laboratoire privé");
+			}
+		});
+	}
+
+	/**
+	 * Checks the texts the list shows for the sort property, ascending and descending. Descending reverses the non-empty texts and keeps
+	 * the empty ones ("") last, e.g. ascending "A", "B", "" gives descending "B", "A", "".
+	 */
+	private void assertSampleIndexListSortedBy(String sortProperty, Function<SampleIndexDto, String> shownText, String... ascending) {
+
+		List<String> expected = Arrays.asList(ascending);
+		assertEquals(expected, getShownTextsSortedBy(sortProperty, true, shownText));
+
+		List<String> descending = expected.stream().filter(text -> !text.isEmpty()).collect(Collectors.toList());
+		Collections.reverse(descending);
+		expected.stream().filter(String::isEmpty).forEach(descending::add);
+		assertEquals(descending, getShownTextsSortedBy(sortProperty, false, shownText));
+	}
+
+	private List<String> getShownTextsSortedBy(String sortProperty, boolean ascending, Function<SampleIndexDto, String> shownText) {
+
+		return getSampleFacade().getIndexList(new SampleCriteria(), 0, 100, Collections.singletonList(new SortProperty(sortProperty, ascending)))
+			.stream()
+			.map(shownText)
+			.collect(Collectors.toList());
 	}
 
 	@Test

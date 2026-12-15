@@ -1,6 +1,21 @@
+/*
+ * SORMAS® - Surveillance Outbreak Response Management & Analysis System
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
 package de.symeda.sormas.backend.infrastructure.facility;
 
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -8,9 +23,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
@@ -173,6 +190,55 @@ class FacilityFacadeEjbTest extends AbstractBeanTest {
 		// 2. Sort by all properties at once
 		getFacilityFacade().getIndexList(facilityCriteria, null, null, allSortProperties);
 		assertThat(result, is(empty()));
+	}
+
+	/**
+	 * Sorting the facility list by house number orders like the case directory (shared CriteriaBuilderHelper.naturalSortOrders):
+	 * <ol>
+	 * <li>by leading number: "5" (H6), "6" (H2), "12a" (H5), "12b" (H4), "60" (H1), "456" (H3)</li>
+	 * <li>no leading number, by text: "Lot B" (H7)</li>
+	 * <li>no value: "" (H8), not set (H9)</li>
+	 * </ol>
+	 * Descending reverses the numbers and the "12a"/"12b" text, but "Lot B" and the empty values stay last. The facility list has no
+	 * tie-breaker, so H8 and H9 can come in either order. The facility created by createRDCF is left out of the comparison.
+	 */
+	@Test
+	void testGetIndexListSortedByHouseNumber() {
+
+		RDCF rdcf = creator.createRDCF();
+		createFacilityWithHouseNumber(rdcf, "H1", "60");
+		createFacilityWithHouseNumber(rdcf, "H2", "6");
+		createFacilityWithHouseNumber(rdcf, "H3", "456");
+		createFacilityWithHouseNumber(rdcf, "H4", "12b");
+		createFacilityWithHouseNumber(rdcf, "H5", "12a");
+		createFacilityWithHouseNumber(rdcf, "H6", "5");
+		createFacilityWithHouseNumber(rdcf, "H7", "Lot B");
+		createFacilityWithHouseNumber(rdcf, "H8", "");
+		createFacilityWithHouseNumber(rdcf, "H9", null);
+
+		List<String> ascending = getFacilityNamesSortedByHouseNumber(true);
+		assertEquals(9, ascending.size());
+		assertEquals(Arrays.asList("H6", "H2", "H5", "H4", "H1", "H3", "H7"), ascending.subList(0, 7));
+		assertThat(ascending.subList(7, 9), containsInAnyOrder("H8", "H9"));
+
+		List<String> descending = getFacilityNamesSortedByHouseNumber(false);
+		assertEquals(9, descending.size());
+		assertEquals(Arrays.asList("H3", "H1", "H4", "H5", "H2", "H6", "H7"), descending.subList(0, 7));
+		assertThat(descending.subList(7, 9), containsInAnyOrder("H8", "H9"));
+	}
+
+	private void createFacilityWithHouseNumber(RDCF rdcf, String name, String houseNumber) {
+		creator.createFacility(name, rdcf.region, rdcf.district, facility -> facility.setHouseNumber(houseNumber));
+	}
+
+	private List<String> getFacilityNamesSortedByHouseNumber(boolean ascending) {
+
+		return getFacilityFacade()
+			.getIndexList(new FacilityCriteria(), 0, 100, Collections.singletonList(new SortProperty(FacilityDto.HOUSE_NUMBER, ascending)))
+			.stream()
+			.map(FacilityIndexDto::getName)
+			.filter(name -> name != null && name.startsWith("H"))
+			.collect(Collectors.toList());
 	}
 
 	@Test

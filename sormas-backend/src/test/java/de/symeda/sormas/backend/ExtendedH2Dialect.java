@@ -1,3 +1,18 @@
+/*
+ * SORMAS® - Surveillance Outbreak Response Management & Analysis System
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package de.symeda.sormas.backend;
 
 import org.hibernate.dialect.H2Dialect;
@@ -39,6 +54,16 @@ public class ExtendedH2Dialect extends H2Dialect {
 				StandardBasicTypes.LONG,
 				"COUNT(?1) OVER (PARTITION BY ?2 RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)"));
 		registerFunction(GREATEST, new StandardSQLFunction(GREATEST));
+		// Same SQL as in ExtendedPostgreSQL94Dialect, both are supported by H2
+		registerFunction(ExtendedPostgreSQL94Dialect.EMPTY_TO_NULL, new SQLFunctionTemplate(StandardBasicTypes.STRING, "NULLIF(TRIM(?1), '')"));
+		// H2 has no SUBSTRING ... FROM <regex>; REGEXP_SUBSTR(input, regex, position, occurrence, flags, group) returns the same capture group
+		registerFunction(
+			ExtendedPostgreSQL94Dialect.LEADING_NUMBER,
+			new SQLFunctionTemplate(StandardBasicTypes.BIG_DECIMAL, "CAST(REGEXP_SUBSTR(?1, '^\\s*([0-9]+)', 1, 1, 'c', 1) AS NUMERIC)"));
+		registerFunction(
+			ExtendedPostgreSQL94Dialect.AGE_SORT_KEY,
+			new SQLFunctionTemplate(StandardBasicTypes.LONG, ExtendedPostgreSQL94Dialect.AGE_SORT_KEY_SQL));
+		new CaptionFunctions().register(this::registerFunction);
 	}
 
 	/**

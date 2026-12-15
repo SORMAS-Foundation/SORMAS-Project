@@ -1,6 +1,6 @@
 /*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2018 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -475,11 +475,14 @@ public class FacilityFacadeEjb
 			for (SortProperty sortProperty : sortProperties) {
 				Expression<?> expression;
 				switch (sortProperty.propertyName) {
+				case Facility.HOUSE_NUMBER:
+					// shared natural sort (several orders), so the single-expression handling below the switch is skipped
+					order.addAll(CriteriaBuilderHelper.naturalSortOrders(cb, facility.get(Facility.HOUSE_NUMBER), sortProperty.ascending));
+					continue;
 				case Facility.NAME:
 				case Facility.POSTAL_CODE:
 				case Facility.CITY:
 				case Facility.STREET:
-				case Facility.HOUSE_NUMBER:
 				case Facility.ADDITIONAL_INFORMATION:
 				case Facility.EXTERNAL_ID:
 					expression = cb.lower(facility.get(sortProperty.propertyName));
