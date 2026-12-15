@@ -111,8 +111,7 @@ public class DataPatcherImpl implements DataPatcher {
 	}
 
 	@Transactional(rollbackOn = Exception.class)
-	@Override
-	public DataPatchResponse saveCustomizableFields(CustomizableFieldsOnlyPatchRequest request) {
+	public DataPatchResponse patchCustomizableFields(CustomizableFieldsOnlyPatchRequest request) {
 		CaseDataDto caze = request.getCaseData();
 		Map<CustomizableContextIndexKey, String> uuids = new LinkedHashMap<>();
 		uuids.put(new CustomizableContextIndexKey().setContext(CustomizableFieldContext.CASE), caze.getUuid());
@@ -128,10 +127,8 @@ public class DataPatcherImpl implements DataPatcher {
 			}
 		}
 
-		CustomizableFieldDataPatchRequest patchRequest =
-			new CustomizableFieldDataPatchRequest().setPatchingTuples(request.getFields()).setEntityUuidDictionary(uuids);
-		List<CustomizableFieldSinglePatchingResult> results =
-			customizableFieldDataPatcher.patch(patchRequest, request.getReplacementStrategy(), request.getEmptyValueBehavior());
+		List<CustomizableFieldSinglePatchingResult> results = customizableFieldDataPatcher
+			.patch(new CustomizableFieldDataPatchRequest().setPatchingTuples(request.getFields()).setEntityUuidDictionary(uuids));
 		DataPatchResponse response = new DataPatchResponse().setApplied(false);
 		for (CustomizableFieldSinglePatchingResult result : results) {
 			if (result.getFailure() != null) {

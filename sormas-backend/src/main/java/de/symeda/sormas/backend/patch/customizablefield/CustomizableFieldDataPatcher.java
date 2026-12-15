@@ -56,13 +56,6 @@ public class CustomizableFieldDataPatcher {
 	private CustomizableFieldHelper customizableFieldHelper;
 
 	public List<CustomizableFieldSinglePatchingResult> patch(CustomizableFieldDataPatchRequest request) {
-		return patch(request, DataReplacementStrategy.ALWAYS, EmptyValueBehavior.REPLACE);
-	}
-
-	public List<CustomizableFieldSinglePatchingResult> patch(
-		CustomizableFieldDataPatchRequest request,
-		DataReplacementStrategy replacementStrategy,
-		EmptyValueBehavior emptyValueBehavior) {
 		logger.debug("patch: [{}]", request);
 		List<PlainSinglePatchResult> patchingTuples = request.getPatchingTuples();
 
@@ -70,6 +63,8 @@ public class CustomizableFieldDataPatcher {
 			logger.info("No customizable fields patching tuples provided");
 			return List.of();
 		}
+
+		EmptyValueBehavior emptyValueBehavior = request.getEmptyValueBehavior();
 
 		logger.info("Customizable patch will be attempted, enable debug to see request and response");
 
@@ -86,6 +81,7 @@ public class CustomizableFieldDataPatcher {
 		Map<CustomizableFieldContext, Map<CustomizableFieldMetadataDto, Function<CustomizablePatchField, CustomizableFieldValueDto>>> customizableByContextDictionary =
 			buildDictionary(request, contexts);
 
+		DataReplacementStrategy replacementStrategy = request.getReplacementStrategy();
 		List<CustomizableFieldSinglePatchingResult> results = initialWrappers.stream()
 			.peek(customizableFieldPatchWrapper -> enrichWrapper(customizableFieldPatchWrapper, customizableByContextDictionary))
 			.map(customizableFieldPatchWrapper -> {

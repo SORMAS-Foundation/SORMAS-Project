@@ -98,7 +98,7 @@ class ExternalMessageCustomizableFieldsTest extends AbstractUnitTest {
 		doCallRealMethod().when(patcher).saveFieldsIfAppropriate(anyList());
 
 		DataPatchResponse response =
-			dataPatcher.saveCustomizableFields(new CustomizableFieldsOnlyPatchRequest(caze, fields).setPatchedInCaseOfFailures(true));
+			dataPatcher.patchCustomizableFields(new CustomizableFieldsOnlyPatchRequest(caze, fields).setPatchedInCaseOfFailures(true));
 
 		assertTrue(response.isApplied());
 		assertEquals(Map.of(fields.get(0).getField(), "test"), response.getValidPatchDictionary().getDictionary());
@@ -130,7 +130,7 @@ class ExternalMessageCustomizableFieldsTest extends AbstractUnitTest {
 		when(patcher.patch(any(), eq(DataReplacementStrategy.ALWAYS), eq(EmptyValueBehavior.REPLACE)))
 			.thenReturn(List.of(new CustomizableFieldSinglePatchingResult().setField(field).setFailure(failure)));
 
-		DataPatchResponse response = dataPatcher.saveCustomizableFields(
+		DataPatchResponse response = dataPatcher.patchCustomizableFields(
 			new CustomizableFieldsOnlyPatchRequest(new CaseDataDto(), List.of(new PlainSinglePatchResult(field, "")))
 				.setReplacementStrategy(DataReplacementStrategy.ALWAYS)
 				.setEmptyValueBehavior(EmptyValueBehavior.REPLACE));
@@ -147,7 +147,7 @@ class ExternalMessageCustomizableFieldsTest extends AbstractUnitTest {
 		when(patcher.patch(any(), any(), any())).thenReturn(
 			List.of(new CustomizableFieldSinglePatchingResult().setField(field).setCustomizableFieldValue(new CustomizableFieldValueDto())));
 
-		DataPatchResponse response = dataPatcher.saveCustomizableFields(
+		DataPatchResponse response = dataPatcher.patchCustomizableFields(
 			new CustomizableFieldsOnlyPatchRequest(new CaseDataDto(), List.of(new PlainSinglePatchResult(field, null)))
 				.setReplacementStrategy(DataReplacementStrategy.ALWAYS)
 				.setEmptyValueBehavior(EmptyValueBehavior.REPLACE));
