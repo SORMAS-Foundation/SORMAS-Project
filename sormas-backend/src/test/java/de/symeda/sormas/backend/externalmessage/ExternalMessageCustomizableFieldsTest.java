@@ -91,7 +91,7 @@ class ExternalMessageCustomizableFieldsTest extends AbstractUnitTest {
 			new PlainSinglePatchResult(PatchField.of("Custom.CaseData.unknown"), "ignored"));
 		CustomizableFieldValueDto value = new CustomizableFieldValueDto();
 		DataPatchFailure failure = new DataPatchFailure();
-		when(patcher.patch(any(), any(), any())).thenReturn(
+		when(patcher.patch(any())).thenReturn(
 			List.of(
 				new CustomizableFieldSinglePatchingResult().setField(fields.get(0).getField()).setValue("test").setCustomizableFieldValue(value),
 				new CustomizableFieldSinglePatchingResult().setField(fields.get(1).getField()).setValue("ignored").setFailure(failure)));
@@ -127,7 +127,7 @@ class ExternalMessageCustomizableFieldsTest extends AbstractUnitTest {
 	void skipsSavingOnFailureByDefault() {
 		PatchField field = PatchField.of("Custom.CaseData.unknown");
 		DataPatchFailure failure = new DataPatchFailure();
-		when(patcher.patch(any(), eq(DataReplacementStrategy.ALWAYS), eq(EmptyValueBehavior.REPLACE)))
+		when(patcher.patch(any()))
 			.thenReturn(List.of(new CustomizableFieldSinglePatchingResult().setField(field).setFailure(failure)));
 
 		DataPatchResponse response = dataPatcher.patchCustomizableFields(
@@ -144,7 +144,7 @@ class ExternalMessageCustomizableFieldsTest extends AbstractUnitTest {
 	@Test
 	void reportsAnExplicitClearAsAnAppliedNullValue() {
 		PatchField field = PatchField.of("Custom.CaseData.example");
-		when(patcher.patch(any(), any(), any())).thenReturn(
+		when(patcher.patch(any())).thenReturn(
 			List.of(new CustomizableFieldSinglePatchingResult().setField(field).setCustomizableFieldValue(new CustomizableFieldValueDto())));
 
 		DataPatchResponse response = dataPatcher.patchCustomizableFields(
