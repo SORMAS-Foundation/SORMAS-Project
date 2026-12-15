@@ -18864,4 +18864,83 @@ LANGUAGE plpgsql;
 
 INSERT INTO schema_version (version_number, comment) VALUES (703, '#13131 - EIOS settings in system configuration instead of sormas.properties');
 
+-- 2026-12-14 Settings moved from sormas.properties to system configuration; values still set there are copied at startup
+DO $$
+DECLARE
+    category record;
+    setting record;
+BEGIN
+    FOR category IN
+        SELECT * FROM (VALUES
+            ('DATA_RULES',          'i18n/DataRules/categoryDataRules'),
+            ('IMPORT_EXPORT',       'i18n/ImportExport/categoryImportExport'),
+            ('MAP',                 'i18n/Map/categoryMap'),
+            ('EXTERNAL_INTERFACES', 'i18n/ExternalInterfaces/categoryExternalInterfaces')
+        ) AS t(name, caption)
+    LOOP
+        INSERT INTO systemconfigurationcategory(id, uuid, changedate, creationdate, name, caption, description)
+        SELECT nextval('entity_seq'), generate_base32_uuid(), now(), now(), category.name, category.caption, category.caption
+        WHERE NOT EXISTS (SELECT 1 FROM systemconfigurationcategory WHERE name = category.name);
+    END LOOP;
+
+    FOR setting IN
+        SELECT * FROM (VALUES
+            ('GENERAL_CATEGORY',    'COUNTRY_EPID_PREFIX',                                              NULL,                                          NULL,                                          'CountryEpidPrefix'),
+            ('GENERAL_CATEGORY',    'CUSTOM_BRANDING',                                                  '(?i)(true|false)',                            'systemConfigurationValueBoolean',             'CustomBranding'),
+            ('GENERAL_CATEGORY',    'CUSTOM_BRANDING_NAME',                                             NULL,                                          NULL,                                          'CustomBrandingName'),
+            ('GENERAL_CATEGORY',    'CUSTOM_BRANDING_USE_LOGIN_SIDEBAR',                                '(?i)(true|false)',                            'systemConfigurationValueBoolean',             'CustomBrandingUseLoginSidebar'),
+            ('DATA_RULES',          'DUPLICATE_CHECKS_EXCLUDE_PERSONS_ONLY_LINKED_TO_ARCHIVED_ENTRIES', '(?i)(true|false)',                            'systemConfigurationValueBoolean',             'DuplicateChecksExcludePersonsOnlyLinkedToArchivedEntries'),
+            ('DATA_RULES',          'DUPLICATE_CHECKS_NATIONAL_HEALTH_ID_OVERRIDES_CRITERIA',           '(?i)(true|false)',                            'systemConfigurationValueBoolean',             'DuplicateChecksNationalHealthIdOverridesCriteria'),
+            ('DATA_RULES',          'NAME_SIMILARITY_THRESHOLD',                                        '(0(\.[0-9]+)?|1(\.0+)?)[dD]?',                'systemConfigurationValueSimilarityThreshold', 'NameSimilarityThreshold'),
+            ('DATA_RULES',          'MINIMUM_ADULT_AGE',                                                '[0-9]+',                                      'systemConfigurationValueWholeNumber',         'MinimumAdultAge'),
+            ('DATA_RULES',          'MINIMUM_EMANCIPATED_AGE',                                          '[0-9]+',                                      'systemConfigurationValueWholeNumber',         'MinimumEmancipatedAge'),
+            ('DATA_RULES',          'INFRASTRUCTURE_SYNC_THRESHOLD',                                    '[1-9][0-9]*',                                 'systemConfigurationValuePositiveWholeNumber', 'InfrastructureSyncThreshold'),
+            ('DATA_RULES',          'DAYS_AFTER_SYSTEM_EVENT_GETS_DELETED',                             '[0-9]+',                                      'systemConfigurationValueWholeNumber',         'DaysAfterSystemEventGetsDeleted'),
+            ('IMPORT_EXPORT',       'CSV_SEPARATOR',                                                    '\S',                                          'systemConfigurationValueSingleCharacter',     'CsvSeparator'),
+            ('IMPORT_EXPORT',       'CSV_EXPORT_STEP_SIZE',                                             '[1-9][0-9]*',                                 'systemConfigurationValuePositiveWholeNumber', 'CsvExportStepSize'),
+            ('IMPORT_EXPORT',       'ALLOWED_FILE_EXTENSIONS',                                          '\.\w+(,\.\w+)*',                              'systemConfigurationValueFileExtensions',      'AllowedFileExtensions'),
+            ('IMPORT_EXPORT',       'DOCUMENT_UPLOAD_SIZE_LIMIT_MB',                                    '[1-9][0-9]*',                                 'systemConfigurationValuePositiveWholeNumber', 'DocumentUploadSizeLimitMb'),
+            ('IMPORT_EXPORT',       'IMPORT_FILE_SIZE_LIMIT_MB',                                        '[1-9][0-9]*',                                 'systemConfigurationValuePositiveWholeNumber', 'ImportFileSizeLimitMb'),
+            ('IMPORT_EXPORT',       'DOCUMENT_GENERATION_NULL_REPLACEMENT',                             NULL,                                          NULL,                                          'DocumentGenerationNullReplacement'),
+            ('MAP',                 'MAP_USE_COUNTRY_CENTER',                                           '(?i)(true|false)',                            'systemConfigurationValueBoolean',             'MapUseCountryCenter'),
+            ('MAP',                 'MAP_TILES_URL',                                                    'https://\S+',                                 'systemConfigurationValueHttpsUrl',            'MapTilesUrl'),
+            ('MAP',                 'MAP_TILES_ATTRIBUTION',                                            NULL,                                          NULL,                                          'MapTilesAttribution'),
+            ('MAP',                 'MAP_ZOOM',                                                         '[0-9]+',                                      'systemConfigurationValueWholeNumber',         'MapZoom'),
+            ('MAP',                 'COUNTRY_CENTER_LATITUDE',                                          '-?[0-9]+(\.[0-9]+)?',                         'systemConfigurationValueCoordinate',          'CountryCenterLatitude'),
+            ('MAP',                 'COUNTRY_CENTER_LONGITUDE',                                         '-?[0-9]+(\.[0-9]+)?',                         'systemConfigurationValueCoordinate',          'CountryCenterLongitude'),
+            ('MAP',                 'DASHBOARD_MAP_MARKER_LIMIT',                                       '-?[0-9]+',                                    'systemConfigurationValueInteger',             'DashboardMapMarkerLimit'),
+            ('MAP',                 'GEOCODING_SERVICE_URL_TEMPLATE',                                   'https://\S+',                                 'systemConfigurationValueHttpsUrl',            'GeocodingServiceUrlTemplate'),
+            ('MAP',                 'GEOCODING_SERVICE_USER_AGENT',                                     NULL,                                          NULL,                                          'GeocodingServiceUserAgent'),
+            ('MAP',                 'GEOCODING_LONGITUDE_JSON_PATH',                                    NULL,                                          NULL,                                          'GeocodingLongitudeJsonPath'),
+            ('MAP',                 'GEOCODING_LATITUDE_JSON_PATH',                                     NULL,                                          NULL,                                          'GeocodingLatitudeJsonPath'),
+            ('MAP',                 'GEOCODING_EPSG4326_WKT',                                           NULL,                                          NULL,                                          'GeocodingEpsg4326Wkt'),
+            ('EXTERNAL_INTERFACES', 'SYMPTOM_JOURNAL_URL',                                              'https://[A-Za-z0-9.-]+(:[0-9]+)?([/?#]\S*)?',  'systemConfigurationValueHttpsUrl',            'SymptomJournalUrl'),
+            ('EXTERNAL_INTERFACES', 'SYMPTOM_JOURNAL_AUTH_URL',                                         'https://[A-Za-z0-9.-]+(:[0-9]+)?([/?#]\S*)?',  'systemConfigurationValueHttpsUrl',            'SymptomJournalAuthUrl'),
+            ('EXTERNAL_INTERFACES', 'PATIENT_DIARY_URL',                                                'https://[A-Za-z0-9.-]+(:[0-9]+)?([/?#]\S*)?',  'systemConfigurationValueHttpsUrl',            'PatientDiaryUrl'),
+            ('EXTERNAL_INTERFACES', 'PATIENT_DIARY_PROBANDS_URL',                                       'https://[A-Za-z0-9.-]+(:[0-9]+)?([/?#]\S*)?',  'systemConfigurationValueHttpsUrl',            'PatientDiaryProbandsUrl'),
+            ('EXTERNAL_INTERFACES', 'PATIENT_DIARY_AUTH_URL',                                           'https://[A-Za-z0-9.-]+(:[0-9]+)?([/?#]\S*)?',  'systemConfigurationValueHttpsUrl',            'PatientDiaryAuthUrl'),
+            ('EXTERNAL_INTERFACES', 'PATIENT_DIARY_FRONTEND_AUTH_URL',                                  'https://[A-Za-z0-9.-]+(:[0-9]+)?([/?#]\S*)?',  'systemConfigurationValueHttpsUrl',            'PatientDiaryFrontendAuthUrl'),
+            ('EXTERNAL_INTERFACES', 'PATIENT_DIARY_ACCEPT_PHONE_CONTACT',                               '(?i)(true|false)',                            'systemConfigurationValueBoolean',             'PatientDiaryAcceptPhoneContact'),
+            ('EXTERNAL_INTERFACES', 'SURVNET_URL',                                                      'https?://[A-Za-z0-9.-]+(:[0-9]+)?([/?#]\S*)?', 'systemConfigurationValueUrl',                 'SurvnetUrl'),
+            ('EXTERNAL_INTERFACES', 'SURVNET_VERSION_ENDPOINT',                                         NULL,                                          NULL,                                          'SurvnetVersionEndpoint'),
+            ('EXTERNAL_INTERFACES', 'SORMAS_STATS_URL',                                                 'https://[A-Za-z0-9.-]+(:[0-9]+)?([/?#]\S*)?',  'systemConfigurationValueHttpsUrl',            'SormasStatsUrl'),
+            ('EXTERNAL_INTERFACES', 'CENTRAL_LOCATION_SYNC',                                            '(?i)(true|false)',                            'systemConfigurationValueBoolean',             'CentralLocationSync')
+        ) AS t(category_name, config_key, value_pattern, validation_key, description_suffix)
+    LOOP
+        INSERT INTO systemconfigurationvalue(config_key, config_value, value_description, category_id, value_optional,
+                                             value_pattern, value_encrypt, data_provider, validation_message,
+                                             changedate, creationdate, id, uuid)
+        SELECT setting.config_key, '',
+               'i18n/infoSystemConfigurationValueDescription' || setting.description_suffix,
+               c.id, true, setting.value_pattern, false, null,
+               'i18n/' || setting.validation_key,
+               now(), now(), nextval('entity_seq'), generate_base32_uuid()
+        FROM systemconfigurationcategory c WHERE c.name = setting.category_name
+        ON CONFLICT (config_key) DO NOTHING;
+    END LOOP;
+END $$
+LANGUAGE plpgsql;
+
+INSERT INTO schema_version (version_number, comment) VALUES (704, 'Settings moved from sormas.properties to system configuration');
+
 -- *** Insert new sql commands BEFORE this line. Remember to always consider _history tables. ***

@@ -69,8 +69,10 @@ class EiosSettingsTest extends AbstractBeanTest {
 		MockProducer.mockProperty("eios.clientId", "legacy-client");
 		MockProducer.mockProperty("eios.boardIds", "7,8");
 
+		// the order of StartupShutdownService
+		getLegacyPropertyMigration().copyLegacyProperties();
+		getSystemConfigurationStore().reload();
 		getEiosSettings().initializeAtStartup();
-		getSystemConfigurationValueFacade().loadData();
 
 		Assertions.assertEquals("https://legacy.example/api", getEiosSettings().getConfig().getEiosUrl());
 		// a value already set in system configuration wins over sormas.properties

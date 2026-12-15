@@ -3899,8 +3899,13 @@ public interface Captions {
 	String system = "system";
 	String SystemConfigurationValue_category = "SystemConfigurationValue.category";
 	String SystemConfigurationValue_categoryClimate = "SystemConfigurationValue.categoryClimate";
+	String SystemConfigurationValue_categoryDataRules = "SystemConfigurationValue.categoryDataRules";
 	String SystemConfigurationValue_categoryEios = "SystemConfigurationValue.categoryEios";
 	String SystemConfigurationValue_categoryEpipulse = "SystemConfigurationValue.categoryEpipulse";
+	String SystemConfigurationValue_categoryExternalInterfaces = "SystemConfigurationValue.categoryExternalInterfaces";
+	String SystemConfigurationValue_categoryGeneral = "SystemConfigurationValue.categoryGeneral";
+	String SystemConfigurationValue_categoryImportExport = "SystemConfigurationValue.categoryImportExport";
+	String SystemConfigurationValue_categoryMap = "SystemConfigurationValue.categoryMap";
 	String SystemConfigurationValue_categoryName = "SystemConfigurationValue.categoryName";
 	String SystemConfigurationValue_encrytp = "SystemConfigurationValue.encrytp";
 	String SystemConfigurationValue_General = "SystemConfigurationValue.General";

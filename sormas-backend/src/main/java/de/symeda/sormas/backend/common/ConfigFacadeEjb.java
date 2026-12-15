@@ -25,6 +25,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import javax.annotation.Resource;
+import javax.ejb.EJB;
 import javax.ejb.LocalBean;
 import javax.ejb.Stateless;
 
@@ -53,6 +54,8 @@ import de.symeda.sormas.api.utils.CompatibilityCheckResponse;
 import de.symeda.sormas.api.utils.DataHelper;
 import de.symeda.sormas.api.utils.InfoProvider;
 import de.symeda.sormas.api.utils.VersionHelper;
+import de.symeda.sormas.backend.systemconfiguration.LegacyPropertyMigration;
+import de.symeda.sormas.backend.systemconfiguration.SystemConfigurationStore;
 
 /**
  * Provides the application configuration settings
@@ -68,12 +71,12 @@ public class ConfigFacadeEjb implements ConfigFacade {
 	public static final String COUNTRY_NAME = "country.name";
 	public static final String COUNTRY_LOCALE = "country.locale";
 	public static final String COUNTRY_EPID_PREFIX = "country.epidprefix";
-	private static final String COUNTRY_CENTER_LAT = "country.center.latitude";
-	private static final String COUNTRY_CENTER_LON = "country.center.longitude";
-	private static final String MAP_USE_COUNTRY_CENTER = "map.usecountrycenter";
+	public static final String COUNTRY_CENTER_LAT = "country.center.latitude";
+	public static final String COUNTRY_CENTER_LON = "country.center.longitude";
+	public static final String MAP_USE_COUNTRY_CENTER = "map.usecountrycenter";
 	public static final String MAP_TILES_URL = "map.tiles.url";
-	private static final String MAP_TILES_ATTRIBUTION = "map.tiles.attribution";
-	private static final String MAP_ZOOM = "map.zoom";
+	public static final String MAP_TILES_ATTRIBUTION = "map.tiles.attribution";
+	public static final String MAP_ZOOM = "map.zoom";
 
 	public static final String VERSION_PLACEHOLER = "%version";
 
@@ -135,20 +138,20 @@ public class ConfigFacadeEjb implements ConfigFacade {
 	public static final String DEFAULT_ALLOWED_FILETYPES =
 		".pdf,.txt,.doc,.docx,.odt,.xls,.xlsx,.ods,.ppt,.pptx,.odp,.jpg,.jpeg,.png,.gif,.msg,.html";
 
-	private static final String DAYS_AFTER_SYSTEM_EVENT_GETS_DELETED = "daysAfterSystemEventGetsDeleted";
+	public static final String DAYS_AFTER_SYSTEM_EVENT_GETS_DELETED = "daysAfterSystemEventGetsDeleted";
 
 	public static final String GEOCODING_SERVICE_URL_TEMPLATE = "geocodingServiceUrlTemplate";
-	private static final String GEOCODING_SERVICE_USER_AGENT = "geocodingServiceUserAgent";
-	private static final String GEOCODING_LONGITUDE_JSON_PATH = "geocodingLongitudeJsonPath";
-	private static final String GEOCODING_LATITUDE_JSON_PATH = "geocodingLatitudeJsonPath";
-	private static final String GEOCODING_EPSG4326_WKT = "geocodingEPSG4326_WKT";
+	public static final String GEOCODING_SERVICE_USER_AGENT = "geocodingServiceUserAgent";
+	public static final String GEOCODING_LONGITUDE_JSON_PATH = "geocodingLongitudeJsonPath";
+	public static final String GEOCODING_LATITUDE_JSON_PATH = "geocodingLatitudeJsonPath";
+	public static final String GEOCODING_EPSG4326_WKT = "geocodingEPSG4326_WKT";
 
 	private static final String CENTRAL_OIDC_URL = "central.oidc.url";
 	private static final String CENTRAL_ETCD_HOST = "central.etcd.host";
 	private static final String CENTRAL_ETCD_CLIENT_NAME = "central.etcd.clientName";
 	private static final String CENTRAL_ETCD_CLIENT_PASSWORD = "central.etcd.clientPassword";
 	private static final String CENTRAL_ETCD_CA_PATH = "central.etcd.caPath";
-	private static final String CENTRAL_LOCATION_SYNC = "central.location.sync";
+	public static final String CENTRAL_LOCATION_SYNC = "central.location.sync";
 
 	public static final String SORMAS2SORMAS_FILES_PATH = "sormas2sormas.path";
 	public static final String SORMAS2SORMAS_ID = "sormas2sormas.id";
@@ -168,10 +171,10 @@ public class ConfigFacadeEjb implements ConfigFacade {
 
 	public static final String SORMAS2SORMAS_DISTRICT_EXTERNAL_ID = "sormas2sormas.districtExternalId";
 
-	private static final String EXTERNAL_SURVEILLANCE_TOOL_GATEWAY_URL = "survnet.url";
-	private static final String EXTERNAL_SURVEILLANCE_TOOL_VERSION_ENDPOINT = "survnet.versionEndpoint";
+	public static final String EXTERNAL_SURVEILLANCE_TOOL_GATEWAY_URL = "survnet.url";
+	public static final String EXTERNAL_SURVEILLANCE_TOOL_VERSION_ENDPOINT = "survnet.versionEndpoint";
 
-	private static final String DASHBOARD_MAP_MARKER_LIMIT = "dashboardMapMarkerLimit";
+	public static final String DASHBOARD_MAP_MARKER_LIMIT = "dashboardMapMarkerLimit";
 	private static final String AUDITOR_ATTRIBUTE_LOGGING = "auditor.attribute.logging";
 	private static final String AUDIT_LOGGER_CONFIG = "audit.logger.config";
 	private static final String AUDIT_SOURCE_SITE = "audit.source.site";
@@ -179,12 +182,12 @@ public class ConfigFacadeEjb implements ConfigFacade {
 	private static final String CREATE_DEFAULT_ENTITIES = "createDefaultEntities";
 	private static final String SKIP_DEFAULT_PASSWORD_CHECK = "skipDefaultPasswordCheck";
 
-	private static final String STEP_SIZE_FOR_CSV_EXPORT = "stepSizeForCsvExport";
+	public static final String STEP_SIZE_FOR_CSV_EXPORT = "stepSizeForCsvExport";
 
 	private static final String UI_URL = "ui.url";
 	public static final String SORMAS_STATS_URL = "sormasStats.url";
 
-	private static final String DOCUMENT_UPLOAD_SIZE_LIMIT_MB = "documentUploadSizeLimitMb";
+	public static final String DOCUMENT_UPLOAD_SIZE_LIMIT_MB = "documentUploadSizeLimitMb";
 	public static final int DEFAULT_DOCUMENT_UPLOAD_SIZE_LIMIT_MB = 20;
 	public static final String IMPORT_FILE_SIZE_LIMIT_MB = "importFileSizeLimitMb";
 	public static final int DEFAULT_IMPORT_FILE_SIZE_LIMIT_MB = 20;
@@ -202,6 +205,9 @@ public class ConfigFacadeEjb implements ConfigFacade {
 	@Resource(lookup = "sormas/Properties")
 	private Properties props;
 
+	@EJB
+	private SystemConfigurationStore systemConfigurationStore;
+
 	/**
 	 * @return the value of the property in sormas.properties as it is set there, or null when it is not set; for moving a
 	 *         retired property to system configuration
@@ -210,9 +216,25 @@ public class ConfigFacadeEjb implements ConfigFacade {
 		return props.getProperty(name);
 	}
 
+	/**
+	 * @return for a property moved to system configuration (see {@link LegacyPropertyMigration}) its system configuration
+	 *         value when that is set, otherwise the value in sormas.properties, or null when it is not set there either
+	 */
+	private String lookupProperty(String name) {
+
+		String configKey = LegacyPropertyMigration.getConfigKey(name);
+		if (configKey != null) {
+			String value = systemConfigurationStore.getValue(configKey);
+			if (StringUtils.isNotBlank(value)) {
+				return value;
+			}
+		}
+		return props.getProperty(name);
+	}
+
 	protected String getProperty(String name, String defaultValue) {
 
-		String prop = props.getProperty(name);
+		String prop = lookupProperty(name);
 		if (prop == null) {
 			return defaultValue;
 		} else {
@@ -222,7 +244,7 @@ public class ConfigFacadeEjb implements ConfigFacade {
 
 	private <T> T parseProperty(String propertyName, T defaultValue, Function<String, T> parse) {
 
-		String prop = props.getProperty(propertyName);
+		String prop = lookupProperty(propertyName);
 		if (prop == null) {
 			return defaultValue;
 		}
@@ -653,7 +675,8 @@ public class ConfigFacadeEjb implements ConfigFacade {
 			enforceHttps.stream().filter(u -> !StringUtils.isBlank(u)).filter(u -> !enforceHttpsValidator.isValid(u)).collect(Collectors.toList());
 		if (!invalidHttpsUrls.isEmpty()) {
 			String invalid = String.join(",\n\t", invalidHttpsUrls);
-			throw new IllegalArgumentException(String.format("Invalid URLs for which HTTPS is enforced in property file:\n\t%s", invalid));
+			throw new IllegalArgumentException(
+				String.format("Invalid URLs for which HTTPS is enforced in sormas.properties or system configuration:%n\t%s", invalid));
 		}
 
 		UrlValidator allowHttpValidator = new UrlValidator(
@@ -666,7 +689,7 @@ public class ConfigFacadeEjb implements ConfigFacade {
 			allowHttp.stream().filter(u -> !StringUtils.isBlank(u)).filter(u -> !allowHttpValidator.isValid(u)).collect(Collectors.toList());
 		if (!invalidUrls.isEmpty()) {
 			String invalid = String.join(",\n\t", invalidUrls);
-			throw new IllegalArgumentException(String.format("Invalid URLs in property file:\n\t%s", invalid));
+			throw new IllegalArgumentException(String.format("Invalid URLs in sormas.properties or system configuration:%n\t%s", invalid));
 		}
 
 		// the following two checks cannot be collapsed with the general HTTPS check because they are not valid URLs
@@ -674,12 +697,13 @@ public class ConfigFacadeEjb implements ConfigFacade {
 
 		String geocodingUrl = getGeocodingServiceUrlTemplate();
 		if (!StringUtils.isBlank(geocodingUrl) && !geocodingUrl.startsWith("https://")) {
-			throw new IllegalArgumentException("geocodingServiceUrlTemplate property is required to be HTTPS");
+			throw new IllegalArgumentException(
+				"geocodingServiceUrlTemplate (system configuration value GEOCODING_SERVICE_URL_TEMPLATE) is required to be HTTPS");
 		}
 
 		String mapTilersUrl = getMapTilersUrl();
 		if (!StringUtils.isBlank(mapTilersUrl) && !mapTilersUrl.startsWith("https://")) {
-			throw new IllegalArgumentException("map.tiles.url property is required to be HTTPS");
+			throw new IllegalArgumentException("map.tiles.url (system configuration value MAP_TILES_URL) is required to be HTTPS");
 		}
 	}
 

@@ -280,8 +280,10 @@ import de.symeda.sormas.backend.survey.SurveyService;
 import de.symeda.sormas.backend.survey.SurveyTokenFacadeEjb.SurveyTokenFacadeEjbLocal;
 import de.symeda.sormas.backend.survey.SurveyTokenService;
 import de.symeda.sormas.backend.symptoms.SymptomsService;
+import de.symeda.sormas.backend.systemconfiguration.LegacyPropertyMigration;
 import de.symeda.sormas.backend.systemconfiguration.SystemConfigurationCategoryEjb;
 import de.symeda.sormas.backend.systemconfiguration.SystemConfigurationCategoryService;
+import de.symeda.sormas.backend.systemconfiguration.SystemConfigurationStore;
 import de.symeda.sormas.backend.systemconfiguration.SystemConfigurationValueEjb;
 import de.symeda.sormas.backend.systemconfiguration.SystemConfigurationValueService;
 import de.symeda.sormas.backend.systemevent.SystemEventFacadeEjb;
@@ -361,6 +363,9 @@ public abstract class AbstractBeanTest {
 		});
 
 		I18nProperties.setUserLanguage(Language.EN);
+
+		// done by StartupShutdownService on the server; also drops values cached by an earlier test
+		getSystemConfigurationStore().reload();
 
 		createDiseaseConfigurations();
 	}
@@ -1140,6 +1145,14 @@ public abstract class AbstractBeanTest {
 
 	public SystemConfigurationValueService getSystemConfigurationValueService() {
 		return getBean(SystemConfigurationValueService.class);
+	}
+
+	public SystemConfigurationStore getSystemConfigurationStore() {
+		return getBean(SystemConfigurationStore.class);
+	}
+
+	public LegacyPropertyMigration getLegacyPropertyMigration() {
+		return getBean(LegacyPropertyMigration.class);
 	}
 
 	public NotifierFacade getNotifierFacade() {

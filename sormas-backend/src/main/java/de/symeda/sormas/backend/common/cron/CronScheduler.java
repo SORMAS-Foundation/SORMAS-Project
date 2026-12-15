@@ -56,7 +56,7 @@ import de.symeda.sormas.backend.systemconfiguration.event.SystemConfigurationVal
 @Singleton
 @Startup
 @RunAs(UserRight._SYSTEM)
-@DependsOn("SystemConfigurationValueFacade")
+@DependsOn("StartupShutdownService")
 @ConcurrencyManagement(ConcurrencyManagementType.BEAN)
 public class CronScheduler {
 
