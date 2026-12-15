@@ -1,6 +1,5 @@
 package de.symeda.sormas.api.externalmessage.survey;
 
-import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -11,6 +10,7 @@ import javax.validation.constraints.NotNull;
 import de.symeda.sormas.api.Language;
 import de.symeda.sormas.api.externalmessage.ExternalMessageType;
 import de.symeda.sormas.api.info.InfoFacade;
+import de.symeda.sormas.api.patch.BasePatchRequest;
 import de.symeda.sormas.api.patch.DataReplacementStrategy;
 import de.symeda.sormas.api.patch.EmptyValueBehavior;
 
@@ -18,7 +18,7 @@ import de.symeda.sormas.api.patch.EmptyValueBehavior;
  * Request object that represents a Patching request from a survey response.
  * Will be present for {@link ExternalMessageType#SURVEY_RESPONSE}.
  */
-public class ExternalMessageSurveyResponseRequest implements Serializable, Comparable<ExternalMessageSurveyResponseRequest> {
+public class ExternalMessageSurveyResponseRequest extends BasePatchRequest implements Comparable<ExternalMessageSurveyResponseRequest> {
 
 	private static final long serialVersionUID = 1L;
 
@@ -28,14 +28,6 @@ public class ExternalMessageSurveyResponseRequest implements Serializable, Compa
 	private String externalRespondentId;
 
 	private Date responseReceivedDate;
-
-	private boolean patchedInCaseOfFailures = false;
-
-	@NotNull
-	private DataReplacementStrategy replacementStrategy = DataReplacementStrategy.IF_NOT_ALREADY_PRESENT;
-
-	@NotNull
-	private EmptyValueBehavior emptyValueBehavior = EmptyValueBehavior.IGNORE;
 
 	/**
 	 * Key are those from with root being the {@link de.symeda.sormas.api.caze.CaseDataDto}.
@@ -112,26 +104,14 @@ public class ExternalMessageSurveyResponseRequest implements Serializable, Compa
 		return this;
 	}
 
-	public boolean isPatchedInCaseOfFailures() {
-		return patchedInCaseOfFailures;
-	}
-
 	public ExternalMessageSurveyResponseRequest setPatchedInCaseOfFailures(boolean patchedInCaseOfFailures) {
 		this.patchedInCaseOfFailures = patchedInCaseOfFailures;
 		return this;
 	}
 
-	public DataReplacementStrategy getReplacementStrategy() {
-		return replacementStrategy;
-	}
-
 	public ExternalMessageSurveyResponseRequest setReplacementStrategy(DataReplacementStrategy replacementStrategy) {
 		this.replacementStrategy = replacementStrategy;
 		return this;
-	}
-
-	public EmptyValueBehavior getEmptyValueBehavior() {
-		return emptyValueBehavior;
 	}
 
 	public ExternalMessageSurveyResponseRequest setEmptyValueBehavior(EmptyValueBehavior emptyValueBehavior) {

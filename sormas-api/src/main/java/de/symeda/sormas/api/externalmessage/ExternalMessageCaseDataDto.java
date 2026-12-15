@@ -20,6 +20,9 @@ import de.symeda.sormas.api.task.TaskDto;
 import de.symeda.sormas.api.therapy.TreatmentDto;
 import de.symeda.sormas.api.utils.DependingOnFeatureType;
 
+/**
+ * Nested External Message data that allows the producer (adapter) to publish all the data it requires.
+ */
 @Valid
 @DependingOnFeatureType(featureType = FeatureType.EXTERNAL_MESSAGES)
 @AuditedClass
@@ -46,9 +49,6 @@ public class ExternalMessageCaseDataDto implements Serializable {
 	@Valid
 	private NotifierDto notifier;
 
-	/**
-	 * TODO: seems to be nullable for existing cases
-	 */
 	@Valid
 	@Nullable
 	private SurveillanceReportDto surveillanceReportDto;

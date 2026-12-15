@@ -14,6 +14,7 @@ import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
 
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -73,7 +74,7 @@ public class CustomizableFieldDataPatcher {
 		logger.info("Customizable patch will be attempted, enable debug to see request and response");
 
 		List<CustomizableFieldPatchWrapper> initialWrappers = patchingTuples.stream()
-			.filter(tuple -> emptyValueBehavior == EmptyValueBehavior.REPLACE || (tuple.getValue() != null && !"".equals(tuple.getValue())))
+			.filter(tuple -> emptyValueBehavior == EmptyValueBehavior.REPLACE || valueIsNotBlank(tuple))
 			.map(
 				singleFieldResult -> customizableFieldHelper.from(singleFieldResult.getField())
 					.map(patchField -> new CustomizableFieldPatchWrapper().setPatchField(patchField).setPlainSinglePatchResult(singleFieldResult))
@@ -107,6 +108,14 @@ public class CustomizableFieldDataPatcher {
 		return results;
 	}
 
+	private static boolean valueIsNotBlank(PlainSinglePatchResult tuple) {
+		return isNotBlank(tuple.getValue());
+	}
+
+	private static boolean isNotBlank(Object value) {
+		return value != null && !"".equals(value);
+	}
+
 	private CustomizableFieldSinglePatchingResult buildPatchResult(
 		CustomizableFieldPatchWrapper customizableFieldPatchWrapper,
 		DataReplacementStrategy replacementStrategy) {
@@ -131,29 +140,27 @@ public class CustomizableFieldDataPatcher {
 			return new CustomizableFieldSinglePatchingResult().setField(singleFieldPatchResult.getField())
 				.setFailure(new DataPatchFailure().setDataPatchFailureCause(DataPatchFailureCause.INVALID_CUSTOM_CONTEXT));
 		}
-		if (replacementStrategy == DataReplacementStrategy.IF_NOT_ALREADY_PRESENT && target.getValue() != null && !target.getValue().isEmpty()) {
-			return new CustomizableFieldSinglePatchingResult().setField(singleFieldPatchResult.getField()).setValue(target.getValue());
+		String targetValue = target.getValue();
+		if (replacementStrategy == DataReplacementStrategy.IF_NOT_ALREADY_PRESENT && StringUtils.isNotBlank(targetValue)) {
+			return new CustomizableFieldSinglePatchingResult().setField(singleFieldPatchResult.getField()).setValue(targetValue);
 		}
 
-		if (singleFieldPatchResult.getValue() == null || "".equals(singleFieldPatchResult.getValue())) {
-			target.setValue(null);
-			return new CustomizableFieldSinglePatchingResult().setField(singleFieldPatchResult.getField()).setCustomizableFieldValue(target);
-		}
+		Object singlePatchResultValue = singleFieldPatchResult.getValue();
 
 		ValueMappingResult<CustomizableFieldValueDto> mapResult = registry.map(
-			new CustomizableFieldValuePatchRequest().setValue(singleFieldPatchResult.getValue())
+			new CustomizableFieldValuePatchRequest().setValue(singlePatchResultValue)
 				.setTargetType(customizableFieldPatchWrapper.getMetadata().getFieldType())
 				.setCustomizableFieldValueDto(target));
 
 		DataPatchFailure failure = null;
 		if (mapResult.getDataPatchFailureCause() != null) {
-			failure = new DataPatchFailure().setDataPatchFailureCause(mapResult.getDataPatchFailureCause())
-				.setProvidedFieldValue(singleFieldPatchResult.getValue());
+			failure =
+				new DataPatchFailure().setDataPatchFailureCause(mapResult.getDataPatchFailureCause()).setProvidedFieldValue(singlePatchResultValue);
 		}
 
 		return new CustomizableFieldSinglePatchingResult().setField(singleFieldPatchResult.getField())
 			.setFailure(failure)
-			.setValue(singleFieldPatchResult.getValue())
+			.setValue(singlePatchResultValue)
 			.setCustomizableFieldValue(mapResult.getData());
 	}
 
@@ -221,6 +228,7 @@ public class CustomizableFieldDataPatcher {
 								.setGroupIndex(customizablePatchField.getGroupIndex()));
 
 						if (entityUuid == null) {
+							logger.warn("No entity found for uuid: [{}]", entityUuid);
 							return null;
 						}
 
@@ -249,18 +257,18 @@ public class CustomizableFieldDataPatcher {
 	}
 
 	public void saveFieldsIfAppropriate(List<CustomizableFieldSinglePatchingResult> customizableResults) {
-		List<CustomizableFieldValueDto> toSave = customizableResults.stream()
+		List<CustomizableFieldValueDto> customizableFieldValuesToSave = customizableResults.stream()
 			.filter(result -> result.getFailure() == null)
 			.map(CustomizableFieldSinglePatchingResult::getCustomizableFieldValue)
 			.filter(Objects::nonNull)
 			.collect(Collectors.toList());
 
-		if (toSave.isEmpty()) {
+		if (customizableFieldValuesToSave.isEmpty()) {
 			logger.info("No customizable field values were modified / created, nothing to save");
 			return;
 		}
 
-		save(toSave);
+		save(customizableFieldValuesToSave);
 	}
 
 	public void save(List<CustomizableFieldValueDto> values) {

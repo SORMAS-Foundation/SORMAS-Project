@@ -12,7 +12,6 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
 import javax.ejb.EJB;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
@@ -22,7 +21,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.EntityDto;
 import de.symeda.sormas.api.caze.CaseDataDto;
@@ -31,13 +29,13 @@ import de.symeda.sormas.api.epidata.EpiDataDto;
 import de.symeda.sormas.api.externalmessage.survey.PatchDictionary;
 import de.symeda.sormas.api.externalmessage.survey.PatchField;
 import de.symeda.sormas.api.patch.CaseDataPatchRequest;
+import de.symeda.sormas.api.patch.CustomizableFieldsOnlyPatchRequest;
 import de.symeda.sormas.api.patch.DataPatchFailure;
 import de.symeda.sormas.api.patch.DataPatchFailureCause;
 import de.symeda.sormas.api.patch.DataPatchResponse;
 import de.symeda.sormas.api.patch.DataPatcher;
 import de.symeda.sormas.api.patch.DataReplacementStrategy;
 import de.symeda.sormas.api.patch.EmptyValueBehavior;
-import de.symeda.sormas.api.patch.CustomizableFieldsOnlyPatchRequest;
 import de.symeda.sormas.api.patch.PlainSinglePatchResult;
 import de.symeda.sormas.api.patch.SinglePatchResult;
 import de.symeda.sormas.api.patch.mapping.FieldCustomMapper;
@@ -114,7 +112,7 @@ public class DataPatcherImpl implements DataPatcher {
 
 	@Transactional(rollbackOn = Exception.class)
 	@Override
-	public DataPatchResponse saveNestedCustomizableFields(CustomizableFieldsOnlyPatchRequest request) {
+	public DataPatchResponse saveCustomizableFields(CustomizableFieldsOnlyPatchRequest request) {
 		CaseDataDto caze = request.getCaseData();
 		Map<CustomizableContextIndexKey, String> uuids = new LinkedHashMap<>();
 		uuids.put(new CustomizableContextIndexKey().setContext(CustomizableFieldContext.CASE), caze.getUuid());
@@ -198,6 +196,7 @@ public class DataPatcherImpl implements DataPatcher {
 			new CustomizableFieldDataPatchRequest().setCaseDataPatchRequest(request)
 				.setPatchingTuples(patchingTuples.stream().filter(customizableFieldsPredicate).collect(Collectors.toList()))
 				.setEntityUuidDictionary(buildEntityUuidDictionaryFrom(entityCache, caseData))
+				.setBaseConfigFields(request)
 				.setCaseDataDto(caseData));
 
 		List<SinglePatchResult> aggregatedResults = Stream.concat(plainResults.stream(), customizableResults.stream()).collect(Collectors.toList());

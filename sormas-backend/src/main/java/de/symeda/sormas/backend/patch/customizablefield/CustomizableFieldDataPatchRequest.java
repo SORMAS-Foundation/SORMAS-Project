@@ -8,10 +8,11 @@ import javax.annotation.Nullable;
 import javax.validation.constraints.NotNull;
 
 import de.symeda.sormas.api.caze.CaseDataDto;
+import de.symeda.sormas.api.patch.BasePatchRequest;
 import de.symeda.sormas.api.patch.CaseDataPatchRequest;
 import de.symeda.sormas.api.patch.PlainSinglePatchResult;
 
-public final class CustomizableFieldDataPatchRequest {
+public final class CustomizableFieldDataPatchRequest extends BasePatchRequest {
 
 	@Nullable
 	private CaseDataPatchRequest caseDataPatchRequest;
@@ -58,6 +59,12 @@ public final class CustomizableFieldDataPatchRequest {
 
 	public CustomizableFieldDataPatchRequest setEntityUuidDictionary(Map<CustomizableContextIndexKey, String> entityUuidDictionary) {
 		this.entityUuidDictionary = entityUuidDictionary;
+		return this;
+	}
+
+	@Override
+	public CustomizableFieldDataPatchRequest setBaseConfigFields(BasePatchRequest request) {
+		super.setBaseConfigFields(request);
 		return this;
 	}
 

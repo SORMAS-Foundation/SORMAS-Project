@@ -231,9 +231,6 @@ public class ExternalMessageFacadeEjb implements ExternalMessageFacade {
 		target.setPersonSex(source.getPersonSex());
 		target.setPersonPresentCondition(source.getPersonPresentCondition());
 		target.setPersonStreet(source.getPersonStreet());
-		if (caseData != null) {
-			applyCaseDataIndexFields(target, caseData);
-		}
 		target.setStatus(source.getStatus());
 		target.setPersonPhone(source.getPersonPhone());
 		target.setPersonPhoneNumberType(source.getPersonPhoneNumberType());
@@ -338,7 +335,9 @@ public class ExternalMessageFacadeEjb implements ExternalMessageFacade {
 
 			target.setAdditionalDataJson(additionalData);
 		} else if (caseData != null) {
-			target.setAdditionalDataType(ExternalMessageAdditionalDataType.NEW_EXTERNAL_MESSAGE_FORMAT);
+			applyCaseDataIndexFields(target, caseData);
+
+			target.setAdditionalDataType(ExternalMessageAdditionalDataType.NESTED_EXTERNAL_MESSAGE_DATA);
 
 			String additionalData = ObjectMapperProvider.writeValueAsStringFailSafe(caseData);
 

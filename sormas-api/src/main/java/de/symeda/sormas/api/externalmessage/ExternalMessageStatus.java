@@ -23,6 +23,10 @@ public enum ExternalMessageStatus {
 	PROCESSED(false),
 	FORWARDED(false),
 	UNCLEAR(true),
+
+	/**
+	 * Temporary status that will be removed.
+	 */
 	ERROR_EXISTING_CASE_UPDATE_UNSUPPORTED(false);
 
 	private final boolean processable;

@@ -7,8 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-
 import de.symeda.sormas.api.caze.CaseDataDto;
 import de.symeda.sormas.api.customizablefield.CustomizableFieldContext;
 import de.symeda.sormas.api.customizablefield.CustomizableFieldValueDto;
@@ -29,11 +28,11 @@ import de.symeda.sormas.api.exposure.ExposureDto;
 import de.symeda.sormas.api.exposure.ExposureType;
 import de.symeda.sormas.api.externalmessage.ExternalMessageCaseDataDto;
 import de.symeda.sormas.api.externalmessage.survey.PatchField;
+import de.symeda.sormas.api.patch.CustomizableFieldsOnlyPatchRequest;
 import de.symeda.sormas.api.patch.DataPatchFailure;
 import de.symeda.sormas.api.patch.DataPatchResponse;
 import de.symeda.sormas.api.patch.DataReplacementStrategy;
 import de.symeda.sormas.api.patch.EmptyValueBehavior;
-import de.symeda.sormas.api.patch.CustomizableFieldsOnlyPatchRequest;
 import de.symeda.sormas.api.patch.PlainSinglePatchResult;
 import de.symeda.sormas.backend.AbstractUnitTest;
 import de.symeda.sormas.backend.json.ObjectMapperProvider;
@@ -92,13 +91,14 @@ class ExternalMessageCustomizableFieldsTest extends AbstractUnitTest {
 			new PlainSinglePatchResult(PatchField.of("Custom.CaseData.unknown"), "ignored"));
 		CustomizableFieldValueDto value = new CustomizableFieldValueDto();
 		DataPatchFailure failure = new DataPatchFailure();
-		when(patcher.patch(any(), any(), any())).thenReturn(List.of(
-			new CustomizableFieldSinglePatchingResult().setField(fields.get(0).getField()).setValue("test").setCustomizableFieldValue(value),
-			new CustomizableFieldSinglePatchingResult().setField(fields.get(1).getField()).setValue("ignored").setFailure(failure)));
+		when(patcher.patch(any(), any(), any())).thenReturn(
+			List.of(
+				new CustomizableFieldSinglePatchingResult().setField(fields.get(0).getField()).setValue("test").setCustomizableFieldValue(value),
+				new CustomizableFieldSinglePatchingResult().setField(fields.get(1).getField()).setValue("ignored").setFailure(failure)));
 		doCallRealMethod().when(patcher).saveFieldsIfAppropriate(anyList());
 
 		DataPatchResponse response =
-			dataPatcher.saveNestedCustomizableFields(new CustomizableFieldsOnlyPatchRequest(caze, fields).setPatchedInCaseOfFailures(true));
+			dataPatcher.saveCustomizableFields(new CustomizableFieldsOnlyPatchRequest(caze, fields).setPatchedInCaseOfFailures(true));
 
 		assertTrue(response.isApplied());
 		assertEquals(Map.of(fields.get(0).getField(), "test"), response.getValidPatchDictionary().getDictionary());
@@ -111,10 +111,14 @@ class ExternalMessageCustomizableFieldsTest extends AbstractUnitTest {
 		assertNull(request.getCaseDataPatchRequest());
 		assertEquals(
 			Map.of(
-				new CustomizableContextIndexKey().setContext(CustomizableFieldContext.CASE), caze.getUuid(),
-				new CustomizableContextIndexKey().setContext(CustomizableFieldContext.EPIDATA), epiData.getUuid(),
-				new CustomizableContextIndexKey().setContext(CustomizableFieldContext.EXPOSURE).setGroupIndex(0), first.getUuid(),
-				new CustomizableContextIndexKey().setContext(CustomizableFieldContext.EXPOSURE).setGroupIndex(1), second.getUuid()),
+				new CustomizableContextIndexKey().setContext(CustomizableFieldContext.CASE),
+				caze.getUuid(),
+				new CustomizableContextIndexKey().setContext(CustomizableFieldContext.EPIDATA),
+				epiData.getUuid(),
+				new CustomizableContextIndexKey().setContext(CustomizableFieldContext.EXPOSURE).setGroupIndex(0),
+				first.getUuid(),
+				new CustomizableContextIndexKey().setContext(CustomizableFieldContext.EXPOSURE).setGroupIndex(1),
+				second.getUuid()),
 			request.getEntityUuidDictionary());
 		verify(patcher).save(List.of(value));
 	}
@@ -123,10 +127,10 @@ class ExternalMessageCustomizableFieldsTest extends AbstractUnitTest {
 	void skipsSavingOnFailureByDefault() {
 		PatchField field = PatchField.of("Custom.CaseData.unknown");
 		DataPatchFailure failure = new DataPatchFailure();
-		when(patcher.patch(any(), eq(DataReplacementStrategy.ALWAYS), eq(EmptyValueBehavior.REPLACE))).thenReturn(
-			List.of(new CustomizableFieldSinglePatchingResult().setField(field).setFailure(failure)));
+		when(patcher.patch(any(), eq(DataReplacementStrategy.ALWAYS), eq(EmptyValueBehavior.REPLACE)))
+			.thenReturn(List.of(new CustomizableFieldSinglePatchingResult().setField(field).setFailure(failure)));
 
-		DataPatchResponse response = dataPatcher.saveNestedCustomizableFields(
+		DataPatchResponse response = dataPatcher.saveCustomizableFields(
 			new CustomizableFieldsOnlyPatchRequest(new CaseDataDto(), List.of(new PlainSinglePatchResult(field, "")))
 				.setReplacementStrategy(DataReplacementStrategy.ALWAYS)
 				.setEmptyValueBehavior(EmptyValueBehavior.REPLACE));
@@ -143,7 +147,7 @@ class ExternalMessageCustomizableFieldsTest extends AbstractUnitTest {
 		when(patcher.patch(any(), any(), any())).thenReturn(
 			List.of(new CustomizableFieldSinglePatchingResult().setField(field).setCustomizableFieldValue(new CustomizableFieldValueDto())));
 
-		DataPatchResponse response = dataPatcher.saveNestedCustomizableFields(
+		DataPatchResponse response = dataPatcher.saveCustomizableFields(
 			new CustomizableFieldsOnlyPatchRequest(new CaseDataDto(), List.of(new PlainSinglePatchResult(field, null)))
 				.setReplacementStrategy(DataReplacementStrategy.ALWAYS)
 				.setEmptyValueBehavior(EmptyValueBehavior.REPLACE));

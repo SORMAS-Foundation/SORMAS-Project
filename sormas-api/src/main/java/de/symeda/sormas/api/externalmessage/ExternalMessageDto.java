@@ -392,9 +392,7 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	}
 
 	public Disease getDisease() {
-		return externalMessageCaseData != null && externalMessageCaseData.getCaseData() != null
-			? externalMessageCaseData.getCaseData().getDisease()
-			: disease;
+		return disease;
 	}
 
 	public void setDisease(Disease disease) {

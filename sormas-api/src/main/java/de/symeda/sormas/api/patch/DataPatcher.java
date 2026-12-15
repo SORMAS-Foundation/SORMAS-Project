@@ -14,5 +14,5 @@ public interface DataPatcher {
 	 */
 	DataPatchResponse patch(CaseDataPatchRequest request);
 
-	DataPatchResponse saveNestedCustomizableFields(CustomizableFieldsOnlyPatchRequest request);
+	DataPatchResponse saveCustomizableFields(CustomizableFieldsOnlyPatchRequest request);
 }

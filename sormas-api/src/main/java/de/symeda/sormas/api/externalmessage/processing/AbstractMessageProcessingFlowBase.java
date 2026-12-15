@@ -23,10 +23,8 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-import de.symeda.sormas.api.person.notifier.NotifierDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.caze.CaseDataDto;
 import de.symeda.sormas.api.caze.CaseSelectionDto;
@@ -55,6 +53,7 @@ import de.symeda.sormas.api.infrastructure.facility.FacilityReferenceDto;
 import de.symeda.sormas.api.infrastructure.facility.FacilityType;
 import de.symeda.sormas.api.person.PersonDto;
 import de.symeda.sormas.api.person.PersonReferenceDto;
+import de.symeda.sormas.api.person.notifier.NotifierDto;
 import de.symeda.sormas.api.sample.PathogenTestDto;
 import de.symeda.sormas.api.sample.SampleCriteria;
 import de.symeda.sormas.api.sample.SampleDto;
@@ -808,7 +807,7 @@ public abstract class AbstractMessageProcessingFlowBase extends AbstractProcessi
 		if (customizableFields != null && customizableFields.getFields() != null && !customizableFields.getFields().isEmpty()) {
 			// TODO: add error handling
 			logger.warn("Error handling is not yet supported.");
-			facade.saveNestedCustomizableFields(customizableFields.toPatchRequest(caze));
+			facade.saveCustomizableFields(customizableFields.toPatchRequest(caze));
 		}
 	}
 
@@ -1231,7 +1230,6 @@ public abstract class AbstractMessageProcessingFlowBase extends AbstractProcessi
 	 * @param surveillanceReport
 	 *            The surveillance report associated with the message.
 	 */
-	// TODO: those implementations must store everything
 	protected abstract void markExternalMessageAsProcessed(
 		ExternalMessageDto externalMessage,
 		ProcessingResult<ExternalMessageProcessingResult> result,

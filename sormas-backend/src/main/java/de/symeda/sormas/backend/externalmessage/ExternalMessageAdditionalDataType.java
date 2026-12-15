@@ -15,7 +15,7 @@ import de.symeda.sormas.api.externalmessage.survey.ExternalSurveyResponseData;
 public enum ExternalMessageAdditionalDataType {
 
 	SURVEY_RESPONSE_DATA(ExternalSurveyResponseData.class),
-	NEW_EXTERNAL_MESSAGE_FORMAT(ExternalMessageCaseDataDto.class);
+	NESTED_EXTERNAL_MESSAGE_DATA(ExternalMessageCaseDataDto.class);
 
 	private final Class<?> dataClass;
 

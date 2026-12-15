@@ -8,6 +8,9 @@ import de.symeda.sormas.api.externalmessage.ExternalMessageCaseDataDto;
 import de.symeda.sormas.api.person.PersonDto;
 import de.symeda.sormas.api.utils.DataHelper;
 
+/**
+ * 'Nested' ExternalMessages use {@link ExternalMessageCaseDataDto} containing {@link EntityDto}s which must be reset and interconnected.
+ */
 final class ExternalMessageCaseDataMapper {
 
 	private ExternalMessageCaseDataMapper() {

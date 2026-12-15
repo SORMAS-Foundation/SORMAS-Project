@@ -9,21 +9,13 @@ import de.symeda.sormas.api.audit.AuditedClass;
 import de.symeda.sormas.api.caze.CaseDataDto;
 
 @AuditedClass
-public final class CustomizableFieldsOnlyPatchRequest {
+public final class CustomizableFieldsOnlyPatchRequest extends BasePatchRequest {
 
 	@NotNull
 	private final CaseDataDto caseData;
 
 	@NotNull
 	private final List<PlainSinglePatchResult> fields;
-
-	private boolean patchedInCaseOfFailures = false;
-
-	@NotNull
-	private DataReplacementStrategy replacementStrategy = DataReplacementStrategy.IF_NOT_ALREADY_PRESENT;
-
-	@NotNull
-	private EmptyValueBehavior emptyValueBehavior = EmptyValueBehavior.IGNORE;
 
 	public CustomizableFieldsOnlyPatchRequest(CaseDataDto caseData, List<PlainSinglePatchResult> fields) {
 		this.caseData = caseData;
@@ -38,26 +30,14 @@ public final class CustomizableFieldsOnlyPatchRequest {
 		return fields;
 	}
 
-	public boolean isPatchedInCaseOfFailures() {
-		return patchedInCaseOfFailures;
-	}
-
 	public CustomizableFieldsOnlyPatchRequest setPatchedInCaseOfFailures(boolean patchedInCaseOfFailures) {
 		this.patchedInCaseOfFailures = patchedInCaseOfFailures;
 		return this;
 	}
 
-	public DataReplacementStrategy getReplacementStrategy() {
-		return replacementStrategy;
-	}
-
 	public CustomizableFieldsOnlyPatchRequest setReplacementStrategy(DataReplacementStrategy replacementStrategy) {
 		this.replacementStrategy = replacementStrategy;
 		return this;
-	}
-
-	public EmptyValueBehavior getEmptyValueBehavior() {
-		return emptyValueBehavior;
 	}
 
 	public CustomizableFieldsOnlyPatchRequest setEmptyValueBehavior(EmptyValueBehavior emptyValueBehavior) {
@@ -67,9 +47,14 @@ public final class CustomizableFieldsOnlyPatchRequest {
 
 	@Override
 	public boolean equals(Object o) {
-		if (o == null || getClass() != o.getClass()) return false;
+		if (o == null || getClass() != o.getClass())
+			return false;
 		CustomizableFieldsOnlyPatchRequest that = (CustomizableFieldsOnlyPatchRequest) o;
-		return patchedInCaseOfFailures == that.patchedInCaseOfFailures && Objects.equals(caseData, that.caseData) && Objects.equals(fields, that.fields) && replacementStrategy == that.replacementStrategy && emptyValueBehavior == that.emptyValueBehavior;
+		return patchedInCaseOfFailures == that.patchedInCaseOfFailures
+			&& Objects.equals(caseData, that.caseData)
+			&& Objects.equals(fields, that.fields)
+			&& replacementStrategy == that.replacementStrategy
+			&& emptyValueBehavior == that.emptyValueBehavior;
 	}
 
 	@Override

@@ -177,9 +177,7 @@ public class AutomaticSurveyResponseProcessor {
 	private static @NotNull CaseDataPatchRequest from(ExternalMessageSurveyResponseRequest request, SurveyTokenDto surveyTokenDto) {
 		CaseDataPatchRequest caseDataPatchRequest = new CaseDataPatchRequest();
 
-		caseDataPatchRequest.setEmptyValueBehavior(request.getEmptyValueBehavior());
-		caseDataPatchRequest.setReplacementStrategy(request.getReplacementStrategy());
-		caseDataPatchRequest.setPatchedInCaseOfFailures(request.isPatchedInCaseOfFailures());
+		caseDataPatchRequest.setBaseConfigFields(request);
 		caseDataPatchRequest.setOrigin(request.getOrigin());
 		caseDataPatchRequest.setInputLanguages(request.getInputLanguages());
 		caseDataPatchRequest.setCaseUuid(surveyTokenDto.getCaseAssignedTo().getUuid());
