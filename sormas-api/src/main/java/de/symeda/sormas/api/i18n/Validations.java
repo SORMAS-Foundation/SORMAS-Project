@@ -367,9 +367,18 @@ public interface Validations {
 	String statisticsIncidenceOnlyNumbersAllowed = "statisticsIncidenceOnlyNumbersAllowed";
 	String surveyDocumentTemplateMissingTokenVariable = "surveyDocumentTemplateMissingTokenVariable";
 	String surveyOnlyCasesSupported = "surveyOnlyCasesSupported";
+	String systemConfigurationValueBoolean = "systemConfigurationValueBoolean";
+	String systemConfigurationValueCoordinate = "systemConfigurationValueCoordinate";
+	String systemConfigurationValueFileExtensions = "systemConfigurationValueFileExtensions";
+	String systemConfigurationValueHttpsUrl = "systemConfigurationValueHttpsUrl";
+	String systemConfigurationValueInteger = "systemConfigurationValueInteger";
 	String systemConfigurationValueInvalidKey = "systemConfigurationValueInvalidKey";
 	String systemConfigurationValueInvalidValue = "systemConfigurationValueInvalidValue";
 	String systemConfigurationValuePatternNotMatched = "systemConfigurationValuePatternNotMatched";
+	String systemConfigurationValuePositiveWholeNumber = "systemConfigurationValuePositiveWholeNumber";
+	String systemConfigurationValueSimilarityThreshold = "systemConfigurationValueSimilarityThreshold";
+	String systemConfigurationValueSingleCharacter = "systemConfigurationValueSingleCharacter";
+	String systemConfigurationValueUrl = "systemConfigurationValueUrl";
 	String systemConfigurationValueValidationCronExpression = "systemConfigurationValueValidationCronExpression";
 	String systemConfigurationValueValidationInvalidBackgroundColor = "systemConfigurationValueValidationInvalidBackgroundColor";
 	String systemConfigurationValueValidationMenuSubtitle = "systemConfigurationValueValidationMenuSubtitle";
@@ -381,6 +390,7 @@ public interface Validations {
 	String systemConfigurationValueValidationNotAValidEmailsenderName = "systemConfigurationValueValidationNotAValidEmailsenderName";
 	String systemConfigurationValueValidationNotAValidSmsSenderName = "systemConfigurationValueValidationNotAValidSmsSenderName";
 	String systemConfigurationValueValidationNotValid = "systemConfigurationValueValidationNotValid";
+	String systemConfigurationValueWholeNumber = "systemConfigurationValueWholeNumber";
 	String taskMissingCaseLink = "taskMissingCaseLink";
 	String taskMissingContactLink = "taskMissingContactLink";
 	String taskMissingEventLink = "taskMissingEventLink";

@@ -35,6 +35,7 @@ import de.symeda.sormas.api.ConfigFacade;
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.news.eios.EiosConfiguration;
 import de.symeda.sormas.api.systemconfiguration.SystemConfigurationCategoryDto;
+import de.symeda.sormas.api.systemconfiguration.SystemConfigurationCategoryReferenceDto;
 import de.symeda.sormas.api.systemconfiguration.SystemConfigurationValueDto;
 import de.symeda.sormas.api.utils.InfoProvider;
 import de.symeda.sormas.backend.AbstractBeanTest;
@@ -249,18 +250,7 @@ public class ConfigFacadeEjbTest extends AbstractBeanTest {
 		// no system configuration value: sormas.properties
 		assertThat(configFacade.getProperty(property, null), is("https://file.example"));
 
-		SystemConfigurationCategoryDto category = SystemConfigurationCategoryDto.build();
-		category.setName("CONFIG_FACADE_TEST");
-		category.setCaption("Config facade test");
-		category = getSystemConfigurationCategoryFacade().save(category);
-
-		SystemConfigurationValueDto value = SystemConfigurationValueDto.build();
-		value.setKey(EiosConfiguration.URL);
-		value.setCategory(getSystemConfigurationCategoryFacade().getReferenceByUuid(category.getUuid()));
-		value.setOptional(true);
-		value.setEncrypt(false);
-		value.setValue("");
-		value = getSystemConfigurationValueFacade().save(value);
+		SystemConfigurationValueDto value = createEmptySystemConfigurationValue(EiosConfiguration.URL);
 
 		// blank system configuration value: sormas.properties
 		assertThat(configFacade.getProperty(property, null), is("https://file.example"));
@@ -274,5 +264,83 @@ public class ConfigFacadeEjbTest extends AbstractBeanTest {
 		// a property not moved is only read from sormas.properties, even when a system configuration key has its name
 		MockProducer.getProperties().setProperty(EiosConfiguration.URL, "https://not-moved.example");
 		assertThat(configFacade.getProperty(EiosConfiguration.URL, null), is("https://not-moved.example"));
+	}
+
+	@Test
+	public void testMovedPropertyIsCopiedAtStartupAndThenReadFromSystemConfiguration() {
+
+		ConfigFacadeEjb configFacade = getBean(ConfigFacadeEjb.ConfigFacadeEjbLocal.class);
+		// MockProducer sets the CSV separator to a semicolon
+		SystemConfigurationValueDto value = createEmptySystemConfigurationValue("CSV_SEPARATOR");
+
+		// the order of StartupShutdownService
+		getLegacyPropertyMigration().copyLegacyProperties();
+		getSystemConfigurationStore().reload();
+
+		assertThat(getSystemConfigurationValueFacade().getValue("CSV_SEPARATOR"), is(";"));
+		assertThat(configFacade.getCsvSeparator(), is(';'));
+
+		// an admin changes it; sormas.properties is no longer read
+		value = getSystemConfigurationValueFacade().getByUuid(value.getUuid());
+		value.setValue("|");
+		getSystemConfigurationValueFacade().save(value);
+		assertThat(configFacade.getCsvSeparator(), is('|'));
+
+		// a later startup keeps the value set in system configuration
+		MockProducer.getProperties().setProperty(ConfigFacadeEjb.CSV_SEPARATOR, ",");
+		getLegacyPropertyMigration().copyLegacyProperties();
+		getSystemConfigurationStore().reload();
+		assertThat(configFacade.getCsvSeparator(), is('|'));
+	}
+
+	@Test
+	public void testWhitespaceCsvSeparatorStaysInSormasProperties() {
+
+		ConfigFacadeEjb configFacade = getBean(ConfigFacadeEjb.ConfigFacadeEjbLocal.class);
+		createEmptySystemConfigurationValue("CSV_SEPARATOR");
+		MockProducer.getProperties().setProperty(ConfigFacadeEjb.CSV_SEPARATOR, "\t");
+
+		getLegacyPropertyMigration().copyLegacyProperties();
+		getSystemConfigurationStore().reload();
+
+		// a blank value cannot be told apart from an empty one, so it is not copied and the file keeps being read
+		assertThat(getSystemConfigurationValueFacade().getValue("CSV_SEPARATOR"), is(""));
+		assertThat(configFacade.getCsvSeparator(), is('\t'));
+	}
+
+	@Test
+	public void testSmsServiceIsSetUpWithTheCredentialsInSystemConfiguration() {
+
+		ConfigFacadeEjb configFacade = getBean(ConfigFacadeEjb.ConfigFacadeEjbLocal.class);
+		assertThat(configFacade.isSmsServiceSetUp(), is(false));
+
+		// SmsService sends with these values, so they alone have to be enough
+		SystemConfigurationValueDto key = createEmptySystemConfigurationValue("SMS_AUTH_KEY");
+		key.setValue("key");
+		getSystemConfigurationValueFacade().save(key);
+		SystemConfigurationValueDto secret = createEmptySystemConfigurationValue("SMS_AUTH_SECRET");
+		secret.setValue("secret");
+		getSystemConfigurationValueFacade().save(secret);
+
+		assertThat(configFacade.isSmsServiceSetUp(), is(true));
+	}
+
+	private SystemConfigurationValueDto createEmptySystemConfigurationValue(String key) {
+
+		SystemConfigurationCategoryReferenceDto category = getSystemConfigurationCategoryFacade().getCategoryReferenceDtoByName("CONFIG_FACADE_TEST");
+		if (category == null) {
+			SystemConfigurationCategoryDto newCategory = SystemConfigurationCategoryDto.build();
+			newCategory.setName("CONFIG_FACADE_TEST");
+			newCategory.setCaption("Config facade test");
+			category = getSystemConfigurationCategoryFacade().getReferenceByUuid(getSystemConfigurationCategoryFacade().save(newCategory).getUuid());
+		}
+
+		SystemConfigurationValueDto value = SystemConfigurationValueDto.build();
+		value.setKey(key);
+		value.setCategory(category);
+		value.setOptional(true);
+		value.setEncrypt(false);
+		value.setValue("");
+		return getSystemConfigurationValueFacade().save(value);
 	}
 }
