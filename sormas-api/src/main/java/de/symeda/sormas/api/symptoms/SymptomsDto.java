@@ -94,6 +94,7 @@ public class SymptomsDto extends PseudonymizableDto {
 	private static final long serialVersionUID = 4146526547904182448L;
 
 	public static final String I18N_PREFIX = "Symptoms";
+	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 
 	// Symptoms
 	public static final String ABDOMINAL_PAIN = "abdominalPain";
@@ -531,6 +532,8 @@ public class SymptomsDto extends PseudonymizableDto {
 	@Complication({
 		DENGUE })
 	private SymptomState abdominalPain;
+
+	private String additionalFieldsJson;
 
 	@Diseases({
 		AFP,
@@ -6985,5 +6988,13 @@ public class SymptomsDto extends PseudonymizableDto {
 
 	public void setSyphilisInfectionSiteOther(String syphilisInfectionSiteOther) {
 		this.syphilisInfectionSiteOther = syphilisInfectionSiteOther;
+	}
+
+	public String getAdditionalFieldsJson() {
+		return additionalFieldsJson;
+	}
+
+	public void setAdditionalFieldsJson(String additionalFieldsJson) {
+		this.additionalFieldsJson = additionalFieldsJson;
 	}
 }

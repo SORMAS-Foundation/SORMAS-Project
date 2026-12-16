@@ -35,6 +35,8 @@ import javax.persistence.OneToOne;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
+import org.hibernate.annotations.Type;
+
 import de.symeda.sormas.api.epidata.AnimalCondition;
 import de.symeda.sormas.api.epidata.WaterSource;
 import de.symeda.sormas.api.event.MeansOfTransport;
@@ -73,6 +75,7 @@ public class Exposure extends AbstractDomainObject {
 	private static final long serialVersionUID = -5570515874416024604L;
 
 	public static final String TABLE_NAME = "exposures";
+	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 
 	public static final String EPI_DATA = "epiData";
 	public static final String LOCATION = "location";
@@ -97,6 +100,8 @@ public class Exposure extends AbstractDomainObject {
 	public static final String SHOPPING_FOR_FOOD_DETAILS = "shoppingForFoodDetails";
 
 	private EpiData epiData;
+
+	private String additionalFieldsJson;
 	private User reportingUser;
 	private boolean probableInfectionEnvironment;
 	private Date startDate;
@@ -1028,5 +1033,15 @@ public class Exposure extends AbstractDomainObject {
 
 	public void setLaboratoryAssociatedExposure(YesNoUnknown laboratoryAssociatedExposure) {
 		this.laboratoryAssociatedExposure = laboratoryAssociatedExposure;
+	}
+
+	@Column(name = "additionalFields", columnDefinition = "jsonb")
+	@Type(type = "jsonb")
+	public String getAdditionalFieldsJson() {
+		return additionalFieldsJson;
+	}
+
+	public void setAdditionalFieldsJson(String additionalFieldsJson) {
+		this.additionalFieldsJson = additionalFieldsJson;
 	}
 }

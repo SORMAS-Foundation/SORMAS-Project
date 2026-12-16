@@ -14,18 +14,10 @@ import de.symeda.sormas.api.info.InfoFacade;
 /**
  * Specifies how the patch operation must be performed.
  */
-public class CaseDataPatchRequest {
+public class CaseDataPatchRequest extends BasePatchRequest {
 
 	@NotNull
 	private String caseUuid;
-
-	private boolean patchedInCaseOfFailures = false;
-
-	@NotNull
-	private DataReplacementStrategy replacementStrategy = DataReplacementStrategy.IF_NOT_ALREADY_PRESENT;
-
-	@NotNull
-	private EmptyValueBehavior emptyValueBehavior = EmptyValueBehavior.IGNORE;
 
 	/**
 	 * Key are those from with root being the {@link de.symeda.sormas.api.caze.CaseDataDto}.
@@ -62,10 +54,6 @@ public class CaseDataPatchRequest {
 		return this;
 	}
 
-	public DataReplacementStrategy getReplacementStrategy() {
-		return replacementStrategy;
-	}
-
 	public CaseDataPatchRequest setReplacementStrategy(DataReplacementStrategy replacementStrategy) {
 		this.replacementStrategy = replacementStrategy;
 		return this;
@@ -92,10 +80,6 @@ public class CaseDataPatchRequest {
 		patchDictionary.forEach(patchDictionaryWrapper::put);
 		this.patchDictionary = patchDictionaryWrapper;
 		return this;
-	}
-
-	public EmptyValueBehavior getEmptyValueBehavior() {
-		return emptyValueBehavior;
 	}
 
 	public CaseDataPatchRequest setEmptyValueBehavior(EmptyValueBehavior emptyValueBehavior) {
@@ -129,10 +113,6 @@ public class CaseDataPatchRequest {
 	public CaseDataPatchRequest setAllowFallbackValues(boolean allowFallbackValues) {
 		this.allowFallbackValues = allowFallbackValues;
 		return this;
-	}
-
-	public boolean isPatchedInCaseOfFailures() {
-		return patchedInCaseOfFailures;
 	}
 
 	public CaseDataPatchRequest setPatchedInCaseOfFailures(boolean patchedInCaseOfFailures) {

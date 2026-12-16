@@ -27,7 +27,6 @@ import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import de.symeda.sormas.api.CountryHelper;
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.caze.CaseClassification;
@@ -38,8 +37,8 @@ import de.symeda.sormas.api.caze.InvestigationStatus;
 import de.symeda.sormas.api.caze.surveillancereport.SurveillanceReportDto;
 import de.symeda.sormas.api.contact.SimilarContactDto;
 import de.symeda.sormas.api.epidata.EpiDataDto;
-import de.symeda.sormas.api.exposure.InfectionSource;
 import de.symeda.sormas.api.event.SimilarEventParticipantDto;
+import de.symeda.sormas.api.exposure.InfectionSource;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageStatus;
 import de.symeda.sormas.api.externalmessage.labmessage.SampleReportDto;
@@ -91,7 +90,7 @@ public abstract class AbstractLabMessageProcessingFlow extends AbstractMessagePr
 
 	protected CompletionStage<ProcessingResult<ExternalMessageProcessingResult>> doInitialSetup(
 		ProcessingResult<ExternalMessageProcessingResult> previousResult) {
-		if (relatedLabMessageHandler == null) {
+		if (relatedLabMessageHandler == null || getExternalMessage().getExternalMessageCaseData() != null) {
 			return super.doInitialSetup(previousResult);
 		}
 		return handleRelatedLabMessages(relatedLabMessageHandler, previousResult);

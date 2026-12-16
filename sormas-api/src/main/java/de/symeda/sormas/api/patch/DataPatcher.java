@@ -13,4 +13,6 @@ public interface DataPatcher {
 	 * @return response that indicates
 	 */
 	DataPatchResponse patch(CaseDataPatchRequest request);
+
+	DataPatchResponse patchCustomizableFields(CustomizableFieldsOnlyPatchRequest request);
 }

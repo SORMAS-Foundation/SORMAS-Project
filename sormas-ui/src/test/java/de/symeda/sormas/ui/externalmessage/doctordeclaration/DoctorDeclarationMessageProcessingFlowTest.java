@@ -29,6 +29,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.function.Consumer;
 
+import javax.persistence.EntityManager;
+
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -92,13 +94,15 @@ class DoctorDeclarationMessageProcessingFlowTest extends AbstractUiBeanTest {
 		loginWith(user);
 		processingFacade = getExternalMessageProcessingFacade();
 
-		executeInTransaction(em -> {
-			em.createNativeQuery(
-				"CREATE TABLE IF NOT EXISTS notifier_history (" + "id BIGINT," + "uuid VARCHAR(255)," + "changedate TIMESTAMP,"
-					+ "registrationnumber VARCHAR(255)," + "firstname VARCHAR(255)," + "lastname VARCHAR(255)," + "address VARCHAR(2048),"
-					+ "email VARCHAR(255)," + "phone VARCHAR(255)," + "agentfirstname VARCHAR(255)," + "agentlastname VARCHAR(255))")
-				.executeUpdate();
-		});
+		executeInTransaction(DoctorDeclarationMessageProcessingFlowTest::createNotifierHistoryTable);
+	}
+
+	static void createNotifierHistoryTable(EntityManager em) {
+		em.createNativeQuery(
+			"CREATE TABLE IF NOT EXISTS notifier_history (" + "id BIGINT," + "uuid VARCHAR(255)," + "changedate TIMESTAMP,"
+				+ "registrationnumber VARCHAR(255)," + "firstname VARCHAR(255)," + "lastname VARCHAR(255)," + "address VARCHAR(2048),"
+				+ "email VARCHAR(255)," + "phone VARCHAR(255)," + "agentfirstname VARCHAR(255)," + "agentlastname VARCHAR(255))")
+			.executeUpdate();
 	}
 
 	@Test
@@ -505,7 +509,7 @@ class DoctorDeclarationMessageProcessingFlowTest extends AbstractUiBeanTest {
 		return false;
 	}
 
-	private static class TestDoctorDeclarationFlow extends DoctorDeclarationMessageProcessingFlow {
+	static class TestDoctorDeclarationFlow extends DoctorDeclarationMessageProcessingFlow {
 
 		private EntitySelection<PersonDto> selectedPerson;
 		private PickOrCreateEntryResult pickOrCreateEntryResult;
@@ -518,7 +522,7 @@ class DoctorDeclarationMessageProcessingFlowTest extends AbstractUiBeanTest {
 		private int symptomsMismatchCalls;
 		private final List<String> confirmationOrder = new ArrayList<>();
 
-		private TestDoctorDeclarationFlow(
+		TestDoctorDeclarationFlow(
 			ExternalMessageDto externalMessage,
 			ExternalMessageMapper mapper,
 			ExternalMessageProcessingFacade processingFacade) {

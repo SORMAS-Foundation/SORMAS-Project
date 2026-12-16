@@ -131,7 +131,7 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 
 		// The sample report is not null or empty, we need to check if any tests exists or there are just empty reports
 		final boolean hasTests = sampleReports.stream().anyMatch(report -> report.getTestReports() != null && !report.getTestReports().isEmpty());
-		if (!hasTests) {
+		if (!hasTests && getExternalMessage().getExternalMessageCaseData() == null) {
 			// Just do nothing
 			return flow.then(ProcessingResult::asCompletedFuture);
 		}
@@ -160,7 +160,7 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 		}
 
 		final CaseDataDto caze = result.getData() != null ? result.getData().getCase() : null;
-		if (caze != null) {
+		if (caze != null && externalMessage.getExternalMessageCaseData() == null) {
 			saveTreatments(caze, externalMessage);
 		}
 

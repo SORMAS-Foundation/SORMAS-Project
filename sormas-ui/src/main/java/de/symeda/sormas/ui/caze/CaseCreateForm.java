@@ -113,6 +113,7 @@ public class CaseCreateForm extends AbstractEditForm<CaseDataDto> {
 	private NullableOptionGroup ogCaseOrigin;
 
 	private PersonCreateForm personCreateForm;
+	private PersonDto externalMessagePerson;
 	private Window warningSimilarPersons;
 
 	private final boolean showHomeAddressForm;
@@ -751,6 +752,14 @@ public class CaseCreateForm extends AbstractEditForm<CaseDataDto> {
 
 	public PersonDto getSearchedPerson() {
 		return personCreateForm.getSearchedPerson();
+	}
+
+	public PersonDto getExternalMessagePerson() {
+		return externalMessagePerson;
+	}
+
+	public void setExternalMessagePerson(PersonDto externalMessagePerson) {
+		this.externalMessagePerson = externalMessagePerson;
 	}
 
 	public void setPerson(PersonDto person) {

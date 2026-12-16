@@ -116,6 +116,7 @@ public class Case extends CoreAdo implements IsCase, SormasToSormasShareable, Ha
 	private static final long serialVersionUID = -2697795184663562129L;
 
 	public static final String TABLE_NAME = "cases";
+	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 
 	public static final String CASE_CLASSIFICATION = "caseClassification";
 	public static final String CASE_IDENTIFICATION_SOURCE = "caseIdentificationSource";
@@ -274,6 +275,8 @@ public class Case extends CoreAdo implements IsCase, SormasToSormasShareable, Ha
 	public static final String EXCLUDE_FROM_REPORTING = "excludeFromReporting";
 
 	private Person person;
+
+	private String additionalFieldsJson;
 	private String description;
 	private Disease disease;
 	private String diseaseVariantValue;
@@ -2018,4 +2021,13 @@ public class Case extends CoreAdo implements IsCase, SormasToSormasShareable, Ha
 		this.excludeFromReporting = excludeFromReporting;
 	}
 
+	@Column(name = "additionalFields", columnDefinition = "jsonb")
+	@Type(type = "jsonb")
+	public String getAdditionalFieldsJson() {
+		return additionalFieldsJson;
+	}
+
+	public void setAdditionalFieldsJson(String additionalFieldsJson) {
+		this.additionalFieldsJson = additionalFieldsJson;
+	}
 }

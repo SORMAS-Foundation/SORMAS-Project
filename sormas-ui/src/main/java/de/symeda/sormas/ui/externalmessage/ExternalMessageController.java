@@ -26,6 +26,7 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+import javax.enterprise.inject.spi.CDI;
 import javax.naming.NamingException;
 
 import org.apache.commons.collections4.CollectionUtils;
@@ -72,6 +73,7 @@ import de.symeda.sormas.api.infrastructure.facility.FacilityDto;
 import de.symeda.sormas.api.infrastructure.facility.FacilityReferenceDto;
 import de.symeda.sormas.api.infrastructure.facility.FacilityType;
 import de.symeda.sormas.api.infrastructure.region.RegionReferenceDto;
+import de.symeda.sormas.api.patch.DataPatcher;
 import de.symeda.sormas.api.user.UserReferenceDto;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.api.utils.DataHelper;
@@ -99,6 +101,7 @@ public class ExternalMessageController {
 	@NotNull
 	private static ExternalMessageProcessingFacade getExternalMessageProcessingFacade() {
 		return new ExternalMessageProcessingFacade(
+			CDI.current().select(DataPatcher.class).get(),
 			FacadeProvider.getExternalMessageFacade(),
 			FacadeProvider.getConfigFacade(),
 			FacadeProvider.getFeatureConfigurationFacade(),
@@ -117,7 +120,8 @@ public class ExternalMessageController {
 			FacadeProvider.getCountryFacade(),
 			FacadeProvider.getSurveillanceReportFacade(),
 			FacadeProvider.getNotifierFacade(),
-			FacadeProvider.getTreatmentFacade()) {
+			FacadeProvider.getTreatmentFacade(),
+			FacadeProvider.getTaskFacade()) {
 
 			@Override
 			public boolean hasAllUserRights(UserRight... userRights) {

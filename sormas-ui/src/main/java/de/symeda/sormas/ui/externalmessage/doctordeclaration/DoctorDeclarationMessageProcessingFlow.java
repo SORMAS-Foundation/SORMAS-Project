@@ -211,7 +211,7 @@ public class DoctorDeclarationMessageProcessingFlow extends AbstractDoctorDeclar
 	@Override
 	protected CompletionStage<ProcessingResult<ExternalMessageProcessingResult>> handleProcessingDone(
 		ProcessingResult<ExternalMessageProcessingResult> result) {
-		if (result.getStatus().isDone()) {
+		if (result.getStatus().isDone() && getExternalMessage().getExternalMessageCaseData() == null) {
 			applyDeferredEntityUpdates(result.getData());
 		}
 
