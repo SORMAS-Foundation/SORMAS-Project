@@ -13,6 +13,7 @@ import static de.symeda.sormas.api.user.DefaultUserRole.SURVEILLANCE_SUPERVISOR;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.hasSize;
@@ -247,7 +248,7 @@ public class UserFacadeEjbTest extends AbstractBeanTest {
 		getUserFacade().saveUser(user, false);
 
 		validLoginRights = getUserFacade().getValidLoginRights(user.getUserName(), password);
-		assertThat(validLoginRights, nullValue());
+		assertThat(validLoginRights, is(empty()));
 
 		//Important: release static mock.
 		mockAuthProvider.closeOnDemand();
@@ -268,20 +269,20 @@ public class UserFacadeEjbTest extends AbstractBeanTest {
 		});
 
 		// a wrong password does not touch the stored hash
-		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), "wrong"), nullValue());
+		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), "wrong"), is(empty()));
 		assertEquals(legacyHash, getUserService().getByUuid(user.getUuid()).getPassword());
 
 		// the first successful login replaces the legacy hash
-		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), password), not(nullValue()));
+		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), password), not(empty()));
 		User upgraded = getUserService().getByUuid(user.getUuid());
 		assertTrue(PasswordHashing.isArgon2id(upgraded.getPassword()));
 		assertNull(upgraded.getSeed());
 		assertTrue(PasswordHashing.verify(password, upgraded.getPassword(), null));
 
 		// further logins keep the new hash
-		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), password), not(nullValue()));
+		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), password), not(empty()));
 		assertEquals(upgraded.getPassword(), getUserService().getByUuid(user.getUuid()).getPassword());
-		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), "wrong"), nullValue());
+		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), "wrong"), is(empty()));
 	}
 
 	@Test
