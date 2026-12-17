@@ -1,31 +1,34 @@
-/*******************************************************************************
+/*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2018 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
- *
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
- *
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
- *******************************************************************************/
+ */
 package de.symeda.sormas.ui;
 
 import static de.symeda.sormas.api.externalpersondata.ExternalPersonDataProviderFacade.EXTERNAL_PERSON_DATA_DIRECTORY_NAME_KEY;
 import static de.symeda.sormas.ui.UiUtil.permitted;
 import static java.util.Objects.nonNull;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.vaadin.icons.VaadinIcons;
 import com.vaadin.navigator.Navigator;
@@ -38,6 +41,7 @@ import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.themes.ValoTheme;
@@ -112,10 +116,34 @@ import de.symeda.sormas.ui.utils.CssStyles;
 @SuppressWarnings("serial")
 public class MainScreen extends HorizontalLayout {
 
+	private static final Logger LOGGER = LoggerFactory.getLogger(MainScreen.class);
+
 	// Add new views to this set to make sure that the right error page is shown
 	private static final Set<String> KNOWN_VIEWS = initKnownViews();
 
 	private final Menu menu;
+
+	/**
+	 * The navigation state the browser asked for with its last address change (address bar, bookmark, back or forward
+	 * button), without the leading "!", or null when there is none pending. Set by the page listener registered in the
+	 * constructor, consumed by {@link #collectWindowsToCloseOnNavigation(ViewChangeListener.ViewChangeEvent)}.
+	 */
+	private String browserNavigationState;
+
+	/**
+	 * The windows that were open when a navigation started by the browser was accepted, closed in
+	 * {@link #closeWindowsAfterNavigation()} once the new page is shown. Never null.
+	 */
+	private List<Window> windowsToCloseAfterNavigation = Collections.emptyList();
+
+	/**
+	 * The page of the last accepted navigation while it is being shown, or null when no navigation is running. Used to
+	 * recognize a redirect: a navigation that starts from this page before it is completely shown.
+	 * <p>
+	 * Example: the address of a deleted event participant is pasted → this is the participant page, which sends the user to
+	 * the event list from its {@code enter} method.
+	 */
+	private View pageBeingShown;
 
 	// notify the view menu about view changes so that it can display which view
 	// is currently active
@@ -149,14 +177,28 @@ public class MainScreen extends HorizontalLayout {
 					defaultView = AboutView.VIEW_NAME;
 				}
 
+				// the browser asked for the empty address, so the redirect to the default view is still its navigation
+				if (browserNavigationState != null && normalizeNavigationState(browserNavigationState).isEmpty()) {
+					browserNavigationState = defaultView;
+				}
+
 				SormasUI.get().getNavigator().navigateTo(defaultView);
 				return false;
 			}
+
+			List<Window> windowsToClose = collectWindowsToCloseOnNavigation(event);
+			// a page that redirects while it is being shown must not lose the windows collected for it
+			if (!windowsToClose.isEmpty() || !isRedirectOfPageBeingShown(event)) {
+				windowsToCloseAfterNavigation = windowsToClose;
+			}
+			pageBeingShown = event.getNewView();
 			return true;
 		}
 
 		@Override
 		public void afterViewChange(ViewChangeEvent event) {
+			pageBeingShown = null;
+			closeWindowsAfterNavigation();
 			menu.setActiveView(event.getViewName());
 
 			if (!event.getParameters().contains("?")) {
@@ -191,6 +233,12 @@ public class MainScreen extends HorizontalLayout {
 		CssLayout viewContainer = new CssLayout();
 		viewContainer.setSizeFull();
 		viewContainer.addStyleName("sormas-content");
+
+		// Must be registered before the Navigator is created: page listeners are called in the order they were added,
+		// so this one remembers the requested state before the Navigator's own listener starts the navigation.
+		if (ui != null && ui.getPage() != null) {
+			ui.getPage().addUriFragmentChangedListener(e -> browserNavigationState = toNavigationState(e.getUriFragment()));
+		}
 
 		final Navigator navigator = new Navigator(ui, viewContainer);
 		navigator.setErrorProvider(new ViewProvider() {
@@ -480,6 +528,150 @@ public class MainScreen extends HorizontalLayout {
 		setSpacing(false);
 		setMargin(false);
 		setSizeFull();
+	}
+
+	/**
+	 * Decides which open windows have to be closed because the user moved to another page with the browser: by typing or
+	 * pasting an address, opening a bookmark or using the back and forward buttons. Such a navigation bypasses the modal
+	 * window, but the window still belongs to the record or list selection of the previous page, so e.g. "Create" in a
+	 * document window would create the document of the previous record.
+	 * <p>
+	 * Only these windows are returned:
+	 * <ul>
+	 * <li>only when the navigation was started by the browser, i.e. it goes to the state the browser asked for in its last
+	 * address change ({@link #browserNavigationState}). Navigations started by the application (menu, buttons, "Save" in a
+	 * window that then opens the new record, {@code SormasUI.refreshView()}, filters) keep all windows open as before;</li>
+	 * <li>only when a page was shown before. The first navigation after the login keeps windows opened while the UI was
+	 * built, e.g. the GDPR consent window;</li>
+	 * <li>only windows the user may close ({@link Window#isClosable()}). Closing one has the same effect as clicking its X,
+	 * including its close listeners (e.g. discarding the form). Windows that must not be closed by the user, like the
+	 * progress windows of imports and bulk actions or the change of a default password, stay open.</li>
+	 * </ul>
+	 * The pending browser state is consumed by every call, so it can never close windows of a later navigation.
+	 * <p>
+	 * Example: on event U4U62S the "Create Event Handout" window is open; the user pastes the address of event participant
+	 * WABHHU → browser state "eventparticipants/data/WABHHU" equals the target of the navigation → the window is returned
+	 * and closed after the participant page is shown. "Save" in the "New case" window navigates to the new case → no
+	 * browser state is pending → nothing is returned.
+	 *
+	 * @param event
+	 *            the navigation that is about to happen; null returns no window
+	 * @return the windows to close after the navigation, never null
+	 */
+	private List<Window> collectWindowsToCloseOnNavigation(ViewChangeListener.ViewChangeEvent event) {
+
+		String requestedState = browserNavigationState;
+		browserNavigationState = null;
+
+		if (event == null || event.getOldView() == null || requestedState == null) {
+			return Collections.emptyList();
+		}
+
+		String viewName = event.getViewName() != null ? event.getViewName() : "";
+		String targetState = DataHelper.isNullOrEmpty(event.getParameters()) ? viewName : viewName + "/" + event.getParameters();
+		if (!normalizeNavigationState(requestedState).equals(normalizeNavigationState(targetState))) {
+			return Collections.emptyList();
+		}
+
+		UI ui = event.getNavigator() != null ? event.getNavigator().getUI() : null;
+		if (ui == null) {
+			ui = UI.getCurrent();
+		}
+		if (ui == null || ui.getWindows() == null) {
+			return Collections.emptyList();
+		}
+
+		List<Window> windows = new ArrayList<>();
+		for (Window window : ui.getWindows()) {
+			if (window != null && window.isClosable()) {
+				windows.add(window);
+			}
+		}
+		return windows;
+	}
+
+	/**
+	 * Checks whether a navigation is a redirect, i.e. was started by the page of the previous navigation while that page
+	 * was still being shown.
+	 * <p>
+	 * Example: the address of a deleted event participant is pasted, the participant page finds no record and navigates to
+	 * the event list from its {@code enter} method → true. A click on "Cases" in the menu after a page was shown → false.
+	 *
+	 * @param event
+	 *            the navigation that is about to happen; null returns false
+	 * @return true if the navigation is a redirect
+	 */
+	private boolean isRedirectOfPageBeingShown(ViewChangeListener.ViewChangeEvent event) {
+		return event != null && pageBeingShown != null && event.getOldView() == pageBeingShown;
+	}
+
+	/**
+	 * Closes the windows collected by {@link #collectWindowsToCloseOnNavigation(ViewChangeListener.ViewChangeEvent)},
+	 * once the new page is shown. Windows opened while the new page was being built (e.g. in its {@code enter} method)
+	 * were not open before the navigation and are therefore not touched; windows that were already closed in the meantime
+	 * are skipped.
+	 * <p>
+	 * Example: "Create Quarantine Order" window of event participant T3JA7Z open, browser back to the Email Templates
+	 * page → after the page is shown, the window is closed as if the user had clicked its X.
+	 * <p>
+	 * An error in a close listener is logged and does not stop the navigation. Example: two windows are open and discarding
+	 * the form of the first one fails → the error is logged, the second window is closed as well and the menu is updated.
+	 */
+	private void closeWindowsAfterNavigation() {
+
+		List<Window> windows = windowsToCloseAfterNavigation;
+		windowsToCloseAfterNavigation = Collections.emptyList();
+		if (windows == null || windows.isEmpty()) {
+			return;
+		}
+
+		for (Window window : windows) {
+			UI ui = window != null ? window.getUI() : null;
+			if (ui != null && ui.getWindows() != null && ui.getWindows().contains(window)) {
+				try {
+					window.close();
+				} catch (RuntimeException e) {
+					LOGGER.error("Error while closing the window '{}' after a navigation", window.getCaption(), e);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Turns a URI fragment as the browser reports it into a navigation state, the same way the Navigator does: a fragment
+	 * starting with "!" is the state without the "!", anything else is the empty state.
+	 * <p>
+	 * Example: "!eventparticipants/data/WABHHU" → "eventparticipants/data/WABHHU"; "top" or null → "".
+	 *
+	 * @param uriFragment
+	 *            the URI fragment without "#", may be null
+	 * @return the navigation state, never null
+	 */
+	private String toNavigationState(String uriFragment) {
+		return uriFragment != null && uriFragment.startsWith("!") ? uriFragment.substring(1) : "";
+	}
+
+	/**
+	 * Makes two navigation states comparable by removing trailing slashes, which the Navigator drops when it splits a
+	 * state into view name and parameters.
+	 * <p>
+	 * Example: "cases/" and "cases" → both "cases"; "events/data/U4U62S" stays unchanged; null → "".
+	 *
+	 * @param state
+	 *            the navigation state, may be null
+	 * @return the state without trailing slashes, never null
+	 */
+	private String normalizeNavigationState(String state) {
+
+		if (state == null) {
+			return "";
+		}
+
+		String normalized = state;
+		while (normalized.endsWith("/")) {
+			normalized = normalized.substring(0, normalized.length() - 1);
+		}
+		return normalized;
 	}
 
 	private static boolean surveillanceDashboardPermitted() {
