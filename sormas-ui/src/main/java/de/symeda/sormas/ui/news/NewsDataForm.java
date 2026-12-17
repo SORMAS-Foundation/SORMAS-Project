@@ -38,6 +38,11 @@ public class NewsDataForm extends AbstractEditForm<NewsDto> {
 		super(NewsDto.class, NewsDto.I18N_PREFIX, false);
 		this.isCreateForm = create;
 		addFields();
+
+		if (create) {
+			// show required fields as invalid only after the first save attempt, like the other create forms
+			hideValidationUntilNextCommit();
+		}
 	}
 
 	@Override
