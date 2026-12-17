@@ -1,18 +1,21 @@
 package de.symeda.sormas.api.externalmessage;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
+import org.apache.commons.collections4.CollectionUtils;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import de.symeda.sormas.api.audit.AuditedClass;
 import de.symeda.sormas.api.caze.CaseDataDto;
 import de.symeda.sormas.api.caze.surveillancereport.SurveillanceReportDto;
-import de.symeda.sormas.api.externalmessage.labmessage.SampleReportDto;
+import de.symeda.sormas.api.externalmessage.bundle.ExternalMessageSampleBundleDto;
 import de.symeda.sormas.api.feature.FeatureType;
 import de.symeda.sormas.api.person.PersonDto;
 import de.symeda.sormas.api.person.notifier.NotifierDto;
@@ -34,13 +37,11 @@ public class ExternalMessageCaseDataDto implements Serializable {
 	@Valid
 	private CaseDataDto caseData;
 
-	/**
-	 */
 	@Valid
-	private List<SampleReportDto> sampleReports;
+	private List<ExternalMessageSampleBundleDto> sampleBundles = new ArrayList<>();
 
-	@NotNull
 	@Valid
+	@NotNull
 	private PersonDto person;
 
 	@Valid
@@ -66,20 +67,33 @@ public class ExternalMessageCaseDataDto implements Serializable {
 	@Valid
 	private ExternalMessageCustomizableFieldsPatchRequest customizableFieldsPatchRequest;
 
+	public void link() {
+		Objects.requireNonNull(caseData, "caseData");
+		if (CollectionUtils.isEmpty(sampleBundles)) {
+			throw new IllegalArgumentException("At least one sample bundle is required");
+		}
+		if (person != null) {
+			caseData.setPerson(person.toReference());
+		}
+		for (ExternalMessageSampleBundleDto bundle : sampleBundles) {
+			bundle.link(caseData.toReference(), caseData.getReportingUser());
+		}
+	}
+
+	public List<ExternalMessageSampleBundleDto> getSampleBundles() {
+		return sampleBundles;
+	}
+
+	public void setSampleBundles(List<ExternalMessageSampleBundleDto> sampleBundles) {
+		this.sampleBundles = sampleBundles == null ? new ArrayList<>() : new ArrayList<>(sampleBundles);
+	}
+
 	public PersonDto getPerson() {
 		return person;
 	}
 
 	public void setPerson(PersonDto person) {
 		this.person = person;
-	}
-
-	public List<SampleReportDto> getSampleReports() {
-		return sampleReports;
-	}
-
-	public void setSampleReports(List<SampleReportDto> sampleReports) {
-		this.sampleReports = sampleReports;
 	}
 
 	public CaseDataDto getCaseData() {
@@ -137,7 +151,7 @@ public class ExternalMessageCaseDataDto implements Serializable {
 			return false;
 		ExternalMessageCaseDataDto that = (ExternalMessageCaseDataDto) o;
 		return Objects.equals(caseData, that.caseData)
-			&& Objects.equals(sampleReports, that.sampleReports)
+			&& Objects.equals(sampleBundles, that.sampleBundles)
 			&& Objects.equals(person, that.person)
 			&& Objects.equals(treatments, that.treatments)
 			&& Objects.equals(notifier, that.notifier)
@@ -148,6 +162,6 @@ public class ExternalMessageCaseDataDto implements Serializable {
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(caseData, sampleReports, person, treatments, notifier, surveillanceReportDto, tasks, customizableFieldsPatchRequest);
+		return Objects.hash(caseData, sampleBundles, person, treatments, notifier, surveillanceReportDto, tasks, customizableFieldsPatchRequest);
 	}
 }

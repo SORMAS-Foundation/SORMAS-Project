@@ -14,6 +14,7 @@ import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.caze.CaseDataDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageCaseDataDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
+import de.symeda.sormas.api.externalmessage.bundle.ExternalMessageSampleBundleDto;
 import de.symeda.sormas.api.externalmessage.labmessage.SampleReportDto;
 import de.symeda.sormas.api.person.PersonDto;
 
@@ -55,7 +56,9 @@ class ExternalMessageCaseDataMapperTest extends AbstractUnitTest {
 		ExternalMessageDto nestedMessage = ExternalMessageDto.build();
 		ExternalMessageCaseDataDto caseData = new ExternalMessageCaseDataDto();
 		SampleReportDto nestedReport = SampleReportDto.build();
-		caseData.setSampleReports(List.of(nestedReport));
+		ExternalMessageSampleBundleDto bundle = new ExternalMessageSampleBundleDto();
+		bundle.setSampleReport(nestedReport);
+		caseData.setSampleBundles(List.of(bundle));
 		nestedMessage.setExternalMessageCaseData(caseData);
 
 		// EXECUTE

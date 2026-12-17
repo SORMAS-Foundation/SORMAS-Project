@@ -24,6 +24,7 @@ import de.symeda.sormas.api.externalmessage.ExternalMessageCaseDataDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageStatus;
 import de.symeda.sormas.api.externalmessage.ExternalMessageType;
+import de.symeda.sormas.api.externalmessage.bundle.ExternalMessageSampleBundleDto;
 import de.symeda.sormas.api.externalmessage.labmessage.SampleReportDto;
 import de.symeda.sormas.api.externalmessage.labmessage.TestReportDto;
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageProcessingResult;
@@ -163,7 +164,9 @@ public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest
 		testReport.setTestResultText("Neisseria gonorrhoeae detected.");
 		sampleReport.setTestReports(List.of(testReport));
 		sampleReport.setLabMessage(message.toReference());
-		caseData.setSampleReports(List.of(sampleReport));
+		ExternalMessageSampleBundleDto bundle = new ExternalMessageSampleBundleDto();
+		bundle.setSampleReport(sampleReport);
+		caseData.setSampleBundles(List.of(bundle));
 		message.setExternalMessageCaseData(caseData);
 
 		return message;
@@ -192,7 +195,7 @@ public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest
 		message.setCaseClassification(caze.getCaseClassification());
 		message.setCaseComments(caze.getAdditionalDetails());
 		message.setReportMessageId(caseData.getSurveillanceReportDto().getExternalId());
-		message.setSampleReports(caseData.getSampleReports());
+		message.setSampleReports(caseData.getSampleBundles().stream().map(ExternalMessageSampleBundleDto::getSampleReport).collect(Collectors.toList()));
 		message.getSampleReports().forEach(report -> {
 			report.setUuid(DataHelper.createUuid());
 			report.setLabMessage(message.toReference());
@@ -234,9 +237,9 @@ public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest
 					.comparingOnlyFields("externalId", "facilityType", "facility", "facilityRegion", "facilityDistrict")
 					.isEqualTo(input.getSurveillanceReportDto()));
 
-		assertThat(actual.samples).hasSameSizeAs(input.getSampleReports());
+		assertThat(actual.samples).hasSameSizeAs(input.getSampleBundles());
 		for (int i = 0; i < actual.samples.size(); i++) {
-			SampleReportDto sampleReport = input.getSampleReports().get(i);
+			SampleReportDto sampleReport = input.getSampleBundles().get(i).getSampleReport();
 			SampleDto sample = actual.samples.get(i);
 			assertThat(sample).usingRecursiveComparison()
 				.comparingOnlyFields("sampleDateTime", "sampleMaterial", "specimenCondition")
@@ -248,7 +251,7 @@ public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest
 		}
 
 		List<TestReportDto> testReports =
-			input.getSampleReports().stream().flatMap(sample -> sample.getTestReports().stream()).collect(Collectors.toList());
+			input.getSampleBundles().stream().flatMap(bundle -> bundle.getSampleReport().getTestReports().stream()).collect(Collectors.toList());
 		assertThat(actual.pathogenTests).hasSameSizeAs(testReports);
 		for (int i = 0; i < actual.pathogenTests.size(); i++) {
 			PathogenTestDto test = actual.pathogenTests.get(i);

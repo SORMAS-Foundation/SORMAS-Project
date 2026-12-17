@@ -270,6 +270,9 @@ public abstract class AbstractMessageProcessingFlowBase extends AbstractProcessi
 		logger.debug("[MESSAGE PROCESSING] Processing sample report(s)");
 
 		List<SampleReportDto> sampleReports = getExternalMessage().getSampleReportsNullSafe();
+		if (getExternalMessage().getExternalMessageCaseData() != null) {
+			sampleReports.forEach(report -> report.setLabMessage(getExternalMessage().toReference()));
+		}
 		if (sampleReports.size() > 1) {
 			flow = flow.then(result -> handleMultipleSampleConfirmation().thenCompose(next -> {
 				boolean confirmed = Boolean.TRUE.equals(next);

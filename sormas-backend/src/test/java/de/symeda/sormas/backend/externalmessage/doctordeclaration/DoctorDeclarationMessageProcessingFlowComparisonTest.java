@@ -13,7 +13,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-package de.symeda.sormas.ui.externalmessage.doctordeclaration;
+package de.symeda.sormas.backend.externalmessage.doctordeclaration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,32 +23,45 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
 import java.util.Comparator;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.Date;
-import java.util.List;
 import java.util.function.Consumer;
+import java.util.List;
+
+import javax.persistence.EntityManager;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
-import de.symeda.sormas.api.Disease;
-import de.symeda.sormas.api.FacadeProvider;
 import de.symeda.sormas.api.caze.CaseClassification;
 import de.symeda.sormas.api.caze.CaseDataDto;
+import de.symeda.sormas.api.caze.CaseSelectionDto;
 import de.symeda.sormas.api.caze.surveillancereport.ReportingType;
 import de.symeda.sormas.api.caze.surveillancereport.SurveillanceReportDto;
+import de.symeda.sormas.api.contact.ContactDto;
+import de.symeda.sormas.api.contact.SimilarContactDto;
+import de.symeda.sormas.api.Disease;
+import de.symeda.sormas.api.event.EventDto;
+import de.symeda.sormas.api.event.EventParticipantDto;
+import de.symeda.sormas.api.event.SimilarEventParticipantDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageCaseDataDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageStatus;
 import de.symeda.sormas.api.externalmessage.ExternalMessageType;
+import de.symeda.sormas.api.externalmessage.processing.doctordeclaration.AbstractDoctorDeclarationMessageProcessingFlow;
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageMapper;
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageProcessingFacade;
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageProcessingResult;
+import de.symeda.sormas.api.externalmessage.processing.labmessage.SampleAndPathogenTests;
+import de.symeda.sormas.api.externalmessage.processing.PickOrCreateEventResult;
+import de.symeda.sormas.api.externalmessage.processing.PickOrCreateSampleResult;
 import de.symeda.sormas.api.infrastructure.facility.FacilityType;
+import de.symeda.sormas.api.person.notifier.NotifierDto;
 import de.symeda.sormas.api.person.PersonDto;
 import de.symeda.sormas.api.person.Sex;
-import de.symeda.sormas.api.person.notifier.NotifierDto;
+import de.symeda.sormas.api.sample.PathogenTestDto;
+import de.symeda.sormas.api.sample.SampleDto;
 import de.symeda.sormas.api.symptoms.SymptomState;
 import de.symeda.sormas.api.task.TaskContext;
 import de.symeda.sormas.api.task.TaskDto;
@@ -56,15 +69,15 @@ import de.symeda.sormas.api.task.TaskType;
 import de.symeda.sormas.api.user.DefaultUserRole;
 import de.symeda.sormas.api.user.UserDto;
 import de.symeda.sormas.api.utils.DataHelper;
-import de.symeda.sormas.api.utils.YesNoUnknown;
+import de.symeda.sormas.api.utils.dataprocessing.EntitySelection;
 import de.symeda.sormas.api.utils.dataprocessing.HandlerCallback;
+import de.symeda.sormas.api.utils.dataprocessing.PickOrCreateEntryResult;
 import de.symeda.sormas.api.utils.dataprocessing.ProcessingResult;
+import de.symeda.sormas.api.utils.YesNoUnknown;
+import de.symeda.sormas.backend.AbstractBeanTest;
 import de.symeda.sormas.backend.TestDataCreator;
-import de.symeda.sormas.ui.AbstractUiBeanTest;
-import de.symeda.sormas.ui.UiUtil;
-import de.symeda.sormas.ui.externalmessage.doctordeclaration.DoctorDeclarationMessageProcessingFlowTest.TestDoctorDeclarationFlow;
 
-class DoctorDeclarationMessageProcessingFlowComparisonTest extends AbstractUiBeanTest {
+class DoctorDeclarationMessageProcessingFlowComparisonTest extends AbstractBeanTest {
 
 	public static final String FIELDS_TO_IGNORE_REGEX =
 		"(^|.*\\.)(uuid|creationDate|changeDate|classificationDate|versionDate|vaccinationStatusLastUpdated|caption|inJurisdiction)";
@@ -79,7 +92,15 @@ class DoctorDeclarationMessageProcessingFlowComparisonTest extends AbstractUiBea
 		rdcf = creator.createRDCF();
 		user = creator.createUser(rdcf, creator.getUserRoleReference(DefaultUserRole.SURVEILLANCE_OFFICER));
 		loginWith(user);
-		executeInTransaction(DoctorDeclarationMessageProcessingFlowTest::createNotifierHistoryTable);
+		executeInTransaction(DoctorDeclarationMessageProcessingFlowComparisonTest::createNotifierHistoryTable);
+	}
+
+	private static void createNotifierHistoryTable(EntityManager em) {
+		em.createNativeQuery(
+			"CREATE TABLE IF NOT EXISTS notifier_history (" + "id BIGINT," + "uuid VARCHAR(255)," + "changedate TIMESTAMP,"
+				+ "registrationnumber VARCHAR(255)," + "firstname VARCHAR(255)," + "lastname VARCHAR(255)," + "address VARCHAR(2048),"
+				+ "email VARCHAR(255)," + "phone VARCHAR(255)," + "agentfirstname VARCHAR(255)," + "agentlastname VARCHAR(255))")
+			.executeUpdate();
 	}
 
 	@Test
@@ -247,11 +268,8 @@ class DoctorDeclarationMessageProcessingFlowComparisonTest extends AbstractUiBea
 
 	private PersistingDoctorDeclarationFlow createFlow(ExternalMessageDto message) {
 		ExternalMessageProcessingFacade processingFacade = getExternalMessageProcessingFacade();
-		ExternalMessageMapper mapper = new ExternalMessageMapper(message, processingFacade, FacadeProvider.getCustomizableEnumFacade());
-		try (MockedStatic<UiUtil> uiUtilMock = Mockito.mockStatic(UiUtil.class)) {
-			uiUtilMock.when(UiUtil::getUser).thenReturn(user);
-			return new PersistingDoctorDeclarationFlow(message, mapper, processingFacade);
-		}
+		ExternalMessageMapper mapper = new ExternalMessageMapper(message, processingFacade, getCustomizableEnumFacade());
+		return new PersistingDoctorDeclarationFlow(message, mapper, processingFacade);
 	}
 
 	private ExternalMessageDto createDoctorDeclarationMessage(Consumer<ExternalMessageDto> configure) {
@@ -267,13 +285,13 @@ class DoctorDeclarationMessageProcessingFlowComparisonTest extends AbstractUiBea
 		return getExternalMessageFacade().getByUuid(savedMessage.getUuid());
 	}
 
-	private static class PersistingDoctorDeclarationFlow extends TestDoctorDeclarationFlow {
+	private class PersistingDoctorDeclarationFlow extends AbstractDoctorDeclarationMessageProcessingFlow {
 
 		private PersistingDoctorDeclarationFlow(
 			ExternalMessageDto message,
 			ExternalMessageMapper mapper,
 			ExternalMessageProcessingFacade processingFacade) {
-			super(message, mapper, processingFacade);
+			super(message, DoctorDeclarationMessageProcessingFlowComparisonTest.this.user, mapper, processingFacade);
 		}
 
 		@Override
@@ -282,9 +300,127 @@ class DoctorDeclarationMessageProcessingFlowComparisonTest extends AbstractUiBea
 			PersonDto person,
 			ExternalMessageDto externalMessage,
 			HandlerCallback<CaseDataDto> callback) {
-			PersonDto savedPerson = FacadeProvider.getPersonFacade().save(person);
+			PersonDto savedPerson = getPersonFacade().save(person);
 			caze.setPerson(savedPerson.toReference());
-			callback.done(FacadeProvider.getCaseFacade().save(caze));
+			CaseDataDto savedCase = getCaseFacade().save(caze);
+			if (externalMessage.getExternalMessageCaseData() == null) {
+				getMapper().mergePersonAddress(savedPerson);
+				getMapper().mergePersonContactDetails(savedPerson);
+				getMapper().mergePersonAdditionalInformation(savedPerson);
+				getMapper().mapGuardianData(savedPerson);
+				getMapper().mapOccupationData(savedPerson);
+				getExternalMessageProcessingFacade().updatePerson(savedPerson);
+				NotifierDto notifier = new NotifierDto();
+				notifier.setRegistrationNumber(externalMessage.getNotifierRegistrationNumber());
+				notifier.setFirstName(externalMessage.getNotifierFirstName());
+				notifier.setLastName(externalMessage.getNotifierLastName());
+				getExternalMessageProcessingFacade().updateAndSetCaseNotifier(savedCase.getUuid(), notifier);
+			}
+			callback.done(savedCase);
+		}
+
+		@Override
+		protected void handlePickOrCreatePerson(PersonDto person, HandlerCallback<EntitySelection<PersonDto>> callback) {
+			callback.done(new EntitySelection<>(person, true));
+		}
+
+		@Override
+		protected void handlePickOrCreateEntry(
+			List<CaseSelectionDto> similarCases,
+			List<SimilarContactDto> similarContacts,
+			List<SimilarEventParticipantDto> similarEventParticipants,
+			ExternalMessageDto externalMessage,
+			HandlerCallback<PickOrCreateEntryResult> callback) {
+			PickOrCreateEntryResult result = new PickOrCreateEntryResult();
+			result.setNewCase(true);
+			callback.done(result);
+		}
+
+		@Override
+		protected CompletionStage<Boolean> handleMissingDisease() {
+			return CompletableFuture.completedFuture(true);
+		}
+
+		@Override
+		protected CompletionStage<Boolean> handleRelatedForwardedMessages() {
+			return CompletableFuture.completedFuture(true);
+		}
+
+
+		@Override
+		protected void handleCreateContact(
+			ContactDto contact,
+			PersonDto person,
+			ExternalMessageDto externalMessage,
+			HandlerCallback<ContactDto> callback) {
+			callback.done(contact);
+		}
+
+		@Override
+		protected void handlePickOrCreateEvent(ExternalMessageDto externalMessage, HandlerCallback<PickOrCreateEventResult> callback) {
+			callback.cancel();
+		}
+
+		@Override
+		protected void handleCreateEvent(EventDto event, HandlerCallback<EventDto> callback) {
+			callback.done(event);
+		}
+
+		@Override
+		protected void handleCreateEventParticipant(
+			EventParticipantDto eventParticipant,
+			EventDto event,
+			ExternalMessageDto externalMessage,
+			HandlerCallback<EventParticipantDto> callback) {
+			callback.done(eventParticipant);
+		}
+
+		@Override
+		protected void handlePickOrCreateSample(
+			List<SampleDto> similarSamples,
+			List<SampleDto> otherSamples,
+			ExternalMessageDto labMessage,
+			int sampleReportIndex,
+			HandlerCallback<PickOrCreateSampleResult> callback) {
+			callback.cancel();
+		}
+
+		@Override
+		protected void handleEditSample(
+			SampleDto sample,
+			List<PathogenTestDto> newPathogenTests,
+			ExternalMessageDto labMessage,
+			ExternalMessageMapper mapper,
+			boolean lastSample,
+			HandlerCallback<SampleAndPathogenTests> callback) {
+			callback.cancel();
+		}
+
+		@Override
+		public CompletionStage<Boolean> handleMultipleSampleConfirmation() {
+			return CompletableFuture.completedFuture(true);
+		}
+
+		@Override
+		protected void handleCreateSampleAndPathogenTests(
+			SampleDto sample,
+			List<PathogenTestDto> pathogenTests,
+			Disease disease,
+			ExternalMessageDto labMessage,
+			boolean entityCreated,
+			boolean lastSample,
+			HandlerCallback<SampleAndPathogenTests> callback) {
+			callback.done(new SampleAndPathogenTests(sample, pathogenTests));
+		}
+
+		@Override
+		protected CompletionStage<Boolean> confirmPickExistingEventParticipant() {
+			return CompletableFuture.completedFuture(true);
+		}
+
+		@Override
+		protected CompletionStage<Void> notifyCorrectionsSaved() {
+			return CompletableFuture.completedFuture(null);
 		}
 	}
 }

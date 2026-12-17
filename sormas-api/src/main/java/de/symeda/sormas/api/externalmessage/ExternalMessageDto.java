@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.annotation.Nullable;
 import javax.validation.constraints.Size;
@@ -41,6 +42,7 @@ import de.symeda.sormas.api.epidata.ClusterType;
 import de.symeda.sormas.api.epidata.ProbableRouteOfTransmission;
 import de.symeda.sormas.api.exposure.InfectionSource;
 import de.symeda.sormas.api.exposure.ModeOfTransmission;
+import de.symeda.sormas.api.externalmessage.bundle.ExternalMessageSampleBundleDto;
 import de.symeda.sormas.api.externalmessage.labmessage.SampleReportDto;
 import de.symeda.sormas.api.externalmessage.survey.ExternalSurveyResponseData;
 import de.symeda.sormas.api.feature.FeatureType;
@@ -934,13 +936,10 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	@JsonIgnore
 	public List<SampleReportDto> getSampleReportsNullSafe() {
 		if (externalMessageCaseData != null) {
-			List<SampleReportDto> nestedReports = externalMessageCaseData.getSampleReports();
-			if (nestedReports != null && !nestedReports.isEmpty()) {
-				return nestedReports;
+			if (externalMessageCaseData.getSampleBundles().isEmpty()) {
+				addSampleReport(SampleReportDto.build());
 			}
-			SampleReportDto sampleReport = SampleReportDto.build();
-			addSampleReport(sampleReport);
-			return externalMessageCaseData.getSampleReports();
+			return getSampleReports();
 		}
 		if (sampleReports == null) {
 			sampleReports = new ArrayList<>();
@@ -960,7 +959,9 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	 * @return List of related sample reports (if any)
 	 */
 	public List<SampleReportDto> getSampleReports() {
-		return externalMessageCaseData == null ? sampleReports : externalMessageCaseData.getSampleReports();
+		return externalMessageCaseData == null
+			? sampleReports
+			: externalMessageCaseData.getSampleBundles().stream().map(ExternalMessageSampleBundleDto::getSampleReport).collect(Collectors.toList());
 	}
 
 	/**
@@ -977,12 +978,9 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 
 		sampleReport.setLabMessage(this.toReference());
 		if (externalMessageCaseData != null) {
-			List<SampleReportDto> reports = new ArrayList<>();
-			if (externalMessageCaseData.getSampleReports() != null) {
-				reports.addAll(externalMessageCaseData.getSampleReports());
-			}
-			reports.add(sampleReport);
-			externalMessageCaseData.setSampleReports(reports);
+			ExternalMessageSampleBundleDto bundle = new ExternalMessageSampleBundleDto();
+			bundle.setSampleReport(sampleReport);
+			externalMessageCaseData.getSampleBundles().add(bundle);
 			return;
 		}
 		if (sampleReports == null) {

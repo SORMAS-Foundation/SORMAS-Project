@@ -733,7 +733,12 @@ public class ExternalMessageFacadeEjb implements ExternalMessageFacade {
 				} else if (additionalDataInstance instanceof ExternalMessageCaseDataDto) {
 					ExternalMessageCaseDataDto caseData = (ExternalMessageCaseDataDto) additionalDataInstance;
 					if (CollectionUtils.isNotEmpty(target.getSampleReports())) {
-						caseData.setSampleReports(target.getSampleReports());
+						Map<String, SampleReportDto> reportsByUuid =
+							target.getSampleReports().stream().collect(Collectors.toMap(SampleReportDto::getUuid, report -> report));
+						caseData.getSampleBundles().forEach(bundle -> {
+							SampleReportDto report = bundle.getSampleReport();
+							bundle.setSampleReport(reportsByUuid.getOrDefault(report.getUuid(), report));
+						});
 					}
 					target.setExternalMessageCaseData(caseData);
 				} else {
