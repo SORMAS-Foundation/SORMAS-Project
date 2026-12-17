@@ -15,6 +15,7 @@ import de.symeda.sormas.api.infrastructure.district.DistrictReferenceDto;
 import de.symeda.sormas.api.infrastructure.region.RegionReferenceDto;
 import de.symeda.sormas.api.news.NewsDto;
 import de.symeda.sormas.ui.utils.AbstractEditForm;
+import de.symeda.sormas.ui.utils.DateTimeField;
 import de.symeda.sormas.ui.utils.FieldHelper;
 
 public class NewsDataForm extends AbstractEditForm<NewsDto> {
@@ -22,7 +23,7 @@ public class NewsDataForm extends AbstractEditForm<NewsDto> {
 	private static final String NEWS_DATA_HEADING_LOC = "NewsDataHeading";
 	//@formatter:off
 	private static final String HTML_LAYOUT = loc(NEWS_DATA_HEADING_LOC)
-		+ fluidRowLocs(NewsDto.NEWS_DATE)
+		+ fluidRowLocs(NewsDto.NEWS_DATE, "", "")
 		+ fluidRowLocs(NewsDto.TITLE)
 		+ fluidRowLocs(NewsDto.LINK)
 		+ fluidRowLocs(NewsDto.RISK_LEVEL, NewsDto.DISEASE, NewsDto.STATUS)
@@ -51,13 +52,14 @@ public class NewsDataForm extends AbstractEditForm<NewsDto> {
 		newsDataHeading.addStyleName(H3);
 		getContent().addComponent(newsDataHeading, NEWS_DATA_HEADING_LOC);
 
+		addField(NewsDto.NEWS_DATE, DateTimeField.class);
 		addFields(NewsDto.TITLE, NewsDto.LINK, NewsDto.RISK_LEVEL, NewsDto.DISEASE, NewsDto.STATUS);
 		region = addInfrastructureField(NewsDto.REGION);
 		district = addInfrastructureField(NewsDto.DISTRICT);
 		community = addInfrastructureField(NewsDto.COMMUNITY);
 		addField(NewsDto.DESCRIPTION, TextArea.class);
 
-		setRequired(true, NewsDto.TITLE, NewsDto.LINK);
+		setRequired(true, NewsDto.NEWS_DATE, NewsDto.TITLE, NewsDto.LINK);
 		region.addItems(FacadeProvider.getRegionFacade().getAllActiveAsReference());
 		region.addValueChangeListener(e -> {
 			RegionReferenceDto regionDto = (RegionReferenceDto) e.getProperty().getValue();
