@@ -1964,6 +1964,7 @@ public interface Strings {
 	String messageMissingEpiWeekFilter = "messageMissingEpiWeekFilter";
 	String messageMultipleSampleReports = "messageMultipleSampleReports";
 	String messageNegativeCaseAfterPathogenTest = "messageNegativeCaseAfterPathogenTest";
+	String messageNewsCreated = "messageNewsCreated";
 	String messageNoCaseFound = "messageNoCaseFound";
 	String messageNoCaseFoundToLinkImmunization = "messageNoCaseFoundToLinkImmunization";
 	String messageNoCasesSelected = "messageNoCasesSelected";

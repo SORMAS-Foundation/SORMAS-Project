@@ -16,6 +16,7 @@ import de.symeda.sormas.api.common.progress.ProcessedEntity;
 import de.symeda.sormas.api.common.progress.ProcessedEntityStatus;
 import de.symeda.sormas.api.i18n.Captions;
 import de.symeda.sormas.api.i18n.I18nProperties;
+import de.symeda.sormas.api.i18n.Strings;
 import de.symeda.sormas.api.news.NewsDto;
 import de.symeda.sormas.api.news.NewsIndexDto;
 import de.symeda.sormas.api.news.NewsReferenceDto;
@@ -51,7 +52,7 @@ public class NewsController {
 		createForm.addCommitListener(() -> {
 			if (!newsDataForm.getFieldGroup().isModified()) {
 				NewsDto dto = FacadeProvider.getNewsFacade().save(newsDataForm.getValue());
-				Notification.show("News created", Notification.Type.WARNING_MESSAGE);
+				Notification.show(I18nProperties.getString(Strings.messageNewsCreated), Notification.Type.WARNING_MESSAGE);
 				navigateToData(dto.getUuid());
 			}
 		});
