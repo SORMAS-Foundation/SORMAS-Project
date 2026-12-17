@@ -1552,11 +1552,11 @@ public interface Strings {
 	String infoSystemConfigurationValueDescriptionCronSyncUsersFromAuthProvider = "infoSystemConfigurationValueDescriptionCronSyncUsersFromAuthProvider";
 	String infoSystemConfigurationValueDescriptionCronUpdateImmunizationStatuses = "infoSystemConfigurationValueDescriptionCronUpdateImmunizationStatuses";
 	String infoSystemConfigurationValueDescriptionEiosBoardIds = "infoSystemConfigurationValueDescriptionEiosBoardIds";
-	String infoSystemConfigurationValueDescriptionEiosClientId = "infoSystemConfigurationValueDescriptionEiosClientId";
-	String infoSystemConfigurationValueDescriptionEiosClientSecret = "infoSystemConfigurationValueDescriptionEiosClientSecret";
-	String infoSystemConfigurationValueDescriptionEiosOidcUrl = "infoSystemConfigurationValueDescriptionEiosOidcUrl";
-	String infoSystemConfigurationValueDescriptionEiosScope = "infoSystemConfigurationValueDescriptionEiosScope";
+	String infoSystemConfigurationValueDescriptionEiosClientIdScope = "infoSystemConfigurationValueDescriptionEiosClientIdScope";
+	String infoSystemConfigurationValueDescriptionEiosConsumerClientId = "infoSystemConfigurationValueDescriptionEiosConsumerClientId";
+	String infoSystemConfigurationValueDescriptionEiosConsumerSecret = "infoSystemConfigurationValueDescriptionEiosConsumerSecret";
 	String infoSystemConfigurationValueDescriptionEiosUrl = "infoSystemConfigurationValueDescriptionEiosUrl";
+	String infoSystemConfigurationValueDescriptionEiosWhoTenantId = "infoSystemConfigurationValueDescriptionEiosWhoTenantId";
 	String infoSystemConfigurationValueDescriptionEmailSenderAddress = "infoSystemConfigurationValueDescriptionEmailSenderAddress";
 	String infoSystemConfigurationValueDescriptionEmailSenderName = "infoSystemConfigurationValueDescriptionEmailSenderName";
 	String infoSystemConfigurationValueDescriptionEpipulseDatasource = "infoSystemConfigurationValueDescriptionEpipulseDatasource";
@@ -1964,6 +1964,7 @@ public interface Strings {
 	String messageMissingEpiWeekFilter = "messageMissingEpiWeekFilter";
 	String messageMultipleSampleReports = "messageMultipleSampleReports";
 	String messageNegativeCaseAfterPathogenTest = "messageNegativeCaseAfterPathogenTest";
+	String messageNewsCreated = "messageNewsCreated";
 	String messageNoCaseFound = "messageNoCaseFound";
 	String messageNoCaseFoundToLinkImmunization = "messageNoCaseFoundToLinkImmunization";
 	String messageNoCasesSelected = "messageNoCasesSelected";

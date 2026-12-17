@@ -14,18 +14,19 @@ class EiosSettingsTest extends AbstractBeanTest {
 	@Test
 	void getConfigReadsSystemConfiguration() {
 		EiosTestSettings.set(this, EiosConfiguration.URL, " https://eios.example/api ");
-		EiosTestSettings.set(this, EiosConfiguration.OIDC_URL, "https://login.example/token");
-		EiosTestSettings.set(this, EiosConfiguration.CLIENT_ID, "client");
-		EiosTestSettings.set(this, EiosConfiguration.CLIENT_SECRET, "secret");
-		EiosTestSettings.set(this, EiosConfiguration.SCOPE, "scope");
+		EiosTestSettings.set(this, EiosConfiguration.WHO_TENANT_ID, " tenant-id ");
+		EiosTestSettings.set(this, EiosConfiguration.CONSUMER_CLIENT_ID, "client");
+		EiosTestSettings.set(this, EiosConfiguration.CONSUMER_SECRET, "secret");
+		EiosTestSettings.set(this, EiosConfiguration.CLIENT_ID_SCOPE, "scope/.default");
 
 		EiosConfig config = getEiosSettings().getConfig();
 
 		Assertions.assertEquals("https://eios.example/api", config.getEiosUrl());
-		Assertions.assertEquals("https://login.example/token", config.getOidUrl());
+		// the token URL is built from the tenant
+		Assertions.assertEquals("https://login.microsoftonline.com/tenant-id/oauth2/v2.0/token", config.getOidUrl());
 		Assertions.assertEquals("client", config.getOidcClientId());
 		Assertions.assertEquals("secret", config.getOidcClientSecret());
-		Assertions.assertEquals("scope", config.getOidScope());
+		Assertions.assertEquals("scope/.default", config.getOidScope());
 	}
 
 	@Test
@@ -36,7 +37,16 @@ class EiosSettingsTest extends AbstractBeanTest {
 		EiosConfig config = getEiosSettings().getConfig();
 
 		Assertions.assertEquals("", config.getEiosUrl());
+		Assertions.assertEquals("", config.getOidUrl());
 		Assertions.assertEquals("", getEiosSettings().getBoardIds());
+	}
+
+	@Test
+	void tenantFromTokenUrl() {
+		Assertions.assertEquals(
+			"f610c0b7-bd24-4b39-810b-3dc280afb590",
+			EiosSettings.tenantFromTokenUrl("https://login.microsoftonline.com/f610c0b7-bd24-4b39-810b-3dc280afb590/oauth2/v2.0/token"));
+		Assertions.assertNull(EiosSettings.tenantFromTokenUrl("https://login.example/token"));
 	}
 
 	@Test
@@ -63,9 +73,11 @@ class EiosSettingsTest extends AbstractBeanTest {
 	@Test
 	void startupCopiesLegacyPropertiesIntoEmptyValues() {
 		EiosTestSettings.set(this, EiosConfiguration.URL, "");
-		EiosTestSettings.set(this, EiosConfiguration.CLIENT_ID, "kept");
+		EiosTestSettings.set(this, EiosConfiguration.WHO_TENANT_ID, "");
+		EiosTestSettings.set(this, EiosConfiguration.CONSUMER_CLIENT_ID, "kept");
 		EiosTestSettings.set(this, EiosConfiguration.BOARD_IDS, "");
 		MockProducer.mockProperty("eios.url", "https://legacy.example/api");
+		MockProducer.mockProperty("eios.odi.url", "https://login.microsoftonline.com/legacy-tenant/oauth2/v2.0/token");
 		MockProducer.mockProperty("eios.clientId", "legacy-client");
 		MockProducer.mockProperty("eios.boardIds", "7,8");
 
@@ -73,6 +85,10 @@ class EiosSettingsTest extends AbstractBeanTest {
 		getSystemConfigurationValueFacade().loadData();
 
 		Assertions.assertEquals("https://legacy.example/api", getEiosSettings().getConfig().getEiosUrl());
+		// the tenant is read from the old token URL
+		Assertions.assertEquals(
+			"https://login.microsoftonline.com/legacy-tenant/oauth2/v2.0/token",
+			getEiosSettings().getConfig().getOidUrl());
 		// a value already set in system configuration wins over sormas.properties
 		Assertions.assertEquals("kept", getEiosSettings().getConfig().getOidcClientId());
 		Assertions.assertEquals("7,8", getEiosSettings().getBoardIds());
