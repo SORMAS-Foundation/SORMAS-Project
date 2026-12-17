@@ -117,6 +117,7 @@ public interface Validations {
 	String duplicateEpidNumber = "duplicateEpidNumber";
 	String duplicateExternalToken = "duplicateExternalToken";
 	String eiosSettingBoardIds = "eiosSettingBoardIds";
+	String eiosSettingGuid = "eiosSettingGuid";
 	String eiosSettingUrl = "eiosSettingUrl";
 	String emailTemplateSubjectInvalid = "emailTemplateSubjectInvalid";
 	String emptyOverwrittenFollowUpUntilDate = "emptyOverwrittenFollowUpUntilDate";
