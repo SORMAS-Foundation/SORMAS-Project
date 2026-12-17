@@ -465,6 +465,211 @@ class HospitalizationFormDeathDateValidationTest extends AbstractUiBeanTest {
 		assertThrows(InvalidValueException.class, icuEnd::commit, "the ICU end before the ICU start must not be saved");
 	}
 
+	// #14533: Alive, admission 20 Nov, no ICU start, ICU end 18 Nov -> must not be saved; ICU end 20 Nov -> allowed
+	@Test
+	void previousHospitalizationIcuEndBeforeAdmissionWithoutIcuStartCannotBeSaved() {
+
+		setPerson(PresentCondition.ALIVE, null, null);
+		PreviousHospitalizationEditForm form = createPreviousHospitalizationForm();
+		NullableOptionGroup intensiveCareUnit = form.getField(PreviousHospitalizationDto.INTENSIVE_CARE_UNIT);
+		intensiveCareUnit.setNullableValue(YesNoUnknown.YES);
+		DateField admissionDate = form.getField(PreviousHospitalizationDto.ADMISSION_DATE);
+		DateField icuEnd = form.getField(PreviousHospitalizationDto.INTENSIVE_CARE_UNIT_END);
+
+		admissionDate.setValue(date(deathDay.minusDays(11)));
+		icuEnd.setValue(date(deathDay.minusDays(13)));
+		assertThrows(InvalidValueException.class, icuEnd::commit, "the ICU end before the admission must not be saved");
+
+		icuEnd.setValue(date(deathDay.minusDays(11)));
+		assertTrue(icuEnd.isValid(), "the day of admission is allowed");
+	}
+
+	// #13446: Alive, admission 20 Nov, isolation 19 Nov -> must not be saved; isolation 20 Nov -> allowed
+	@Test
+	void previousHospitalizationIsolationBeforeAdmissionCannotBeSaved() {
+
+		setPerson(PresentCondition.ALIVE, null, null);
+		PreviousHospitalizationEditForm form = createPreviousHospitalizationForm();
+		NullableOptionGroup isolated = form.getField(PreviousHospitalizationDto.ISOLATED);
+		isolated.setNullableValue(YesNoUnknown.YES);
+		DateField admissionDate = form.getField(PreviousHospitalizationDto.ADMISSION_DATE);
+		DateField isolationDate = form.getField(PreviousHospitalizationDto.ISOLATION_DATE);
+
+		admissionDate.setValue(date(deathDay.minusDays(11)));
+		isolationDate.setValue(date(deathDay.minusDays(12)));
+		assertThrows(InvalidValueException.class, isolationDate::commit, "the isolation before the admission must not be saved");
+
+		isolationDate.setValue(date(deathDay.minusDays(11)));
+		assertTrue(isolationDate.isValid(), "the day of admission is allowed");
+	}
+
+	// #14533: current hospitalization, only one ICU date entered: ICU end before admission and ICU start after discharge -> blocked
+	@Test
+	void singleIcuDateOutsideTheHospitalizationIsBlocked() {
+
+		setPerson(PresentCondition.ALIVE, null, null);
+		HospitalizationForm form = createForm();
+		admit(form).setValue(date(deathDay.minusDays(11)));
+		DateField dischargeDate = form.getField(HospitalizationDto.DISCHARGE_DATE);
+		dischargeDate.setValue(date(deathDay.minusDays(5)));
+		NullableOptionGroup intensiveCareUnit = form.getField(HospitalizationDto.INTENSIVE_CARE_UNIT);
+		intensiveCareUnit.setNullableValue(YesNoUnknown.YES);
+		DateField icuStart = form.getField(HospitalizationDto.INTENSIVE_CARE_UNIT_START);
+		DateField icuEnd = form.getField(HospitalizationDto.INTENSIVE_CARE_UNIT_END);
+
+		icuEnd.setValue(date(deathDay.minusDays(13)));
+		assertFalse(icuEnd.isValid(), "ICU end before the admission");
+		icuEnd.setValue(null);
+
+		icuStart.setValue(date(deathDay.minusDays(4)));
+		assertFalse(icuStart.isValid(), "ICU start after the discharge");
+		icuStart.setValue(date(deathDay.minusDays(5)));
+		assertTrue(icuStart.isValid(), "the day of discharge is allowed");
+	}
+
+	// #14533: current hospitalization, ICU 23 Nov - 25 Nov -> 3; ICU end changed to 21 Nov -> stays 3 instead of -1
+	@Test
+	void icuLengthOfStayIsNeverNegative() {
+
+		setPerson(PresentCondition.ALIVE, null, null);
+		HospitalizationForm form = createForm();
+		admit(form);
+		NullableOptionGroup intensiveCareUnit = form.getField(HospitalizationDto.INTENSIVE_CARE_UNIT);
+		intensiveCareUnit.setNullableValue(YesNoUnknown.YES);
+		DateField icuStart = form.getField(HospitalizationDto.INTENSIVE_CARE_UNIT_START);
+		DateField icuEnd = form.getField(HospitalizationDto.INTENSIVE_CARE_UNIT_END);
+		TextField icuLengthOfStay = form.getField(HospitalizationDto.ICU_LENGTH_OF_STAY);
+
+		icuStart.setValue(date(deathDay.minusDays(8)));
+		icuEnd.setValue(date(deathDay.minusDays(6)));
+		assertEquals("3", icuLengthOfStay.getValue());
+
+		icuEnd.setValue(date(deathDay.minusDays(10)));
+		assertEquals("3", icuLengthOfStay.getValue());
+		assertFalse(icuEnd.isValid());
+
+		icuEnd.setValue(null);
+		assertTrue(StringUtils.isEmpty(icuLengthOfStay.getValue()), "removing the wrong ICU end removes the calculated length");
+	}
+
+	// Current hospitalization saved with ICU 23 Nov - 25 Nov and length 3 -> ICU end removed: length empty, also after saving; ICU
+	// end entered again -> 3; ICU start removed -> empty
+	@Test
+	void calculatedIcuLengthOfStayIsRemovedWithAnIcuDate() {
+
+		setPerson(PresentCondition.ALIVE, null, null);
+		HospitalizationForm form = createForm(caseWithSavedIcuStay(3));
+		DateField icuStart = form.getField(HospitalizationDto.INTENSIVE_CARE_UNIT_START);
+		DateField icuEnd = form.getField(HospitalizationDto.INTENSIVE_CARE_UNIT_END);
+		TextField icuLengthOfStay = form.getField(HospitalizationDto.ICU_LENGTH_OF_STAY);
+		assertEquals("3", icuLengthOfStay.getValue(), "precondition: the saved length is shown");
+
+		icuEnd.setValue(null);
+		assertTrue(StringUtils.isEmpty(icuLengthOfStay.getValue()), "no length without an ICU end");
+		icuLengthOfStay.commit();
+		assertNull(form.getValue().getIcuLengthOfStay(), "the removed length is saved as empty");
+
+		icuEnd.setValue(date(deathDay.minusDays(6)));
+		assertEquals("3", icuLengthOfStay.getValue());
+
+		icuStart.setValue(null);
+		assertTrue(StringUtils.isEmpty(icuLengthOfStay.getValue()), "no length without an ICU start");
+	}
+
+	// Current hospitalization saved with ICU start 23 Nov, no ICU end and length 5 entered by hand -> 5 is kept when the ICU start
+	// is removed or entered again
+	@Test
+	void manualIcuLengthOfStayIsKeptWithoutBothIcuDates() {
+
+		setPerson(PresentCondition.ALIVE, null, null);
+		CaseDataDto current = caseWithSavedIcuStay(5);
+		current.getHospitalization().setIntensiveCareUnitEnd(null);
+		HospitalizationForm form = createForm(current);
+		DateField icuStart = form.getField(HospitalizationDto.INTENSIVE_CARE_UNIT_START);
+		TextField icuLengthOfStay = form.getField(HospitalizationDto.ICU_LENGTH_OF_STAY);
+		assertEquals("5", icuLengthOfStay.getValue(), "opening the form keeps the length");
+
+		icuStart.setValue(null);
+		assertEquals("5", icuLengthOfStay.getValue());
+
+		icuStart.setValue(date(deathDay.minusDays(8)));
+		assertEquals("5", icuLengthOfStay.getValue());
+	}
+
+	// #13446: current hospitalization, admission 20 Nov, isolation 19 Nov -> blocked; isolation 20 Nov -> allowed
+	@Test
+	void isolationBeforeAdmissionIsBlocked() {
+
+		setPerson(PresentCondition.ALIVE, null, null);
+		HospitalizationForm form = createForm();
+		admit(form).setValue(date(deathDay.minusDays(11)));
+		NullableOptionGroup isolated = form.getField(HospitalizationDto.ISOLATED);
+		isolated.setNullableValue(YesNoUnknown.YES);
+		DateField isolationDate = form.getField(HospitalizationDto.ISOLATION_DATE);
+
+		isolationDate.setValue(date(deathDay.minusDays(12)));
+		assertFalse(isolationDate.isValid());
+
+		isolationDate.setValue(date(deathDay.minusDays(11)));
+		assertTrue(isolationDate.isValid());
+	}
+
+	// #13446: isolation before admission saved earlier, "admitted" not answered -> the fields are locked and must not block saving
+	@Test
+	void lockedOldIsolationBeforeAdmissionDoesNotBlockSaving() {
+
+		setPerson(PresentCondition.ALIVE, null, null);
+		CaseDataDto current = getCaseFacade().getCaseDataByUuid(caze.getUuid());
+		current.getHospitalization().setAdmittedToHealthFacility(null);
+		current.getHospitalization().setCurrentlyHospitalized(null);
+		current.getHospitalization().setAdmissionDate(date(deathDay.minusDays(11)));
+		current.getHospitalization().setIsolated(YesNoUnknown.YES);
+		current.getHospitalization().setIsolationDate(date(deathDay.minusDays(12)));
+		HospitalizationForm form = createForm(current);
+		DateField isolationDate = form.getField(HospitalizationDto.ISOLATION_DATE);
+		assertFalse(isolationDate.isEnabled(), "precondition: the isolation date is locked");
+		assertNotNull(isolationDate.getValue(), "precondition: the old isolation date is kept");
+
+		assertTrue(isolationDate.isValid());
+		assertTrue(form.getFieldGroup().isValid(), "saving must stay possible");
+	}
+
+	// #13446: left against advice YES, then discharge in 3 days -> answer removed and locked; discharge today -> can be answered
+	@Test
+	void leftAgainstAdviceIsLockedForAPlannedDischarge() {
+
+		setPerson(PresentCondition.ALIVE, null, null);
+		HospitalizationForm form = createForm();
+		admit(form);
+		NullableOptionGroup leftAgainstAdvice = form.getField(HospitalizationDto.LEFT_AGAINST_ADVICE);
+		DateField dischargeDate = form.getField(HospitalizationDto.DISCHARGE_DATE);
+		leftAgainstAdvice.setNullableValue(YesNoUnknown.YES);
+
+		dischargeDate.setValue(date(today.plusDays(3)));
+		assertTrue(dischargeDate.isValid(), "a discharge can be planned");
+		assertFalse(leftAgainstAdvice.isEnabled());
+		assertNull(leftAgainstAdvice.getNullableValue());
+
+		dischargeDate.setValue(date(today));
+		assertTrue(leftAgainstAdvice.isEnabled());
+	}
+
+	// #13446: discharge in 3 days and left against advice YES already saved -> opening the form locks the answer but keeps it
+	@Test
+	void savedLeftAgainstAdviceIsKeptWhenTheFormIsOpened() {
+
+		setPerson(PresentCondition.ALIVE, null, null);
+		CaseDataDto current = getCaseFacade().getCaseDataByUuid(caze.getUuid());
+		current.getHospitalization().setAdmittedToHealthFacility(YesNoUnknown.YES);
+		current.getHospitalization().setDischargeDate(date(today.plusDays(3)));
+		current.getHospitalization().setLeftAgainstAdvice(YesNoUnknown.YES);
+
+		NullableOptionGroup leftAgainstAdvice = createForm(current).getField(HospitalizationDto.LEFT_AGAINST_ADVICE);
+
+		assertFalse(leftAgainstAdvice.isEnabled());
+		assertEquals(YesNoUnknown.YES, leftAgainstAdvice.getNullableValue());
+	}
+
 	// Previous hospitalization, ICU 23 Nov - 25 Nov -> length of stay 3 (both days included); 25 Nov - 25 Nov -> 1
 	@Test
 	void previousHospitalizationIcuLengthOfStayIsCalculated() {
@@ -491,9 +696,10 @@ class HospitalizationFormDeathDateValidationTest extends AbstractUiBeanTest {
 		assertEquals(Integer.valueOf(1), form.getValue().getIcuLengthOfStay(), "the length is saved as a number");
 	}
 
-	// ICU end before ICU start, or a date removed -> the length is left as it is (no negative or 0 days)
+	// ICU end before ICU start -> the length is left as it is (no negative or 0 days); ICU end removed -> the length is removed;
+	// a length entered by hand without an ICU end is kept when the ICU start is removed
 	@Test
-	void previousHospitalizationIcuLengthOfStayIsKeptWithoutValidDates() {
+	void previousHospitalizationIcuLengthOfStayWithoutValidDates() {
 
 		setPerson(PresentCondition.ALIVE, null, null);
 		PreviousHospitalizationEditForm form = createPreviousHospitalizationForm();
@@ -512,7 +718,11 @@ class HospitalizationFormDeathDateValidationTest extends AbstractUiBeanTest {
 		assertEquals("3", icuLengthOfStay.getValue(), "an ICU end before the start must not give 0 or negative days");
 
 		icuEnd.setValue(null);
-		assertEquals("3", icuLengthOfStay.getValue(), "a removed date keeps the length, it may have been entered by hand");
+		assertTrue(StringUtils.isEmpty(icuLengthOfStay.getValue()), "a removed date removes the calculated length");
+
+		icuLengthOfStay.setValue("5");
+		icuStart.setValue(null);
+		assertEquals("5", icuLengthOfStay.getValue(), "a length entered by hand is kept");
 	}
 
 	// Saved previous hospitalization with ICU 23 Nov - 25 Nov but without length (saved before this calculation existed) ->
@@ -900,6 +1110,22 @@ class HospitalizationFormDeathDateValidationTest extends AbstractUiBeanTest {
 		HospitalizationForm form = new HospitalizationForm(current, ViewMode.NORMAL, false, true, true);
 		form.setValue(current.getHospitalization());
 		return form;
+	}
+
+	/**
+	 * The case with an answered ICU stay of three days, e.g. 23 Nov - 25 Nov 2026, and the given length of stay: 3 is the calculated
+	 * length, any other number stands for a length entered by hand.
+	 */
+	private CaseDataDto caseWithSavedIcuStay(int icuLengthOfStay) {
+
+		CaseDataDto current = getCaseFacade().getCaseDataByUuid(caze.getUuid());
+		HospitalizationDto hospitalization = current.getHospitalization();
+		hospitalization.setAdmittedToHealthFacility(YesNoUnknown.YES);
+		hospitalization.setIntensiveCareUnit(YesNoUnknown.YES);
+		hospitalization.setIntensiveCareUnitStart(date(deathDay.minusDays(8)));
+		hospitalization.setIntensiveCareUnitEnd(date(deathDay.minusDays(6)));
+		hospitalization.setIcuLengthOfStay(icuLengthOfStay);
+		return current;
 	}
 
 	/**
