@@ -29,6 +29,9 @@
 
   Certain roles require multiple other fields in order to work properly (e.g. district or facility).
 
+  Passwords are stored as legacy SHA-256 hashes, because PostgreSQL has no Argon2id. SORMAS replaces them with Argon2id
+  hashes when the users log in for the first time.
+
 
   In order to run the script the following extensions have to be enabled by the root user:
   CREATE EXTENSION pgcrypto;

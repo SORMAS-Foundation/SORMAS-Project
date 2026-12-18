@@ -97,7 +97,6 @@ import de.symeda.sormas.api.user.UserSyncResult;
 import de.symeda.sormas.api.utils.AccessDeniedException;
 import de.symeda.sormas.api.utils.DataHelper;
 import de.symeda.sormas.api.utils.DefaultEntityHelper;
-import de.symeda.sormas.api.utils.PasswordHelper;
 import de.symeda.sormas.api.utils.SortProperty;
 import de.symeda.sormas.backend.FacadeHelper;
 import de.symeda.sormas.backend.caze.Case;
@@ -939,11 +938,14 @@ public class UserFacadeEjb implements UserFacade {
 	public Set<UserRight> getValidLoginRights(String userName, String password) {
 
 		User user = userService.getByUserName(userName);
-		if (user != null && user.isActive() && DataHelper.equal(user.getPassword(), PasswordHelper.encodePassword(password, user.getSeed()))) {
+		if (user != null && user.isActive() && PasswordHashing.verify(password, user.getPassword(), user.getSeed())) {
+			if (PasswordHashing.needsRehash(user.getPassword())) {
+				userService.replacePasswordHash(user, PasswordHashing.hash(password));
+			}
 			return new HashSet<>(UserRole.getUserRights(user.getUserRoles()));
 		}
 
-		return null;
+		return Collections.emptySet();
 	}
 
 	@Override
@@ -1127,7 +1129,7 @@ public class UserFacadeEjb implements UserFacade {
 			// a list of all users with a default password is returned
 			return userService.getAllDefaultUsers()
 				.stream()
-				.filter(user -> DefaultEntityHelper.usesDefaultPassword(user.getUserName(), user.getPassword(), user.getSeed()))
+				.filter(UserFacadeEjb::usesDefaultPassword)
 				.map(UserFacadeEjb::toDto)
 				.collect(Collectors.toList());
 
@@ -1135,13 +1137,17 @@ public class UserFacadeEjb implements UserFacade {
 			// user has only access to himself
 			// the list will include him/her or will be empty
 			User currentUser = userService.getCurrentUser();
-			if (DefaultEntityHelper.isDefaultUser(currentUser.getUserName())
-				&& DefaultEntityHelper.usesDefaultPassword(currentUser.getUserName(), currentUser.getPassword(), currentUser.getSeed())) {
+			if (DefaultEntityHelper.isDefaultUser(currentUser.getUserName()) && usesDefaultPassword(currentUser)) {
 				return Collections.singletonList(UserFacadeEjb.toDto(currentUser));
 			} else {
 				return Collections.emptyList();
 			}
 		}
+	}
+
+	private static boolean usesDefaultPassword(User user) {
+		String defaultPassword = DefaultEntityHelper.getDefaultPassword(user.getUserName());
+		return defaultPassword != null && PasswordHashing.verify(defaultPassword, user.getPassword(), user.getSeed());
 	}
 
 	@Override
