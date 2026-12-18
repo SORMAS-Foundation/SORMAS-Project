@@ -72,6 +72,7 @@ import de.symeda.sormas.api.immunization.ImmunizationReferenceDto;
 import de.symeda.sormas.api.immunization.ImmunizationSimilarityCriteria;
 import de.symeda.sormas.api.immunization.ImmunizationStatus;
 import de.symeda.sormas.api.immunization.ImmunizationValidityCalculator;
+import de.symeda.sormas.api.immunization.ImmunizationValiditySuggestion;
 import de.symeda.sormas.api.immunization.IsImmunization;
 import de.symeda.sormas.api.immunization.MeansOfImmunization;
 import de.symeda.sormas.api.immunization.VaccinationStatusData;
@@ -883,6 +884,17 @@ public class ImmunizationFacadeEjb
 		return getImmunizationValidityCalculator().calculateValidUntil(disease, meansOfImmunization, validFrom, numberOfDoses);
 	}
 
+	@Override
+	public ImmunizationValiditySuggestion getValiditySuggestion(
+		Disease disease,
+		MeansOfImmunization meansOfImmunization,
+		Date dateOfMostRecentDose,
+		Integer numberOfDoses,
+		Date enteredValidFrom) {
+		return getImmunizationValidityCalculator()
+			.suggestValidity(disease, meansOfImmunization, dateOfMostRecentDose, numberOfDoses, enteredValidFrom);
+	}
+
 	private ImmunizationValidityCalculator getImmunizationValidityCalculator() {
 		// Uses the disease configuration's vaccination/recovery protection values if configured, otherwise the default behaviour
 		return new DefaultImmunizationValidityCalculator(diseaseConfigurationFacade);
@@ -893,15 +905,8 @@ public class ImmunizationFacadeEjb
 		UserRight._IMMUNIZATION_CREATE,
 		UserRight._IMMUNIZATION_EDIT })
 	public ImmunizationDto saveQuickImmunization(ImmunizationDto dto, VaccinationInfoSource vaccinationInfoSource, Date dateOfMostRecentDose) {
+
 		dto.setVaccinationInfoSource(vaccinationInfoSource);
-
-		if (dto.getValidFrom() == null) {
-			dto.setValidFrom(getSuggestedValidFrom(dto.getDisease(), dto.getMeansOfImmunization(), dateOfMostRecentDose, dto.getNumberOfDoses()));
-		}
-		if (dto.getValidUntil() == null) {
-			dto.setValidUntil(getSuggestedValidUntil(dto.getDisease(), dto.getMeansOfImmunization(), dto.getValidFrom(), dto.getNumberOfDoses()));
-		}
-
 		Integer numberOfDoses = dto.getNumberOfDoses();
 		if (numberOfDoses != null && numberOfDoses > 0) {
 			UserReferenceDto currentUser = userService.getCurrentUser().toReference();

@@ -17,6 +17,7 @@ package de.symeda.sormas.backend.immunization;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -200,7 +201,7 @@ public class ImmunizationFacadeEjbTest extends AbstractBeanTest {
 	}
 
 	@Test
-	public void testSaveQuickImmunizationAutoFillsMissingValidityDates() {
+	public void testSaveQuickImmunizationKeepsValidityDatesAsGiven() {
 		loginWith(nationalUser);
 
 		String originalLocale = MockProducer.getProperties().getProperty(ConfigFacadeEjb.COUNTRY_LOCALE);
@@ -221,9 +222,26 @@ public class ImmunizationFacadeEjbTest extends AbstractBeanTest {
 			ImmunizationDto saved =
 				getImmunizationFacade().saveQuickImmunization(dto, VaccinationInfoSource.VACCINATION_CARD, UtilDate.from(LocalDate.of(2026, 1, 1)));
 
-			assertEquals(UtilDate.from(LocalDate.of(2026, 1, 15)), saved.getValidFrom());
-			assertEquals(UtilDate.from(LocalDate.of(9999, 12, 31)), saved.getValidUntil());
+			assertNull(saved.getValidFrom());
+			assertNull(saved.getValidUntil());
 			assertNotNull(saved.getUuid());
+
+			ImmunizationDto withDates = ImmunizationDto.build(person.toReference());
+			withDates.setDisease(Disease.MEASLES);
+			withDates.setReportingUser(nationalUser.toReference());
+			withDates.setResponsibleRegion(rdcf1.region);
+			withDates.setResponsibleDistrict(rdcf1.district);
+			withDates.setReportDate(UtilDate.from(LocalDate.of(2026, 1, 1)));
+			withDates.setMeansOfImmunization(MeansOfImmunization.VACCINATION);
+			withDates.setNumberOfDoses(2);
+			withDates.setValidFrom(UtilDate.from(LocalDate.of(2026, 2, 1)));
+			withDates.setValidUntil(UtilDate.from(LocalDate.of(2027, 2, 1)));
+
+			ImmunizationDto savedWithDates = getImmunizationFacade()
+				.saveQuickImmunization(withDates, VaccinationInfoSource.VACCINATION_CARD, UtilDate.from(LocalDate.of(2026, 1, 1)));
+
+			assertEquals(UtilDate.from(LocalDate.of(2026, 2, 1)), savedWithDates.getValidFrom());
+			assertEquals(UtilDate.from(LocalDate.of(2027, 2, 1)), savedWithDates.getValidUntil());
 		} finally {
 			if (originalLocale != null) {
 				MockProducer.getProperties().setProperty(ConfigFacadeEjb.COUNTRY_LOCALE, originalLocale);

@@ -1934,6 +1934,13 @@ public interface Strings {
 	String messageImmunizationSavedVaccinationStatusUpdated = "messageImmunizationSavedVaccinationStatusUpdated";
 	String messageImmunizationsDeleted = "messageImmunizationsDeleted";
 	String messageImmunizationsRestored = "messageImmunizationsRestored";
+	String messageImmunizationValidityDoseDateMissing = "messageImmunizationValidityDoseDateMissing";
+	String messageImmunizationValidityNumberOfDosesInsufficient = "messageImmunizationValidityNumberOfDosesInsufficient";
+	String messageImmunizationValidityNumberOfDosesMissing = "messageImmunizationValidityNumberOfDosesMissing";
+	String messageImmunizationValidityValidFromNoProtectionConfigured = "messageImmunizationValidityValidFromNoProtectionConfigured";
+	String messageImmunizationValidityValidFromNoStartOffset = "messageImmunizationValidityValidFromNoStartOffset";
+	String messageImmunizationValidityValidUntilNoDuration = "messageImmunizationValidityValidUntilNoDuration";
+	String messageImmunizationValidityValidUntilNoProtectionConfigured = "messageImmunizationValidityValidUntilNoProtectionConfigured";
 	String messageImportCanceled = "messageImportCanceled";
 	String messageImportCanceledErrors = "messageImportCanceledErrors";
 	String messageImportError = "messageImportError";
