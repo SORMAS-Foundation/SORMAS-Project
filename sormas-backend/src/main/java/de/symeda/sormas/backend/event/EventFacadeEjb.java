@@ -1,6 +1,6 @@
 /*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2022 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -824,11 +824,10 @@ public class EventFacadeEjb extends AbstractCoreFacadeEjb<Event, EventDto, Event
 					orderList = orderBuilder.build(cb.lower(community.get(Community.NAME)));
 					break;
 				case EventIndexDto.ADDRESS:
-					orderList = orderBuilder.build(
-						cb.lower(location.get(Location.CITY)),
-						cb.lower(location.get(Location.STREET)),
-						cb.lower(location.get(Location.HOUSE_NUMBER)),
-						cb.lower(location.get(Location.ADDITIONAL_INFORMATION)));
+					// city, street, house number (shared natural sort), additional information
+					orderList = new ArrayList<>(orderBuilder.build(cb.lower(location.get(Location.CITY)), cb.lower(location.get(Location.STREET))));
+					orderList.addAll(CriteriaBuilderHelper.naturalSortOrders(cb, location.get(Location.HOUSE_NUMBER), sortProperty.ascending));
+					orderList.addAll(orderBuilder.build(cb.lower(location.get(Location.ADDITIONAL_INFORMATION))));
 					break;
 				case EventIndexDto.REPORTING_USER:
 					orderList = orderBuilder.build(cb.lower(reportingUser.get(User.FIRST_NAME)), cb.lower(reportingUser.get(User.LAST_NAME)));

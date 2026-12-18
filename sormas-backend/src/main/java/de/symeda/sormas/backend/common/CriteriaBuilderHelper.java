@@ -1,10 +1,26 @@
+/*
+ * SORMAS® - Surveillance Outbreak Response Management & Analysis System
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
 package de.symeda.sormas.backend.common;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -23,11 +39,14 @@ import org.apache.commons.collections4.ListUtils;
 
 import de.symeda.sormas.api.utils.DataHelper;
 import de.symeda.sormas.api.uuid.HasUuid;
+import de.symeda.sormas.backend.CaptionFunctions;
 import de.symeda.sormas.backend.ExtendedPostgreSQL94Dialect;
 import de.symeda.sormas.backend.user.User;
 import de.symeda.sormas.backend.util.ModelConstants;
 
 public class CriteriaBuilderHelper {
+
+	private static final CaptionFunctions CAPTION_FUNCTIONS = new CaptionFunctions();
 
 	public static Predicate and(CriteriaBuilder cb, Predicate... predicates) {
 		return reduce(cb::and, predicates);
@@ -246,8 +265,84 @@ public class CriteriaBuilderHelper {
 		return cb.lower(cb.function(ExtendedPostgreSQL94Dialect.EMPTY_TO_NULL, String.class, expression));
 	}
 
+	/**
+	 * Sort orders for a text column whose values start with a number ("natural sort"), so that the numbers sort by their value. Use it
+	 * for any such column, e.g. house numbers ("12a", "12-14", "Lot B").
+	 * <p>
+	 * Rows are ordered
+	 * <ol>
+	 * <li>by the leading number, so "5" &lt; "47" &lt; "456" (as plain text, "456" would come before "5"),</li>
+	 * <li>then by the whole text in lower case, so "12a" &lt; "12b" and values without a leading number are ordered among
+	 * themselves.</li>
+	 * </ol>
+	 * Rows without a leading number, resp. without text ('' or NULL), come after all others in both directions (see
+	 * {@link #orders(CriteriaBuilder, boolean, Expression...)}).
+	 * <p>
+	 * Example: ascending gives 5, 12a, 12b, 456, Lot B, (empty); descending gives 456, 12b, 12a, 5, Lot B, (empty).
+	 * <p>
+	 * A query with {@code distinct(true)} must also select the {@link Order#getExpression()} of every returned order.
+	 *
+	 * @param cb
+	 *            CriteriaBuilder used to create the expressions.
+	 * @param value
+	 *            The text column to sort by, e.g. {@code location.get(Location.HOUSE_NUMBER)}.
+	 * @param ascending
+	 *            The requested direction.
+	 * @return Two orders: leading number, text. An empty, modifiable list if {@code value} is {@code null}.
+	 */
+	public static List<Order> naturalSortOrders(CriteriaBuilder cb, Expression<String> value, boolean ascending) {
+
+		if (value == null) {
+			return new ArrayList<>();
+		}
+
+		return orders(
+			cb,
+			ascending,
+			cb.function(ExtendedPostgreSQL94Dialect.LEADING_NUMBER, BigDecimal.class, value),
+			lowerAndEmptyToNull(cb, value));
+	}
+
+	/**
+	 * Sort orders for the expressions, in their order of priority, all in the requested direction.
+	 * <p>
+	 * Text expressions (Java type {@link String}) are sorted with '' and whitespace-only text treated as NULL, so empty text sorts like a
+	 * missing value: after all values in both directions, by {@code hibernate.order_by.default_null_ordering=last} in persistence.xml.
+	 * <p>
+	 * Enum expressions are sorted by the caption the list shows, in the user's language, for the enums registered in
+	 * {@link CaptionFunctions} (see {@link CaptionFunctions#enumCaption}); other enums by their stored value. Other expressions (dates,
+	 * numbers, booleans...) are sorted as they are.
+	 * <p>
+	 * Examples: {@code orders(cb, ascending, cb.lower(externalId))} with external IDs "b", "A", "", NULL gives "A", "b", then "" and NULL
+	 * when ascending, and "b", "A", then "" and NULL when descending. {@code orders(cb, true, sample.get(Sample.PATHOGEN_TEST_RESULT))}
+	 * for a FR user gives "En attente", "Indéterminé", "Négatif", "Non terminé", "Positif" instead of the stored order INDETERMINATE,
+	 * NEGATIVE, NOT_DONE, PENDING, POSITIVE.
+	 * <p>
+	 * A query with {@code distinct(true)} must select the {@link Order#getExpression()} of every returned order, not the expressions
+	 * passed in: for text they differ.
+	 *
+	 * @return One order per expression; {@code null} expressions are skipped. An empty, modifiable list if {@code expressions} is
+	 *         {@code null}.
+	 */
 	public static List<Order> orders(CriteriaBuilder cb, boolean ascending, Expression<?>... expressions) {
-		return Stream.of(expressions).map(e -> ascending ? cb.asc(e) : cb.desc(e)).collect(Collectors.toList());
+
+		if (expressions == null) {
+			return new ArrayList<>();
+		}
+
+		return Stream.of(expressions).filter(Objects::nonNull).map(expression -> {
+			Class<?> javaType = expression.getJavaType();
+			Expression<?> sortValue;
+			if (javaType != null && javaType.isEnum()) {
+				// the caption shown in the list; the stored value itself for enums without a caption function
+				sortValue = CAPTION_FUNCTIONS.enumCaption(cb, javaType, expression);
+			} else if (String.class.equals(javaType)) {
+				sortValue = cb.function(ExtendedPostgreSQL94Dialect.EMPTY_TO_NULL, String.class, expression);
+			} else {
+				sortValue = expression;
+			}
+			return ascending ? cb.asc(sortValue) : cb.desc(sortValue);
+		}).collect(Collectors.toList());
 	}
 
 	public interface OrderBuilder {
@@ -255,7 +350,11 @@ public class CriteriaBuilderHelper {
 		List<Order> build(Expression<?>... expressions);
 	}
 
+	/**
+	 * @return a builder for {@link #orders(CriteriaBuilder, boolean, Expression...)} in the given direction, so empty text sorts last
+	 *         here too.
+	 */
 	public static OrderBuilder createOrderBuilder(CriteriaBuilder cb, boolean ascending) {
-		return (Expression<?>... expressions) -> Stream.of(expressions).map(e -> ascending ? cb.asc(e) : cb.desc(e)).collect(Collectors.toList());
+		return (Expression<?>... expressions) -> orders(cb, ascending, expressions);
 	}
 }

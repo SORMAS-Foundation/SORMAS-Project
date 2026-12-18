@@ -1,6 +1,6 @@
 /*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2021 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -53,6 +53,23 @@ public class SampleQueryContext extends QueryContext<Sample, SampleJoins> {
 					.when(criteriaBuilder.isNotNull(contact), contact.get(Contact.DISEASE))
 					.otherwise(event.get(Event.DISEASE)));
 
+	}
+
+	/**
+	 * @return the disease details of the sample's case, else of its contact, else of its event participant's event, matching
+	 *         {@link #getDiseaseExpression()}. Example: a sample of a case with disease OTHER and details "Buruli ulcer" gives "Buruli ulcer".
+	 */
+	public Expression<String> getDiseaseDetailsExpression() {
+		final Join<Sample, Case> caze = joins.getCaze();
+		final Join<Sample, Contact> contact = joins.getContact();
+		final Join<EventParticipant, Event> event = joins.getEvent();
+
+		return criteriaBuilder.<String> selectCase()
+			.when(criteriaBuilder.isNotNull(caze), caze.get(Case.DISEASE_DETAILS))
+			.otherwise(
+				criteriaBuilder.<String> selectCase()
+					.when(criteriaBuilder.isNotNull(contact), contact.get(Contact.DISEASE_DETAILS))
+					.otherwise(event.get(Event.DISEASE_DETAILS)));
 	}
 
 	public Expression<String> getDistrictNameExpression() {

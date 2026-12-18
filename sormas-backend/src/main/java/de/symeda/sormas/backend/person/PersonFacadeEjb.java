@@ -1,6 +1,6 @@
 /*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2022 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -1547,8 +1547,14 @@ public class PersonFacadeEjb extends AbstractBaseEjb<Person, PersonDto, PersonIn
 					Join<Location, District> district = personQueryContext.getJoins().getAddressJoins().getDistrict();
 					expression = cb.lower(district.get(District.NAME));
 					break;
-				case PersonIndexDto.STREET:
 				case PersonIndexDto.HOUSE_NUMBER:
+					// shared natural sort (several orders), so the single-expression handling below the switch is skipped
+					List<Order> houseNumberOrders = CriteriaBuilderHelper
+						.naturalSortOrders(cb, personQueryContext.getJoins().getAddress().get(Location.HOUSE_NUMBER), sortProperty.ascending);
+					houseNumberOrders.forEach(houseNumberOrder -> selections.add(houseNumberOrder.getExpression()));
+					order.addAll(houseNumberOrders);
+					continue;
+				case PersonIndexDto.STREET:
 				case PersonIndexDto.POSTAL_CODE:
 				case PersonIndexDto.CITY:
 					Join<Person, Location> location = personQueryContext.getJoins().getAddress();

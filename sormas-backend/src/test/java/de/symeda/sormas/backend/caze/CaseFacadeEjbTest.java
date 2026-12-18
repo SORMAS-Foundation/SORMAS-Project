@@ -132,12 +132,14 @@ import de.symeda.sormas.api.importexport.ImportExportUtils;
 import de.symeda.sormas.api.infrastructure.community.CommunityReferenceDto;
 import de.symeda.sormas.api.infrastructure.district.DistrictDto;
 import de.symeda.sormas.api.infrastructure.district.DistrictReferenceDto;
+import de.symeda.sormas.api.infrastructure.facility.FacilityDto;
 import de.symeda.sormas.api.infrastructure.facility.FacilityReferenceDto;
 import de.symeda.sormas.api.infrastructure.facility.FacilityType;
 import de.symeda.sormas.api.infrastructure.facility.FacilityTypeGroup;
 import de.symeda.sormas.api.infrastructure.pointofentry.PointOfEntryDto;
 import de.symeda.sormas.api.infrastructure.region.RegionReferenceDto;
 import de.symeda.sormas.api.messaging.MessageType;
+import de.symeda.sormas.api.person.ApproximateAgeType;
 import de.symeda.sormas.api.person.CauseOfDeath;
 import de.symeda.sormas.api.person.PersonContactDetailDto;
 import de.symeda.sormas.api.person.PersonContactDetailType;
@@ -189,6 +191,7 @@ import de.symeda.sormas.backend.MockProducer;
 import de.symeda.sormas.backend.TestDataCreator;
 import de.symeda.sormas.backend.TestDataCreator.RDCF;
 import de.symeda.sormas.backend.common.ConfigFacadeEjb;
+import de.symeda.sormas.backend.customizableenum.CustomizableEnumValue;
 import de.symeda.sormas.backend.infrastructure.district.District;
 import de.symeda.sormas.backend.infrastructure.region.Region;
 import de.symeda.sormas.backend.share.ExternalShareInfo;
@@ -748,6 +751,462 @@ public class CaseFacadeEjbTest extends AbstractBeanTest {
 		assertEquals("Facility - xyz", results.get(0).getHealthFacilityName());
 		assertEquals("Facility - abc", results.get(1).getHealthFacilityName());
 		assertEquals("Facility", results.get(2).getHealthFacilityName());
+	}
+
+	/**
+	 * #14093: sorting the case directory by health facility must follow the facility name (case-insensitive), not the facility's
+	 * database id. The facilities are created in an order where id order and name order differ: "Hôpital du Nord" gets the lowest id
+	 * and would come first if the sort used the id. The facilities are created before switching to the surveillance officer, who has no
+	 * right to create infrastructure data.
+	 */
+	@Test
+	public void testGetIndexListSortedByHealthFacilityName() {
+
+		FacilityReferenceDto hospital = creator.createFacility("Hôpital du Nord", rdcf.region, rdcf.district, rdcf.community).toReference();
+		FacilityReferenceDto healthCentre =
+			creator.createFacility("centre de santé", rdcf.region, rdcf.district, rdcf.community).toReference();
+		FacilityReferenceDto clinic = creator.createFacility("Clinique Sud", rdcf.region, rdcf.district, rdcf.community).toReference();
+
+		loginWith(surveillanceOfficer);
+
+		PersonDto person = creator.createPerson("Case", "Person");
+		creator.createCase(surveillanceSupervisor.toReference(), person.toReference(), rdcf, c -> c.setHealthFacility(hospital));
+		creator.createCase(surveillanceSupervisor.toReference(), person.toReference(), rdcf, c -> c.setHealthFacility(healthCentre));
+		creator.createCase(surveillanceSupervisor.toReference(), person.toReference(), rdcf, c -> c.setHealthFacility(clinic));
+
+		assertEquals(Arrays.asList("centre de santé", "Clinique Sud", "Hôpital du Nord"), getHealthFacilityNamesSortedBy(true));
+		assertEquals(Arrays.asList("Hôpital du Nord", "Clinique Sud", "centre de santé"), getHealthFacilityNamesSortedBy(false));
+	}
+
+	/**
+	 * #14093: the constant facilities are stored with the names "OTHER_FACILITY" and "NO_FACILITY" but shown with their caption, so
+	 * they must sort by that caption in the user's language, not between N and O.
+	 * FR: "Autre établissement - Zoo", "Centre Médical", "Clinique Sud", "Maison ou autre lieu", "Polyclinique Est". Sorting by the
+	 * stored name would give Centre, Clinique, Maison (no_facility), Autre (other_facility), Polyclinique.
+	 * EN: "Centre Médical", "Clinique Sud", "Home or other place", "Other facility - Zoo", "Polyclinique Est".
+	 */
+	@Test
+	public void testGetIndexListSortedByHealthFacilityNameUsesCaptionOfConstantFacilities() {
+
+		getFacilityService().createConstantFacilities();
+		FacilityReferenceDto medicalCentre = creator.createFacility("Centre Médical", rdcf.region, rdcf.district, rdcf.community).toReference();
+		FacilityReferenceDto clinic = creator.createFacility("Clinique Sud", rdcf.region, rdcf.district, rdcf.community).toReference();
+		FacilityReferenceDto polyclinic = creator.createFacility("Polyclinique Est", rdcf.region, rdcf.district, rdcf.community).toReference();
+		FacilityReferenceDto otherFacility = getFacilityFacade().getReferenceByUuid(FacilityDto.OTHER_FACILITY_UUID);
+		FacilityReferenceDto noFacility = getFacilityFacade().getReferenceByUuid(FacilityDto.NONE_FACILITY_UUID);
+
+		loginWith(surveillanceOfficer);
+
+		PersonDto person = creator.createPerson("Case", "Person");
+		creator.createCase(surveillanceSupervisor.toReference(), person.toReference(), rdcf, c -> c.setHealthFacility(polyclinic));
+		creator.createCase(surveillanceSupervisor.toReference(), person.toReference(), rdcf, c -> {
+			c.setFacilityType(null);
+			c.setHealthFacility(noFacility);
+		});
+		creator.createCase(surveillanceSupervisor.toReference(), person.toReference(), rdcf, c -> {
+			c.setHealthFacility(otherFacility);
+			c.setHealthFacilityDetails("Zoo");
+		});
+		creator.createCase(surveillanceSupervisor.toReference(), person.toReference(), rdcf, c -> c.setHealthFacility(clinic));
+		creator.createCase(surveillanceSupervisor.toReference(), person.toReference(), rdcf, c -> c.setHealthFacility(medicalCentre));
+
+		try {
+			I18nProperties.setUserLanguage(Language.FR);
+			List<String> frenchAscending = Arrays.asList(
+				"Autre établissement - Zoo",
+				"Centre Médical",
+				"Clinique Sud",
+				"Maison ou autre lieu",
+				"Polyclinique Est");
+			assertEquals(frenchAscending, getHealthFacilityNamesSortedBy(true));
+			List<String> frenchDescending = new ArrayList<>(frenchAscending);
+			Collections.reverse(frenchDescending);
+			assertEquals(frenchDescending, getHealthFacilityNamesSortedBy(false));
+
+			I18nProperties.setUserLanguage(Language.EN);
+			assertEquals(
+				Arrays.asList("Centre Médical", "Clinique Sud", "Home or other place", "Other facility - Zoo", "Polyclinique Est"),
+				getHealthFacilityNamesSortedBy(true));
+		} finally {
+			I18nProperties.removeUserLanguage();
+		}
+	}
+
+	private List<String> getHealthFacilityNamesSortedBy(boolean ascending) {
+
+		return getCaseFacade()
+			.getIndexList(null, 0, 100, Collections.singletonList(new SortProperty(CaseIndexDto.HEALTH_FACILITY_NAME, ascending)))
+			.stream()
+			.map(CaseIndexDto::getHealthFacilityName)
+			.collect(Collectors.toList());
+	}
+
+	/**
+	 * #14093: the address columns of the detailed case directory sort by the person's address, case-insensitive. The house number sorts
+	 * numerically ("2" before "10"), see {@link #testGetIndexDetailedListSortedByHouseNumber()}. Equal values (P1 and P4 share the city
+	 * "Luxembourg") are ordered by case id, i.e. creation order, in both directions, so the order is stable between reloads.
+	 */
+	@Test
+	public void testGetIndexDetailedListSortedByAddressFields() {
+
+		loginWith(surveillanceOfficer);
+
+		createCaseWithAddress("P1", "Luxembourg", "rue des patients-2", "10", "12345", "b");
+		createCaseWithAddress("P2", "esch-sur-alzette", "Avenue de la Gare", "2", "1234", "A");
+		createCaseWithAddress("P3", "Differdange", "rue des patients", "1", "4512", "c");
+		createCaseWithAddress("P4", "Luxembourg", "Rue Principale", "3", "9999", "d");
+
+		assertEquals(Arrays.asList("P3", "P2", "P1", "P4"), getDetailedFirstNamesSortedBy(CaseIndexDetailedDto.CITY, true));
+		assertEquals(Arrays.asList("P1", "P4", "P2", "P3"), getDetailedFirstNamesSortedBy(CaseIndexDetailedDto.CITY, false));
+
+		assertEquals(Arrays.asList("P2", "P3", "P1", "P4"), getDetailedFirstNamesSortedBy(CaseIndexDetailedDto.STREET, true));
+		assertEquals(Arrays.asList("P4", "P1", "P3", "P2"), getDetailedFirstNamesSortedBy(CaseIndexDetailedDto.STREET, false));
+
+		assertEquals(Arrays.asList("P3", "P2", "P4", "P1"), getDetailedFirstNamesSortedBy(CaseIndexDetailedDto.HOUSE_NUMBER, true));
+		assertEquals(Arrays.asList("P1", "P4", "P2", "P3"), getDetailedFirstNamesSortedBy(CaseIndexDetailedDto.HOUSE_NUMBER, false));
+
+		assertEquals(Arrays.asList("P2", "P1", "P3", "P4"), getDetailedFirstNamesSortedBy(CaseIndexDetailedDto.POSTAL_CODE, true));
+		assertEquals(Arrays.asList("P4", "P3", "P1", "P2"), getDetailedFirstNamesSortedBy(CaseIndexDetailedDto.POSTAL_CODE, false));
+
+		assertEquals(Arrays.asList("P2", "P1", "P3", "P4"), getDetailedFirstNamesSortedBy(CaseIndexDetailedDto.ADDITIONAL_INFORMATION, true));
+		assertEquals(Arrays.asList("P4", "P3", "P1", "P2"), getDetailedFirstNamesSortedBy(CaseIndexDetailedDto.ADDITIONAL_INFORMATION, false));
+	}
+
+	/**
+	 * #14093: house numbers sort by their leading number, then by the full text (case-insensitive). The values come from the QA screenshot
+	 * ("60", "6", "57", "5", "47", "456" were in text order) plus real-world variants. Expected ascending order:
+	 * <ol>
+	 * <li>numbers: "5" (H6), "6" (H2), "12a" (H5) before "12b" (H4) - same number, text decides, "60" (H1), "456" (H3)</li>
+	 * <li>no leading number, by text: "Lot B" (H7)</li>
+	 * <li>no value, by case id: "" (H8), not set (H9)</li>
+	 * </ol>
+	 * Descending reverses the numbers and the "12a"/"12b" text, but values without a number stay last in the same order: empty values
+	 * are last in both directions, and H8/H9 keep creation order (the id tie-breaker is always ascending).
+	 */
+	@Test
+	public void testGetIndexDetailedListSortedByHouseNumber() {
+
+		loginWith(surveillanceOfficer);
+
+		createCaseWithHouseNumber("H1", "60");
+		createCaseWithHouseNumber("H2", "6");
+		createCaseWithHouseNumber("H3", "456");
+		createCaseWithHouseNumber("H4", "12b");
+		createCaseWithHouseNumber("H5", "12a");
+		createCaseWithHouseNumber("H6", "5");
+		createCaseWithHouseNumber("H7", "Lot B");
+		createCaseWithHouseNumber("H8", "");
+		createCaseWithHouseNumber("H9", null);
+
+		assertEquals(
+			Arrays.asList("H6", "H2", "H5", "H4", "H1", "H3", "H7", "H8", "H9"),
+			getDetailedFirstNamesSortedBy(CaseIndexDetailedDto.HOUSE_NUMBER, true));
+		assertEquals(
+			Arrays.asList("H3", "H1", "H4", "H5", "H2", "H6", "H7", "H8", "H9"),
+			getDetailedFirstNamesSortedBy(CaseIndexDetailedDto.HOUSE_NUMBER, false));
+	}
+
+	private void createCaseWithHouseNumber(String firstName, String houseNumber) {
+
+		PersonDto person = creator.createPerson(firstName, "Person", p -> p.getAddress().setHouseNumber(houseNumber));
+		creator.createCase(surveillanceSupervisor.toReference(), person.toReference(), rdcf);
+	}
+
+	private void createCaseWithAddress(String firstName, String city, String street, String houseNumber, String postalCode, String additionalInformation) {
+
+		PersonDto person = creator.createPerson(firstName, "Person", p -> {
+			p.getAddress().setCity(city);
+			p.getAddress().setStreet(street);
+			p.getAddress().setHouseNumber(houseNumber);
+			p.getAddress().setPostalCode(postalCode);
+			p.getAddress().setAdditionalInformation(additionalInformation);
+		});
+		creator.createCase(surveillanceSupervisor.toReference(), person.toReference(), rdcf);
+	}
+
+	private List<String> getDetailedFirstNamesSortedBy(String propertyName, boolean ascending) {
+		return getDetailedFirstNamesSortedBy(propertyName, ascending, 100);
+	}
+
+	private List<String> getDetailedFirstNamesSortedBy(String propertyName, boolean ascending, int max) {
+
+		return getCaseFacade().getIndexDetailedList(null, 0, max, Collections.singletonList(new SortProperty(propertyName, ascending)))
+			.stream()
+			.map(CaseIndexDto::getPersonFirstName)
+			.collect(Collectors.toList());
+	}
+
+	/**
+	 * #14093: empty text ("") is treated like a missing value, and empty values are last in both sort directions. E1 has "" and E2 has no
+	 * value; between those two the case id decides, in both directions. The case column is the external ID, which is saved as given; the
+	 * EPID number (same sort code) cannot be used here, because saving a case replaces an empty or incomplete EPID number with a generated
+	 * one.
+	 */
+	@Test
+	public void testGetIndexDetailedListSortsEmptyValuesLikeMissingValues() {
+
+		loginWith(surveillanceOfficer);
+
+		createCaseWithCityAndExternalId("E1", "", "");
+		createCaseWithCityAndExternalId("E2", null, null);
+		createCaseWithCityAndExternalId("E3", "Luxembourg", "LUX-002");
+		createCaseWithCityAndExternalId("E4", "Differdange", "LUX-001");
+
+		assertEquals(Arrays.asList("E4", "E3", "E1", "E2"), getDetailedFirstNamesSortedBy(CaseIndexDetailedDto.CITY, true));
+		assertEquals(Arrays.asList("E3", "E4", "E1", "E2"), getDetailedFirstNamesSortedBy(CaseIndexDetailedDto.CITY, false));
+
+		assertEquals(Arrays.asList("E4", "E3", "E1", "E2"), getDetailedFirstNamesSortedBy(CaseIndexDto.EXTERNAL_ID, true));
+		assertEquals(Arrays.asList("E3", "E4", "E1", "E2"), getDetailedFirstNamesSortedBy(CaseIndexDto.EXTERNAL_ID, false));
+	}
+
+	private void createCaseWithCityAndExternalId(String firstName, String city, String externalId) {
+
+		PersonDto person = creator.createPerson(firstName, "Person", p -> p.getAddress().setCity(city));
+		creator.createCase(surveillanceSupervisor.toReference(), person.toReference(), rdcf, c -> c.setExternalID(externalId));
+	}
+
+	/**
+	 * #14093: the disease variant column sorts by the stored variant value, not by its caption. The captions of customizable enum values
+	 * (the stored caption, its translations, or the caption from the properties files for default values) are not used by the list query.
+	 * The values and captions are in opposite order: V1 "ZZZ" (caption "Alpha"), V2 "AAA" ("Zeta"), V3 "MMM" ("Mu"). Sorted by caption the
+	 * order would be V1, V3, V2; sorted by value it is V2, V3, V1. V4 has no variant and is last in both directions.
+	 */
+	@Test
+	public void testGetIndexListSortedByDiseaseVariantUsesStoredValue() {
+
+		createDiseaseVariantValue("ZZZ", "Alpha");
+		createDiseaseVariantValue("AAA", "Zeta");
+		createDiseaseVariantValue("MMM", "Mu");
+
+		loginWith(surveillanceOfficer);
+
+		createCaseWithDiseaseVariantValue("V1", "ZZZ");
+		createCaseWithDiseaseVariantValue("V2", "AAA");
+		createCaseWithDiseaseVariantValue("V3", "MMM");
+		createCaseWithDiseaseVariantValue("V4", null);
+
+		assertEquals(Arrays.asList("V2", "V3", "V1", "V4"), getFirstNamesSortedBy(CaseIndexDto.DISEASE_VARIANT, true));
+		assertEquals(Arrays.asList("V1", "V3", "V2", "V4"), getFirstNamesSortedBy(CaseIndexDto.DISEASE_VARIANT, false));
+	}
+
+	private void createDiseaseVariantValue(String value, String caption) {
+
+		CustomizableEnumValue diseaseVariant = new CustomizableEnumValue();
+		diseaseVariant.setDataType(CustomizableEnumType.DISEASE_VARIANT);
+		diseaseVariant.setValue(value);
+		diseaseVariant.setCaption(caption);
+		diseaseVariant.setDiseases(new HashSet<>(Collections.singletonList(Disease.CORONAVIRUS)));
+		diseaseVariant.setActive(true);
+		getCustomizableEnumValueService().ensurePersisted(diseaseVariant);
+	}
+
+	/**
+	 * Creates a COVID-19 case and stores the variant value directly on the entity, so the test does not depend on the mocked customizable
+	 * enum facade that converts between a variant and its value.
+	 */
+	private void createCaseWithDiseaseVariantValue(String firstName, String diseaseVariantValue) {
+
+		PersonDto person = creator.createPerson(firstName, "Person");
+		CaseDataDto caze =
+			creator.createCase(surveillanceSupervisor.toReference(), person.toReference(), rdcf, c -> c.setDisease(Disease.CORONAVIRUS));
+		executeInTransaction(em -> {
+			Query query = em.createQuery("select c from cases c where c.uuid=:uuid");
+			query.setParameter("uuid", caze.getUuid());
+			Case singleResult = (Case) query.getSingleResult();
+			singleResult.setDiseaseVariantValue(diseaseVariantValue);
+			em.persist(singleResult);
+		});
+	}
+
+	private List<String> getFirstNamesSortedBy(String propertyName, boolean ascending) {
+
+		return getCaseFacade().getIndexList(null, 0, 100, Collections.singletonList(new SortProperty(propertyName, ascending)))
+			.stream()
+			.map(CaseIndexDto::getPersonFirstName)
+			.collect(Collectors.toList());
+	}
+
+	/**
+	 * #14093: the phone column sorts by the primary phone number only. Every person also has an e-mail address, and T3's e-mail
+	 * ("000@example.lu") sorts before all phone numbers: if the query that selects the page used all contact details, T3 would be on the
+	 * first page of size 1 instead of T2.
+	 */
+	@Test
+	public void testGetIndexDetailedListSortedByPhoneUsesPrimaryPhoneOnly() {
+
+		loginWith(surveillanceOfficer);
+
+		createCaseWithPhoneAndEmail("T1", "00352 691 000 222", "t1@example.lu");
+		createCaseWithPhoneAndEmail("T2", "00352 621 000 111", "t2@example.lu");
+		createCaseWithPhoneAndEmail("T3", null, "000@example.lu");
+
+		assertEquals(Collections.singletonList("T2"), getDetailedFirstNamesSortedBy(CaseIndexDetailedDto.PHONE, true, 1));
+		assertEquals(Arrays.asList("T2", "T1", "T3"), getDetailedFirstNamesSortedBy(CaseIndexDetailedDto.PHONE, true));
+		assertEquals(Arrays.asList("T1", "T2", "T3"), getDetailedFirstNamesSortedBy(CaseIndexDetailedDto.PHONE, false));
+	}
+
+	private void createCaseWithPhoneAndEmail(String firstName, String phone, String email) {
+
+		PersonDto person = creator.createPerson(firstName, "Person", p -> {
+			if (phone != null) {
+				p.setPhone(phone);
+			}
+			p.setEmailAddress(email);
+		});
+		creator.createCase(surveillanceSupervisor.toReference(), person.toReference(), rdcf);
+	}
+
+	/**
+	 * #14093: the age column sorts by the real age, not by the age number alone. Birth years are relative to today so the test does not
+	 * age. Expected ascending order (youngest first):
+	 * <ol>
+	 * <li>A6: approximately 3 days (no birth date)</li>
+	 * <li>A4: approximately 8 months (no birth date) - before the fix, 8 sorted between 7 and 30 years</li>
+	 * <li>A8: born 1 January, 5 years ago</li>
+	 * <li>A5: approximately 7 years (no birth date)</li>
+	 * <li>A3: born 31 December, 30 years ago</li>
+	 * <li>A2: born December, no day, 30 years ago - counts as 1 December, so older than A3</li>
+	 * <li>A1: born 30 years ago, no month and no day - counts as 1 January, so older than A2</li>
+	 * <li>A7: no birth date and no approximate age - last in both directions</li>
+	 * </ol>
+	 */
+	@Test
+	public void testGetIndexDetailedListSortedByAge() {
+
+		loginWith(surveillanceOfficer);
+
+		int thirtyYearsAgo = LocalDate.now().getYear() - 30;
+		int fiveYearsAgo = LocalDate.now().getYear() - 5;
+
+		createCaseWithBirthdate("A1", thirtyYearsAgo, null, null);
+		createCaseWithBirthdate("A2", thirtyYearsAgo, 12, null);
+		createCaseWithBirthdate("A3", thirtyYearsAgo, 12, 31);
+		createCaseWithApproximateAge("A4", 8, ApproximateAgeType.MONTHS);
+		createCaseWithApproximateAge("A5", 7, ApproximateAgeType.YEARS);
+		createCaseWithApproximateAge("A6", 3, ApproximateAgeType.DAYS);
+		createCaseWithBirthdate("A7", null, null, null);
+		createCaseWithBirthdate("A8", fiveYearsAgo, 1, 1);
+
+		assertEquals(
+			Arrays.asList("A6", "A4", "A8", "A5", "A3", "A2", "A1", "A7"),
+			getDetailedFirstNamesSortedBy(CaseIndexDto.AGE_AND_BIRTH_DATE, true));
+		assertEquals(
+			Arrays.asList("A1", "A2", "A3", "A5", "A8", "A4", "A6", "A7"),
+			getDetailedFirstNamesSortedBy(CaseIndexDto.AGE_AND_BIRTH_DATE, false));
+	}
+
+	private void createCaseWithBirthdate(String firstName, Integer year, Integer month, Integer day) {
+
+		PersonDto person = creator.createPerson(firstName, "Person", p -> {
+			p.setBirthdateYYYY(year);
+			p.setBirthdateMM(month);
+			p.setBirthdateDD(day);
+		});
+		creator.createCase(surveillanceSupervisor.toReference(), person.toReference(), rdcf);
+	}
+
+	private void createCaseWithApproximateAge(String firstName, Integer approximateAge, ApproximateAgeType approximateAgeType) {
+
+		PersonDto person = creator.createPerson(firstName, "Person", p -> {
+			p.setBirthdateYYYY(null);
+			p.setBirthdateMM(null);
+			p.setBirthdateDD(null);
+			p.setApproximateAge(approximateAge);
+			p.setApproximateAgeType(approximateAgeType);
+		});
+		creator.createCase(surveillanceSupervisor.toReference(), person.toReference(), rdcf);
+	}
+
+	/**
+	 * #14093: case classification sorts by the caption shown in the list (English), not by the stored value. Stored order would be
+	 * CONFIRMED, NOT_CLASSIFIED, NO_CASE, PROBABLE, SUSPECT (C1, C2, C3, C4, C5); caption order is "Confirmed case", "Not a case",
+	 * "Not yet classified", "Possible case" (SUSPECT), "Probable case".
+	 */
+	@Test
+	public void testGetIndexDetailedListSortedByCaseClassificationCaption() {
+
+		loginWith(surveillanceOfficer);
+		I18nProperties.setUserLanguage(Language.EN);
+		try {
+			createCaseWithDiseaseAndClassification("C1", Disease.EVD, null, CaseClassification.CONFIRMED);
+			createCaseWithDiseaseAndClassification("C2", Disease.EVD, null, CaseClassification.NOT_CLASSIFIED);
+			createCaseWithDiseaseAndClassification("C3", Disease.EVD, null, CaseClassification.NO_CASE);
+			createCaseWithDiseaseAndClassification("C4", Disease.EVD, null, CaseClassification.PROBABLE);
+			createCaseWithDiseaseAndClassification("C5", Disease.EVD, null, CaseClassification.SUSPECT);
+
+			assertEquals(Arrays.asList("C1", "C3", "C2", "C5", "C4"), getDetailedFirstNamesSortedBy(CaseIndexDto.CASE_CLASSIFICATION, true));
+			assertEquals(Arrays.asList("C4", "C5", "C2", "C3", "C1"), getDetailedFirstNamesSortedBy(CaseIndexDto.CASE_CLASSIFICATION, false));
+		} finally {
+			I18nProperties.removeUserLanguage();
+		}
+	}
+
+	/**
+	 * #14093: disease sorts by the text shown in the list: the short caption, and the details for OTHER. Stored order would be
+	 * CORONAVIRUS, CSM, MEASLES, MONKEYPOX, OTHER; shown order is "COVID-19" (D2), "Leptospirosis-like fever" (D5, OTHER with details),
+	 * "Measles" (D3), "Meningitis" (D1, CSM), "Mpox" (D4). D6 is OTHER without details, shows no text and is last in both directions.
+	 */
+	@Test
+	public void testGetIndexDetailedListSortedByDiseaseCaption() {
+
+		loginWith(surveillanceOfficer);
+		I18nProperties.setUserLanguage(Language.EN);
+		try {
+			createCaseWithDiseaseAndClassification("D1", Disease.CSM, null, CaseClassification.SUSPECT);
+			createCaseWithDiseaseAndClassification("D2", Disease.CORONAVIRUS, null, CaseClassification.SUSPECT);
+			createCaseWithDiseaseAndClassification("D3", Disease.MEASLES, null, CaseClassification.SUSPECT);
+			createCaseWithDiseaseAndClassification("D4", Disease.MONKEYPOX, null, CaseClassification.SUSPECT);
+			createCaseWithDiseaseAndClassification("D5", Disease.OTHER, "Leptospirosis-like fever", CaseClassification.SUSPECT);
+			createCaseWithDiseaseAndClassification("D6", Disease.OTHER, null, CaseClassification.SUSPECT);
+
+			assertEquals(Arrays.asList("D2", "D5", "D3", "D1", "D4", "D6"), getDetailedFirstNamesSortedBy(CaseIndexDto.DISEASE, true));
+			assertEquals(Arrays.asList("D4", "D1", "D3", "D5", "D2", "D6"), getDetailedFirstNamesSortedBy(CaseIndexDto.DISEASE, false));
+		} finally {
+			I18nProperties.removeUserLanguage();
+		}
+	}
+
+	private void createCaseWithDiseaseAndClassification(String firstName, Disease disease, String diseaseDetails, CaseClassification classification) {
+
+		PersonDto person = creator.createPerson(firstName, "Person");
+		creator.createCase(
+			surveillanceSupervisor.toReference(),
+			person.toReference(),
+			disease,
+			classification,
+			InvestigationStatus.PENDING,
+			new Date(),
+			rdcf,
+			c -> c.setDiseaseDetails(diseaseDetails));
+	}
+
+	/**
+	 * #14093: present condition is stored as a number (ALIVE = 0, DEAD = 1, BURIED = 2, UNKNOWN = 3) and sorts by its caption: "Alive",
+	 * "Buried", "Dead", "Unknown". P5 has no present condition and is last in both directions.
+	 */
+	@Test
+	public void testGetIndexDetailedListSortedByPresentConditionCaption() {
+
+		loginWith(surveillanceOfficer);
+		I18nProperties.setUserLanguage(Language.EN);
+		try {
+			createCaseWithPresentCondition("P1", PresentCondition.ALIVE);
+			createCaseWithPresentCondition("P2", PresentCondition.DEAD);
+			createCaseWithPresentCondition("P3", PresentCondition.BURIED);
+			createCaseWithPresentCondition("P4", PresentCondition.UNKNOWN);
+			createCaseWithPresentCondition("P5", null);
+
+			assertEquals(Arrays.asList("P1", "P3", "P2", "P4", "P5"), getDetailedFirstNamesSortedBy(CaseIndexDto.PRESENT_CONDITION, true));
+			assertEquals(Arrays.asList("P4", "P2", "P3", "P1", "P5"), getDetailedFirstNamesSortedBy(CaseIndexDto.PRESENT_CONDITION, false));
+		} finally {
+			I18nProperties.removeUserLanguage();
+		}
+	}
+
+	private void createCaseWithPresentCondition(String firstName, PresentCondition presentCondition) {
+
+		PersonDto person = creator.createPerson(firstName, "Person", p -> p.setPresentCondition(presentCondition));
+		creator.createCase(surveillanceSupervisor.toReference(), person.toReference(), rdcf);
 	}
 
 	@Test
