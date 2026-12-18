@@ -22,6 +22,7 @@ import static de.symeda.sormas.ui.utils.LayoutUtil.loc;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
@@ -30,6 +31,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import com.vaadin.server.UserError;
 import com.vaadin.ui.Label;
+import com.vaadin.v7.data.Property;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.DateField;
 import com.vaadin.v7.ui.Field;
@@ -188,7 +190,7 @@ public class HospitalizationForm extends AbstractEditForm<HospitalizationDto> {
 			intensiveCareUnitEnd.setVisible(false);
 		}
 
-		final Field isolationDateField = addField(HospitalizationDto.ISOLATION_DATE);
+		final DateField isolationDateField = addField(HospitalizationDto.ISOLATION_DATE, DateField.class);
 		final TextArea descriptionField = addField(HospitalizationDto.DESCRIPTION, TextArea.class);
 		descriptionField.setRows(4);
 		final NullableOptionGroup isolatedField = addField(HospitalizationDto.ISOLATED, NullableOptionGroup.class);
@@ -256,15 +258,22 @@ public class HospitalizationForm extends AbstractEditForm<HospitalizationDto> {
 			durationOfHospitalization,
 			otherHospitalizationReason);
 
+		final BooleanSupplier isAdmittedOrHospitalized = () -> YesNoUnknown.YES.equals(admittedToHealthFacilityField.getNullableValue())
+			|| YesNoUnknown.YES.equals(currentlyHospitalizedField.getNullableValue());
+
+		// #13446: a patient cannot have left against medical advice already when the discharge is only planned
+		final Runnable updateLeftAgainstAdviceEnabled = () -> leftAgainstAdviceField.setEnabled(
+			isEditableAllowed(leftAgainstAdviceField) && isAdmittedOrHospitalized.getAsBoolean() && !isInFuture(dischargeDateField.getValue()));
+
 		// Helper method to update enabled state based on both fields
 		// clearOnUserAction: true when called from a value change listener (user triggered), false for initial setup
 		final BooleanSupplier updateEnabledState = () -> {
-			boolean shouldEnable = YesNoUnknown.YES.equals(admittedToHealthFacilityField.getNullableValue())
-				|| YesNoUnknown.YES.equals(currentlyHospitalizedField.getNullableValue());
+			boolean shouldEnable = isAdmittedOrHospitalized.getAsBoolean();
 
 			for (Field<?> field : fieldsToEnableWhenAdmitted) {
 				field.setEnabled(shouldEnable);
 			}
+			updateLeftAgainstAdviceEnabled.run();
 			return shouldEnable;
 		};
 
@@ -369,6 +378,23 @@ public class HospitalizationForm extends AbstractEditForm<HospitalizationDto> {
 				false,
 				I18nProperties.getValidationError(Validations.afterDate, dischargeDateField.getCaption(), admissionDateField.getCaption())));
 		dischargeDateField.addValueChangeListener(event -> admissionDateField.markAsDirty()); // re-evaluate admission date for consistent validation of all fields
+		dischargeDateField.addValueChangeListener(event -> {
+			updateLeftAgainstAdviceEnabled.run();
+			// an answer already saved together with this date is kept, so that opening the form does not change it
+			if (isInFuture(dischargeDateField.getValue()) && !isSavedDate(dischargeDateField) && !leftAgainstAdviceField.isReadOnly()) {
+				leftAgainstAdviceField.clear();
+			}
+		});
+
+		// #13446: only checked while the user can correct the date, so that old dates in locked fields never block saving
+		isolationDateField.addValidator(
+			new DateComparisonValidator(
+				isolationDateField,
+				() -> isShownAndEditable(isolationDateField) ? admissionDateField.getValue() : null,
+				false,
+				false,
+				I18nProperties.getValidationError(Validations.afterDate, isolationDateField.getCaption(), admissionDateField.getCaption())));
+		admissionDateField.addValueChangeListener(event -> isolationDateField.markAsDirty());
 
 		// ICU validators + length-of-stay derivation: only diseases that actually render the ICU fields
 		if (List.of(Disease.RESPIRATORY_SYNCYTIAL_VIRUS, Disease.CRYPTOSPORIDIOSIS, Disease.GIARDIASIS).contains(caze.getDisease())) {
@@ -402,20 +428,38 @@ public class HospitalizationForm extends AbstractEditForm<HospitalizationDto> {
 					true,
 					false,
 					I18nProperties.getValidationError(Validations.beforeDate, intensiveCareUnitEnd.getCaption(), dischargeDateField.getCaption())));
+			// #14533: same rules as in PreviousHospitalizationEditForm, needed when the other ICU date is empty. Only checked while the
+			// user can correct the date, so that old dates in locked fields never block saving
+			intensiveCareUnitStart.addValidator(
+				new DateComparisonValidator(
+					intensiveCareUnitStart,
+					() -> isShownAndEditable(intensiveCareUnitStart) ? dischargeDateField.getValue() : null,
+					true,
+					false,
+					I18nProperties
+						.getValidationError(Validations.beforeDate, intensiveCareUnitStart.getCaption(), dischargeDateField.getCaption())));
+			intensiveCareUnitEnd.addValidator(
+				new DateComparisonValidator(
+					intensiveCareUnitEnd,
+					() -> isShownAndEditable(intensiveCareUnitEnd) ? admissionDateField.getValue() : null,
+					false,
+					false,
+					I18nProperties.getValidationError(Validations.afterDate, intensiveCareUnitEnd.getCaption(), admissionDateField.getCaption())));
 			intensiveCareUnitStart.addValueChangeListener(event -> {
 				intensiveCareUnitEnd.markAsDirty();
-				boolean hasIcuStartDate = intensiveCareUnitStart.getValue() != null;
-				if (hasIcuStartDate && intensiveCareUnitEnd.getValue() != null) {
-					icuLengthOfStayField.setValue("" + DateHelper.getDaysBetween(intensiveCareUnitStart.getValue(), intensiveCareUnitEnd.getValue()));
-				}
+				updateIcuLengthOfStay(icuLengthOfStayField, intensiveCareUnitStart);
 			});
 			intensiveCareUnitEnd.addValueChangeListener(event -> {
 				intensiveCareUnitStart.markAsDirty();
-				boolean hasIcuEndDate = intensiveCareUnitEnd.getValue() != null;
-				if (hasIcuEndDate && intensiveCareUnitStart.getValue() != null) {
-					icuLengthOfStayField.setValue("" + DateHelper.getDaysBetween(intensiveCareUnitStart.getValue(), intensiveCareUnitEnd.getValue()));
-				}
+				updateIcuLengthOfStay(icuLengthOfStayField, intensiveCareUnitEnd);
 			});
+			// the ICU dates are compared with these dates: show or remove their errors when one of them changes
+			for (DateField dateField : Arrays.asList(admissionDateField, dischargeDateField)) {
+				dateField.addValueChangeListener(event -> {
+					intensiveCareUnitStart.markAsDirty();
+					intensiveCareUnitEnd.markAsDirty();
+				});
+			}
 			// Show icuLengthOfStay when ICU dates are not available but survey has length information
 			FieldHelper.setVisibleWhen(intensiveCareUnit, Collections.singletonList(icuLengthOfStayField), Arrays.asList(YesNoUnknown.YES), true);
 		}
@@ -478,6 +522,67 @@ public class HospitalizationForm extends AbstractEditForm<HospitalizationDto> {
 			return null;
 		}
 		return FacadeProvider.getPersonFacade().getByUuid(caze.getPerson().getUuid());
+	}
+
+	/**
+	 * Sets "Length of ICU stay (days)" to the days from ICU start to ICU end, both days included. Example: ICU start 3 Dec 2026, ICU
+	 * end 5 Dec 2026 -> 3; start and end on 3 Dec 2026 -> 1. When one of the two dates is removed, the length is removed as well:
+	 * 3 -> empty. A length entered by hand without both dates, e.g. 5 from a survey, is kept. Leaves the field unchanged when the
+	 * end is before the start (the date validators report that) or when the field is read-only.
+	 *
+	 * @param changedDate
+	 *            the ICU date field that was just changed, {@code null} if none was: then the length is never removed
+	 */
+	private void updateIcuLengthOfStay(TextField icuLengthOfStayField, DateField changedDate) {
+
+		if (icuLengthOfStayField == null || icuLengthOfStayField.isReadOnly()) {
+			return;
+		}
+
+		Date start = intensiveCareUnitStart.getValue();
+		Date end = intensiveCareUnitEnd.getValue();
+		if (start == null || end == null) {
+			// the other date is still there, so both were set before this one was removed
+			boolean oneOfTwoDatesRemoved = changedDate != null && changedDate.getValue() == null && (start != null || end != null);
+			if (oneOfTwoDatesRemoved) {
+				icuLengthOfStayField.clear();
+			}
+			return;
+		}
+		if (DateComparator.getDateInstance().compare(end, start) < 0) {
+			return;
+		}
+
+		icuLengthOfStayField.setValue(String.valueOf(DateHelper.getDaysBetween(start, end)));
+	}
+
+	/**
+	 * @return {@code true} if the date is after today; the time of day is ignored. Example: today is 17 Dec 2026 -> 18 Dec 2026:
+	 *         {@code true}, 17 Dec 2026: {@code false}, {@code null}: {@code false}
+	 */
+	private boolean isInFuture(Date date) {
+		return date != null && DateComparator.getDateInstance().compare(date, new Date()) > 0;
+	}
+
+	/**
+	 * @return {@code true} if the field holds the same day as the value bound to it, i.e. the saved one. Fields are buffered, so the
+	 *         bound value only changes when the form is saved. Example: discharge 20 Dec 2026 saved, form opened -> {@code true};
+	 *         changed to 21 Dec 2026 -> {@code false}
+	 */
+	private boolean isSavedDate(DateField field) {
+
+		Date value = field.getValue();
+		Property<?> dataSource = field.getPropertyDataSource();
+		Object savedValue = dataSource != null ? dataSource.getValue() : null;
+		return value != null && savedValue instanceof Date && DateComparator.getDateInstance().compare(value, (Date) savedValue) == 0;
+	}
+
+	/**
+	 * @return {@code true} if the user can see and change the field. Example: "Was the patient admitted ..." is not answered with
+	 *         YES -> "Date of isolation" is disabled -> {@code false}
+	 */
+	private boolean isShownAndEditable(Field<?> field) {
+		return field.isVisible() && field.isEnabled() && !field.isReadOnly();
 	}
 
 	private void updatePrevHospHint(NullableOptionGroup hospitalizedPreviouslyField, PreviousHospitalizationsField previousHospitalizationsField) {

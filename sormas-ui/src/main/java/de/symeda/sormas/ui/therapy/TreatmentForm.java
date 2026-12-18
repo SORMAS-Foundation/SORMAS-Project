@@ -1,20 +1,41 @@
+/*
+ * SORMAS® - Surveillance Outbreak Response Management & Analysis System
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package de.symeda.sormas.ui.therapy;
 
 import static de.symeda.sormas.ui.utils.LayoutUtil.fluidRowLocs;
 import static de.symeda.sormas.ui.utils.LayoutUtil.loc;
 
 import java.util.Arrays;
+import java.util.Date;
 
+import com.vaadin.v7.ui.AbstractField;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.TextArea;
 import com.vaadin.v7.ui.TextField;
 
 import de.symeda.sormas.api.i18n.I18nProperties;
+import de.symeda.sormas.api.i18n.Validations;
+import de.symeda.sormas.api.therapy.PrescriptionDto;
 import de.symeda.sormas.api.therapy.TreatmentDto;
 import de.symeda.sormas.api.therapy.TreatmentRoute;
 import de.symeda.sormas.api.therapy.TreatmentType;
 import de.symeda.sormas.api.utils.fieldvisibility.FieldVisibilityCheckers;
 import de.symeda.sormas.ui.utils.AbstractEditForm;
+import de.symeda.sormas.ui.utils.DateComparisonValidator;
+import de.symeda.sormas.ui.utils.DateFormatHelper;
 import de.symeda.sormas.ui.utils.DateTimeField;
 import de.symeda.sormas.ui.utils.FieldAccessHelper;
 import de.symeda.sormas.ui.utils.FieldHelper;
@@ -85,6 +106,35 @@ public class TreatmentForm extends AbstractEditForm<TreatmentDto> {
 				treatmentDetailsField.setCaption(I18nProperties.getPrefixCaption(TreatmentDto.I18N_PREFIX, TreatmentDto.TREATMENT_DETAILS));
 			}
 		});
+	}
+
+	/**
+	 * #13444 - Blocks a treatment date before the date its prescription was issued. Only the days are compared. Example:
+	 * prescription issued on 18 Jun 2025, treatment on 17 Jun 2025 -> "Treatment date & time has to be after or on the same day as
+	 * Date prescription issued (6/18/2025)"; 18 Jun 2025 at any time is allowed.
+	 *
+	 * @param prescription
+	 *            the prescription of the treatment, {@code null} for a treatment without one: then nothing is added
+	 */
+	public void addPrescriptionDateValidator(PrescriptionDto prescription) {
+
+		AbstractField<Date> treatmentDateField = getField(TreatmentDto.TREATMENT_DATE_TIME);
+		if (prescription == null || prescription.getPrescriptionDate() == null || treatmentDateField == null) {
+			return;
+		}
+
+		String prescriptionDateCaption = I18nProperties.getPrefixCaption(PrescriptionDto.I18N_PREFIX, PrescriptionDto.PRESCRIPTION_DATE) + " ("
+			+ DateFormatHelper.formatDate(prescription.getPrescriptionDate()) + ")";
+		treatmentDateField.addValidator(
+			new DateComparisonValidator(
+				treatmentDateField,
+				prescription.getPrescriptionDate(),
+				false,
+				false,
+				I18nProperties.getValidationError(Validations.afterDate, treatmentDateField.getCaption(), prescriptionDateCaption)));
+
+		// the create form hides errors until the first save: show this one as soon as the date is changed
+		treatmentDateField.addValueChangeListener(e -> treatmentDateField.setValidationVisible(!treatmentDateField.isValid()));
 	}
 
 	@Override

@@ -120,7 +120,7 @@ public class PreviousHospitalizationEditForm extends AbstractEditForm<PreviousHo
 		DateField admissionDate = addField(PreviousHospitalizationDto.ADMISSION_DATE, DateField.class);
 		DateField dischargeDate = addField(PreviousHospitalizationDto.DISCHARGE_DATE, DateField.class);
 		addField(PreviousHospitalizationDto.ISOLATED, NullableOptionGroup.class);
-		addField(PreviousHospitalizationDto.ISOLATION_DATE);
+		DateField isolationDate = addField(PreviousHospitalizationDto.ISOLATION_DATE, DateField.class);
 		addField(PreviousHospitalizationDto.DESCRIPTION, TextArea.class).setRows(4);
 
 		regionCombo = addInfrastructureField(PreviousHospitalizationDto.REGION);
@@ -285,6 +285,26 @@ public class PreviousHospitalizationEditForm extends AbstractEditForm<PreviousHo
 				true,
 				false,
 				I18nProperties.getValidationError(Validations.beforeDate, intensiveCareUnitEnd.getCaption(), dischargeDate.getCaption())));
+		// #14533: needed when the ICU start is empty, e.g. admission 20 Nov, no ICU start, ICU end 18 Nov
+		intensiveCareUnitEnd.addValidator(
+			new DateComparisonValidator(
+				intensiveCareUnitEnd,
+				admissionDate,
+				false,
+				false,
+				I18nProperties.getValidationError(Validations.afterDate, intensiveCareUnitEnd.getCaption(), admissionDate.getCaption())));
+		// #13446
+		isolationDate.addValidator(
+			new DateComparisonValidator(
+				isolationDate,
+				admissionDate,
+				false,
+				false,
+				I18nProperties.getValidationError(Validations.afterDate, isolationDate.getCaption(), admissionDate.getCaption())));
+		// the dates are compared with each other: a change of one date must also show or remove the errors of the others. Example: ICU
+		// start 25 Nov, ICU end 23 Nov -> error on both; ICU end corrected to 27 Nov -> the error on the ICU start disappears as well
+		List<DateField> comparedDates = Arrays.asList(admissionDate, dischargeDate, intensiveCareUnitStart, intensiveCareUnitEnd, isolationDate);
+		comparedDates.forEach(dateField -> dateField.addValueChangeListener(e -> comparedDates.forEach(DateField::markAsDirty)));
 
 		// RSV-specific conditional visibility logic
 		// stillHospitalized should not be visible/writable if discharge date is filled
@@ -300,8 +320,8 @@ public class PreviousHospitalizationEditForm extends AbstractEditForm<PreviousHo
 		// Show icuLengthOfStay when ICU dates are not available but survey has length information
 		FieldHelper.setVisibleWhen(intensiveCareUnit, Collections.singletonList(icuLengthOfStayField), Arrays.asList(YesNoUnknown.YES), true);
 		// same calculation as in HospitalizationForm
-		intensiveCareUnitStart.addValueChangeListener(e -> updateIcuLengthOfStay(icuLengthOfStayField));
-		intensiveCareUnitEnd.addValueChangeListener(e -> updateIcuLengthOfStay(icuLengthOfStayField));
+		intensiveCareUnitStart.addValueChangeListener(e -> updateIcuLengthOfStay(icuLengthOfStayField, intensiveCareUnitStart));
+		intensiveCareUnitEnd.addValueChangeListener(e -> updateIcuLengthOfStay(icuLengthOfStayField, intensiveCareUnitEnd));
 
 		if (isEditableAllowed(PreviousHospitalizationDto.HEALTH_FACILITY)) {
 			setRequired(true, PreviousHospitalizationDto.REGION, PreviousHospitalizationDto.DISTRICT, PreviousHospitalizationDto.HEALTH_FACILITY);
@@ -312,11 +332,14 @@ public class PreviousHospitalizationEditForm extends AbstractEditForm<PreviousHo
 
 	/**
 	 * Sets "Length of stay in the ICU" to the days from ICU start to ICU end, both days included. Example: ICU start 3 Dec 2026,
-	 * ICU end 5 Dec 2026 -> 3; start and end on 3 Dec 2026 -> 1. Leaves the field unchanged when a date is missing (the length may
-	 * have been entered by hand, e.g. from a survey), when the end is before the start (the date validators report that) or when
-	 * the field cannot be edited.
+	 * ICU end 5 Dec 2026 -> 3; start and end on 3 Dec 2026 -> 1. When one of the two dates is removed, the length is removed as
+	 * well: 3 -> empty. A length entered by hand without both dates, e.g. 5 from a survey, is kept. Leaves the field unchanged when
+	 * the end is before the start (the date validators report that) or when the field cannot be edited.
+	 *
+	 * @param changedDate
+	 *            the ICU date field that was just changed, {@code null} if none was: then the length is never removed
 	 */
-	private void updateIcuLengthOfStay(TextField icuLengthOfStayField) {
+	private void updateIcuLengthOfStay(TextField icuLengthOfStayField, DateField changedDate) {
 
 		if (icuLengthOfStayField == null || icuLengthOfStayField.isReadOnly()) {
 			return;
@@ -324,7 +347,15 @@ public class PreviousHospitalizationEditForm extends AbstractEditForm<PreviousHo
 
 		Date start = intensiveCareUnitStart.getValue();
 		Date end = intensiveCareUnitEnd.getValue();
-		if (start == null || end == null || DateComparator.getDateInstance().compare(end, start) < 0) {
+		if (start == null || end == null) {
+			// the other date is still there, so both were set before this one was removed
+			boolean oneOfTwoDatesRemoved = changedDate != null && changedDate.getValue() == null && (start != null || end != null);
+			if (oneOfTwoDatesRemoved) {
+				icuLengthOfStayField.clear();
+			}
+			return;
+		}
+		if (DateComparator.getDateInstance().compare(end, start) < 0) {
 			return;
 		}
 
@@ -417,7 +448,7 @@ public class PreviousHospitalizationEditForm extends AbstractEditForm<PreviousHo
 		// Example: saved ICU 23 Nov - 25 Nov 2026 without length -> 3 is shown.
 		Field<?> icuLengthOfStayField = getField(PreviousHospitalizationDto.ICU_LENGTH_OF_STAY);
 		if (icuLengthOfStayField instanceof TextField && StringUtils.isBlank(((TextField) icuLengthOfStayField).getValue())) {
-			updateIcuLengthOfStay((TextField) icuLengthOfStayField);
+			updateIcuLengthOfStay((TextField) icuLengthOfStayField, null);
 		}
 	}
 }

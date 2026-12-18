@@ -1,10 +1,28 @@
+/*
+ * SORMAS® - Surveillance Outbreak Response Management & Analysis System
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package de.symeda.sormas.ui.therapy;
 
 import static de.symeda.sormas.ui.utils.AbstractView.buildNavigationState;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -95,6 +113,7 @@ public class TherapyController {
 		PrescriptionDto prescription = FacadeProvider.getPrescriptionFacade().getPrescriptionByUuid(prescriptionReference.getUuid());
 		PrescriptionForm form = new PrescriptionForm(false, !isEditAllowed, prescription.isPseudonymized(), prescription.isInJurisdiction());
 		form.setValue(prescription);
+		form.addFirstTreatmentDateValidator(getFirstTreatmentDate(prescription.getUuid()));
 
 		boolean isEditOrDeleteAllowed = isEditAllowed || isDeleteAllowed;
 		final CommitDiscardWrapperComponent<PrescriptionForm> view =
@@ -149,6 +168,21 @@ public class TherapyController {
 				prescription.isInJurisdiction());
 		}
 		view.getButtonsPanel().setVisible(isEditOrDeleteAllowed);
+	}
+
+	/**
+	 * Returns the date of the earliest treatment documented for the prescription. Example: treatments on 12 Jun and 10 Jun 2025 ->
+	 * 10 Jun 2025; no treatments -> {@code null}.
+	 */
+	private Date getFirstTreatmentDate(String prescriptionUuid) {
+
+		List<TreatmentIndexDto> treatments =
+			FacadeProvider.getTreatmentFacade().getTreatmentForPrescription(Collections.singletonList(prescriptionUuid));
+		if (treatments == null) {
+			return null;
+		}
+
+		return treatments.stream().map(TreatmentIndexDto::getTreatmentDateTime).filter(Objects::nonNull).min(Date::compareTo).orElse(null);
 	}
 
 	private void handleDeletePrescriptionWithTreatments(List<TreatmentIndexDto> treatmentIndexDtos, List<String> prescriptionUuids) {
@@ -210,6 +244,7 @@ public class TherapyController {
 	public void openTreatmentCreateForm(PrescriptionDto prescription, Runnable callback) {
 		TreatmentForm form = new TreatmentForm(true, false, true); // Valid because jurisdiction doesn't matter for entities that are about to be created
 		form.setValue(TreatmentDto.build(prescription));
+		form.addPrescriptionDateValidator(prescription);
 		final CommitDiscardWrapperComponent<TreatmentForm> view =
 			new CommitDiscardWrapperComponent<>(form, UiUtil.permitted(UserRight.TREATMENT_CREATE), form.getFieldGroup());
 
@@ -241,6 +276,10 @@ public class TherapyController {
 		boolean isEditOrDeleteAllowed = isEditAllowed || isDeleteAllowed;
 		TreatmentForm form = new TreatmentForm(false, treatment.isPseudonymized(), treatment.isInJurisdiction());
 		form.setValue(treatment);
+		if (treatment.getPrescription() != null) {
+			form.addPrescriptionDateValidator(
+				FacadeProvider.getPrescriptionFacade().getPrescriptionByUuid(treatment.getPrescription().getUuid()));
+		}
 
 		final CommitDiscardWrapperComponent<TreatmentForm> view =
 			new CommitDiscardWrapperComponent<>(form, isEditOrDeleteAllowed, form.getFieldGroup());
