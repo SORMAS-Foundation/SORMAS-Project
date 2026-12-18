@@ -18875,7 +18875,11 @@ ALTER TABLE symptoms ADD COLUMN additionalFields jsonb;
 ALTER TABLE symptoms_history ADD COLUMN additionalFields jsonb;
 ALTER TABLE testreport ADD COLUMN additionalFields jsonb;
 ALTER TABLE testreport_history ADD COLUMN additionalFields jsonb;
+ALTER TABLE samples ADD COLUMN additionalFields jsonb;
+ALTER TABLE samples_history ADD COLUMN additionalFields jsonb;
+ALTER TABLE pathogentest ADD COLUMN additionalFields jsonb;
+ALTER TABLE pathogentest_history ADD COLUMN additionalFields jsonb;
 
-INSERT INTO schema_version (version_number, comment) VALUES (704, 'Add additional fields to cases, epidemiological data, exposures and symptoms');
+INSERT INTO schema_version (version_number, comment) VALUES (704, 'Add additional fields to cases, epidemiological data, exposures, symptoms, test reports, samples and pathogen tests');
 
 -- *** Insert new sql commands BEFORE this line. Remember to always consider _history tables. ***
