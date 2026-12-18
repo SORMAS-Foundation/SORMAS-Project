@@ -3131,7 +3131,6 @@ public interface Captions {
 	String primarySuffix = "primarySuffix";
 	String QueryDetails_resultLimit = "QueryDetails.resultLimit";
 	String quickImmunizationDateOfMostRecentDose = "quickImmunizationDateOfMostRecentDose";
-	String quickImmunizationValidityDatesCannotBeCalculated = "quickImmunizationValidityDatesCannotBeCalculated";
 	String Region = "Region";
 	String Region_archived = "Region.archived";
 	String Region_country = "Region.country";

@@ -88,15 +88,6 @@ public class DefaultEntityHelper {
 		return defaultUsersWithPassword.keySet();
 	}
 
-	public static boolean usesDefaultPassword(String username, String passwordHash, String seed) {
-		String defaultPassword = getDefaultPassword(username);
-		if (defaultPassword == null) {
-			return false;
-		} else {
-			return passwordHash.equals(PasswordHelper.encodePassword(defaultPassword, seed));
-		}
-	}
-
 	public static boolean currentUserUsesDefaultPassword(List<UserDto> allUsersWithDefaultPassword, UserDto currentUser) {
 		return allUsersWithDefaultPassword.contains(currentUser);
 	}

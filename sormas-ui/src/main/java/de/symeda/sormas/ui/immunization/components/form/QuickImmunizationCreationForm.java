@@ -24,12 +24,16 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import com.vaadin.data.Binder;
 import com.vaadin.data.Result;
 import com.vaadin.data.ValidationResult;
 import com.vaadin.data.ValueContext;
 import com.vaadin.data.converter.StringToIntegerConverter;
+import com.vaadin.icons.VaadinIcons;
+import com.vaadin.shared.ui.ContentMode;
 import com.vaadin.shared.ui.ValueChangeMode;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
@@ -47,10 +51,13 @@ import de.symeda.sormas.api.i18n.Captions;
 import de.symeda.sormas.api.i18n.I18nProperties;
 import de.symeda.sormas.api.i18n.Validations;
 import de.symeda.sormas.api.immunization.ImmunizationDto;
+import de.symeda.sormas.api.immunization.ImmunizationValidityNote;
+import de.symeda.sormas.api.immunization.ImmunizationValiditySuggestion;
 import de.symeda.sormas.api.immunization.MeansOfImmunization;
 import de.symeda.sormas.api.infrastructure.district.DistrictReferenceDto;
 import de.symeda.sormas.api.infrastructure.region.RegionReferenceDto;
 import de.symeda.sormas.api.utils.Diseases;
+import de.symeda.sormas.api.utils.HtmlHelper;
 import de.symeda.sormas.api.utils.fieldvisibility.FieldVisibilityCheckers;
 import de.symeda.sormas.api.vaccination.VaccinationDto;
 import de.symeda.sormas.ui.utils.AbstractEditForm;
@@ -151,7 +158,12 @@ public class QuickImmunizationCreationForm extends AbstractEditForm<Immunization
 		private DateField validFrom;
 		private DateField validUntil;
 		private Label validityWarningLabel;
+		private Label validityInfoLabel;
 		private boolean diseaseSelectionVisible;
+		private boolean validFromSuggested = true;
+		private boolean validUntilSuggested = true;
+		/** Set while the form itself changes the validity dates, to avoid change taken as user input. */
+		private boolean applyingValiditySuggestion;
 
 		FieldsComponent() {
 			super(ImmunizationDto.class);
@@ -172,7 +184,14 @@ public class QuickImmunizationCreationForm extends AbstractEditForm<Immunization
 			refreshMeansOfImmunizationOptions(dto != null ? dto.getDisease() : null);
 			// Populate district options before binding so a pre-set district can be displayed immediately.
 			refreshDistrictOptions(dto != null ? dto.getResponsibleRegion() : null);
-			super.setDto(dto);
+			validFromSuggested = dto == null || dto.getValidFrom() == null;
+			validUntilSuggested = dto == null || dto.getValidUntil() == null;
+			applyingValiditySuggestion = true;
+			try {
+				super.setDto(dto);
+			} finally {
+				applyingValiditySuggestion = false;
+			}
 			selectDefaultDiseaseIfConfigured();
 			refreshDistrictOptions(responsibleRegion.getValue());
 			updateDiseaseFieldsVisibility();
@@ -183,10 +202,7 @@ public class QuickImmunizationCreationForm extends AbstractEditForm<Immunization
 			// no event fires and the listener never runs. Re-apply visibility and
 			// suggestions explicitly so the form is always in a consistent state.
 			updateVaccinationFieldsVisibility(meansOfImmunization.getValue());
-			if (MeansOfImmunization.isVaccination(meansOfImmunization.getValue())
-				&& meansOfImmunization.getValue() != MeansOfImmunization.MATERNAL_VACCINATION) {
-				refreshValiditySuggestions();
-			}
+			refreshValiditySuggestions();
 		}
 
 		private void buildLayout() {
@@ -239,12 +255,21 @@ public class QuickImmunizationCreationForm extends AbstractEditForm<Immunization
 			validUntil = createDateField(ImmunizationDto.VALID_UNTIL, ImmunizationDto.I18N_PREFIX);
 			addRow(validFrom, validUntil);
 
-			validityWarningLabel = new Label(I18nProperties.getCaption(Captions.quickImmunizationValidityDatesCannotBeCalculated));
-			validityWarningLabel.setId("validityDatesWarning");
-			validityWarningLabel.setWidth(100, Unit.PERCENTAGE);
-			CssStyles.style(validityWarningLabel, CssStyles.LABEL_WARNING, CssStyles.LABEL_WHITE_SPACE_NORMAL);
-			validityWarningLabel.setVisible(false);
+			validityWarningLabel = createValidityNotesLabel("validityDatesWarning");
+			CssStyles.style(validityWarningLabel, CssStyles.LABEL_WARNING);
 			addComponent(validityWarningLabel);
+
+			validityInfoLabel = createValidityNotesLabel("validityDatesInfo");
+			addComponent(validityInfoLabel);
+		}
+
+		private Label createValidityNotesLabel(String id) {
+			Label label = new Label("", ContentMode.HTML);
+			label.setId(id);
+			label.setWidth(100, Unit.PERCENTAGE);
+			CssStyles.style(label, CssStyles.LABEL_WHITE_SPACE_NORMAL);
+			label.setVisible(false);
+			return label;
 		}
 
 		private void bindFields() {
@@ -305,18 +330,28 @@ public class QuickImmunizationCreationForm extends AbstractEditForm<Immunization
 				refreshMeansOfImmunizationOptions(e.getValue());
 				updateDiseaseFieldsVisibility();
 				updateDiseaseDetailsValidation();
+				refreshValiditySuggestions();
 			}));
 			track(diseaseDetails.addValueChangeListener(e -> updateDiseaseDetailsValidation()));
 			track(responsibleRegion.addValueChangeListener(e -> refreshDistrictOptions(e.getValue())));
 			track(meansOfImmunization.addValueChangeListener(e -> {
 				updateVaccinationFieldsVisibility(e.getValue());
-				if (e.getValue() != MeansOfImmunization.MATERNAL_VACCINATION) {
-					refreshValiditySuggestions();
-				}
+				refreshValiditySuggestions();
 			}));
 			track(numberOfDoses.addValueChangeListener(e -> refreshValiditySuggestions()));
 			track(dateOfMostRecentDose.addValueChangeListener(e -> refreshValiditySuggestions()));
-			track(validFrom.addValueChangeListener(e -> refreshValidUntilSuggestion()));
+			track(validFrom.addValueChangeListener(e -> {
+				if (!applyingValiditySuggestion) {
+					validFromSuggested = e.getValue() == null;
+					applyValiditySuggestion(false, true);
+				}
+			}));
+			track(validUntil.addValueChangeListener(e -> {
+				if (!applyingValiditySuggestion) {
+					validUntilSuggested = e.getValue() == null;
+					applyValiditySuggestion(false, false);
+				}
+			}));
 		}
 
 		@Override
@@ -413,7 +448,6 @@ public class QuickImmunizationCreationForm extends AbstractEditForm<Immunization
 			dateOfMostRecentDose.setVisible(isVaccination && !isMaternalVaccination);
 			validFrom.setVisible(isVaccination);
 			validUntil.setVisible(isVaccination);
-			validityWarningLabel.setVisible(false);
 			if (!isVaccination || isMaternalVaccination) {
 				numberOfDoses.clear();
 				dateOfMostRecentDose.clear();
@@ -422,8 +456,10 @@ public class QuickImmunizationCreationForm extends AbstractEditForm<Immunization
 		}
 
 		private void clearValidityFields() {
-			validFrom.clear();
-			validUntil.clear();
+			setValidityDate(validFrom, null);
+			setValidityDate(validUntil, null);
+			validFromSuggested = true;
+			validUntilSuggested = true;
 		}
 
 		Date getDateOfMostRecentDose() {
@@ -432,47 +468,85 @@ public class QuickImmunizationCreationForm extends AbstractEditForm<Immunization
 		}
 
 		private void refreshValiditySuggestions() {
-			ImmunizationDto dto = binder.getBean();
-			if (dto == null) {
-				return;
-			}
-
-			if (validFrom.getValue() == null) {
-				Date suggestedValidFrom = FacadeProvider.getImmunizationFacade()
-					.getSuggestedValidFrom(dto.getDisease(), meansOfImmunization.getValue(), getDateOfMostRecentDose(), parseNumberOfDoses());
-				validFrom.setValue(toLocalDate(suggestedValidFrom));
-			}
-			refreshValidUntilSuggestion();
-		}
-
-		private void refreshValidUntilSuggestion() {
-			ImmunizationDto dto = binder.getBean();
-			if (dto == null) {
-				return;
-			}
-
-			if (validUntil.getValue() == null) {
-				Date suggestedValidUntil = FacadeProvider.getImmunizationFacade()
-					.getSuggestedValidUntil(dto.getDisease(), meansOfImmunization.getValue(), toDate(validFrom.getValue()), parseNumberOfDoses());
-				validUntil.setValue(toLocalDate(suggestedValidUntil));
-			}
-			updateValidityWarning();
+			applyValiditySuggestion(true, true);
 		}
 
 		/**
-		 * Shows a warning when the user has provided enough input for auto-calculation
-		 * (dateOfMostRecentDose or validFrom) but the suggestion still returned null,
-		 * e.g. because numberOfDoses does not satisfy the required dose count for the disease.
+		 * @param suggestValidFrom
+		 *            whether valid from may be recalculated; {@code false} after the user changed a validity date
+		 * @param suggestValidUntil
+		 *            whether valid until may be recalculated; {@code false} after the user changed valid until
 		 */
-		private void updateValidityWarning() {
-			if (meansOfImmunization.getValue() == MeansOfImmunization.MATERNAL_VACCINATION) {
-				validityWarningLabel.setVisible(false);
-				return;
+		private void applyValiditySuggestion(boolean suggestValidFrom, boolean suggestValidUntil) {
+			MeansOfImmunization means = meansOfImmunization.getValue();
+			boolean suggestsValidity = binder.getBean() != null
+				&& disease.getValue() != null
+				&& MeansOfImmunization.isVaccination(means)
+				&& means != MeansOfImmunization.MATERNAL_VACCINATION;
+
+			ImmunizationValiditySuggestion suggestion = null;
+			if (suggestsValidity) {
+				boolean recalculateValidFrom = validFromSuggested && (suggestValidFrom || validFrom.getValue() != null);
+				Date enteredValidFrom = recalculateValidFrom ? null : toDate(validFrom.getValue());
+
+				if (recalculateValidFrom || enteredValidFrom != null) {
+					suggestion = FacadeProvider.getImmunizationFacade()
+						.getValiditySuggestion(disease.getValue(), means, getDateOfMostRecentDose(), parseNumberOfDoses(), enteredValidFrom);
+				}
+
+				if (recalculateValidFrom) {
+					setValidityDate(validFrom, suggestion.getValidFrom());
+				}
+
+			} else if (validFromSuggested) {
+				setValidityDate(validFrom, null);
 			}
 
-			boolean cannotComputeValidFrom = getDateOfMostRecentDose() != null && validFrom.getValue() == null;
-			boolean cannotComputeValidUntil = validFrom.getValue() != null && validUntil.getValue() == null;
-			validityWarningLabel.setVisible(cannotComputeValidFrom || cannotComputeValidUntil);
+			if (validUntilSuggested && (suggestValidUntil || !suggestsValidity)) {
+				setValidityDate(validUntil, suggestion != null ? suggestion.getValidUntil() : null);
+			}
+			updateValidityNotes(suggestion);
+		}
+
+		private void setValidityDate(DateField field, Date value) {
+			boolean wasApplying = applyingValiditySuggestion;
+			applyingValiditySuggestion = true;
+			try {
+				field.setValue(toLocalDate(value));
+			} finally {
+				applyingValiditySuggestion = wasApplying;
+			}
+		}
+
+		private void updateValidityNotes(ImmunizationValiditySuggestion suggestion) {
+			List<ImmunizationValidityNote> notes = new ArrayList<>();
+			if (suggestion != null && (validFromSuggested || validUntilSuggested)) {
+				boolean validUntilHoldsSuggestion =
+					validUntilSuggested && Objects.equals(validUntil.getValue(), toLocalDate(suggestion.getValidUntil()));
+				for (ImmunizationValidityNote note : suggestion.getNotes()) {
+					boolean aboutValidUntil = note == ImmunizationValidityNote.VALID_UNTIL_NO_DURATION
+						|| note == ImmunizationValidityNote.VALID_UNTIL_NO_PROTECTION_CONFIGURED;
+					if (!aboutValidUntil || validUntilHoldsSuggestion) {
+						notes.add(note);
+					}
+				}
+			}
+
+			Object[] messageArgs = {
+				disease.getValue() != null ? disease.getValue().toString() : "",
+				suggestion != null ? suggestion.getRequiredDoses() : null,
+				parseNumberOfDoses() };
+			showValidityNotes(validityWarningLabel, VaadinIcons.WARNING, notes, true, messageArgs);
+			showValidityNotes(validityInfoLabel, VaadinIcons.INFO_CIRCLE, notes, false, messageArgs);
+		}
+
+		private void showValidityNotes(Label label, VaadinIcons icon, List<ImmunizationValidityNote> notes, boolean warnings, Object[] messageArgs) {
+			String html = notes.stream()
+				.filter(note -> note.isWarning() == warnings)
+				.map(note -> icon.getHtml() + " " + HtmlHelper.cleanHtml(String.format(I18nProperties.getString(note.getMessageKey()), messageArgs)))
+				.collect(Collectors.joining("<br/>"));
+			label.setValue(html);
+			label.setVisible(!html.isEmpty());
 		}
 
 		private Integer parseNumberOfDoses() {

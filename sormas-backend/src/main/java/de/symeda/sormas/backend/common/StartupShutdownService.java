@@ -80,7 +80,6 @@ import de.symeda.sormas.api.user.DefaultUserRole;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.api.utils.DataHelper;
 import de.symeda.sormas.api.utils.DefaultEntityHelper;
-import de.symeda.sormas.api.utils.PasswordHelper;
 import de.symeda.sormas.backend.audit.AuditLoggerEjb;
 import de.symeda.sormas.backend.common.ConfigFacadeEjb.ConfigFacadeEjbLocal;
 import de.symeda.sormas.backend.contact.Contact;
@@ -114,6 +113,7 @@ import de.symeda.sormas.backend.infrastructure.region.Region;
 import de.symeda.sormas.backend.infrastructure.region.RegionService;
 import de.symeda.sormas.backend.news.EiosSettings;
 import de.symeda.sormas.backend.sormastosormas.SormasToSormasFacadeEjb;
+import de.symeda.sormas.backend.user.PasswordHashing;
 import de.symeda.sormas.backend.user.User;
 import de.symeda.sormas.backend.user.UserRole;
 import de.symeda.sormas.backend.user.UserRoleService;
@@ -593,9 +593,9 @@ public class StartupShutdownService {
 				userService.persist(newUser);
 				userUpdateEvent.fire(new UserUpdateEvent(newUser));
 			}
-		} else if (!DataHelper.equal(existingUser.getPassword(), PasswordHelper.encodePassword(password, existingUser.getSeed()))) {
-			existingUser.setSeed(PasswordHelper.createPass(16));
-			existingUser.setPassword(PasswordHelper.encodePassword(password, existingUser.getSeed()));
+		} else if (!PasswordHashing.verify(password, existingUser.getPassword(), existingUser.getSeed())) {
+			existingUser.setPassword(PasswordHashing.hash(password));
+			existingUser.setSeed(null);
 			if (allUserRolesExist) {
 				existingUser.setUserRoles(userRoles);
 			} else {

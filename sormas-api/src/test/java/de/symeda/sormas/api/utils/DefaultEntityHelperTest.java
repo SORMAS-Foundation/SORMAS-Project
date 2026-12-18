@@ -82,20 +82,6 @@ public class DefaultEntityHelperTest {
 		}
 	}
 
-	private void testUsesDefaultPasswordHelper(String username, String defaultPassword) {
-		String seed = UUID.randomUUID().toString();
-		String randomPass = UUID.randomUUID().toString();
-		assertTrue(DefaultEntityHelper.usesDefaultPassword(username, PasswordHelper.encodePassword(defaultPassword, seed), seed));
-		assertFalse(DefaultEntityHelper.usesDefaultPassword(username, PasswordHelper.encodePassword(randomPass, seed), seed));
-	}
-
-	@Test
-	public void testUsesDefaultPassword() {
-		for (String defaultUser : DEFAULT_USERS.keySet()) {
-			testUsesDefaultPasswordHelper(defaultUser, DEFAULT_USERS.get(defaultUser));
-		}
-	}
-
 	@Test
 	public void testCurrentUserUsesDefaultPassword() {
 		List<UserDto> defaultDtos = new ArrayList<>();

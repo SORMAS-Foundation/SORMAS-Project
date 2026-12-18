@@ -17,9 +17,12 @@ package de.symeda.sormas.backend.immunization;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.lenient;
 
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 
 import org.junit.jupiter.api.Test;
@@ -28,6 +31,8 @@ import org.mockito.Mock;
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.disease.DiseaseConfigurationFacade;
 import de.symeda.sormas.api.immunization.ImmunizationValidityCalculator;
+import de.symeda.sormas.api.immunization.ImmunizationValidityNote;
+import de.symeda.sormas.api.immunization.ImmunizationValiditySuggestion;
 import de.symeda.sormas.api.immunization.MeansOfImmunization;
 import de.symeda.sormas.api.utils.UtilDate;
 import de.symeda.sormas.backend.AbstractUnitTest;
@@ -101,6 +106,10 @@ class DefaultImmunizationValidityCalculatorTest extends AbstractUnitTest {
 
 		configureVaccination(Disease.YELLOW_FEVER, 10, 1, null, true);
 		configureRecovery(Disease.YELLOW_FEVER, 0, null, true);
+
+		// no protection configured (unstubbed Integer getters would return 0)
+		configureVaccination(Disease.CHOLERA, null, null, null, false);
+		configureRecovery(Disease.CHOLERA, null, null, false);
 	}
 
 	@Test
@@ -175,5 +184,121 @@ class DefaultImmunizationValidityCalculatorTest extends AbstractUnitTest {
 			UtilDate.from(ImmunizationValidityCalculator.LIFELONG_VALID_UNTIL),
 			configuredCut.calculateValidUntil(Disease.DENGUE, MeansOfImmunization.RECOVERY, validFrom, null));
 		assertNull(configuredCut.calculateValidUntil(Disease.INFLUENZA, MeansOfImmunization.RECOVERY, validFrom, null));
+	}
+
+	@Test
+	void suggestValidityShouldFallBackToDoseDateAndLifelongWithoutProtectionConfiguration() {
+		configureProfiles();
+		Date doseDate = UtilDate.from(LocalDate.of(2026, 1, 1));
+
+		ImmunizationValiditySuggestion suggestion =
+			configuredCut.suggestValidity(Disease.CHOLERA, MeansOfImmunization.VACCINATION, doseDate, 1, null);
+
+		assertEquals(doseDate, suggestion.getValidFrom());
+		assertEquals(UtilDate.from(ImmunizationValidityCalculator.LIFELONG_VALID_UNTIL), suggestion.getValidUntil());
+		assertEquals(
+			Arrays
+				.asList(ImmunizationValidityNote.VALID_FROM_NO_PROTECTION_CONFIGURED, ImmunizationValidityNote.VALID_UNTIL_NO_PROTECTION_CONFIGURED),
+			suggestion.getNotes());
+
+		// the legacy calculator without disease configuration behaves the same
+		assertEquals(
+			suggestion.getNotes(),
+			legacyCut.suggestValidity(Disease.MEASLES, MeansOfImmunization.VACCINATION, doseDate, null, null).getNotes());
+	}
+
+	@Test
+	void suggestValidityShouldUseConfiguredRulesWithoutNotes() {
+		configureProfiles();
+		Date doseDate = UtilDate.from(LocalDate.of(2026, 1, 1));
+
+		ImmunizationValiditySuggestion suggestion = configuredCut.suggestValidity(Disease.DENGUE, MeansOfImmunization.VACCINATION, doseDate, 3, null);
+
+		assertEquals(UtilDate.from(LocalDate.of(2026, 1, 29)), suggestion.getValidFrom());
+		assertEquals(UtilDate.from(LocalDate.of(2033, 1, 27)), suggestion.getValidUntil());
+		assertEquals(Integer.valueOf(3), suggestion.getRequiredDoses());
+		assertTrue(suggestion.getNotes().isEmpty());
+	}
+
+	@Test
+	void suggestValidityShouldExplainMissingOrInsufficientDoses() {
+		configureProfiles();
+		Date doseDate = UtilDate.from(LocalDate.of(2026, 1, 1));
+
+		ImmunizationValiditySuggestion missing = configuredCut.suggestValidity(Disease.DENGUE, MeansOfImmunization.VACCINATION, doseDate, null, null);
+		assertNull(missing.getValidFrom());
+		assertNull(missing.getValidUntil());
+		assertEquals(Integer.valueOf(3), missing.getRequiredDoses());
+		assertEquals(Collections.singletonList(ImmunizationValidityNote.NUMBER_OF_DOSES_MISSING), missing.getNotes());
+
+		ImmunizationValiditySuggestion insufficient =
+			configuredCut.suggestValidity(Disease.DENGUE, MeansOfImmunization.VACCINATION, doseDate, 2, null);
+		assertNull(insufficient.getValidFrom());
+		assertNull(insufficient.getValidUntil());
+		assertEquals(Collections.singletonList(ImmunizationValidityNote.NUMBER_OF_DOSES_INSUFFICIENT), insufficient.getNotes());
+
+		// a valid from entered by the user is kept, but valid until is not suggested either
+		Date enteredValidFrom = UtilDate.from(LocalDate.of(2026, 3, 1));
+		ImmunizationValiditySuggestion entered =
+			configuredCut.suggestValidity(Disease.DENGUE, MeansOfImmunization.VACCINATION, doseDate, 2, enteredValidFrom);
+		assertEquals(enteredValidFrom, entered.getValidFrom());
+		assertNull(entered.getValidUntil());
+		assertEquals(Collections.singletonList(ImmunizationValidityNote.NUMBER_OF_DOSES_INSUFFICIENT), entered.getNotes());
+	}
+
+	@Test
+	void suggestValidityShouldFallBackToDoseDateWithoutStartOffset() {
+		configureProfiles();
+		Date doseDate = UtilDate.from(LocalDate.of(2026, 1, 1));
+
+		ImmunizationValiditySuggestion suggestion =
+			configuredCut.suggestValidity(Disease.INVASIVE_PNEUMOCOCCAL_INFECTION, MeansOfImmunization.VACCINATION, doseDate, 2, null);
+
+		assertEquals(doseDate, suggestion.getValidFrom());
+		assertNull(suggestion.getValidUntil());
+		assertEquals(
+			Arrays.asList(ImmunizationValidityNote.VALID_FROM_NO_START_OFFSET, ImmunizationValidityNote.VALID_UNTIL_NO_DURATION),
+			suggestion.getNotes());
+	}
+
+	@Test
+	void suggestValidityShouldExplainMissingDuration() {
+		configureProfiles();
+		Date doseDate = UtilDate.from(LocalDate.of(2026, 1, 1));
+
+		ImmunizationValiditySuggestion suggestion =
+			configuredCut.suggestValidity(Disease.CORONAVIRUS, MeansOfImmunization.VACCINATION, doseDate, 3, null);
+
+		assertEquals(UtilDate.from(LocalDate.of(2026, 1, 15)), suggestion.getValidFrom());
+		assertNull(suggestion.getValidUntil());
+		assertEquals(Collections.singletonList(ImmunizationValidityNote.VALID_UNTIL_NO_DURATION), suggestion.getNotes());
+
+		// vaccination/recovery falls back to the recovery protection duration
+		configureVaccination(Disease.ANTHRAX, 14, null, null, false);
+		configureRecovery(Disease.ANTHRAX, 0, 100, false);
+		ImmunizationValiditySuggestion recovery =
+			configuredCut.suggestValidity(Disease.ANTHRAX, MeansOfImmunization.VACCINATION_RECOVERY, doseDate, null, null);
+		assertEquals(UtilDate.from(LocalDate.of(2026, 4, 25)), recovery.getValidUntil());
+		assertTrue(recovery.getNotes().isEmpty());
+	}
+
+	@Test
+	void suggestValidityShouldKeepEnteredValidFromAndAskForMissingDoseDate() {
+		configureProfiles();
+		Date enteredValidFrom = UtilDate.from(LocalDate.of(2026, 2, 1));
+
+		ImmunizationValiditySuggestion entered =
+			configuredCut.suggestValidity(Disease.DIPHTHERIA, MeansOfImmunization.VACCINATION, null, 3, enteredValidFrom);
+		assertEquals(enteredValidFrom, entered.getValidFrom());
+		assertEquals(UtilDate.from(LocalDate.of(2036, 1, 30)), entered.getValidUntil());
+		assertTrue(entered.getNotes().isEmpty());
+
+		ImmunizationValiditySuggestion noDoseDate = configuredCut.suggestValidity(Disease.DIPHTHERIA, MeansOfImmunization.VACCINATION, null, 3, null);
+		assertNull(noDoseDate.getValidFrom());
+		assertNull(noDoseDate.getValidUntil());
+		assertEquals(Collections.singletonList(ImmunizationValidityNote.DOSE_DATE_MISSING), noDoseDate.getNotes());
+
+		// nothing entered yet: nothing to explain
+		assertTrue(configuredCut.suggestValidity(Disease.CHOLERA, MeansOfImmunization.VACCINATION, null, null, null).getNotes().isEmpty());
 	}
 }

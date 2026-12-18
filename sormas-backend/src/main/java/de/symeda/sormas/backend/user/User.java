@@ -143,8 +143,8 @@ public class User extends AbstractDomainObject {
 		this.userName = userName;
 	}
 
-	@Size(max = 64)
-	@Column(name = "password", nullable = false, length = 64)
+	@Size(max = CHARACTER_LIMIT_DEFAULT)
+	@Column(name = "password", nullable = false, length = CHARACTER_LIMIT_DEFAULT)
 	public String getPassword() {
 		return password;
 	}
@@ -153,7 +153,10 @@ public class User extends AbstractDomainObject {
 		this.password = password;
 	}
 
-	@Column(name = "seed", nullable = false, length = 16)
+	/**
+	 * Only set for legacy SHA-256 password hashes, Argon2id hashes carry their salt.
+	 */
+	@Column(name = "seed", length = 16)
 	public String getSeed() {
 		return seed;
 	}

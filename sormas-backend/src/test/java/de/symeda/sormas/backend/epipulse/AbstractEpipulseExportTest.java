@@ -39,6 +39,7 @@ import de.symeda.sormas.api.hospitalization.HospitalizationReasonType;
 import de.symeda.sormas.api.immunization.ImmunizationDto;
 import de.symeda.sormas.api.immunization.ImmunizationManagementStatus;
 import de.symeda.sormas.api.immunization.ImmunizationStatus;
+import de.symeda.sormas.api.immunization.ImmunizationValiditySuggestion;
 import de.symeda.sormas.api.immunization.MeansOfImmunization;
 import de.symeda.sormas.api.person.PersonReferenceDto;
 import de.symeda.sormas.api.sample.PathogenTestDto;
@@ -368,7 +369,7 @@ public abstract class AbstractEpipulseExportTest extends AbstractBeanTest {
 
 		/**
 		 * Saves a vaccination through the quick immunization form: {@code numberOfDoses} doses, only
-		 * the last dated, on {@code dateOfMostRecentDose}.
+		 * the last dated, on {@code dateOfMostRecentDose}, with the validity dates the form suggests.
 		 */
 		public ImmunizationDto quickImmunization(PersonReferenceDto person, int numberOfDoses, Date dateOfMostRecentDose) {
 
@@ -381,6 +382,10 @@ public abstract class AbstractEpipulseExportTest extends AbstractBeanTest {
 				ImmunizationManagementStatus.ONGOING,
 				rdcf);
 			immunization.setNumberOfDoses(numberOfDoses);
+			ImmunizationValiditySuggestion validity =
+				getImmunizationFacade().getValiditySuggestion(disease, MeansOfImmunization.VACCINATION, dateOfMostRecentDose, numberOfDoses, null);
+			immunization.setValidFrom(validity.getValidFrom());
+			immunization.setValidUntil(validity.getValidUntil());
 
 			return getImmunizationFacade().saveQuickImmunization(immunization, null, dateOfMostRecentDose);
 		}

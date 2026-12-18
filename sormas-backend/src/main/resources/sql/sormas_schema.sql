@@ -18864,6 +18864,14 @@ LANGUAGE plpgsql;
 
 INSERT INTO schema_version (version_number, comment) VALUES (703, '#13131 - EIOS settings in system configuration instead of sormas.properties');
 
+-- 2026-12-11 Argon2id password hashes #4569
+ALTER TABLE users ALTER COLUMN password TYPE varchar(255);
+ALTER TABLE users ALTER COLUMN seed DROP NOT NULL;
+ALTER TABLE users_history ALTER COLUMN password TYPE varchar(255);
+ALTER TABLE users_history ALTER COLUMN seed DROP NOT NULL;
+
+INSERT INTO schema_version (version_number, comment) VALUES (704, '#4569 Argon2id password hashes');
+
 -- 2026-12-17 EIOS settings renamed after the WHO document - #13131
 UPDATE systemconfigurationvalue
 SET config_key         = 'EIOS_WHO_TENANT_ID',
@@ -18894,6 +18902,6 @@ SET config_key        = 'EIOS_CLIENT_ID_SCOPE',
     changedate        = now()
 WHERE config_key = 'EIOS_SCOPE';
 
-INSERT INTO schema_version (version_number, comment) VALUES (704, '#13131 - EIOS settings renamed after the WHO EIOS connection document');
+INSERT INTO schema_version (version_number, comment) VALUES (705, '#13131 - EIOS settings renamed after the WHO EIOS connection document');
 
 -- *** Insert new sql commands BEFORE this line. Remember to always consider _history tables. ***
