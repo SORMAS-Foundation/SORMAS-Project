@@ -20,6 +20,8 @@ import java.util.Date;
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.disease.DiseaseConfigurationFacade;
 import de.symeda.sormas.api.immunization.ImmunizationValidityCalculator;
+import de.symeda.sormas.api.immunization.ImmunizationValidityNote;
+import de.symeda.sormas.api.immunization.ImmunizationValiditySuggestion;
 import de.symeda.sormas.api.immunization.MeansOfImmunization;
 import de.symeda.sormas.api.utils.UtilDate;
 
@@ -128,6 +130,74 @@ public class DefaultImmunizationValidityCalculator implements ImmunizationValidi
 		}
 
 		return UtilDate.from(ImmunizationValidityCalculator.LIFELONG_VALID_UNTIL);
+	}
+
+	@Override
+	public ImmunizationValiditySuggestion suggestValidity(
+		Disease disease,
+		MeansOfImmunization meansOfImmunization,
+		Date dateOfMostRecentDose,
+		Integer numberOfDoses,
+		Date enteredValidFrom) {
+
+		ImmunizationValiditySuggestion suggestion = new ImmunizationValiditySuggestion();
+		suggestion.setValidFrom(enteredValidFrom);
+
+		if (!MeansOfImmunization.isVaccination(meansOfImmunization)) {
+			// no fallbacks and no notes outside of vaccinations
+			if (enteredValidFrom == null) {
+				suggestion.setValidFrom(calculateValidFrom(disease, meansOfImmunization, dateOfMostRecentDose, numberOfDoses));
+			}
+			suggestion.setValidUntil(calculateValidUntil(disease, meansOfImmunization, suggestion.getValidFrom(), numberOfDoses));
+			return suggestion;
+		}
+
+		boolean protectionConfigured = disease != null && hasVaccinationProtectionOverrideConfiguration(disease);
+
+		if (protectionConfigured) {
+			Integer requiredDoses = diseaseConfigurationFacade.getVaccinationProtectionRequiredDoses(disease);
+			suggestion.setRequiredDoses(requiredDoses);
+			if (requiredDoses != null && numberOfDoses == null) {
+				suggestion.addNote(ImmunizationValidityNote.NUMBER_OF_DOSES_MISSING);
+				return suggestion;
+			}
+			if (requiredDoses != null && numberOfDoses < requiredDoses) {
+				suggestion.addNote(ImmunizationValidityNote.NUMBER_OF_DOSES_INSUFFICIENT);
+				return suggestion;
+			}
+		}
+
+		if (enteredValidFrom == null) {
+			if (dateOfMostRecentDose == null) {
+				if (numberOfDoses != null) {
+					suggestion.addNote(ImmunizationValidityNote.DOSE_DATE_MISSING);
+				}
+				return suggestion;
+			}
+
+			Integer startOffsetDays = protectionConfigured ? diseaseConfigurationFacade.getVaccinationProtectionStartOffsetDays(disease) : null;
+			if (startOffsetDays != null) {
+				suggestion.setValidFrom(UtilDate.from(UtilDate.toLocalDate(dateOfMostRecentDose).plusDays(startOffsetDays)));
+			} else {
+				suggestion.setValidFrom(dateOfMostRecentDose);
+				suggestion.addNote(
+					protectionConfigured
+						? ImmunizationValidityNote.VALID_FROM_NO_START_OFFSET
+						: ImmunizationValidityNote.VALID_FROM_NO_PROTECTION_CONFIGURED);
+			}
+		}
+
+		if (!protectionConfigured) {
+			suggestion.setValidUntil(UtilDate.from(ImmunizationValidityCalculator.LIFELONG_VALID_UNTIL));
+			suggestion.addNote(ImmunizationValidityNote.VALID_UNTIL_NO_PROTECTION_CONFIGURED);
+			return suggestion;
+		}
+
+		suggestion.setValidUntil(calculateValidUntil(disease, meansOfImmunization, suggestion.getValidFrom(), numberOfDoses));
+		if (suggestion.getValidUntil() == null) {
+			suggestion.addNote(ImmunizationValidityNote.VALID_UNTIL_NO_DURATION);
+		}
+		return suggestion;
 	}
 
 	private boolean hasRequiredVaccinationDoses(Disease disease, Integer numberOfDoses) {

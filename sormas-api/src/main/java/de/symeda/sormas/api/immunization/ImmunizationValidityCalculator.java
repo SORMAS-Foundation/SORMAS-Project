@@ -27,4 +27,11 @@ public interface ImmunizationValidityCalculator {
 	Date calculateValidFrom(Disease disease, MeansOfImmunization meansOfImmunization, Date immunizationDate, Integer numberOfDoses);
 
 	Date calculateValidUntil(Disease disease, MeansOfImmunization meansOfImmunization, Date validFrom, Integer numberOfDoses);
+
+	ImmunizationValiditySuggestion suggestValidity(
+		Disease disease,
+		MeansOfImmunization meansOfImmunization,
+		Date dateOfMostRecentDose,
+		Integer numberOfDoses,
+		Date enteredValidFrom);
 }
