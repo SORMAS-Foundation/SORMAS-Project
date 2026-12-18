@@ -20,10 +20,13 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import de.symeda.sormas.api.audit.AuditedClass;
+
 /**
  * Suggested validity dates of an immunization, together with the notes explaining how they were determined
  * or why they could not be determined.
  */
+@AuditedClass
 public class ImmunizationValiditySuggestion implements Serializable {
 
 	private static final long serialVersionUID = -3268046539711934283L;
