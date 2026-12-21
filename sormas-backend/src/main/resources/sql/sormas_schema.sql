@@ -18865,20 +18865,20 @@ LANGUAGE plpgsql;
 INSERT INTO schema_version (version_number, comment) VALUES (703, '#13131 - EIOS settings in system configuration instead of sormas.properties');
 
 -- Adding JSONB columns for additionalFields
-ALTER TABLE cases ADD COLUMN additionalFields jsonb;
-ALTER TABLE cases_history ADD COLUMN additionalFields jsonb;
-ALTER TABLE epidata ADD COLUMN additionalFields jsonb;
-ALTER TABLE epidata_history ADD COLUMN additionalFields jsonb;
-ALTER TABLE exposures ADD COLUMN additionalFields jsonb;
-ALTER TABLE exposures_history ADD COLUMN additionalFields jsonb;
-ALTER TABLE symptoms ADD COLUMN additionalFields jsonb;
-ALTER TABLE symptoms_history ADD COLUMN additionalFields jsonb;
-ALTER TABLE testreport ADD COLUMN additionalFields jsonb;
-ALTER TABLE testreport_history ADD COLUMN additionalFields jsonb;
-ALTER TABLE samples ADD COLUMN additionalFields jsonb;
-ALTER TABLE samples_history ADD COLUMN additionalFields jsonb;
-ALTER TABLE pathogentest ADD COLUMN additionalFields jsonb;
-ALTER TABLE pathogentest_history ADD COLUMN additionalFields jsonb;
+ALTER TABLE cases ADD COLUMN IF NOT EXISTS additionalFields jsonb;
+ALTER TABLE cases_history ADD COLUMN IF NOT EXISTS additionalFields jsonb;
+ALTER TABLE epidata ADD COLUMN IF NOT EXISTS additionalFields jsonb;
+ALTER TABLE epidata_history ADD COLUMN IF NOT EXISTS additionalFields jsonb;
+ALTER TABLE exposures ADD COLUMN IF NOT EXISTS additionalFields jsonb;
+ALTER TABLE exposures_history ADD COLUMN IF NOT EXISTS additionalFields jsonb;
+ALTER TABLE symptoms ADD COLUMN IF NOT EXISTS additionalFields jsonb;
+ALTER TABLE symptoms_history ADD COLUMN IF NOT EXISTS additionalFields jsonb;
+ALTER TABLE testreport ADD COLUMN IF NOT EXISTS additionalFields jsonb;
+ALTER TABLE testreport_history ADD COLUMN IF NOT EXISTS additionalFields jsonb;
+ALTER TABLE samples ADD COLUMN IF NOT EXISTS additionalFields jsonb;
+ALTER TABLE samples_history ADD COLUMN IF NOT EXISTS additionalFields jsonb;
+ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS additionalFields jsonb;
+ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS additionalFields jsonb;
 
 INSERT INTO schema_version (version_number, comment) VALUES (704, 'Add additional fields to cases, epidemiological data, exposures, symptoms, test reports, samples and pathogen tests');
 

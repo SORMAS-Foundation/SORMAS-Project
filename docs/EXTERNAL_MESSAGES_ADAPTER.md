@@ -1,5 +1,8 @@
 # External Message Adapter Implementation Guide
 
+To build case data from lab reports, follow
+the [legacy sample report mapping guide](EXTERNAL_MESSAGE_SAMPLE_REPORTS.md).
+
 ## The project
 
 A minimal maven project structure for an external message adapter module is shown below:
@@ -25,11 +28,16 @@ A minimal maven project structure for an external message adapter module is show
 ### MyMessageAdapter.java
 
 This is the main class of the external message adapter module.
-It must implement the  [ExternalMessageAdapterFacade](../sormas-api/src/main/java/de/symeda/sormas/api/externalmessage/ExternalMessageAdapterFacade.java) interface from the `sormas-api` module.
+It must implement
+the  [ExternalMessageAdapterFacade](../sormas-api/src/main/java/de/symeda/sormas/api/externalmessage/ExternalMessageAdapterFacade.java)
+interface from the `sormas-api` module.
 
-For more information please refer to the javadoc on the [ExternalMessageAdapterFacade](../sormas-api/src/main/java/de/symeda/sormas/api/externalmessage/ExternalMessageAdapterFacade.java) interface.
+For more information please refer to the javadoc on
+the [ExternalMessageAdapterFacade](../sormas-api/src/main/java/de/symeda/sormas/api/externalmessage/ExternalMessageAdapterFacade.java)
+interface.
 
 Example:
+
 ```java
 package my.project;
 
@@ -76,21 +84,27 @@ public class MyExternalMessageFacadeEjb implements ExternalMessageAdapterFacade 
 ```
 
 ### version.txt
+
 This file contains the template string that describes this modules version.
-It is used by the SORMAS server to display the version of configured external message module's version on the about page.
+It is used by the SORMAS server to display the version of configured external message module's version on the about
+page.
 SORMAS also uses the version method for doing an availability check.
 
-You can use the maven resource filtering to replace placeholders in the `version.txt` file with values from the `pom.xml` file.
+You can use the maven resource filtering to replace placeholders in the `version.txt` file with values from the
+`pom.xml` file.
 
 Example:
+
 ```text
 ${project.name} ${project.version}
 ```
 
 ### pom.xml
+
 This is the maven project configuration file.
 
-The `sormas-api` must be added as a dependency to your project in order to be able to implement the `ExternalMessageAdapterFacade` interface.
+The `sormas-api` must be added as a dependency to your project in order to be able to implement the
+`ExternalMessageAdapterFacade` interface.
 
 Example with default dependencies for java-ee, sormas-api, logging and testing:
 
@@ -150,6 +164,7 @@ Example with default dependencies for java-ee, sormas-api, logging and testing:
         </build>
 </project>
 ```
+
 </summary>
 
 ```xml
@@ -383,6 +398,7 @@ Example with default dependencies for java-ee, sormas-api, logging and testing:
     </build>
 </project>
 ```
+
 </details>
 
 ## Deploying into the `sormas` domain
@@ -398,6 +414,7 @@ interface.demis.jndiName=java:global/my-message-adapter/MyExternalMessageFacade
 After changing the `sormas.properties`, restart the SORMAS domain then deploy your module.
 
 ### Deploying in your local development environment
+
 - in your IDE, import the module to your SORMAS-Project
 - make the module deploy on your glassfish server (add it just next to sormas-rest, sormas-ui and sormas-ear war files)
 
@@ -406,11 +423,15 @@ If you want to exclude your module from the build, that can be done in IntelliJ 
 File -> Settings -> Build, Execution, Deployment -> Compiler -> Excludes
 
 ### Deploying in your payara domain
+
 - build the project with maven
 - deploy the built `.war` file in the `sormas` domain of your payara server
 
 ### Testing the deployment
-In the SORMAS web interface, go to the `About` menu, and you must see a green checkmark next to the *External message adapter* label and your module's version text provided by implementing the `ExternalMessageAdapterFacade::getVersion` method.
+
+In the SORMAS web interface, go to the `About` menu, and you must see a green checkmark next to the *External message
+adapter* label and your module's version text provided by implementing the `ExternalMessageAdapterFacade::getVersion`
+method.
 
 e.g.:
 ![screenshot](images/configured-external-message-adapter.png)
