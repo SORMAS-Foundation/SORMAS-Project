@@ -55,7 +55,6 @@ public class EpiDataDto extends PseudonymizableDto {
 	private static final long serialVersionUID = 6292411396563549093L;
 
 	public static final String I18N_PREFIX = "EpiData";
-	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 
 	public static final String EXPOSURE_DETAILS_KNOWN = "exposureDetailsKnown";
 	public static final String ACTIVITY_AS_CASE_DETAILS_KNOWN = "activityAsCaseDetailsKnown";
@@ -94,8 +93,6 @@ public class EpiDataDto extends PseudonymizableDto {
 	public static final String PATIENT_ILL_LOCATION = "patientIllLocation";
 
 	private YesNoUnknown exposureDetailsKnown;
-
-	private String additionalFieldsJson;
 	private YesNoUnknown activityAsCaseDetailsKnown;
 	private YesNoUnknown contactWithSourceCaseKnown;
 	@Diseases(value = Disease.GONOCOCCAL_INFECTION, hide = true)
@@ -622,13 +619,5 @@ public class EpiDataDto extends PseudonymizableDto {
 
 	public void setContactWithSexWorkerOther(String contactWithSexWorkerOther) {
 		this.contactWithSexWorkerOther = contactWithSexWorkerOther;
-	}
-
-	public String getAdditionalFieldsJson() {
-		return additionalFieldsJson;
-	}
-
-	public void setAdditionalFieldsJson(String additionalFieldsJson) {
-		this.additionalFieldsJson = additionalFieldsJson;
 	}
 }

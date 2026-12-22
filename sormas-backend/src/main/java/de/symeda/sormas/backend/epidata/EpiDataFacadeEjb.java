@@ -117,7 +117,6 @@ public class EpiDataFacadeEjb implements EpiDataFacade {
 
 		target = DtoHelper.fillOrBuildEntity(source, target, EpiData::new, checkChangeDate);
 
-		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setExposureDetailsKnown(source.getExposureDetailsKnown());
 		target.setActivityAsCaseDetailsKnown(source.getActivityAsCaseDetailsKnown());
 		target.setContactWithSourceCaseKnown(source.getContactWithSourceCaseKnown());
@@ -212,7 +211,6 @@ public class EpiDataFacadeEjb implements EpiDataFacade {
 		target.setDescription(source.getDescription());
 		target.setEatingRawAnimalProducts(source.getEatingRawAnimalProducts());
 		target.setEndDate(source.getEndDate());
-		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setExposureType(source.getExposureType());
 		target.setExposureTypeDetails(source.getExposureTypeDetails());
 		target.setGatheringDetails(source.getGatheringDetails());
@@ -340,7 +338,6 @@ public class EpiDataFacadeEjb implements EpiDataFacade {
 
 		DtoHelper.fillDto(target, source);
 
-		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setExposureDetailsKnown(source.getExposureDetailsKnown());
 		target.setActivityAsCaseDetailsKnown(source.getActivityAsCaseDetailsKnown());
 		target.setContactWithSourceCaseKnown(source.getContactWithSourceCaseKnown());
@@ -418,7 +415,6 @@ public class EpiDataFacadeEjb implements EpiDataFacade {
 		target.setDescription(source.getDescription());
 		target.setEatingRawAnimalProducts(source.getEatingRawAnimalProducts());
 		target.setEndDate(source.getEndDate());
-		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setExposureType(source.getExposureType());
 		target.setExposureTypeDetails(source.getExposureTypeDetails());
 		target.setGatheringDetails(source.getGatheringDetails());

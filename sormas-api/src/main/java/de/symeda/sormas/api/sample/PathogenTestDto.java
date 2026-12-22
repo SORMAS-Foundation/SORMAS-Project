@@ -58,7 +58,6 @@ public class PathogenTestDto extends PseudonymizableDto {
 	public static final long APPROXIMATE_JSON_SIZE_IN_BYTES = 3391;
 
 	public static final String I18N_PREFIX = "PathogenTest";
-	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 
 	public static final String SAMPLE = "sample";
 	public static final String TESTED_DISEASE = "testedDisease";
@@ -192,7 +191,6 @@ public class PathogenTestDto extends PseudonymizableDto {
 	@SensitiveData
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_BIG, message = Validations.textTooLong)
 	private String testResultText;
-	private String additionalFieldsJson;
 	private Boolean testResultVerified;
 	private boolean fourFoldIncreaseAntibodyTiter;
 	@SensitiveData
@@ -1359,13 +1357,5 @@ public class PathogenTestDto extends PseudonymizableDto {
 	@Override
 	public PathogenTestDto clone() throws CloneNotSupportedException {
 		return (PathogenTestDto) super.clone();
-	}
-
-	public String getAdditionalFieldsJson() {
-		return additionalFieldsJson;
-	}
-
-	public void setAdditionalFieldsJson(String additionalFieldsJson) {
-		this.additionalFieldsJson = additionalFieldsJson;
 	}
 }

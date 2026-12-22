@@ -72,7 +72,6 @@ public class TestReportFacadeEjb implements TestReportFacade {
 		DtoHelper.fillDto(target, source);
 
 		target.setSampleReport(SampleReportFacadeEjb.toReferenceDto(source.getSampleReport()));
-		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setTestLabName(source.getTestLabName());
 		target.setTestLabExternalIds(source.getTestLabExternalIds());
 		target.setTestLabPostalCode(source.getTestLabPostalCode());
@@ -213,7 +212,6 @@ public class TestReportFacadeEjb implements TestReportFacade {
 		TestReport target = DtoHelper.fillOrBuildEntity(source, testReportService.getByUuid(source.getUuid()), TestReport::new, checkChangeDate);
 
 		target.setSampleReport(sampleReport);
-		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setTestLabName(source.getTestLabName());
 		target.setTestLabExternalIds(source.getTestLabExternalIds());
 		target.setTestLabPostalCode(source.getTestLabPostalCode());

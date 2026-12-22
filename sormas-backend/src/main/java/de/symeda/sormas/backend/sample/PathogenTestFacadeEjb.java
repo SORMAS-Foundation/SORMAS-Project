@@ -294,7 +294,6 @@ public class PathogenTestFacadeEjb implements PathogenTestFacade {
 		target.setLabUser(UserFacadeEjb.toReferenceDto(source.getLabUser()));
 		target.setTestResult(source.getTestResult());
 		target.setTestResultText(source.getTestResultText());
-		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setTestResultVerified(source.getTestResultVerified());
 		target.setFourFoldIncreaseAntibodyTiter(source.isFourFoldIncreaseAntibodyTiter());
 		// If serotypetext is not null, then serotype is Other, otherwise it'd be normal serotype
@@ -651,7 +650,6 @@ public class PathogenTestFacadeEjb implements PathogenTestFacade {
 		target.setLabUser(userService.getByReferenceDto(source.getLabUser()));
 		target.setTestResult(source.getTestResult());
 		target.setTestResultText(source.getTestResultText());
-		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setTestResultVerified(source.getTestResultVerified());
 		target.setFourFoldIncreaseAntibodyTiter(source.isFourFoldIncreaseAntibodyTiter());
 		target.setSerotype(source.getSerotype());

@@ -43,7 +43,6 @@ import javax.persistence.TemporalType;
 import javax.persistence.Transient;
 
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.annotations.Type;
 
 import de.symeda.sormas.api.sample.AdditionalTestType;
 import de.symeda.sormas.api.sample.IsSample;
@@ -72,7 +71,6 @@ public class Sample extends DeletableAdo implements IsSample, SormasToSormasShar
 	private static final long serialVersionUID = -7196712070188634978L;
 
 	public static final String TABLE_NAME = "samples";
-	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 
 	public static final String ASSOCIATED_CASE = "associatedCase";
 	public static final String ASSOCIATED_CONTACT = "associatedContact";
@@ -136,7 +134,6 @@ public class Sample extends DeletableAdo implements IsSample, SormasToSormasShar
 	private SpecimenCondition specimenCondition;
 	private String noTestPossibleReason;
 	private String comment;
-	private String additionalFieldsJson;
 	private SampleSource sampleSource;
 	private Sample referredTo;
 	private boolean shipped;
@@ -616,15 +613,5 @@ public class Sample extends DeletableAdo implements IsSample, SormasToSormasShar
 
 	public void setSampleReports(List<SampleReport> externalMessages) {
 		this.sampleReports = externalMessages;
-	}
-
-	@Column(name = "additionalFields", columnDefinition = "jsonb")
-	@Type(type = "jsonb")
-	public String getAdditionalFieldsJson() {
-		return additionalFieldsJson;
-	}
-
-	public void setAdditionalFieldsJson(String additionalFieldsJson) {
-		this.additionalFieldsJson = additionalFieldsJson;
 	}
 }

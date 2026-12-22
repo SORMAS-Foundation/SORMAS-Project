@@ -3348,7 +3348,6 @@ public class CaseFacadeEjb extends AbstractCoreFacadeEjb<Case, CaseDataDto, Case
 		target.setPreviousQuarantineTo(source.getPreviousQuarantineTo());
 		target.setQuarantineChangeComment(source.getQuarantineChangeComment());
 
-		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		if (source.getExternalData() != null) {
 			target.setExternalData(new HashMap<>(source.getExternalData()));
 		}
@@ -3585,7 +3584,6 @@ public class CaseFacadeEjb extends AbstractCoreFacadeEjb<Case, CaseDataDto, Case
 		target.setPreviousQuarantineTo(source.getPreviousQuarantineTo());
 		target.setQuarantineChangeComment(source.getQuarantineChangeComment());
 
-		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		if (source.getExternalData() != null) {
 			target.setExternalData(source.getExternalData());
 		}

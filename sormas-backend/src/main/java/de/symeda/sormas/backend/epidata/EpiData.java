@@ -36,8 +36,6 @@ import javax.persistence.FetchType;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 
-import org.hibernate.annotations.Type;
-
 import de.symeda.sormas.api.epidata.CaseImportedStatus;
 import de.symeda.sormas.api.epidata.ClusterType;
 import de.symeda.sormas.api.epidata.ProbableRouteOfTransmission;
@@ -58,7 +56,6 @@ public class EpiData extends AbstractDomainObject {
 	private static final long serialVersionUID = -8294812479501735785L;
 
 	public static final String TABLE_NAME = "epidata";
-	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 
 	public static final String CONTACT_WITH_SOURCE_CASE_KNOWN = "contactWithSourceCaseKnown";
 	public static final String EXPOSURES = "exposures";
@@ -66,8 +63,6 @@ public class EpiData extends AbstractDomainObject {
 	public static final String OTHER_DETAILS = "otherDetails";
 
 	private YesNoUnknown exposureDetailsKnown;
-
-	private String additionalFieldsJson;
 	private YesNoUnknown activityAsCaseDetailsKnown;
 	private YesNoUnknown contactWithSourceCaseKnown;
 	private YesNoUnknown highTransmissionRiskArea;
@@ -434,15 +429,5 @@ public class EpiData extends AbstractDomainObject {
 
 	public void setContactWithSexWorkerOther(String contactWithSexWorkerOther) {
 		this.contactWithSexWorkerOther = contactWithSexWorkerOther;
-	}
-
-	@Column(name = "additionalFields", columnDefinition = "jsonb")
-	@Type(type = "jsonb")
-	public String getAdditionalFieldsJson() {
-		return additionalFieldsJson;
-	}
-
-	public void setAdditionalFieldsJson(String additionalFieldsJson) {
-		this.additionalFieldsJson = additionalFieldsJson;
 	}
 }

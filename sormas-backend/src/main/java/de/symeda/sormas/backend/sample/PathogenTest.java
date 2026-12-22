@@ -35,7 +35,6 @@ import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 import javax.persistence.Transient;
 
-import org.hibernate.annotations.Type;
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.disease.DiseaseVariant;
 import de.symeda.sormas.api.disease.DiseaseVariantConverter;
@@ -74,7 +73,6 @@ public class PathogenTest extends DeletableAdo {
 	private static final long serialVersionUID = 2290351143518627813L;
 
 	public static final String TABLE_NAME = "pathogentest";
-	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 
 	public static final String SAMPLE = "sample";
 	public static final String ENVIRONMENT_SAMPLE = "environmentSample";
@@ -150,7 +148,6 @@ public class PathogenTest extends DeletableAdo {
 	private User labUser;
 	private PathogenTestResultType testResult;
 	private String testResultText;
-	private String additionalFieldsJson;
 	private Boolean testResultVerified;
 	private boolean fourFoldIncreaseAntibodyTiter;
 
@@ -1115,15 +1112,5 @@ public class PathogenTest extends DeletableAdo {
 
 	public void setCgMlstCluster(String cgMlstCluster) {
 		this.cgMlstCluster = cgMlstCluster;
-	}
-
-	@Column(name = "additionalFields", columnDefinition = "jsonb")
-	@Type(type = "jsonb")
-	public String getAdditionalFieldsJson() {
-		return additionalFieldsJson;
-	}
-
-	public void setAdditionalFieldsJson(String additionalFieldsJson) {
-		this.additionalFieldsJson = additionalFieldsJson;
 	}
 }

@@ -86,27 +86,6 @@ public class PathogenTestFacadeEjbTest extends AbstractBeanTest {
 	}
 
 	@Test
-	public void testSavePreservesAdditionalFields() {
-
-		// PREPARE
-		final RDCF rdcf = creator.createRDCF("Region", "District", "Community", "Facility");
-		final UserDto user = creator.createSurveillanceSupervisor(rdcf);
-		final CaseDataDto caze = creator.createCase(user.toReference(), creator.createPerson().toReference(), rdcf);
-		final SampleDto sample = creator.createSample(caze.toReference(), user.toReference(), rdcf.facility);
-		final PathogenTestDto test = creator.buildPathogenTestDto(rdcf, user, sample, caze.getDisease(), testDateTime);
-		sample.setAdditionalFieldsJson("{\"source\": \"sample\"}");
-		test.setAdditionalFieldsJson("{\"source\": \"test\"}");
-
-		// EXECUTE
-		final SampleDto savedSample = getSampleFacade().saveSample(sample);
-		final PathogenTestDto savedTest = getPathogenTestFacade().savePathogenTest(test);
-
-		// CHECK
-		assertEquals(sample.getAdditionalFieldsJson(), savedSample.getAdditionalFieldsJson());
-		assertEquals(test.getAdditionalFieldsJson(), savedTest.getAdditionalFieldsJson());
-	}
-
-	@Test
 	public void testQuantitativeResultFieldsRoundTrip() {
 
 		final RDCF rdcf = creator.createRDCF("Region", "District", "Community", "Facility");

@@ -30,8 +30,6 @@ import javax.persistence.Enumerated;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
-import org.hibernate.annotations.Type;
-
 import de.symeda.sormas.api.symptoms.ClinicalManifestation;
 import de.symeda.sormas.api.symptoms.ClinicalPresentationStatus;
 import de.symeda.sormas.api.symptoms.CongenitalHeartDiseaseType;
@@ -51,7 +49,6 @@ public class Symptoms extends AbstractDomainObject {
 	private static final long serialVersionUID = 1467852910743225822L;
 
 	public static final String TABLE_NAME = "symptoms";
-	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 
 	public static final String ONSET_DATE = "onsetDate";
 	public static final String SYMPTOMATIC = "symptomatic";
@@ -62,8 +59,6 @@ public class Symptoms extends AbstractDomainObject {
 	public static final String HEART_RATE = "heartRate";
 
 	private Date onsetDate;
-
-	private String additionalFieldsJson;
 	private String onsetSymptom;
 	private Boolean symptomatic;
 	private String patientIllLocation;
@@ -3598,15 +3593,5 @@ public class Symptoms extends AbstractDomainObject {
 
 	public void setSyphilisInfectionSiteOther(String syphilisInfectionSiteOther) {
 		this.syphilisInfectionSiteOther = syphilisInfectionSiteOther;
-	}
-
-	@Column(name = "additionalFields", columnDefinition = "jsonb")
-	@Type(type = "jsonb")
-	public String getAdditionalFieldsJson() {
-		return additionalFieldsJson;
-	}
-
-	public void setAdditionalFieldsJson(String additionalFieldsJson) {
-		this.additionalFieldsJson = additionalFieldsJson;
 	}
 }

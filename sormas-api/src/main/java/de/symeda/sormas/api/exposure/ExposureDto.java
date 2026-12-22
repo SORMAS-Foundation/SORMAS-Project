@@ -55,7 +55,6 @@ public class ExposureDto extends PseudonymizableDto {
 	private static final long serialVersionUID = 6551672739041643946L;
 
 	public static final String I18N_PREFIX = "Exposure";
-	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 
 	public static final String REPORTING_USER = "reportingUser";
 	public static final String PROBABLE_INFECTION_ENVIRONMENT = "probableInfectionEnvironment";
@@ -149,8 +148,6 @@ public class ExposureDto extends PseudonymizableDto {
 
 	@SensitiveData
 	private UserReferenceDto reportingUser;
-
-	private String additionalFieldsJson;
 	@HideForCountriesExcept
 	private boolean probableInfectionEnvironment;
 	private Date startDate;
@@ -1204,13 +1201,5 @@ public class ExposureDto extends PseudonymizableDto {
 		ExposureDto clone = (ExposureDto) super.clone();
 		clone.setLocation((LocationDto) clone.getLocation().clone());
 		return clone;
-	}
-
-	public String getAdditionalFieldsJson() {
-		return additionalFieldsJson;
-	}
-
-	public void setAdditionalFieldsJson(String additionalFieldsJson) {
-		this.additionalFieldsJson = additionalFieldsJson;
 	}
 }

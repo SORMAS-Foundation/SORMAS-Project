@@ -45,7 +45,6 @@ public class SampleDto extends SormasToSormasShareableDto implements IsSample {
 	public static final long APPROXIMATE_JSON_SIZE_IN_BYTES = 6210;
 
 	public static final String I18N_PREFIX = "Sample";
-	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 
 	public static final String ASSOCIATED_CASE = "associatedCase";
 	public static final String LAB_SAMPLE_ID = "labSampleID";
@@ -128,7 +127,6 @@ public class SampleDto extends SormasToSormasShareableDto implements IsSample {
 	@SensitiveData
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_BIG, message = Validations.textTooLong)
 	private String comment;
-	private String additionalFieldsJson;
 	private SampleSource sampleSource;
 	private SampleReferenceDto referredTo;
 	private boolean shipped;
@@ -562,13 +560,5 @@ public class SampleDto extends SormasToSormasShareableDto implements IsSample {
 
 	public void setOtherDeletionReason(String otherDeletionReason) {
 		this.otherDeletionReason = otherDeletionReason;
-	}
-
-	public String getAdditionalFieldsJson() {
-		return additionalFieldsJson;
-	}
-
-	public void setAdditionalFieldsJson(String additionalFieldsJson) {
-		this.additionalFieldsJson = additionalFieldsJson;
 	}
 }

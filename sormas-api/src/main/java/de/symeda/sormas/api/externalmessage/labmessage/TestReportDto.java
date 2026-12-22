@@ -38,7 +38,6 @@ public class TestReportDto extends EntityDto {
 	private static final long serialVersionUID = 3377642632219354380L;
 
 	public static final String I18N_PREFIX = "TestReport";
-	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 
 	public static final String TEST_LAB_NAME = "testLabName";
 	public static final String TEST_LAB_EXTERNAL_ID = "testLabExternalId";
@@ -86,7 +85,6 @@ public class TestReportDto extends EntityDto {
 	private SampleReportReferenceDto sampleReport;
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_TEXT, message = Validations.textTooLong)
 	private String testLabName;
-	private String additionalFieldsJson;
 	private List<String> testLabExternalIds;
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_TEXT, message = Validations.textTooLong)
 	private String testLabPostalCode;
@@ -1282,11 +1280,4 @@ public class TestReportDto extends EntityDto {
 		this.virulenceGenesDetected = virulenceGenesDetected;
 	}
 
-	public String getAdditionalFieldsJson() {
-		return additionalFieldsJson;
-	}
-
-	public void setAdditionalFieldsJson(String additionalFieldsJson) {
-		this.additionalFieldsJson = additionalFieldsJson;
-	}
 }
