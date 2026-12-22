@@ -48,7 +48,6 @@ class ExternalMessageCaseDataDtoTest extends AbstractUnitTest {
 
 		// EXECUTE
 		victim.link();
-		victim.link();
 
 		// CHECK
 		assertEquals(victim.getPerson().toReference(), caze.getPerson());

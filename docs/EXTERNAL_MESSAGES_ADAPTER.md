@@ -1,8 +1,5 @@
 # External Message Adapter Implementation Guide
 
-To build case data from lab reports, follow
-the [legacy sample report mapping guide](EXTERNAL_MESSAGE_SAMPLE_REPORTS.md).
-
 ## The project
 
 A minimal maven project structure for an external message adapter module is shown below:
@@ -58,28 +55,27 @@ import java.util.stream.Collectors;
 @Stateless(name = "MyExternalMessageFacade")
 public class MyExternalMessageFacadeEjb implements ExternalMessageAdapterFacade {
 
-    @Override
-    public ExternalMessageResult<List<ExternalMessageDto>> getExternalMessages(Date since) {
-        return new ExternalMessageResult<>(Collections.emptyList(), new Date(), true, null);
-    }
+	@Override
+	public ExternalMessageResult<List<ExternalMessageDto>> getExternalMessages(Date since) {
+		return new ExternalMessageResult<>(Collections.emptyList(), new Date(), true, null);
+	}
 
-    @Override
-    public ExternalMessageResult<String> convertToHTML(ExternalMessageDto message) {
-        return new ExternalMessageResult<>("", new Date(), true, null);
-    }
+	@Override
+	public ExternalMessageResult<String> convertToHTML(ExternalMessageDto message) {
+		return new ExternalMessageResult<>("", new Date(), true, null);
+	}
 
-    @Override
-    public ExternalMessageResult<byte[]> convertToPDF(ExternalMessageDto message) {
-        return new ExternalMessageResult<>(new byte[0], new Date(), true, null);
-    }
+	@Override
+	public ExternalMessageResult<byte[]> convertToPDF(ExternalMessageDto message) {
+		return new ExternalMessageResult<>(new byte[0], new Date(), true, null);
+	}
 
-    @Override
-    public String getVersion() {
-        return new BufferedReader(
-                new InputStreamReader(
-                        Objects.requireNonNull(MyExternalMessageFacadeEjb.class.getResourceAsStream("/version.txt")),
-                        StandardCharsets.UTF_8)).lines().collect(Collectors.joining("\n"));
-    }
+	@Override
+	public String getVersion() {
+		return new BufferedReader(new InputStreamReader(
+			Objects.requireNonNull(MyExternalMessageFacadeEjb.class.getResourceAsStream("/version.txt")),
+			StandardCharsets.UTF_8)).lines().collect(Collectors.joining("\n"));
+	}
 }
 ```
 
@@ -112,56 +108,57 @@ Example with default dependencies for java-ee, sormas-api, logging and testing:
 <summary>Expand to see below the whole file content
 
 ```xml
-    <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-        <modelVersion>4.0.0</modelVersion>
+    <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
 
-        <properties>
-            <sormas.version>1.85.0</sormas.version>
-            <warName>my-message-adapter</warName>
+    <properties>
+        <sormas.version>1.85.0</sormas.version>
+        <warName>my-message-adapter</warName>
 
-            <javaee.version>8.0</javaee.version>
-            <slf4j.version>1.7.30</slf4j.version>
-            <junit.version>4.13.1</junit.version>
-        </properties>
-  
-        <groupId>my.project</groupId>
-        <artifactId>my-message-adapter</artifactId>
-        <name>${project.artifactId}</name>
-        <packaging>war</packaging>
-        <version>0.1.0-SNAPSHOT</version>
+        <javaee.version>8.0</javaee.version>
+        <slf4j.version>1.7.30</slf4j.version>
+        <junit.version>4.13.1</junit.version>
+    </properties>
 
-        <dependencies>
-            <dependency>
-                <groupId>javax</groupId>
-                <artifactId>javaee-web-api</artifactId>
-                <version>${javaee.version}</version>
-            </dependency>
-    
-            <dependency>
-                <groupId>${project.groupId}</groupId>
-                <artifactId>sormas-api</artifactId>
-                <version>${sormas.version}</version>
-            </dependency>
+    <groupId>my.project</groupId>
+    <artifactId>my-message-adapter</artifactId>
+    <name>${project.artifactId}</name>
+    <packaging>war</packaging>
+    <version>0.1.0-SNAPSHOT</version>
 
-            <dependency>
-                <groupId>org.slf4j</groupId>
-                <artifactId>slf4j-api</artifactId>
-                <version>${slf4j.version}</version>
-            </dependency>
+    <dependencies>
+        <dependency>
+            <groupId>javax</groupId>
+            <artifactId>javaee-web-api</artifactId>
+            <version>${javaee.version}</version>
+        </dependency>
 
-            <dependency>
-                <groupId>junit</groupId>
-                <artifactId>junit</artifactId>
-                <version>${junit.version}</version>
-                <scope>test</scope>
-            </dependency>
-            ...
-        </dependencies>
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>sormas-api</artifactId>
+            <version>${sormas.version}</version>
+        </dependency>
 
-        <build>
-            <finalName>${project.artifactId}</finalName>
-            ...
-        </build>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        ...
+    </dependencies>
+
+    <build>
+        <finalName>${project.artifactId}</finalName>
+        ...
+    </build>
 </project>
 ```
 
@@ -307,7 +304,7 @@ Example with default dependencies for java-ee, sormas-api, logging and testing:
                 <version>3.2.3</version>
                 <configuration>
                     <warName>${warName}</warName>
-                    
+
                     <filteringDeploymentDescriptors>true</filteringDeploymentDescriptors>
                     <webResources>
                         <resource>

@@ -16,6 +16,10 @@ import de.symeda.sormas.api.sample.SampleDto;
 import de.symeda.sormas.api.sample.SampleReferenceDto;
 import de.symeda.sormas.api.user.UserReferenceDto;
 
+/**
+ * Simplifies relationships among DTOs related to PathogenTests.
+ * Meant to be used to set data from external messages.
+ */
 public class ExternalMessageSampleBundleDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -24,7 +28,7 @@ public class ExternalMessageSampleBundleDto implements Serializable {
 	@Valid
 	private SampleReportDto sampleReport;
 
-	/** Older messages contain only the report and use the standard report mapper. */
+	@NotNull
 	@Valid
 	private SampleDto sample;
 
