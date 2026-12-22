@@ -1,10 +1,8 @@
 package de.symeda.sormas.backend.common;
 
 import static java.time.temporal.ChronoUnit.SECONDS;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.equalTo;
-import static org.junit.Assume.assumeNoException;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -24,6 +22,7 @@ import javax.persistence.Persistence;
 import org.apache.commons.collections4.CollectionUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.JdbcDatabaseContainer;
 import org.testcontainers.containers.wait.strategy.LogMessageWaitStrategy;
 import org.testcontainers.images.builder.ImageFromDockerfile;
@@ -49,8 +48,9 @@ public class HistoryTablesTest {
 	@Test
 	public void testHistoryTablesMatch() throws IOException, URISyntaxException {
 
+		assumeTrue(DockerClientFactory.instance().isDockerAvailable(), "Docker is required to compare history tables");
 		SormasPostgresSQLContainer container = new SormasPostgresSQLContainer();
-		start(container);
+		container.start();
 
 		Map<String, String> properties = new HashMap<>();
 		properties.put("javax.persistence.jdbc.url", container.getJdbcUrl());
@@ -77,16 +77,6 @@ public class HistoryTablesTest {
 			Arrays.stream(objects).forEach(o -> result.append((o != null ? o.toString() : "") + " "));
 		});
 		assertTrue(CollectionUtils.isEmpty(results), result.toString());
-	}
-
-	private void start(SormasPostgresSQLContainer container) {
-
-		try {
-			container.start();
-		} catch (IllegalStateException e) {
-			assertThat(e.getMessage(), equalTo("Could not find a valid Docker environment. Please see logs and check configuration"));
-			assumeNoException("Could not find a valid Docker environment, skipping test", e);
-		}
 	}
 
 	@BypassTestInterceptor

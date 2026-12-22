@@ -98,6 +98,7 @@ public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest
 
 		ExternalMessageDto message = ExternalMessageDto.build();
 		message.setType(ExternalMessageType.LAB_MESSAGE);
+		message.setDisease(Disease.GONOCOCCAL_INFECTION);
 		message.setStatus(ExternalMessageStatus.UNPROCESSED);
 		message.setMessageDateTime(Date.from(Instant.parse("2026-01-15T12:00:00Z")));
 		message.setReportId("LAB-2026-00482");
@@ -121,7 +122,7 @@ public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest
 		person.getAddress().setFacility(rdcf.facility);
 		person.getAddress().setFacilityType(FacilityType.HOSPITAL);
 
-		CaseDataDto caze = CaseDataDto.build(person.toReference(), Disease.GONOCOCCAL_INFECTION);
+		CaseDataDto caze = CaseDataDto.build(person.toReference(), message.getDisease());
 		caze.setCaseClassification(CaseClassification.CONFIRMED);
 		caze.setEpidemiologicalConfirmation(YesNoUnknown.UNKNOWN);
 		caze.setAdditionalDetails("Patient attended the clinic with dysuria.");
@@ -195,7 +196,8 @@ public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest
 		message.setCaseClassification(caze.getCaseClassification());
 		message.setCaseComments(caze.getAdditionalDetails());
 		message.setReportMessageId(caseData.getSurveillanceReportDto().getExternalId());
-		message.setSampleReports(caseData.getSampleBundles().stream().map(ExternalMessageSampleBundleDto::getSampleReport).collect(Collectors.toList()));
+		message
+			.setSampleReports(caseData.getSampleBundles().stream().map(ExternalMessageSampleBundleDto::getSampleReport).collect(Collectors.toList()));
 		message.getSampleReports().forEach(report -> {
 			report.setUuid(DataHelper.createUuid());
 			report.setLabMessage(message.toReference());
@@ -209,7 +211,7 @@ public class AutomaticLabMessageProcessorComparisonTest extends AbstractBeanTest
 
 	private ExternalMessageProcessingResult processNewCase(ExternalMessageDto message) throws InterruptedException, ExecutionException {
 		ProcessingResult<ExternalMessageProcessingResult> result = getAutomaticLabMessageProcessingFlow().processLabMessage(message);
-		assertTrue(result.getStatus().isDone(), result::toString);
+		assertTrue(result.getStatus().isDone(), () -> result.getStatus().toString());
 		assertTrue(result.getData().getSelectedCase().isNew());
 		assertTrue(result.getData().getSelectedPerson().isNew());
 		return result.getData();

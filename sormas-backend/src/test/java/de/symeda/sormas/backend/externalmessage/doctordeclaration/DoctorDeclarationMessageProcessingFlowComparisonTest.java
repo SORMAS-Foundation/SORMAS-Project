@@ -23,17 +23,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
 import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
-import java.util.Date;
 import java.util.function.Consumer;
-import java.util.List;
-
 import javax.persistence.EntityManager;
 
+import org.apache.commons.lang3.SerializationUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-
+import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.caze.CaseClassification;
 import de.symeda.sormas.api.caze.CaseDataDto;
 import de.symeda.sormas.api.caze.CaseSelectionDto;
@@ -41,7 +41,6 @@ import de.symeda.sormas.api.caze.surveillancereport.ReportingType;
 import de.symeda.sormas.api.caze.surveillancereport.SurveillanceReportDto;
 import de.symeda.sormas.api.contact.ContactDto;
 import de.symeda.sormas.api.contact.SimilarContactDto;
-import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.event.EventDto;
 import de.symeda.sormas.api.event.EventParticipantDto;
 import de.symeda.sormas.api.event.SimilarEventParticipantDto;
@@ -49,17 +48,17 @@ import de.symeda.sormas.api.externalmessage.ExternalMessageCaseDataDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageStatus;
 import de.symeda.sormas.api.externalmessage.ExternalMessageType;
-import de.symeda.sormas.api.externalmessage.processing.doctordeclaration.AbstractDoctorDeclarationMessageProcessingFlow;
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageMapper;
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageProcessingFacade;
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageProcessingResult;
-import de.symeda.sormas.api.externalmessage.processing.labmessage.SampleAndPathogenTests;
 import de.symeda.sormas.api.externalmessage.processing.PickOrCreateEventResult;
 import de.symeda.sormas.api.externalmessage.processing.PickOrCreateSampleResult;
+import de.symeda.sormas.api.externalmessage.processing.doctordeclaration.AbstractDoctorDeclarationMessageProcessingFlow;
+import de.symeda.sormas.api.externalmessage.processing.labmessage.SampleAndPathogenTests;
 import de.symeda.sormas.api.infrastructure.facility.FacilityType;
-import de.symeda.sormas.api.person.notifier.NotifierDto;
 import de.symeda.sormas.api.person.PersonDto;
 import de.symeda.sormas.api.person.Sex;
+import de.symeda.sormas.api.person.notifier.NotifierDto;
 import de.symeda.sormas.api.sample.PathogenTestDto;
 import de.symeda.sormas.api.sample.SampleDto;
 import de.symeda.sormas.api.symptoms.SymptomState;
@@ -69,11 +68,11 @@ import de.symeda.sormas.api.task.TaskType;
 import de.symeda.sormas.api.user.DefaultUserRole;
 import de.symeda.sormas.api.user.UserDto;
 import de.symeda.sormas.api.utils.DataHelper;
+import de.symeda.sormas.api.utils.YesNoUnknown;
 import de.symeda.sormas.api.utils.dataprocessing.EntitySelection;
 import de.symeda.sormas.api.utils.dataprocessing.HandlerCallback;
 import de.symeda.sormas.api.utils.dataprocessing.PickOrCreateEntryResult;
 import de.symeda.sormas.api.utils.dataprocessing.ProcessingResult;
-import de.symeda.sormas.api.utils.YesNoUnknown;
 import de.symeda.sormas.backend.AbstractBeanTest;
 import de.symeda.sormas.backend.TestDataCreator;
 
@@ -108,6 +107,7 @@ class DoctorDeclarationMessageProcessingFlowComparisonTest extends AbstractBeanT
 		// PREPARE
 		ExternalMessageDto nestedMessage = createDoctorDeclarationMessage(m -> m.setExternalMessageCaseData(buildNestedCaseData()));
 		ExternalMessageDto flatMessage = buildFlatExternalMessageFrom(nestedMessage);
+		ExternalMessageCaseDataDto expected = SerializationUtils.clone(nestedMessage.getExternalMessageCaseData());
 
 		// EXECUTE
 		ExternalMessageCaseDataDto nestedActual = processNewCase(nestedMessage);
@@ -115,12 +115,11 @@ class DoctorDeclarationMessageProcessingFlowComparisonTest extends AbstractBeanT
 
 		// CHECK
 		Assertions.assertAll(
-			() -> assertMatchesInput(nestedMessage.getExternalMessageCaseData(), nestedActual),
+			() -> assertMatchesInput(expected, nestedActual),
 			() -> assertNotEquals(nestedActual.getCaseData().getUuid(), flatActual.getCaseData().getUuid()),
 			() -> assertNotEquals(nestedActual.getPerson().getUuid(), flatActual.getPerson().getUuid()),
 			() -> assertThat(nestedActual).usingRecursiveComparison()
 				.ignoringFieldsMatchingRegexes(FIELDS_TO_IGNORE_REGEX)
-				// empty sampleReports is added for some (currently) unknown reason
 				.ignoringFields("caseData.epidNumber", "surveillanceReportDto.caze.caption", "surveillanceReportDto.externalId")
 				.withComparatorForType(Comparator.comparingLong(Date::getTime), Date.class)
 				.isEqualTo(flatActual));
@@ -232,7 +231,7 @@ class DoctorDeclarationMessageProcessingFlowComparisonTest extends AbstractBeanT
 
 			.ignoringExpectedNullFields()
 			.ignoringFieldsMatchingRegexes(FIELDS_TO_IGNORE_REGEX)
-			.ignoringFields("caseData.followUpStatus", "sampleReports")
+			.ignoringFields("caseData.followUpStatus")
 			.isEqualTo(expected);
 	}
 

@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -52,7 +51,7 @@ class ExternalMessageCustomizableFieldsTest extends AbstractUnitTest {
 
 	@Test
 	void forwardsCallerOptionsAndUsesTheSavedCase() throws Exception {
-		String json = "{\"customizableFields\":{\"fields\":[{\"field\":\"Custom.Exposure.name@1\",\"value\":\"test\"}],"
+		String json = "{\"customizableFieldsPatchRequest\":{\"fields\":[{\"field\":\"Custom.Exposure.name@1\",\"value\":\"test\"}],"
 			+ "\"patchedInCaseOfFailures\":true,\"replacementStrategy\":\"ALWAYS\",\"emptyValueBehavior\":\"REPLACE\"}}";
 		ExternalMessageCaseDataDto message = ObjectMapperProvider.getInstance().readValue(json, ExternalMessageCaseDataDto.class);
 		CaseDataDto savedCase = new CaseDataDto();
@@ -69,7 +68,7 @@ class ExternalMessageCustomizableFieldsTest extends AbstractUnitTest {
 	@Test
 	void usesDefaultsWhenCallerOmitsOptions() throws Exception {
 		ExternalMessageCaseDataDto message =
-			ObjectMapperProvider.getInstance().readValue("{\"customizableFields\":{\"fields\":[]}}", ExternalMessageCaseDataDto.class);
+			ObjectMapperProvider.getInstance().readValue("{\"customizableFieldsPatchRequest\":{\"fields\":[]}}", ExternalMessageCaseDataDto.class);
 		CustomizableFieldsOnlyPatchRequest request = message.getCustomizableFieldsPatchRequest().toPatchRequest(new CaseDataDto());
 
 		assertFalse(request.isPatchedInCaseOfFailures());
@@ -127,8 +126,7 @@ class ExternalMessageCustomizableFieldsTest extends AbstractUnitTest {
 	void skipsSavingOnFailureByDefault() {
 		PatchField field = PatchField.of("Custom.CaseData.unknown");
 		DataPatchFailure failure = new DataPatchFailure();
-		when(patcher.patch(any()))
-			.thenReturn(List.of(new CustomizableFieldSinglePatchingResult().setField(field).setFailure(failure)));
+		when(patcher.patch(any())).thenReturn(List.of(new CustomizableFieldSinglePatchingResult().setField(field).setFailure(failure)));
 
 		DataPatchResponse response = dataPatcher.patchCustomizableFields(
 			new CustomizableFieldsOnlyPatchRequest(new CaseDataDto(), List.of(new PlainSinglePatchResult(field, "")))
