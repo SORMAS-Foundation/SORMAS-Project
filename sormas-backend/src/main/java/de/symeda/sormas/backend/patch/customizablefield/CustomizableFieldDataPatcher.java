@@ -112,6 +112,10 @@ public class CustomizableFieldDataPatcher {
 		return value != null && !"".equals(value);
 	}
 
+	private static boolean isBlank(Object value) {
+		return !isNotBlank(value);
+	}
+
 	private CustomizableFieldSinglePatchingResult buildPatchResult(
 		CustomizableFieldPatchWrapper customizableFieldPatchWrapper,
 		DataReplacementStrategy replacementStrategy) {
@@ -142,6 +146,10 @@ public class CustomizableFieldDataPatcher {
 		}
 
 		Object singlePatchResultValue = singleFieldPatchResult.getValue();
+		if (isBlank(singlePatchResultValue)) {
+			target.setValue(null);
+			return new CustomizableFieldSinglePatchingResult().setField(singleFieldPatchResult.getField()).setCustomizableFieldValue(target);
+		}
 
 		ValueMappingResult<CustomizableFieldValueDto> mapResult = registry.map(
 			new CustomizableFieldValuePatchRequest().setValue(singlePatchResultValue)
