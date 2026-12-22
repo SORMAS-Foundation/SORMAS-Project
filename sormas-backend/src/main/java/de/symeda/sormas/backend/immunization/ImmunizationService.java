@@ -501,20 +501,6 @@ public class ImmunizationService extends AbstractCoreAdoService<Immunization, Im
 	public void updateImmunizationStatusBasedOnVaccinations(Immunization immunization) {
 		ImmunizationStatus immunizationStatus = immunization.getImmunizationStatus();
 
-		// Backfill validFrom from vaccination dates only when it is still unset.
-		if (!immunization.getVaccinations().isEmpty()) {
-			Date earliestVaccinationDate = immunization.getVaccinations()
-				.stream()
-				.map(Vaccination::getVaccinationDate)
-				.filter(Objects::nonNull)
-				.min(Date::compareTo)
-				.orElse(null);
-
-			if (earliestVaccinationDate != null && immunization.getValidFrom() == null) {
-				immunization.setValidFrom(earliestVaccinationDate);
-			}
-		}
-
 		if (immunizationStatus != ImmunizationStatus.NOT_ACQUIRED && immunizationStatus != ImmunizationStatus.EXPIRED) {
 			final Integer numberOfDoses = immunization.getNumberOfDoses();
 			final int vaccinationCount = immunization.getVaccinations().size();

@@ -68,7 +68,7 @@
                android:layout_marginLeft="3dp"
                android:textColor="@color/listActivityRowLeastText"
                android:fontFamily="sans-serif-medium"
-               android:text="@{data.creationDate}"
+               android:text="@{data.newsDate}"
                />
            <View
                android:layout_width="0dp"

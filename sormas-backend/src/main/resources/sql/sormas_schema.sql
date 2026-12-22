@@ -18864,6 +18864,47 @@ LANGUAGE plpgsql;
 
 INSERT INTO schema_version (version_number, comment) VALUES (703, '#13131 - EIOS settings in system configuration instead of sormas.properties');
 
+-- 2026-12-11 Argon2id password hashes #4569
+ALTER TABLE users ALTER COLUMN password TYPE varchar(255);
+ALTER TABLE users ALTER COLUMN seed DROP NOT NULL;
+ALTER TABLE users_history ALTER COLUMN password TYPE varchar(255);
+ALTER TABLE users_history ALTER COLUMN seed DROP NOT NULL;
+
+INSERT INTO schema_version (version_number, comment) VALUES (704, '#4569 Argon2id password hashes');
+
+-- 2026-12-17 EIOS settings renamed after the WHO document - #13131
+UPDATE systemconfigurationvalue
+SET config_key         = 'EIOS_WHO_TENANT_ID',
+    config_value       = COALESCE(substring(config_value from '^https://login\.microsoftonline\.com/([^/]+)/oauth2/v2\.0/token/?$'), ''),
+    value_description  = 'i18n/infoSystemConfigurationValueDescriptionEiosWhoTenantId',
+    value_pattern      = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}',
+    validation_message = 'i18n/eiosSettingGuid',
+    changedate         = now()
+WHERE config_key = 'EIOS_OIDC_URL';
+
+UPDATE systemconfigurationvalue
+SET config_key         = 'EIOS_CONSUMER_CLIENT_ID',
+    value_description  = 'i18n/infoSystemConfigurationValueDescriptionEiosConsumerClientId',
+    value_pattern      = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}',
+    validation_message = 'i18n/eiosSettingGuid',
+    changedate         = now()
+WHERE config_key = 'EIOS_CLIENT_ID';
+
+UPDATE systemconfigurationvalue
+SET config_key        = 'EIOS_CONSUMER_SECRET',
+    value_description = 'i18n/infoSystemConfigurationValueDescriptionEiosConsumerSecret',
+    changedate        = now()
+WHERE config_key = 'EIOS_CLIENT_SECRET';
+
+UPDATE systemconfigurationvalue
+SET config_key        = 'EIOS_CLIENT_ID_SCOPE',
+    value_description = 'i18n/infoSystemConfigurationValueDescriptionEiosClientIdScope',
+    changedate        = now()
+WHERE config_key = 'EIOS_SCOPE';
+
+INSERT INTO schema_version (version_number, comment) VALUES (705, '#13131 - EIOS settings renamed after the WHO EIOS connection document');
+
+
 -- Adding JSONB columns for additionalFields
 ALTER TABLE cases ADD COLUMN IF NOT EXISTS additionalFields jsonb;
 ALTER TABLE cases_history ADD COLUMN IF NOT EXISTS additionalFields jsonb;
@@ -18880,6 +18921,6 @@ ALTER TABLE samples_history ADD COLUMN IF NOT EXISTS additionalFields jsonb;
 ALTER TABLE pathogentest ADD COLUMN IF NOT EXISTS additionalFields jsonb;
 ALTER TABLE pathogentest_history ADD COLUMN IF NOT EXISTS additionalFields jsonb;
 
-INSERT INTO schema_version (version_number, comment) VALUES (704, 'Add additional fields to cases, epidemiological data, exposures, symptoms, test reports, samples and pathogen tests');
+INSERT INTO schema_version (version_number, comment) VALUES (705, 'Add additional fields to cases, epidemiological data, exposures, symptoms, test reports, samples and pathogen tests');
 
 -- *** Insert new sql commands BEFORE this line. Remember to always consider _history tables. ***

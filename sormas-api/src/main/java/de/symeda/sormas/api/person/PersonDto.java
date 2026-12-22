@@ -147,36 +147,36 @@ public class PersonDto extends PseudonymizableDto implements IsPerson {
 	@SensitiveData(mandatoryField = true)
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
 	private String firstName;
-	
+
 	@Outbreaks
 	@NotBlank(message = Validations.specifyLastName)
 	@PersonalData(mandatoryField = true)
 	@SensitiveData(mandatoryField = true)
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
 	private String lastName;
-	
+
 	@HideForCountriesExcept
 	@PersonalData
 	@SensitiveData
 	private Salutation salutation;
-	
+
 	@PersonalData
 	@SensitiveData
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_TEXT, message = Validations.textTooLong)
 	private String otherSalutation;
-	
+
 	@PersonalData
 	@SensitiveData
 	@HideForCountriesExcept
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
 	private String birthName;
-	
+
 	@PersonalData
 	@SensitiveData
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
 	@HideForCountries
 	private String nickname;
-	
+
 	@PersonalData
 	@SensitiveData
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
@@ -184,7 +184,7 @@ public class PersonDto extends PseudonymizableDto implements IsPerson {
 		CountryHelper.COUNTRY_CODE_GERMANY,
 		CountryHelper.COUNTRY_CODE_FRANCE })
 	private String mothersName;
-	
+
 	@PersonalData
 	@SensitiveData
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_SMALL, message = Validations.textTooLong)
@@ -192,7 +192,7 @@ public class PersonDto extends PseudonymizableDto implements IsPerson {
 		CountryHelper.COUNTRY_CODE_GERMANY,
 		CountryHelper.COUNTRY_CODE_FRANCE })
 	private String mothersMaidenName;
-	
+
 	@PersonalData
 	@SensitiveData
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
@@ -200,71 +200,71 @@ public class PersonDto extends PseudonymizableDto implements IsPerson {
 		CountryHelper.COUNTRY_CODE_GERMANY,
 		CountryHelper.COUNTRY_CODE_FRANCE })
 	private String fathersName;
-	
+
 	@PersonalData
 	@SensitiveData
 	@HideForCountriesExcept
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
 	private String namesOfGuardians;
-	
+
 	@Outbreaks
 	@NotNull(message = Validations.specifySex)
 	private Sex sex;
-	
+
 	@Outbreaks
 	@PersonalData
 	@SensitiveData
 	private Integer birthdateDD;
-	
+
 	@Outbreaks
 	@PersonalData
 	@SensitiveData
 	private Integer birthdateMM;
-	
+
 	@Outbreaks
 	private Integer birthdateYYYY;
-	
+
 	@Outbreaks
 	private Integer approximateAge;
-	
+
 	@Outbreaks
 	private ApproximateAgeType approximateAgeType;
-	
+
 	@Outbreaks
 	private Date approximateAgeReferenceDate;
-	
+
 	@Diseases({
 		Disease.CONGENITAL_RUBELLA,
 		Disease.RESPIRATORY_SYNCYTIAL_VIRUS })
 	@HideForCountries
 	private RegionReferenceDto placeOfBirthRegion;
-	
+
 	@Diseases({
 		Disease.CONGENITAL_RUBELLA,
 		Disease.RESPIRATORY_SYNCYTIAL_VIRUS })
 	@HideForCountries
 	private DistrictReferenceDto placeOfBirthDistrict;
-	
+
 	@Diseases({
 		Disease.CONGENITAL_RUBELLA,
 		Disease.RESPIRATORY_SYNCYTIAL_VIRUS })
 	@HideForCountries
 	@SensitiveData
 	private CommunityReferenceDto placeOfBirthCommunity;
-	
+
 	@Diseases({
 		Disease.CONGENITAL_RUBELLA,
 		Disease.RESPIRATORY_SYNCYTIAL_VIRUS })
 	@HideForCountries
 	private FacilityType placeOfBirthFacilityType;
-	
+
 	@Diseases({
 		Disease.CONGENITAL_RUBELLA,
 		Disease.RESPIRATORY_SYNCYTIAL_VIRUS })
 	@HideForCountries
 	@SensitiveData
 	private FacilityReferenceDto placeOfBirthFacility;
-	
+
 	@Diseases({
 		Disease.CONGENITAL_RUBELLA,
 		Disease.RESPIRATORY_SYNCYTIAL_VIRUS })
@@ -272,13 +272,13 @@ public class PersonDto extends PseudonymizableDto implements IsPerson {
 	@SensitiveData
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
 	private String placeOfBirthFacilityDetails;
-	
+
 	@Diseases({
 		Disease.CONGENITAL_RUBELLA,
 		Disease.RESPIRATORY_SYNCYTIAL_VIRUS })
 	@HideForCountries
 	private Integer gestationAgeAtBirth;
-	
+
 	@Diseases({
 		Disease.CONGENITAL_RUBELLA,
 		Disease.RESPIRATORY_SYNCYTIAL_VIRUS })
@@ -290,12 +290,12 @@ public class PersonDto extends PseudonymizableDto implements IsPerson {
 		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
 		Disease.CONGENITAL_RUBELLA })
 	private GestationalAgeCategory gestationalAgeCategory;
-	
+
 	@Diseases({
 		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
 		Disease.CONGENITAL_RUBELLA })
 	private BirthWeightCategory birthWeightCategory;
-	
+
 	@Diseases({
 		Disease.RESPIRATORY_SYNCYTIAL_VIRUS,
 		Disease.CONGENITAL_RUBELLA })
@@ -303,15 +303,15 @@ public class PersonDto extends PseudonymizableDto implements IsPerson {
 
 	@Outbreaks
 	private PresentCondition presentCondition;
-	
+
 	private Date deathDate;
 	private CauseOfDeath causeOfDeath;
 	private Disease causeOfDeathDisease;
-	
+
 	@SensitiveData
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
 	private String causeOfDeathDetails;
-	
+
 	@Diseases({
 		Disease.AFP,
 		Disease.EVD,
@@ -323,7 +323,7 @@ public class PersonDto extends PseudonymizableDto implements IsPerson {
 		Disease.UNDEFINED,
 		Disease.OTHER })
 	private DeathPlaceType deathPlaceType;
-	
+
 	@Diseases({
 		Disease.AFP,
 		Disease.EVD,
@@ -337,45 +337,18 @@ public class PersonDto extends PseudonymizableDto implements IsPerson {
 	@SensitiveData
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
 	private String deathPlaceDescription;
-	
-	@Diseases({
-		Disease.AFP,
-		Disease.EVD,
-		Disease.GUINEA_WORM,
-		Disease.LASSA,
-		Disease.POLIO,
-		Disease.UNSPECIFIED_VHF,
-		Disease.UNDEFINED,
-		Disease.OTHER })
+
 	@HideForCountries
 	private Date burialDate;
-	
-	@Diseases({
-		Disease.AFP,
-		Disease.EVD,
-		Disease.GUINEA_WORM,
-		Disease.LASSA,
-		Disease.POLIO,
-		Disease.UNSPECIFIED_VHF,
-		Disease.UNDEFINED,
-		Disease.OTHER })
+
 	@SensitiveData
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
 	@HideForCountries
 	private String burialPlaceDescription;
-	
-	@Diseases({
-		Disease.AFP,
-		Disease.EVD,
-		Disease.GUINEA_WORM,
-		Disease.LASSA,
-		Disease.POLIO,
-		Disease.UNSPECIFIED_VHF,
-		Disease.UNDEFINED,
-		Disease.OTHER })
+
 	@HideForCountries
 	private BurialConductor burialConductor;
-	
+
 	@EmbeddedPersonalData
 	@EmbeddedSensitiveData
 	@Valid
@@ -385,7 +358,7 @@ public class PersonDto extends PseudonymizableDto implements IsPerson {
 		CountryHelper.COUNTRY_CODE_GERMANY,
 		CountryHelper.COUNTRY_CODE_FRANCE })
 	private EducationType educationType;
-	
+
 	@SensitiveData
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_SMALL, message = Validations.textTooLong)
 	@HideForCountries(countries = {
@@ -394,15 +367,15 @@ public class PersonDto extends PseudonymizableDto implements IsPerson {
 	private String educationDetails;
 
 	private OccupationType occupationType;
-	
+
 	@SensitiveData
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_SMALL, message = Validations.textTooLong)
 	private String occupationDetails;
-	
+
 	@SensitiveData
 	@HideForCountriesExcept(countries = CountryHelper.COUNTRY_CODE_GERMANY)
 	private ArmedForcesRelationType armedForcesRelationType;
-	
+
 	@SensitiveData
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_SMALL, message = Validations.textTooLong)
 	@HideForCountries(countries = {

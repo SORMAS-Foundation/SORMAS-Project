@@ -61,7 +61,20 @@ public interface ImmunizationFacade extends CoreFacade<ImmunizationDto, Immuniza
 	Date getSuggestedValidUntil(Disease disease, MeansOfImmunization meansOfImmunization, Date validFrom, Integer numberOfDoses);
 
 	/**
+	 * Suggests the validity dates for the quick immunization form, with notes explaining them.
+	 *
+	 * @see ImmunizationValidityCalculator#suggestValidity
+	 */
+	ImmunizationValiditySuggestion getValiditySuggestion(
+		Disease disease,
+		MeansOfImmunization meansOfImmunization,
+		Date dateOfMostRecentDose,
+		Integer numberOfDoses,
+		Date enteredValidFrom);
+
+	/**
 	 * Creates an Immunization with the quick form fields and auto-creates N dose entries.
+	 * Valid from and valid until are saved as given: they are suggested in the form, not on save.
 	 * Sets ImmunizationManagementStatus = COMPLETED, ImmunizationStatus = ACQUIRED (BR0071, BR0073).
 	 */
 	ImmunizationDto saveQuickImmunization(@Valid ImmunizationDto dto, VaccinationInfoSource vaccinationInfoSource, Date dateOfMostRecentDose);

@@ -130,6 +130,13 @@ public interface UserFacade {
 
 	Set<UserRight> getValidLoginRights(String userName, String password);
 
+	/**
+	 * Creates principal for the authenticated user with this user name.
+	 *
+	 * @return the principal, or {@code null} if there is no user with this user name
+	 */
+	SormasCallerPrincipal createCallerPrincipal(String userName);
+
 	void removeUserAsSurveillanceAndContactOfficer(String userUuid);
 
 	UserSyncResult syncUser(String userUuid);

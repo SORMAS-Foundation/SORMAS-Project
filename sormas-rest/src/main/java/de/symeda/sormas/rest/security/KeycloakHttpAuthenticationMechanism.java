@@ -20,6 +20,7 @@ import java.lang.annotation.Annotation;
 import javax.enterprise.inject.Typed;
 import javax.enterprise.inject.spi.CDI;
 import javax.security.enterprise.AuthenticationStatus;
+import javax.security.enterprise.CallerPrincipal;
 import javax.security.enterprise.authentication.mechanism.http.HttpAuthenticationMechanism;
 import javax.security.enterprise.authentication.mechanism.http.HttpMessageContext;
 import javax.security.enterprise.credential.CallerOnlyCredential;
@@ -34,6 +35,7 @@ import org.keycloak.KeycloakSecurityContext;
 import org.keycloak.adapters.spi.KeycloakAccount;
 
 import de.symeda.sormas.api.user.OidcCallerPrincipal;
+import de.symeda.sormas.api.user.SormasCallerPrincipal;
 
 /**
  * @author Alex Vidrean
@@ -59,8 +61,10 @@ public class KeycloakHttpAuthenticationMechanism implements HttpAuthenticationMe
 			KeycloakAccount keycloakAccount = (KeycloakAccount) request.getAttribute(KeycloakAccount.class.getName());
 			keycloakAccount.getRoles().addAll(result.getCallerGroups());
 
+			CallerPrincipal validatedPrincipal = result.getCallerPrincipal();
+			Long userId = validatedPrincipal instanceof SormasCallerPrincipal ? ((SormasCallerPrincipal) validatedPrincipal).getUserId() : null;
 			result = new CredentialValidationResult(
-				new OidcCallerPrincipal(result.getCallerPrincipal().getName(), keycloakContext.getTokenString()),
+				new OidcCallerPrincipal(validatedPrincipal.getName(), userId, keycloakContext.getTokenString()),
 				result.getCallerGroups());
 			httpMessageContext.setRegisterSession(result.getCallerPrincipal().getName(), result.getCallerGroups());
 		}

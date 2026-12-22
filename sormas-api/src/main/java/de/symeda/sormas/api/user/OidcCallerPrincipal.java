@@ -4,20 +4,18 @@ import java.io.InvalidObjectException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
 
-import javax.security.enterprise.CallerPrincipal;
-
 /**
  * Authenticated caller and the access token for this authentication session.
- * Must not be persisted with user data or stored in the user cache.
+ * Must not be persisted with user data.
  */
-public final class OidcCallerPrincipal extends CallerPrincipal implements Serializable {
+public final class OidcCallerPrincipal extends SormasCallerPrincipal {
 
 	private static final long serialVersionUID = 1L;
 
 	private final String accessToken;
 
-	public OidcCallerPrincipal(String username, String accessToken) {
-		super(username);
+	public OidcCallerPrincipal(String username, Long userId, String accessToken) {
+		super(username, userId);
 		this.accessToken = accessToken;
 	}
 
@@ -27,7 +25,7 @@ public final class OidcCallerPrincipal extends CallerPrincipal implements Serial
 
 	// CallerPrincipal is not serializable and has no no-argument constructor.
 	private Object writeReplace() {
-		return new SerializationProxy(getName(), accessToken);
+		return new SerializationProxy(getName(), getUserId(), accessToken);
 	}
 
 	private void readObject(ObjectInputStream stream) throws InvalidObjectException {
@@ -39,15 +37,17 @@ public final class OidcCallerPrincipal extends CallerPrincipal implements Serial
 		private static final long serialVersionUID = 1L;
 
 		private final String username;
+		private final Long userId;
 		private final String accessToken;
 
-		private SerializationProxy(String username, String accessToken) {
+		private SerializationProxy(String username, Long userId, String accessToken) {
 			this.username = username;
+			this.userId = userId;
 			this.accessToken = accessToken;
 		}
 
 		private Object readResolve() {
-			return new OidcCallerPrincipal(username, accessToken);
+			return new OidcCallerPrincipal(username, userId, accessToken);
 		}
 	}
 }

@@ -1,6 +1,6 @@
 /*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2020 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -3383,6 +3383,140 @@ public class CaseFacadeEjbTest extends AbstractBeanTest {
 		List<CaseDataDto> duplicatedCases = getCaseFacade().getDuplicatesWithPathogenTest(covidCase.getPerson(), pathogenTestDto);
 		assertEquals(1, duplicatedCases.size());
 		assertEquals(anthraxCase.getUuid(), duplicatedCases.get(0).getUuid());
+	}
+
+	@Test
+	public void testCloneCaseWithNewDiseaseCopiesOnlySamplesAndPathogenTestsOfNewDisease() {
+
+		PersonDto personDto = creator.createPerson();
+		CaseDataDto covidCase = creator.createCase(
+			nationalUser.toReference(),
+			personDto.toReference(),
+			Disease.CORONAVIRUS,
+			CaseClassification.CONFIRMED,
+			InvestigationStatus.DONE,
+			new Date(),
+			rdcf);
+
+		// sample 1: CORONAVIRUS negative + ANTHRAX positive -> copied, with the ANTHRAX test only
+		SampleDto mixedSample =
+			creator.createSample(covidCase.toReference(), new Date(), new Date(), nationalUser.toReference(), SampleMaterial.BLOOD, rdcf.facility);
+		creator.createPathogenTest(
+			mixedSample.toReference(),
+			PathogenTestType.PCR_RT_PCR,
+			Disease.CORONAVIRUS,
+			new Date(),
+			rdcf.facility,
+			nationalUser.toReference(),
+			PathogenTestResultType.NEGATIVE,
+			"",
+			true);
+		PathogenTestDto anthraxTest = creator.createPathogenTest(
+			mixedSample.toReference(),
+			PathogenTestType.PCR_RT_PCR,
+			Disease.ANTHRAX,
+			new Date(),
+			rdcf.facility,
+			nationalUser.toReference(),
+			PathogenTestResultType.POSITIVE,
+			"",
+			true);
+
+		// sample 2: CORONAVIRUS only -> not copied
+		SampleDto covidOnlySample =
+			creator.createSample(covidCase.toReference(), new Date(), new Date(), nationalUser.toReference(), SampleMaterial.NASAL_SWAB, rdcf.facility);
+		creator.createPathogenTest(
+			covidOnlySample.toReference(),
+			PathogenTestType.PCR_RT_PCR,
+			Disease.CORONAVIRUS,
+			new Date(),
+			rdcf.facility,
+			nationalUser.toReference(),
+			PathogenTestResultType.POSITIVE,
+			"",
+			true);
+
+		// sample 3: only a deleted ANTHRAX test -> not copied
+		SampleDto deletedTestSample =
+			creator.createSample(covidCase.toReference(), new Date(), new Date(), nationalUser.toReference(), SampleMaterial.SERA, rdcf.facility);
+		PathogenTestDto deletedAnthraxTest = creator.createPathogenTest(
+			deletedTestSample.toReference(),
+			PathogenTestType.PCR_RT_PCR,
+			Disease.ANTHRAX,
+			new Date(),
+			rdcf.facility,
+			nationalUser.toReference(),
+			PathogenTestResultType.POSITIVE,
+			"",
+			true);
+		getPathogenTestFacade().deletePathogenTest(deletedAnthraxTest.getUuid(), new DeletionDetails(DeletionReason.OTHER_REASON, "test"));
+
+		// same preparation as PathogenTestController.showCaseCloningWithNewDiseaseDialog
+		CaseDataDto caseToClone = getCaseFacade().getCaseDataByUuid(covidCase.getUuid());
+		caseToClone.setDisease(Disease.ANTHRAX);
+		caseToClone.setCaseClassification(CaseClassification.NOT_CLASSIFIED);
+		caseToClone.setEpidNumber(null);
+		CaseDataDto anthraxCase = getCaseFacade().cloneCase(caseToClone);
+
+		assertNotEquals(covidCase.getUuid(), anthraxCase.getUuid());
+		assertEquals(Disease.ANTHRAX, anthraxCase.getDisease());
+		assertEquals(covidCase.getPerson(), anthraxCase.getPerson());
+
+		// the new case gets a copy of sample 1 with the ANTHRAX test only
+		List<SampleDto> newCaseSamples = getSampleFacade().getByCaseUuids(Collections.singletonList(anthraxCase.getUuid()));
+		assertEquals(1, newCaseSamples.size());
+		SampleDto copiedSample = newCaseSamples.get(0);
+		assertNotEquals(mixedSample.getUuid(), copiedSample.getUuid());
+		assertEquals(SampleMaterial.BLOOD, copiedSample.getSampleMaterial());
+
+		List<PathogenTestDto> copiedTests = getPathogenTestFacade().getAllBySample(copiedSample.toReference());
+		assertEquals(1, copiedTests.size());
+		assertNotEquals(anthraxTest.getUuid(), copiedTests.get(0).getUuid());
+		assertEquals(Disease.ANTHRAX, copiedTests.get(0).getTestedDisease());
+		assertEquals(PathogenTestResultType.POSITIVE, copiedTests.get(0).getTestResult());
+
+		// the original case keeps all its samples and tests unchanged
+		List<SampleDto> originalSamples = getSampleFacade().getByCaseUuids(Collections.singletonList(covidCase.getUuid()));
+		assertEquals(3, originalSamples.size());
+		assertEquals(2, getPathogenTestFacade().getAllBySample(mixedSample.toReference()).size());
+		assertEquals(1, getPathogenTestFacade().getAllBySample(covidOnlySample.toReference()).size());
+		assertEquals(Disease.CORONAVIRUS, getCaseFacade().getCaseDataByUuid(covidCase.getUuid()).getDisease());
+	}
+
+	@Test
+	public void testCloneCaseWithNewDiseaseWithoutMatchingTestsCopiesNoSamples() {
+
+		PersonDto personDto = creator.createPerson();
+		CaseDataDto covidCase = creator.createCase(
+			nationalUser.toReference(),
+			personDto.toReference(),
+			Disease.CORONAVIRUS,
+			CaseClassification.CONFIRMED,
+			InvestigationStatus.DONE,
+			new Date(),
+			rdcf);
+		SampleDto covidSample =
+			creator.createSample(covidCase.toReference(), new Date(), new Date(), nationalUser.toReference(), SampleMaterial.BLOOD, rdcf.facility);
+		creator.createPathogenTest(
+			covidSample.toReference(),
+			PathogenTestType.PCR_RT_PCR,
+			Disease.CORONAVIRUS,
+			new Date(),
+			rdcf.facility,
+			nationalUser.toReference(),
+			PathogenTestResultType.POSITIVE,
+			"",
+			true);
+		// a sample without any pathogen test is not copied either
+		creator.createSample(covidCase.toReference(), new Date(), new Date(), nationalUser.toReference(), SampleMaterial.SERA, rdcf.facility);
+
+		CaseDataDto caseToClone = getCaseFacade().getCaseDataByUuid(covidCase.getUuid());
+		caseToClone.setDisease(Disease.DENGUE);
+		CaseDataDto dengueCase = getCaseFacade().cloneCase(caseToClone);
+
+		assertEquals(Disease.DENGUE, dengueCase.getDisease());
+		assertEquals(0L, getSampleFacade().count(new SampleCriteria().caze(dengueCase.toReference())));
+		assertEquals(2, getSampleFacade().getByCaseUuids(Collections.singletonList(covidCase.getUuid())).size());
 	}
 
 	@Test

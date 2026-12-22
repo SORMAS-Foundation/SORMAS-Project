@@ -1,6 +1,6 @@
 /*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2020 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -41,6 +41,26 @@ public class DetailSubComponentWrapper extends VerticalLayout implements DirtySt
 	@Override
 	public void discard() {
 		getWrappedComponent().ifPresent(DirtyStateComponent::discard);
+	}
+
+	/**
+	 * Tells whether {@code component} is the main edit component of this detail view, i.e. the one returned by the
+	 * supplier. Returns {@code false} for {@code null}, while the supplier still returns {@code null}, or if the supplier
+	 * fails.
+	 * <p>
+	 * Example: in {@code CaseSymptomsView} the supplier returns the symptoms {@link CommitDiscardWrapperComponent}, so
+	 * {@code wraps(symptomsWrapper)} is {@code true}, while a wrapper nested inside the symptoms form gives {@code false}.
+	 */
+	boolean wraps(DirtyStateComponent component) {
+		if (component == null) {
+			return false;
+		}
+		try {
+			return getWrappedComponent().map(wrapped -> wrapped == component).orElse(false);
+		} catch (RuntimeException e) {
+			// the supplier belongs to the view; a failure there must not break attaching the form
+			return false;
+		}
 	}
 
 	private Optional<DirtyStateComponent> getWrappedComponent() {

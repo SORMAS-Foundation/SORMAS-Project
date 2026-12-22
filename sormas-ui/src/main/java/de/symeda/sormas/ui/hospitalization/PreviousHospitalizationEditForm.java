@@ -1,20 +1,18 @@
-/*******************************************************************************
+/*
  * SORMAS® - Surveillance Outbreak Response Management & Analysis System
- * Copyright © 2016-2018 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
- *
+ * Copyright © 2016-2026 SORMAS Foundation gGmbH
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
  * GNU General Public License for more details.
- *
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
- *******************************************************************************/
+ */
+
 package de.symeda.sormas.ui.hospitalization;
 
 import static de.symeda.sormas.ui.utils.LayoutUtil.fluidRowLocs;
@@ -23,11 +21,15 @@ import static de.symeda.sormas.ui.utils.LayoutUtil.loc;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+
+import org.apache.commons.lang3.StringUtils;
 
 import com.vaadin.v7.data.util.converter.Converter;
 import com.vaadin.v7.ui.ComboBox;
 import com.vaadin.v7.ui.DateField;
+import com.vaadin.v7.ui.Field;
 import com.vaadin.v7.ui.TextArea;
 import com.vaadin.v7.ui.TextField;
 
@@ -44,6 +46,8 @@ import de.symeda.sormas.api.infrastructure.district.DistrictReferenceDto;
 import de.symeda.sormas.api.infrastructure.facility.FacilityDto;
 import de.symeda.sormas.api.infrastructure.facility.FacilityReferenceDto;
 import de.symeda.sormas.api.infrastructure.region.RegionReferenceDto;
+import de.symeda.sormas.api.utils.DateComparator;
+import de.symeda.sormas.api.utils.DateHelper;
 import de.symeda.sormas.api.utils.YesNoUnknown;
 import de.symeda.sormas.api.utils.fieldaccess.UiFieldAccessCheckers;
 import de.symeda.sormas.api.utils.fieldvisibility.FieldVisibilityCheckers;
@@ -243,40 +247,43 @@ public class PreviousHospitalizationEditForm extends AbstractEditForm<PreviousHo
 				false,
 				false,
 				I18nProperties.getValidationError(Validations.afterDate, dischargeDate.getCaption(), admissionDate.getCaption())));
+		// changeInvalidCommitted = false, as in HospitalizationForm: with true, a comparison that passes sets "invalid committed" on
+		// the field, and saving then ignores every other validator of the field. Example: ICU start 3 Dec, ICU end 3 Dec, date of
+		// death 1 Dec -> the date-of-death error was shown, but "Done" still saved the ICU start.
 		intensiveCareUnitStart.addValidator(
 			new DateComparisonValidator(
 				intensiveCareUnitStart,
 				admissionDate,
 				false,
-				true,
+				false,
 				I18nProperties.getValidationError(Validations.afterDate, intensiveCareUnitStart.getCaption(), admissionDate.getCaption())));
 		intensiveCareUnitStart.addValidator(
 			new DateComparisonValidator(
 				intensiveCareUnitStart,
 				intensiveCareUnitEnd,
 				true,
-				true,
+				false,
 				I18nProperties.getValidationError(Validations.beforeDate, intensiveCareUnitStart.getCaption(), intensiveCareUnitEnd.getCaption())));
 		intensiveCareUnitStart.addValidator(
 			new DateComparisonValidator(
 				intensiveCareUnitStart,
 				dischargeDate,
 				true,
-				true,
+				false,
 				I18nProperties.getValidationError(Validations.beforeDate, intensiveCareUnitStart.getCaption(), dischargeDate.getCaption())));
 		intensiveCareUnitEnd.addValidator(
 			new DateComparisonValidator(
 				intensiveCareUnitEnd,
 				intensiveCareUnitStart,
 				false,
-				true,
+				false,
 				I18nProperties.getValidationError(Validations.afterDate, intensiveCareUnitEnd.getCaption(), intensiveCareUnitStart.getCaption())));
 		intensiveCareUnitEnd.addValidator(
 			new DateComparisonValidator(
 				intensiveCareUnitEnd,
 				dischargeDate,
 				true,
-				true,
+				false,
 				I18nProperties.getValidationError(Validations.beforeDate, intensiveCareUnitEnd.getCaption(), dischargeDate.getCaption())));
 
 		// RSV-specific conditional visibility logic
@@ -292,12 +299,65 @@ public class PreviousHospitalizationEditForm extends AbstractEditForm<PreviousHo
 
 		// Show icuLengthOfStay when ICU dates are not available but survey has length information
 		FieldHelper.setVisibleWhen(intensiveCareUnit, Collections.singletonList(icuLengthOfStayField), Arrays.asList(YesNoUnknown.YES), true);
+		// same calculation as in HospitalizationForm
+		intensiveCareUnitStart.addValueChangeListener(e -> updateIcuLengthOfStay(icuLengthOfStayField));
+		intensiveCareUnitEnd.addValueChangeListener(e -> updateIcuLengthOfStay(icuLengthOfStayField));
 
 		if (isEditableAllowed(PreviousHospitalizationDto.HEALTH_FACILITY)) {
 			setRequired(true, PreviousHospitalizationDto.REGION, PreviousHospitalizationDto.DISTRICT, PreviousHospitalizationDto.HEALTH_FACILITY);
 		} else {
 			setReadOnly(true, PreviousHospitalizationDto.REGION, PreviousHospitalizationDto.DISTRICT);
 		}
+	}
+
+	/**
+	 * Sets "Length of stay in the ICU" to the days from ICU start to ICU end, both days included. Example: ICU start 3 Dec 2026,
+	 * ICU end 5 Dec 2026 -> 3; start and end on 3 Dec 2026 -> 1. Leaves the field unchanged when a date is missing (the length may
+	 * have been entered by hand, e.g. from a survey), when the end is before the start (the date validators report that) or when
+	 * the field cannot be edited.
+	 */
+	private void updateIcuLengthOfStay(TextField icuLengthOfStayField) {
+
+		if (icuLengthOfStayField == null || icuLengthOfStayField.isReadOnly()) {
+			return;
+		}
+
+		Date start = intensiveCareUnitStart.getValue();
+		Date end = intensiveCareUnitEnd.getValue();
+		if (start == null || end == null || DateComparator.getDateInstance().compare(end, start) < 0) {
+			return;
+		}
+
+		icuLengthOfStayField.setValue(String.valueOf(DateHelper.getDaysBetween(start, end)));
+	}
+
+	/**
+	 * #13414 - Blocks admission, isolation and ICU start entered after the date of death (or date of burial) and a newly entered
+	 * "still hospitalized" = YES for a deceased person; discharge and ICU end after it, and such dates already saved, only get a
+	 * warning. Example: present condition UNKNOWN, date of death 1 Dec 2026, admission 3 Dec 2026 -> "Date of admission has to be
+	 * before or on the same day as Date of death (12/1/2026)" (present condition DEAD: "The person died on 12/1/2026. Date of
+	 * admission cannot be after the date of death."); discharge 2 Dec 2026 -> warning only. {@code null} adds nothing.
+	 */
+	public void addDeathDateValidators(HospitalizationDeathDateRules deathDateRules) {
+
+		if (deathDateRules == null) {
+			return;
+		}
+
+		for (String dateProperty : Arrays.asList(
+			PreviousHospitalizationDto.ADMISSION_DATE,
+			PreviousHospitalizationDto.ISOLATION_DATE,
+			PreviousHospitalizationDto.INTENSIVE_CARE_UNIT_START)) {
+			deathDateRules.addLatestDateValidator(getField(dateProperty));
+		}
+
+		Field<?> stillHospitalized = getField(PreviousHospitalizationDto.STILL_HOSPITALIZED);
+		if (stillHospitalized instanceof NullableOptionGroup) {
+			deathDateRules.addNotHospitalizedNowValidator((NullableOptionGroup) stillHospitalized, Validations.deceasedPersonStillHospitalized);
+		}
+
+		deathDateRules.addLatestDateWarning(getField(PreviousHospitalizationDto.DISCHARGE_DATE));
+		deathDateRules.addLatestDateWarning(getField(PreviousHospitalizationDto.INTENSIVE_CARE_UNIT_END));
 	}
 
 	@Override
@@ -350,6 +410,14 @@ public class PreviousHospitalizationEditForm extends AbstractEditForm<PreviousHo
 			if (newFieldValue.getHealthFacility() == null) {
 				healthFacilityCombo.setValue(unknownFacility);
 			}
+		}
+
+		// The length field is bound after the ICU dates, so the length their listeners calculate while the form is filled is
+		// replaced by the saved one. Calculate it here when none was saved; a saved length is kept, it may have been entered by hand.
+		// Example: saved ICU 23 Nov - 25 Nov 2026 without length -> 3 is shown.
+		Field<?> icuLengthOfStayField = getField(PreviousHospitalizationDto.ICU_LENGTH_OF_STAY);
+		if (icuLengthOfStayField instanceof TextField && StringUtils.isBlank(((TextField) icuLengthOfStayField).getValue())) {
+			updateIcuLengthOfStay((TextField) icuLengthOfStayField);
 		}
 	}
 }

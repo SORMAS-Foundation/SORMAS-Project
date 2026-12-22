@@ -24,7 +24,7 @@ import java.util.Set;
 import org.apache.commons.collections4.CollectionUtils;
 
 import de.symeda.sormas.api.user.UserHelper;
-import de.symeda.sormas.api.utils.PasswordHelper;
+import de.symeda.sormas.backend.user.PasswordHashing;
 import de.symeda.sormas.backend.user.User;
 import de.symeda.sormas.backend.user.UserRole;
 
@@ -49,8 +49,7 @@ public final class MockDataGenerator {
 		}
 		user.updateJurisdictionLevel();
 		user.setUserName(UserHelper.getSuggestedUsername(user.getFirstName(), user.getLastName()));
-		user.setSeed(PasswordHelper.createPass(16));
-		user.setPassword(PasswordHelper.encodePassword(password, user.getSeed()));
+		user.setPassword(PasswordHashing.hash(password));
 		return user;
 	}
 }

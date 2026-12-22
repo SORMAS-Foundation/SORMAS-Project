@@ -21,6 +21,7 @@ public interface Validations {
 	String attachedDocumentNotRelatedToEntity = "attachedDocumentNotRelatedToEntity";
 	String beforeDate = "beforeDate";
 	String beforeDateSoft = "beforeDateSoft";
+	String beforeDateWithDate = "beforeDateWithDate";
 	String birthDateInFuture = "birthDateInFuture";
 	String birthDateInvalid = "birthDateInvalid";
 	String campaignDashboardChartIdDoesNotExist = "campaignDashboardChartIdDoesNotExist";
@@ -96,6 +97,12 @@ public interface Validations {
 	String customizableEnumValueDuplicateValue = "customizableEnumValueDuplicateValue";
 	String customizableEnumValueEmptyTranslations = "customizableEnumValueEmptyTranslations";
 	String customizableFieldReadOnlyRequiresDefaultValue = "customizableFieldReadOnlyRequiresDefaultValue";
+	String deceasedPersonCurrentlyHospitalized = "deceasedPersonCurrentlyHospitalized";
+	String deceasedPersonDatesAfterDeath = "deceasedPersonDatesAfterDeath";
+	String deceasedPersonDeathDateUnknownHospitalization = "deceasedPersonDeathDateUnknownHospitalization";
+	String deceasedPersonDiedOn = "deceasedPersonDiedOn";
+	String deceasedPersonHospitalizedNowSoft = "deceasedPersonHospitalizedNowSoft";
+	String deceasedPersonStillHospitalized = "deceasedPersonStillHospitalized";
 	String defaultInfrastructureAlreadyExisting = "defaultInfrastructureAlreadyExisting";
 	String defaultInfrastructureInvalidParentDistrict = "defaultInfrastructureInvalidParentDistrict";
 	String defaultInfrastructureInvalidParentRegion = "defaultInfrastructureInvalidParentRegion";
@@ -110,6 +117,7 @@ public interface Validations {
 	String duplicateEpidNumber = "duplicateEpidNumber";
 	String duplicateExternalToken = "duplicateExternalToken";
 	String eiosSettingBoardIds = "eiosSettingBoardIds";
+	String eiosSettingGuid = "eiosSettingGuid";
 	String eiosSettingUrl = "eiosSettingUrl";
 	String emailTemplateSubjectInvalid = "emailTemplateSubjectInvalid";
 	String emptyOverwrittenFollowUpUntilDate = "emptyOverwrittenFollowUpUntilDate";

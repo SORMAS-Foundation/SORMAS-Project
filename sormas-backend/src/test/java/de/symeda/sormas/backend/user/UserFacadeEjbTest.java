@@ -13,6 +13,7 @@ import static de.symeda.sormas.api.user.DefaultUserRole.SURVEILLANCE_SUPERVISOR;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.hasSize;
@@ -60,6 +61,7 @@ import de.symeda.sormas.api.user.UserFacade;
 import de.symeda.sormas.api.user.UserReferenceDto;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.api.utils.AccessDeniedException;
+import de.symeda.sormas.api.utils.PasswordHelper;
 import de.symeda.sormas.api.utils.SortProperty;
 import de.symeda.sormas.backend.AbstractBeanTest;
 import de.symeda.sormas.backend.TestDataCreator.RDCF;
@@ -195,12 +197,12 @@ public class UserFacadeEjbTest extends AbstractBeanTest {
 		lower.setExternalId("a-ext");
 		getUserFacade().saveUser(lower, false);
 
-		List<String> externalIds = getUserFacade()
-			.getIndexList(new UserCriteria(), 0, 100, Collections.singletonList(new SortProperty(UserDto.EXTERNAL_ID, true)))
-			.stream()
-			.map(UserDto::getExternalId)
-			.filter(Objects::nonNull)
-			.collect(Collectors.toList());
+		List<String> externalIds =
+			getUserFacade().getIndexList(new UserCriteria(), 0, 100, Collections.singletonList(new SortProperty(UserDto.EXTERNAL_ID, true)))
+				.stream()
+				.map(UserDto::getExternalId)
+				.filter(Objects::nonNull)
+				.collect(Collectors.toList());
 
 		assertEquals(Arrays.asList("a-ext", "B-ext"), externalIds);
 	}
@@ -246,10 +248,54 @@ public class UserFacadeEjbTest extends AbstractBeanTest {
 		getUserFacade().saveUser(user, false);
 
 		validLoginRights = getUserFacade().getValidLoginRights(user.getUserName(), password);
-		assertThat(validLoginRights, nullValue());
+		assertThat(validLoginRights, is(empty()));
 
 		//Important: release static mock.
 		mockAuthProvider.closeOnDemand();
+	}
+
+	@Test
+	public void testGetValidLoginRightsUpgradesLegacyPasswordHash() {
+
+		RDCF rdcf = creator.createRDCF();
+		UserDto user = creator.createUser(rdcf, creator.getUserRoleReference(SURVEILLANCE_SUPERVISOR));
+		String password = "legacy-Password-1";
+		String seed = PasswordHelper.createPass(16);
+		String legacyHash = PasswordHelper.encodePassword(password, seed);
+		executeInTransaction(em -> {
+			User entity = getUserService().getByUuid(user.getUuid());
+			entity.setSeed(seed);
+			entity.setPassword(legacyHash);
+		});
+
+		// a wrong password does not touch the stored hash
+		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), "wrong"), is(empty()));
+		assertEquals(legacyHash, getUserService().getByUuid(user.getUuid()).getPassword());
+
+		// the first successful login replaces the legacy hash
+		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), password), not(empty()));
+		User upgraded = getUserService().getByUuid(user.getUuid());
+		assertTrue(PasswordHashing.isArgon2id(upgraded.getPassword()));
+		assertNull(upgraded.getSeed());
+		assertTrue(PasswordHashing.verify(password, upgraded.getPassword(), null));
+
+		// further logins keep the new hash
+		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), password), not(empty()));
+		assertEquals(upgraded.getPassword(), getUserService().getByUuid(user.getUuid()).getPassword());
+		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), "wrong"), is(empty()));
+	}
+
+	@Test
+	public void testResetPasswordUsesArgon2id() {
+
+		RDCF rdcf = creator.createRDCF();
+		UserDto user = creator.createUser(rdcf, creator.getUserRoleReference(SURVEILLANCE_SUPERVISOR));
+		String password = getUserFacade().resetPassword(user.getUuid());
+
+		User entity = getUserService().getByUuid(user.getUuid());
+		assertTrue(PasswordHashing.isArgon2id(entity.getPassword()));
+		assertNull(entity.getSeed());
+		assertThat(getUserFacade().getValidLoginRights(user.getUserName(), password), not(nullValue()));
 	}
 
 	@Test

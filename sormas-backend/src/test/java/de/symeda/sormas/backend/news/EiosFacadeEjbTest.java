@@ -43,6 +43,8 @@ class EiosFacadeEjbTest extends AbstractBeanTest {
 
 	private static final String BOARD_ITEMS_PATH = "/Items/matching-board/12";
 
+	private static final String DEFAULT_TOKEN_URL_TEMPLATE = EiosSettings.tokenUrlTemplate;
+
 	private WireMockServer wireMockServer;
 
 	@BeforeEach
@@ -52,6 +54,7 @@ class EiosFacadeEjbTest extends AbstractBeanTest {
 
 	@AfterEach
 	void tearDown() {
+		EiosSettings.tokenUrlTemplate = DEFAULT_TOKEN_URL_TEMPLATE;
 		if (wireMockServer != null) {
 			wireMockServer.stop();
 		}
@@ -222,15 +225,16 @@ class EiosFacadeEjbTest extends AbstractBeanTest {
 	private void setUpWireMockServer() {
 		int mockServerPort = 8081;
 		EiosTestSettings.set(this, EiosConfiguration.URL, "http://localhost:" + mockServerPort);
-		EiosTestSettings.set(this, EiosConfiguration.OIDC_URL, String.format("http://localhost:%s/token", mockServerPort));
-		EiosTestSettings.set(this, EiosConfiguration.CLIENT_ID, "eios-client");
-		EiosTestSettings.set(this, EiosConfiguration.CLIENT_SECRET, "eios-secret");
-		EiosTestSettings.set(this, EiosConfiguration.SCOPE, "eios-scope");
+		EiosSettings.tokenUrlTemplate = "http://localhost:" + mockServerPort + "/%s/oauth2/v2.0/token";
+		EiosTestSettings.set(this, EiosConfiguration.WHO_TENANT_ID, "who-tenant");
+		EiosTestSettings.set(this, EiosConfiguration.CONSUMER_CLIENT_ID, "eios-client");
+		EiosTestSettings.set(this, EiosConfiguration.CONSUMER_SECRET, "eios-secret");
+		EiosTestSettings.set(this, EiosConfiguration.CLIENT_ID_SCOPE, "eios-scope");
 		wireMockServer = new WireMockServer(mockServerPort);
 		WireMock.configureFor("localhost", mockServerPort);
 		wireMockServer.start();
 		stubFor(
-			post(urlEqualTo("/token"))
+			post(urlEqualTo("/who-tenant/oauth2/v2.0/token"))
 				.willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody("{\"access_token\":\"token\"}")));
 	}
 }

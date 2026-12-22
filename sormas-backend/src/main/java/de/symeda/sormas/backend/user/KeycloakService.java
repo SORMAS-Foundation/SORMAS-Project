@@ -39,6 +39,7 @@ import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 
 import org.apache.commons.lang3.StringUtils;
+import org.bouncycastle.crypto.params.Argon2Parameters;
 import org.eclipse.microprofile.config.ConfigProvider;
 import org.keycloak.OAuth2Constants;
 import org.keycloak.admin.client.Keycloak;
@@ -451,16 +452,36 @@ public class KeycloakService {
 
 	private void setCredentials(UserRepresentation userRepresentation, String password, String salt) {
 		JsonObjectBuilder secretData = Json.createObjectBuilder();
-		secretData.add("value", password);
-		secretData.add("salt", Base64.getEncoder().encodeToString(salt.getBytes()));
-
 		JsonObjectBuilder credentialData = Json.createObjectBuilder();
-		credentialData.add("hashIterations", 1);
-		credentialData.add("algorithm", "sormas-sha256");
+
+		PasswordHashing.Argon2Hash argon2Hash = PasswordHashing.Argon2Hash.parse(password);
+		if (argon2Hash != null) {
+			// Keycloak's own argon2 hash provider (Keycloak 24+), which verifies with the parameters stored here
+			secretData.add("value", Base64.getEncoder().encodeToString(argon2Hash.getHash()));
+			secretData.add("salt", Base64.getEncoder().encodeToString(argon2Hash.getSalt()));
+
+			credentialData.add("hashIterations", argon2Hash.getIterations());
+			credentialData.add("algorithm", "argon2");
+			credentialData.add(
+				"additionalParameters",
+				Json.createObjectBuilder()
+					.add("type", Json.createArrayBuilder().add("id"))
+					.add("version", Json.createArrayBuilder().add(argon2Hash.getVersion() == Argon2Parameters.ARGON2_VERSION_13 ? "1.3" : "1.0"))
+					.add("hashLength", Json.createArrayBuilder().add(String.valueOf(argon2Hash.getHash().length)))
+					.add("memory", Json.createArrayBuilder().add(String.valueOf(argon2Hash.getMemoryKb())))
+					.add("parallelism", Json.createArrayBuilder().add(String.valueOf(argon2Hash.getParallelism()))));
+		} else {
+			// legacy SHA-256 hash, verified by the sormas-sha256 provider of sormas-keycloak-service-provider
+			secretData.add("value", password);
+			secretData.add("salt", Base64.getEncoder().encodeToString(salt.getBytes()));
+
+			credentialData.add("hashIterations", 1);
+			credentialData.add("algorithm", "sormas-sha256");
+		}
 
 		CredentialRepresentation credential = new CredentialRepresentation();
 		credential.setType(CredentialRepresentation.PASSWORD);
-		// force user to reset password to avoid the usage of SHA for password hashing for any long than necessary
+		// force user to choose a new password, which Keycloak then hashes according to the realm's password policy
 		credential.setTemporary(true);
 		credential.setSecretData(secretData.build().toString());
 		credential.setCredentialData(credentialData.build().toString());

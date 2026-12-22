@@ -15,7 +15,13 @@
 package de.symeda.sormas.backend.user;
 
 import java.text.MessageFormat;
-import java.util.*;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
 import java.util.stream.Collectors;
 
 import javax.ejb.EJB;
@@ -23,7 +29,17 @@ import javax.ejb.LocalBean;
 import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.persistence.TypedQuery;
-import javax.persistence.criteria.*;
+import javax.persistence.criteria.CriteriaBuilder;
+import javax.persistence.criteria.CriteriaQuery;
+import javax.persistence.criteria.CriteriaUpdate;
+import javax.persistence.criteria.Expression;
+import javax.persistence.criteria.From;
+import javax.persistence.criteria.Join;
+import javax.persistence.criteria.JoinType;
+import javax.persistence.criteria.ParameterExpression;
+import javax.persistence.criteria.Predicate;
+import javax.persistence.criteria.Root;
+import javax.persistence.criteria.Subquery;
 import javax.transaction.Transactional;
 
 import org.apache.commons.collections4.CollectionUtils;
@@ -32,7 +48,12 @@ import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.infrastructure.InfrastructureHelper;
 import de.symeda.sormas.api.infrastructure.facility.FacilityType;
 import de.symeda.sormas.api.infrastructure.region.RegionReferenceDto;
-import de.symeda.sormas.api.user.*;
+import de.symeda.sormas.api.user.JurisdictionLevel;
+import de.symeda.sormas.api.user.NotificationProtocol;
+import de.symeda.sormas.api.user.NotificationType;
+import de.symeda.sormas.api.user.UserCriteria;
+import de.symeda.sormas.api.user.UserRight;
+import de.symeda.sormas.api.user.UserRoleReferenceDto;
 import de.symeda.sormas.api.utils.DataHelper;
 import de.symeda.sormas.api.utils.DefaultEntityHelper;
 import de.symeda.sormas.api.utils.PasswordHelper;
@@ -649,10 +670,32 @@ public class UserService extends AdoServiceWithUserFilterAndJurisdiction<User> {
 
 	public static String setNewPassword(User user) {
 		String password = PasswordHelper.createPass(12);
-		user.setSeed(PasswordHelper.createPass(16));
-		user.setPassword(PasswordHelper.encodePassword(password, user.getSeed()));
+		user.setPassword(PasswordHashing.hash(password));
+		user.setSeed(null);
 
 		return password;
+	}
+
+	/**
+	 * 
+	 * Replaces the user's stored password hash with a new hash of the same password.
+	 * Used to migrate a legacy hash after a successful login.
+	 * 
+	 * <p>
+	 * The change date and change user stay unchanged.
+	 * The hash is only replaced if it was not modified recently (e.g. by a password reset).
+	 */
+	public void replacePasswordHash(User user, String newPasswordHash) {
+
+		CriteriaBuilder cb = em.getCriteriaBuilder();
+		CriteriaUpdate<User> cu = cb.createCriteriaUpdate(User.class);
+		Root<User> root = cu.from(User.class);
+
+		cu.set(root.<String> get(User.PASSWORD), newPasswordHash);
+		cu.set(root.<String> get(User.SEED), cb.nullLiteral(String.class));
+		cu.where(cb.equal(root.get(User.ID), user.getId()), cb.equal(root.get(User.PASSWORD), user.getPassword()));
+
+		em.createQuery(cu).executeUpdate();
 	}
 
 	public Predicate buildCriteriaFilter(UserCriteria userCriteria, CriteriaBuilder cb, Root<User> from) {

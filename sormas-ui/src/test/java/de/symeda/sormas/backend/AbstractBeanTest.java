@@ -108,6 +108,7 @@ import de.symeda.sormas.api.therapy.TherapyFacade;
 import de.symeda.sormas.api.therapy.TreatmentFacade;
 import de.symeda.sormas.api.travelentry.TravelEntryFacade;
 import de.symeda.sormas.api.user.DefaultUserRole;
+import de.symeda.sormas.api.user.SormasCallerPrincipal;
 import de.symeda.sormas.api.user.UserDto;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.api.utils.DataHelper;
@@ -787,8 +788,9 @@ public abstract class AbstractBeanTest {
 
 	protected UserDto loginWith(UserDto user) {
 		when(MockProducer.getPrincipal().getName()).thenReturn(user.getUserName());
-		// load into cache, to work-around CurrentUserService.fetchUser @Transactional annotation not working in tests
-		getCurrentUserService().getCurrentUser();
+		// authenticate like the identity stores do, so that the current user is resolved by id
+		SormasCallerPrincipal principal = getUserFacade().createCallerPrincipal(user.getUserName());
+		when(MockProducer.getSessionContext().getCallerPrincipal()).thenReturn(principal);
 		return user;
 	}
 
@@ -822,6 +824,7 @@ public abstract class AbstractBeanTest {
 
 	protected void useSystemUser() {
 		when(MockProducer.getPrincipal().getName()).thenReturn("SYSTEM");
+		when(MockProducer.getSessionContext().getCallerPrincipal()).thenReturn(MockProducer.getPrincipal());
 	}
 
 	public PathogenTestService getPathogenTestService() {
