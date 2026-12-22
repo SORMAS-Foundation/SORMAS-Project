@@ -154,22 +154,22 @@ class DoctorDeclarationMessageProcessingFlowComparisonTest extends AbstractBeanT
 		CaseDataDto caze = caseData.getCaseData();
 		NotifierDto notifier = caseData.getNotifier();
 
-		return createDoctorDeclarationMessage(m -> {
-			m.setMessageDateTime(caseData.getSurveillanceReportDto().getReportDate());
-			m.setDisease(caze.getDisease());
-			m.setPersonFirstName(person.getFirstName());
-			m.setPersonLastName(person.getLastName());
-			m.setPersonSex(person.getSex());
-			m.setPersonStreet(person.getAddress().getStreet());
-			m.setPersonFacility(person.getAddress().getFacility());
-			m.setCaseClassification(caze.getCaseClassification());
-			m.setCaseComments(caze.getAdditionalDetails());
-			m.setCaseSymptoms(caze.getSymptoms());
-			m.setTreatmentStarted(caze.getTreatmentStarted());
-			m.setDiagnosticDate(caseData.getSurveillanceReportDto().getDateOfDiagnosis());
-			m.setNotifierRegistrationNumber(notifier.getRegistrationNumber());
-			m.setNotifierFirstName(notifier.getFirstName());
-			m.setNotifierLastName(notifier.getLastName());
+		return createDoctorDeclarationMessage(message -> {
+			message.setMessageDateTime(caseData.getSurveillanceReportDto().getReportDate());
+			message.setDisease(caze.getDisease());
+			message.setPersonFirstName(person.getFirstName());
+			message.setPersonLastName(person.getLastName());
+			message.setPersonSex(person.getSex());
+			message.setPersonStreet(person.getAddress().getStreet());
+			message.setPersonFacility(person.getAddress().getFacility());
+			message.setCaseClassification(caze.getCaseClassification());
+			message.setCaseComments(caze.getAdditionalDetails());
+			message.setCaseSymptoms(caze.getSymptoms());
+			message.setTreatmentStarted(caze.getTreatmentStarted());
+			message.setDiagnosticDate(caseData.getSurveillanceReportDto().getDateOfDiagnosis());
+			message.setNotifierRegistrationNumber(notifier.getRegistrationNumber());
+			message.setNotifierFirstName(notifier.getFirstName());
+			message.setNotifierLastName(notifier.getLastName());
 		});
 	}
 
@@ -345,7 +345,6 @@ class DoctorDeclarationMessageProcessingFlowComparisonTest extends AbstractBeanT
 		protected CompletionStage<Boolean> handleRelatedForwardedMessages() {
 			return CompletableFuture.completedFuture(true);
 		}
-
 
 		@Override
 		protected void handleCreateContact(
