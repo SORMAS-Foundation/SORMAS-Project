@@ -18904,4 +18904,9 @@ WHERE config_key = 'EIOS_SCOPE';
 
 INSERT INTO schema_version (version_number, comment) VALUES (705, '#13131 - EIOS settings renamed after the WHO EIOS connection document');
 
+ALTER TABLE externalmessage ADD COLUMN diseaseDetails varchar(512);
+ALTER TABLE externalmessage_history ADD COLUMN diseaseDetails varchar(512);
+
+INSERT INTO schema_version (version_number, comment) VALUES (706, 'Store disease details on external messages');
+
 -- *** Insert new sql commands BEFORE this line. Remember to always consider _history tables. ***

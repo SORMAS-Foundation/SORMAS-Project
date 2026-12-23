@@ -414,7 +414,8 @@ public abstract class AbstractDoctorDeclarationMessageProcessingFlow extends Abs
 			applyCaseSection(caze, externalMessage, section, true);
 		}
 
-		return !sectionsToSync.isEmpty() ? getExternalMessageProcessingFacade().saveCase(caze) : caze;
+		boolean diseaseDetailsAdded = fillMissingDiseaseDetails(caze, externalMessage);
+		return diseaseDetailsAdded || !sectionsToSync.isEmpty() ? getExternalMessageProcessingFacade().saveCase(caze) : caze;
 	}
 
 	private void applyCaseSection(CaseDataDto caseDto, ExternalMessageDto externalMessageDto, CaseSyncSection section, boolean selectedCase) {

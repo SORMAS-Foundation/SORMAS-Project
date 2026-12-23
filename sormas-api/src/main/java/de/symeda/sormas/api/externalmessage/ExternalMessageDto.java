@@ -24,6 +24,8 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import javax.validation.constraints.Size;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import de.symeda.sormas.api.CountryHelper;
 import de.symeda.sormas.api.Disease;
@@ -74,6 +76,7 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	public static final String TYPE = "type";
 	public static final String DISEASE = "disease";
 	public static final String DISEASE_VARIANT = "diseaseVariant";
+	public static final String DISEASE_DETAILS = "diseaseDetails";
 	public static final String DISEASE_VARIANT_DETAILS = "diseaseVariantDetails";
 	public static final String MESSAGE_DATE_TIME = "messageDateTime";
 	public static final String CASE_CLASSIFICATION = "caseClassification";
@@ -162,6 +165,8 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	private ExternalMessageType type;
 	private Disease disease;
 	private DiseaseVariant diseaseVariant;
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
+	private String diseaseDetails;
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
 	private String diseaseVariantDetails;
 	@AuditIncludeProperty
@@ -407,6 +412,21 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 
 	public void setDiseaseVariant(DiseaseVariant diseaseVariant) {
 		this.diseaseVariant = diseaseVariant;
+	}
+
+	public String getDiseaseDetails() {
+		return diseaseDetails;
+	}
+
+	public void setDiseaseDetails(String diseaseDetails) {
+		this.diseaseDetails = diseaseDetails;
+	}
+
+	public String resolveDiseaseDetails() {
+		if (externalMessageCaseData != null && externalMessageCaseData.getCaseData() != null) {
+			return StringUtils.defaultIfBlank(externalMessageCaseData.getCaseData().getDiseaseDetails(), diseaseDetails);
+		}
+		return diseaseDetails;
 	}
 
 	public String getDiseaseVariantDetails() {

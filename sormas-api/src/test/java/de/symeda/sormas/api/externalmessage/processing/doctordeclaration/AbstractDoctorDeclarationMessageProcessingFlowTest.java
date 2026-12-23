@@ -3,6 +3,7 @@ package de.symeda.sormas.api.externalmessage.processing.doctordeclaration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -552,6 +553,73 @@ class AbstractDoctorDeclarationMessageProcessingFlowTest extends AbstractUnitTes
 		assertThrows(IllegalStateException.class, () -> flow.exposePrepareSelectedCase(caze, externalMessage));
 	}
 
+	@Test
+	void buildsOtherCaseWithFlatDiseaseDetails() {
+		// PREPARE
+		ExternalMessageDto message = ExternalMessageDto.build();
+		message.setDisease(Disease.OTHER);
+		message.setDiseaseDetails("Unlisted disease");
+		victim = new TestDoctorDeclarationFlow(message, mock(ExternalMessageProcessingFacade.class));
+
+		// EXECUTE
+		CaseDataDto result = victim.createCaseFromMessage(message);
+
+		// CHECK
+		assertEquals("Unlisted disease", result.getDiseaseDetails());
+	}
+
+	@Test
+	void nestedDiseaseDetailsTakePrecedenceUnlessBlank() {
+		// PREPARE
+		ExternalMessageDto message = ExternalMessageDto.build();
+		message.setDisease(Disease.OTHER);
+		message.setDiseaseDetails("Flat name");
+		ExternalMessageCaseDataDto nested = new ExternalMessageCaseDataDto();
+		CaseDataDto caze = CaseDataDto.build(PersonDto.build().toReference(), Disease.OTHER);
+		nested.setCaseData(caze);
+		message.setExternalMessageCaseData(nested);
+		victim = new TestDoctorDeclarationFlow(message, mock(ExternalMessageProcessingFacade.class));
+
+		// EXECUTE
+		caze.setDiseaseDetails("Nested name");
+		CaseDataDto preferred = victim.createCaseFromMessage(message);
+		caze.setDiseaseDetails("  ");
+		CaseDataDto fallback = victim.createCaseFromMessage(message);
+
+		// CHECK
+		assertEquals("Nested name", preferred.getDiseaseDetails());
+		assertEquals("Flat name", fallback.getDiseaseDetails());
+	}
+
+	@Test
+	void onlyFillsMissingDiseaseDetailsOnExistingOtherCases() {
+		// PREPARE
+		ExternalMessageDto message = ExternalMessageDto.build();
+		message.setDisease(Disease.OTHER);
+		message.setDiseaseDetails("Incoming name");
+		ExternalMessageProcessingFacade facade = mock(ExternalMessageProcessingFacade.class);
+		when(facade.saveCase(any(CaseDataDto.class))).thenAnswer(invocation -> invocation.getArgument(0));
+		victim = new TestDoctorDeclarationFlow(message, facade);
+		PersonReferenceDto person = PersonDto.build().toReference();
+		CaseDataDto empty = CaseDataDto.build(person, Disease.OTHER);
+		CaseDataDto populated = CaseDataDto.build(person, Disease.OTHER);
+		populated.setDiseaseDetails("Existing name");
+		CaseDataDto supported = CaseDataDto.build(person, Disease.CORONAVIRUS);
+
+		// EXECUTE
+		victim.exposePrepareSelectedCase(empty, message);
+		victim.exposePrepareSelectedCase(populated, message);
+		victim.exposePrepareSelectedCase(supported, message);
+
+		// CHECK
+		assertEquals("Incoming name", empty.getDiseaseDetails());
+		assertEquals("Existing name", populated.getDiseaseDetails());
+		assertNull(supported.getDiseaseDetails());
+		verify(facade).saveCase(empty);
+		verify(facade, never()).saveCase(populated);
+		verify(facade, never()).saveCase(supported);
+	}
+
 	private ExternalMessageDto mockExternalMessage() {
 		ExternalMessageDto externalMessage = mock(ExternalMessageDto.class);
 		lenient().when(externalMessage.getTreatmentStarted()).thenReturn(null);
@@ -572,6 +640,10 @@ class AbstractDoctorDeclarationMessageProcessingFlowTest extends AbstractUnitTes
 
 		private ProcessingResult<ExternalMessageProcessingResult> selectExistingCase(CaseSelectionDto selectedCase) {
 			return doCaseSelectedFlow(selectedCase, new FlowThen<>()).getResult().toCompletableFuture().join();
+		}
+
+		private CaseDataDto createCaseFromMessage(ExternalMessageDto message) {
+			return buildCase(PersonDto.build(), message);
 		}
 
 		private CaseDataDto exposePrepareSelectedCase(CaseDataDto caze, ExternalMessageDto externalMessage) {

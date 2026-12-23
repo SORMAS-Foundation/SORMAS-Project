@@ -387,7 +387,7 @@ public abstract class AbstractMessageProcessingFlowBase extends AbstractProcessi
 	}
 
 	protected CaseDataDto prepareSelectedCase(CaseDataDto caze, ExternalMessageDto externalMessage) {
-		return caze;
+		return fillMissingDiseaseDetails(caze, externalMessage) ? getExternalMessageProcessingFacade().saveCase(caze) : caze;
 	}
 
 	protected FlowThen<ExternalMessageProcessingResult> doContactSelectedFlow(

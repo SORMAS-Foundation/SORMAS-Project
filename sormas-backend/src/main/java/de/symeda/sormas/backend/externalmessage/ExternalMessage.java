@@ -90,6 +90,7 @@ public class ExternalMessage extends AbstractDomainObject {
 	public static final String TYPE = "type";
 	public static final String DISEASE = "disease";
 	public static final String DISEASE_VARIANT_VALUE = "diseaseVariantValue";
+	public static final String DISEASE_DETAILS = "diseaseDetails";
 	public static final String DISEASE_VARIANT_DETAILS = "diseaseVariantDetails";
 	public static final String MESSAGE_DATE_TIME = "messageDateTime";
 	public static final String CASE_CLASSIFICATION = "caseClassification";
@@ -174,6 +175,7 @@ public class ExternalMessage extends AbstractDomainObject {
 	private Disease disease;
 	private String diseaseVariantValue;
 	private DiseaseVariant diseaseVariant;
+	private String diseaseDetails;
 	private String diseaseVariantDetails;
 	private Date messageDateTime;
 	private CaseClassification caseClassification;
@@ -363,6 +365,15 @@ public class ExternalMessage extends AbstractDomainObject {
 	@JoinColumn(name = "casesymptoms_id")
 	public Symptoms getCaseSymptoms() {
 		return caseSymptoms;
+	}
+
+	@Column(length = CHARACTER_LIMIT_DEFAULT)
+	public String getDiseaseDetails() {
+		return diseaseDetails;
+	}
+
+	public void setDiseaseDetails(String diseaseDetails) {
+		this.diseaseDetails = diseaseDetails;
 	}
 
 	@Column(length = CHARACTER_LIMIT_DEFAULT)
