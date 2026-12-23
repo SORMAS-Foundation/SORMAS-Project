@@ -19,11 +19,14 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.function.Function;
 
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import de.symeda.sormas.api.CountryHelper;
+import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.caze.CaseDataDto;
+import de.symeda.sormas.api.externalmessage.ExternalMessageCaseDataDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
 import de.symeda.sormas.api.feature.FeatureType;
 import de.symeda.sormas.api.infrastructure.facility.FacilityDto;
@@ -173,6 +176,11 @@ public abstract class AbstractProcessingFlow {
 
 	private PersonDto buildPerson() {
 
+		ExternalMessageCaseDataDto caseData = mapper.getExternalMessage().getExternalMessageCaseData();
+		if (caseData != null) {
+			return ExternalMessageCaseDataMapper.buildPerson(caseData);
+		}
+
 		final PersonDto personDto = PersonDto.build();
 
 		mapper.mapToPerson(personDto);
@@ -186,7 +194,23 @@ public abstract class AbstractProcessingFlow {
 
 	protected CaseDataDto buildCase(PersonDto person, ExternalMessageDto externalMessageDto) {
 
+		if (externalMessageDto.getExternalMessageCaseData() != null) {
+			CaseDataDto caze = ExternalMessageCaseDataMapper.buildCase(externalMessageDto.getExternalMessageCaseData(), person);
+			fillMissingDiseaseDetails(caze, externalMessageDto);
+			caze.setReportingUser(user.toReference());
+			if (caze.getReportDate() == null) {
+				caze.setReportDate(externalMessageDto.getMessageDateTime());
+			}
+			if (caze.getResponsibleRegion() == null && processingFacade.isFeatureEnabled(FeatureType.HIDE_JURISDICTION_FIELDS)) {
+				caze.setResponsibleRegion(processingFacade.getDefaultRegionReference());
+				caze.setResponsibleDistrict(processingFacade.getDefaultDistrictReference());
+				caze.setResponsibleCommunity(processingFacade.getDefaultCommunityReference());
+			}
+			return caze;
+		}
+
 		CaseDataDto caseDto = CaseDataDto.build(person.toReference(), externalMessageDto.getDisease());
+		fillMissingDiseaseDetails(caseDto, externalMessageDto);
 		caseDto.setDiseaseVariant(externalMessageDto.getDiseaseVariant());
 		caseDto.setDiseaseVariantDetails(externalMessageDto.getDiseaseVariantDetails());
 		caseDto.setReportingUser(user.toReference());
@@ -247,6 +271,18 @@ public abstract class AbstractProcessingFlow {
 	 * @param externalMessageDto
 	 */
 	protected abstract void postBuildPerson(PersonDto personDto, ExternalMessageDto externalMessageDto);
+
+	protected static boolean fillMissingDiseaseDetails(CaseDataDto caze, ExternalMessageDto message) {
+		if (caze.getDisease() != Disease.OTHER || StringUtils.isNotBlank(caze.getDiseaseDetails())) {
+			return false;
+		}
+		String details = message.resolveDiseaseDetails();
+		if (StringUtils.isBlank(details)) {
+			return false;
+		}
+		caze.setDiseaseDetails(details);
+		return true;
+	}
 
 	public ExternalMessageProcessingFacade getExternalMessageProcessingFacade() {
 		return processingFacade;

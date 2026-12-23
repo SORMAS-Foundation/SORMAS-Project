@@ -19,10 +19,14 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.annotation.Nullable;
 import javax.validation.constraints.Size;
 
+import org.apache.commons.lang3.StringUtils;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import de.symeda.sormas.api.CountryHelper;
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.audit.AuditIncludeProperty;
@@ -40,6 +44,7 @@ import de.symeda.sormas.api.epidata.ClusterType;
 import de.symeda.sormas.api.epidata.ProbableRouteOfTransmission;
 import de.symeda.sormas.api.exposure.InfectionSource;
 import de.symeda.sormas.api.exposure.ModeOfTransmission;
+import de.symeda.sormas.api.externalmessage.bundle.ExternalMessageSampleBundleDto;
 import de.symeda.sormas.api.externalmessage.labmessage.SampleReportDto;
 import de.symeda.sormas.api.externalmessage.survey.ExternalSurveyResponseData;
 import de.symeda.sormas.api.feature.FeatureType;
@@ -71,6 +76,7 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	public static final String TYPE = "type";
 	public static final String DISEASE = "disease";
 	public static final String DISEASE_VARIANT = "diseaseVariant";
+	public static final String DISEASE_DETAILS = "diseaseDetails";
 	public static final String DISEASE_VARIANT_DETAILS = "diseaseVariantDetails";
 	public static final String MESSAGE_DATE_TIME = "messageDateTime";
 	public static final String CASE_CLASSIFICATION = "caseClassification";
@@ -159,6 +165,8 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	private ExternalMessageType type;
 	private Disease disease;
 	private DiseaseVariant diseaseVariant;
+	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
+	private String diseaseDetails;
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
 	private String diseaseVariantDetails;
 	@AuditIncludeProperty
@@ -379,6 +387,9 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	@Nullable
 	private ExternalSurveyResponseData surveyResponseData;
 
+	@Nullable
+	private ExternalMessageCaseDataDto externalMessageCaseData;
+
 	public ExternalMessageType getType() {
 		return type;
 	}
@@ -401,6 +412,21 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 
 	public void setDiseaseVariant(DiseaseVariant diseaseVariant) {
 		this.diseaseVariant = diseaseVariant;
+	}
+
+	public String getDiseaseDetails() {
+		return diseaseDetails;
+	}
+
+	public void setDiseaseDetails(String diseaseDetails) {
+		this.diseaseDetails = diseaseDetails;
+	}
+
+	public String resolveDiseaseDetails() {
+		if (externalMessageCaseData != null && externalMessageCaseData.getCaseData() != null) {
+			return StringUtils.defaultIfBlank(externalMessageCaseData.getCaseData().getDiseaseDetails(), diseaseDetails);
+		}
+		return diseaseDetails;
 	}
 
 	public String getDiseaseVariantDetails() {
@@ -927,7 +953,14 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	 * 
 	 * @return List containing related sample reports or a newly built sample report
 	 */
+	@JsonIgnore
 	public List<SampleReportDto> getSampleReportsNullSafe() {
+		if (externalMessageCaseData != null) {
+			if (externalMessageCaseData.getSampleBundles().isEmpty()) {
+				addSampleReport(SampleReportDto.build());
+			}
+			return getSampleReports();
+		}
 		if (sampleReports == null) {
 			sampleReports = new ArrayList<>();
 		}
@@ -946,7 +979,9 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	 * @return List of related sample reports (if any)
 	 */
 	public List<SampleReportDto> getSampleReports() {
-		return sampleReports;
+		return externalMessageCaseData == null
+			? sampleReports
+			: externalMessageCaseData.getSampleBundles().stream().map(ExternalMessageSampleBundleDto::getSampleReport).collect(Collectors.toList());
 	}
 
 	/**
@@ -956,13 +991,18 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 	 *
 	 */
 	public void setSampleReports(List<SampleReportDto> sampleReports) {
-
 		this.sampleReports = new ArrayList<>(sampleReports);
 	}
 
 	public void addSampleReport(SampleReportDto sampleReport) {
 
 		sampleReport.setLabMessage(this.toReference());
+		if (externalMessageCaseData != null) {
+			ExternalMessageSampleBundleDto bundle = new ExternalMessageSampleBundleDto();
+			bundle.setSampleReport(sampleReport);
+			externalMessageCaseData.getSampleBundles().add(bundle);
+			return;
+		}
 		if (sampleReports == null) {
 			sampleReports = new ArrayList<>();
 		}
@@ -1340,5 +1380,14 @@ public class ExternalMessageDto extends SormasToSormasShareableDto {
 
 	public void setSexWorker(YesNoUnknownOther sexWorker) {
 		this.sexWorker = sexWorker;
+	}
+
+	@Nullable
+	public ExternalMessageCaseDataDto getExternalMessageCaseData() {
+		return externalMessageCaseData;
+	}
+
+	public void setExternalMessageCaseData(@Nullable ExternalMessageCaseDataDto externalMessageCaseDataDto) {
+		this.externalMessageCaseData = externalMessageCaseDataDto;
 	}
 }

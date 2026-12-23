@@ -27,7 +27,6 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 import javax.persistence.EntityManager;
@@ -41,7 +40,6 @@ import org.junit.jupiter.api.function.Executable;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-
 import de.hilling.junit.cdi.CdiTestJunitExtension;
 import de.hilling.junit.cdi.ContextControlWrapper;
 import de.symeda.sormas.api.ConfigFacade;
@@ -92,6 +90,7 @@ import de.symeda.sormas.api.infrastructure.subcontinent.SubcontinentFacade;
 import de.symeda.sormas.api.outbreak.OutbreakFacade;
 import de.symeda.sormas.api.report.AggregateReportFacade;
 import de.symeda.sormas.api.report.WeeklyReportFacade;
+import de.symeda.sormas.api.patch.DataPatcher;
 import de.symeda.sormas.api.sample.AdditionalTestFacade;
 import de.symeda.sormas.api.sample.PathogenTestFacade;
 import de.symeda.sormas.api.sample.SampleFacade;
@@ -992,6 +991,7 @@ public abstract class AbstractBeanTest {
 	@NotNull
 	public ExternalMessageProcessingFacade getExternalMessageProcessingFacade() {
 		return new ExternalMessageProcessingFacade(
+			getBean(DataPatcher.class),
 			getExternalMessageFacade(),
 			getConfigFacade(),
 			getFeatureConfigurationFacade(),
@@ -1010,7 +1010,8 @@ public abstract class AbstractBeanTest {
 			getCountryFacade(),
 			getSurveillanceReportFacade(),
 			getNotifierFacade(),
-			getTreatmentFacade()) {
+			getTreatmentFacade(),
+			getTaskFacade()) {
 
 			@Override
 			public boolean hasAllUserRights(UserRight... userRights) {

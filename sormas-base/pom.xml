@@ -53,6 +53,7 @@
 		<sonar.host.url>https://sonarcloud.io</sonar.host.url>
 
 		<!-- Attention: Compile dependencies with versions are maintained redundantly in sormas-app/app/build.gradle -->
+		<assertj-core.version>3.27.7</assertj-core.version>
 	</properties>
 
 	<distributionManagement>
@@ -1389,6 +1390,13 @@
 	<dependencies>
 
 		<!-- Test libraries for all modules as baseline -->
+
+	    <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <version>${assertj-core.version}</version>
+            <scope>test</scope>
+        </dependency>
 
 		<dependency>
 			<groupId>org.hamcrest</groupId>

@@ -3,6 +3,7 @@ package de.symeda.sormas.api.externalmessage.processing.doctordeclaration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -40,7 +41,9 @@ import de.symeda.sormas.api.event.EventDto;
 import de.symeda.sormas.api.event.EventParticipantDto;
 import de.symeda.sormas.api.event.SimilarEventParticipantDto;
 import de.symeda.sormas.api.exposure.ModeOfTransmission;
+import de.symeda.sormas.api.externalmessage.ExternalMessageCaseDataDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
+import de.symeda.sormas.api.externalmessage.ExternalMessageStatus;
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageMapper;
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageProcessingFacade;
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageProcessingResult;
@@ -59,11 +62,33 @@ import de.symeda.sormas.api.utils.YesNoUnknownOther;
 import de.symeda.sormas.api.utils.dataprocessing.EntitySelection;
 import de.symeda.sormas.api.utils.dataprocessing.HandlerCallback;
 import de.symeda.sormas.api.utils.dataprocessing.ProcessingResult;
+import de.symeda.sormas.api.utils.dataprocessing.ProcessingResultStatus;
+import de.symeda.sormas.api.utils.dataprocessing.flow.FlowThen;
 
 @MockitoSettings(strictness = Strictness.LENIENT)
 class AbstractDoctorDeclarationMessageProcessingFlowTest extends AbstractUnitTest {
 
 	private TestDoctorDeclarationFlow victim;
+
+	@Test
+	void marksNestedMessageForAnExistingCaseAsAnUnsupportedUpdate() {
+		// PREPARE
+		ExternalMessageDto message = ExternalMessageDto.build();
+		message.setExternalMessageCaseData(new ExternalMessageCaseDataDto());
+		ExternalMessageProcessingFacade processingFacade = mock(ExternalMessageProcessingFacade.class);
+		victim = new TestDoctorDeclarationFlow(message, processingFacade);
+		CaseSelectionDto selectedCase = mock(CaseSelectionDto.class);
+
+		// EXECUTE
+		ProcessingResult<ExternalMessageProcessingResult> result = victim.selectExistingCase(selectedCase);
+
+		// CHECK
+		assertEquals(ProcessingResultStatus.CANCELED, result.getStatus());
+		assertEquals(ExternalMessageStatus.ERROR_EXISTING_DATA_UPDATE_UNSUPPORTED, message.getStatus());
+		assertFalse(message.getStatus().isProcessable());
+		verify(processingFacade).saveExternalMessage(message);
+		verify(processingFacade, never()).saveCase(any());
+	}
 
 	@ParameterizedTest
 	@EnumSource(YesNoUnknownOther.class)
@@ -528,6 +553,73 @@ class AbstractDoctorDeclarationMessageProcessingFlowTest extends AbstractUnitTes
 		assertThrows(IllegalStateException.class, () -> flow.exposePrepareSelectedCase(caze, externalMessage));
 	}
 
+	@Test
+	void buildsOtherCaseWithFlatDiseaseDetails() {
+		// PREPARE
+		ExternalMessageDto message = ExternalMessageDto.build();
+		message.setDisease(Disease.OTHER);
+		message.setDiseaseDetails("Unlisted disease");
+		victim = new TestDoctorDeclarationFlow(message, mock(ExternalMessageProcessingFacade.class));
+
+		// EXECUTE
+		CaseDataDto result = victim.createCaseFromMessage(message);
+
+		// CHECK
+		assertEquals("Unlisted disease", result.getDiseaseDetails());
+	}
+
+	@Test
+	void nestedDiseaseDetailsTakePrecedenceUnlessBlank() {
+		// PREPARE
+		ExternalMessageDto message = ExternalMessageDto.build();
+		message.setDisease(Disease.OTHER);
+		message.setDiseaseDetails("Flat name");
+		ExternalMessageCaseDataDto nested = new ExternalMessageCaseDataDto();
+		CaseDataDto caze = CaseDataDto.build(PersonDto.build().toReference(), Disease.OTHER);
+		nested.setCaseData(caze);
+		message.setExternalMessageCaseData(nested);
+		victim = new TestDoctorDeclarationFlow(message, mock(ExternalMessageProcessingFacade.class));
+
+		// EXECUTE
+		caze.setDiseaseDetails("Nested name");
+		CaseDataDto preferred = victim.createCaseFromMessage(message);
+		caze.setDiseaseDetails("  ");
+		CaseDataDto fallback = victim.createCaseFromMessage(message);
+
+		// CHECK
+		assertEquals("Nested name", preferred.getDiseaseDetails());
+		assertEquals("Flat name", fallback.getDiseaseDetails());
+	}
+
+	@Test
+	void onlyFillsMissingDiseaseDetailsOnExistingOtherCases() {
+		// PREPARE
+		ExternalMessageDto message = ExternalMessageDto.build();
+		message.setDisease(Disease.OTHER);
+		message.setDiseaseDetails("Incoming name");
+		ExternalMessageProcessingFacade facade = mock(ExternalMessageProcessingFacade.class);
+		when(facade.saveCase(any(CaseDataDto.class))).thenAnswer(invocation -> invocation.getArgument(0));
+		victim = new TestDoctorDeclarationFlow(message, facade);
+		PersonReferenceDto person = PersonDto.build().toReference();
+		CaseDataDto empty = CaseDataDto.build(person, Disease.OTHER);
+		CaseDataDto populated = CaseDataDto.build(person, Disease.OTHER);
+		populated.setDiseaseDetails("Existing name");
+		CaseDataDto supported = CaseDataDto.build(person, Disease.CORONAVIRUS);
+
+		// EXECUTE
+		victim.exposePrepareSelectedCase(empty, message);
+		victim.exposePrepareSelectedCase(populated, message);
+		victim.exposePrepareSelectedCase(supported, message);
+
+		// CHECK
+		assertEquals("Incoming name", empty.getDiseaseDetails());
+		assertEquals("Existing name", populated.getDiseaseDetails());
+		assertNull(supported.getDiseaseDetails());
+		verify(facade).saveCase(empty);
+		verify(facade, never()).saveCase(populated);
+		verify(facade, never()).saveCase(supported);
+	}
+
 	private ExternalMessageDto mockExternalMessage() {
 		ExternalMessageDto externalMessage = mock(ExternalMessageDto.class);
 		lenient().when(externalMessage.getTreatmentStarted()).thenReturn(null);
@@ -544,6 +636,14 @@ class AbstractDoctorDeclarationMessageProcessingFlowTest extends AbstractUnitTes
 
 		private TestDoctorDeclarationFlow(ExternalMessageDto externalMessage, ExternalMessageProcessingFacade processingFacade) {
 			super(externalMessage, mock(UserDto.class), mock(ExternalMessageMapper.class), processingFacade);
+		}
+
+		private ProcessingResult<ExternalMessageProcessingResult> selectExistingCase(CaseSelectionDto selectedCase) {
+			return doCaseSelectedFlow(selectedCase, new FlowThen<>()).getResult().toCompletableFuture().join();
+		}
+
+		private CaseDataDto createCaseFromMessage(ExternalMessageDto message) {
+			return buildCase(PersonDto.build(), message);
 		}
 
 		private CaseDataDto exposePrepareSelectedCase(CaseDataDto caze, ExternalMessageDto externalMessage) {

@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collections;
@@ -33,13 +34,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.caze.CaseDataDto;
 import de.symeda.sormas.api.common.DeletionDetails;
@@ -48,6 +47,7 @@ import de.symeda.sormas.api.customizableenum.CustomizableEnumType;
 import de.symeda.sormas.api.disease.DiseaseVariant;
 import de.symeda.sormas.api.event.EventDto;
 import de.symeda.sormas.api.event.EventParticipantDto;
+import de.symeda.sormas.api.externalmessage.ExternalMessageCaseDataDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageCriteria;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageIndexDto;
@@ -78,6 +78,7 @@ import de.symeda.sormas.api.survey.SurveyTokenDto;
 import de.symeda.sormas.api.user.DefaultUserRole;
 import de.symeda.sormas.api.user.UserDto;
 import de.symeda.sormas.api.utils.DataHelper;
+import de.symeda.sormas.api.utils.ValidationRuntimeException;
 import de.symeda.sormas.api.utils.YesNoUnknown;
 import de.symeda.sormas.backend.AbstractBeanTest;
 import de.symeda.sormas.backend.MockProducer;
@@ -348,6 +349,58 @@ public class ExternalMessageFacadeEjbTest extends AbstractBeanTest {
 		labMessage = getExternalMessageFacade().save(createLabMessageWithDiseaseVariants(diseaseVariant, "Details 1", diseaseVariant, "Details 2"));
 		assertNull(labMessage.getDiseaseVariant());
 		assertNull(labMessage.getDiseaseVariantDetails());
+	}
+
+	@Test
+	void rejectsOtherDiseaseWithoutDetails() {
+		// PREPARE
+		ExternalMessageDto message = ExternalMessageDto.build();
+		message.setDisease(Disease.OTHER);
+		message.setDiseaseDetails("  ");
+
+		// EXECUTE
+		ValidationRuntimeException error = assertThrows(ValidationRuntimeException.class, () -> getExternalMessageFacade().validate(message));
+
+		// CHECK
+		assertNotNull(error.getMessage());
+	}
+
+	@Test
+	void persistsFlatDiseaseDetails() {
+		// PREPARE
+		ExternalMessageDto message = ExternalMessageDto.build();
+		message.setType(ExternalMessageType.LAB_MESSAGE);
+		message.setDisease(Disease.OTHER);
+		message.setDiseaseDetails("Unlisted disease");
+
+		// EXECUTE
+		getExternalMessageFacade().save(message);
+		ExternalMessageDto saved = getExternalMessageFacade().getByUuid(message.getUuid());
+
+		// CHECK
+		assertEquals("Unlisted disease", saved.getDiseaseDetails());
+	}
+
+	@Test
+	void persistsNestedDiseaseDetailsAsMessageDetails() {
+		// PREPARE
+		ExternalMessageDto message = ExternalMessageDto.build();
+		message.setType(ExternalMessageType.PHYSICIANS_REPORT);
+		message.setDisease(Disease.OTHER);
+		message.setDiseaseDetails("Flat name");
+		ExternalMessageCaseDataDto nested = new ExternalMessageCaseDataDto();
+		nested.setPerson(PersonDto.build());
+		nested.setCaseData(CaseDataDto.build(nested.getPerson().toReference(), Disease.OTHER));
+		nested.getCaseData().setDiseaseDetails("Nested name");
+		message.setExternalMessageCaseData(nested);
+
+		// EXECUTE
+		getExternalMessageFacade().save(message);
+		ExternalMessageDto saved = getExternalMessageFacade().getByUuid(message.getUuid());
+
+		// CHECK
+		assertEquals("Nested name", saved.getDiseaseDetails());
+		assertEquals("Nested name", saved.getExternalMessageCaseData().getCaseData().getDiseaseDetails());
 	}
 
 	private ExternalMessageDto createLabMessageWithDiseaseVariants(

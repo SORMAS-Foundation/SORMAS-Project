@@ -6,14 +6,12 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
 import javax.ejb.EJB;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
@@ -23,15 +21,15 @@ import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.EntityDto;
 import de.symeda.sormas.api.caze.CaseDataDto;
 import de.symeda.sormas.api.customizablefield.CustomizableFieldContext;
-import de.symeda.sormas.api.customizablefield.CustomizableFieldValueDto;
+import de.symeda.sormas.api.epidata.EpiDataDto;
 import de.symeda.sormas.api.externalmessage.survey.PatchDictionary;
 import de.symeda.sormas.api.externalmessage.survey.PatchField;
 import de.symeda.sormas.api.patch.CaseDataPatchRequest;
+import de.symeda.sormas.api.patch.CustomizableFieldsOnlyPatchRequest;
 import de.symeda.sormas.api.patch.DataPatchFailure;
 import de.symeda.sormas.api.patch.DataPatchFailureCause;
 import de.symeda.sormas.api.patch.DataPatchResponse;
@@ -113,6 +111,42 @@ public class DataPatcherImpl implements DataPatcher {
 	}
 
 	@Transactional(rollbackOn = Exception.class)
+	public DataPatchResponse patchCustomizableFields(CustomizableFieldsOnlyPatchRequest request) {
+		CaseDataDto caze = request.getCaseData();
+		Map<CustomizableContextIndexKey, String> uuids = new LinkedHashMap<>();
+		uuids.put(new CustomizableContextIndexKey().setContext(CustomizableFieldContext.CASE), caze.getUuid());
+		EpiDataDto epiData = caze.getEpiData();
+		if (epiData != null) {
+			uuids.put(new CustomizableContextIndexKey().setContext(CustomizableFieldContext.EPIDATA), epiData.getUuid());
+			if (epiData.getExposures() != null) {
+				for (int index = 0; index < epiData.getExposures().size(); index++) {
+					uuids.put(
+						new CustomizableContextIndexKey().setContext(CustomizableFieldContext.EXPOSURE).setGroupIndex(index),
+						epiData.getExposures().get(index).getUuid());
+				}
+			}
+		}
+
+		List<CustomizableFieldSinglePatchingResult> results = customizableFieldDataPatcher
+			.patch(new CustomizableFieldDataPatchRequest().setPatchingTuples(request.getFields()).setEntityUuidDictionary(uuids));
+		DataPatchResponse response = new DataPatchResponse().setApplied(false);
+		for (CustomizableFieldSinglePatchingResult result : results) {
+			if (result.getFailure() != null) {
+				response.getFailures().put(result.getField(), result.getFailure());
+			} else if (result.getCustomizableFieldValue() != null) {
+				response.getValidPatchDictionary().put(result.getField(), result.getValue());
+			}
+		}
+
+		if (response.getValidPatchDictionary().isEmpty() || (response.hasFailures() && !request.isPatchedInCaseOfFailures())) {
+			return response;
+		}
+
+		customizableFieldDataPatcher.saveFieldsIfAppropriate(results);
+		return response.setApplied(true);
+	}
+
+	@Transactional(rollbackOn = Exception.class)
 	@Override
 	public DataPatchResponse patch(CaseDataPatchRequest request) {
 		logger.debug("patch: [{}]", request);
@@ -159,6 +193,7 @@ public class DataPatcherImpl implements DataPatcher {
 			new CustomizableFieldDataPatchRequest().setCaseDataPatchRequest(request)
 				.setPatchingTuples(patchingTuples.stream().filter(customizableFieldsPredicate).collect(Collectors.toList()))
 				.setEntityUuidDictionary(buildEntityUuidDictionaryFrom(entityCache, caseData))
+				.setBaseConfigFields(request)
 				.setCaseDataDto(caseData));
 
 		List<SinglePatchResult> aggregatedResults = Stream.concat(plainResults.stream(), customizableResults.stream()).collect(Collectors.toList());
@@ -182,7 +217,7 @@ public class DataPatcherImpl implements DataPatcher {
 
 		saveDTOsIfAppropriate(entityCache);
 
-		saveCustomizableFieldsIfAppropriate(customizableResults);
+		customizableFieldDataPatcher.saveFieldsIfAppropriate(customizableResults);
 
 		logger.debug("dataPatchResponse: [{}]", response);
 
@@ -215,21 +250,6 @@ public class DataPatcherImpl implements DataPatcher {
 					new CustomizableContextIndexKey().setContext(CustomizableFieldContext.EPIDATA),
 					caseData.getEpiData().getUuid())))
 			.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-	}
-
-	private void saveCustomizableFieldsIfAppropriate(List<CustomizableFieldSinglePatchingResult> customizableResults) {
-		List<CustomizableFieldValueDto> toSave = customizableResults.stream()
-			.filter(result -> result.getFailure() == null)
-			.map(CustomizableFieldSinglePatchingResult::getCustomizableFieldValue)
-			.filter(Objects::nonNull)
-			.collect(Collectors.toList());
-
-		if (toSave.isEmpty()) {
-			logger.info("No customizable field values were modified / created, nothing to save");
-			return;
-		}
-
-		customizableFieldDataPatcher.save(toSave);
 	}
 
 	@NotNull
@@ -437,7 +457,7 @@ public class DataPatcherImpl implements DataPatcher {
 				}
 
 				if (!patchFieldHelper.isMultipleFieldFormat(path)) {
-					return Stream.of(new PlainSinglePatchResult(entry.getKey(), null, entry.getValue()));
+					return Stream.of(new PlainSinglePatchResult(entry.getKey(), entry.getValue()));
 				}
 
 				return splitMultipleFieldsPath(entry);
@@ -454,7 +474,7 @@ public class DataPatcherImpl implements DataPatcher {
 		PatchField patchField = entry.getKey();
 		return patchFieldHelper.splitMultipleFieldsPath(patchField.getField())
 			.map(field -> new PatchField().setField(field).setGroupIndex(patchField.getGroupIndex()))
-			.map(singlePath -> new PlainSinglePatchResult(singlePath, null, entry.getValue()));
+			.map(singlePath -> new PlainSinglePatchResult(singlePath, entry.getValue()));
 	}
 
 	private @NotNull Predicate<Map.Entry<PatchField, Object>> buildAdequateDictionaryValuePredicate(CaseDataPatchRequest request) {

@@ -22,6 +22,7 @@ import javax.ejb.Stateless;
 import javax.inject.Inject;
 
 import de.symeda.sormas.api.externalmessage.processing.ExternalMessageProcessingFacade;
+import de.symeda.sormas.api.patch.DataPatcher;
 import de.symeda.sormas.api.user.UserRight;
 import de.symeda.sormas.backend.caze.CaseFacadeEjb.CaseFacadeEjbLocal;
 import de.symeda.sormas.backend.caze.surveillancereport.SurveillanceReportFacadeEjb.SurveillanceReportFacadeEjbLocal;
@@ -41,6 +42,7 @@ import de.symeda.sormas.backend.person.PersonFacadeEjb.PersonFacadeEjbLocal;
 import de.symeda.sormas.backend.person.notifier.NotifierEjb;
 import de.symeda.sormas.backend.sample.PathogenTestFacadeEjb.PathogenTestFacadeEjbLocal;
 import de.symeda.sormas.backend.sample.SampleFacadeEjb.SampleFacadeEjbLocal;
+import de.symeda.sormas.backend.task.TaskFacadeEjb.TaskFacadeEjbLocal;
 import de.symeda.sormas.backend.therapy.TreatmentFacadeEjb.TreatmentFacadeEjbLocal;
 import de.symeda.sormas.backend.user.UserService;
 
@@ -52,6 +54,7 @@ public class ExternalMessageProcessingFacadeEjbLocal extends ExternalMessageProc
 
 	@Inject
 	public ExternalMessageProcessingFacadeEjbLocal(
+		DataPatcher dataPatcher,
 		ExternalMessageFacadeEjbLocal externalMessageFacade,
 		ConfigFacadeEjbLocal configFacade,
 		FeatureConfigurationFacadeEjbLocal featureConfigurationFacade,
@@ -71,8 +74,10 @@ public class ExternalMessageProcessingFacadeEjbLocal extends ExternalMessageProc
 		SurveillanceReportFacadeEjbLocal surveillanceReportFacade,
 		NotifierEjb.NotifierEjbLocal notifierFacade,
 		TreatmentFacadeEjbLocal treatmentFacade,
+		TaskFacadeEjbLocal taskFacade,
 		UserService userService) {
 		super(
+			dataPatcher,
 			externalMessageFacade,
 			configFacade,
 			featureConfigurationFacade,
@@ -83,15 +88,16 @@ public class ExternalMessageProcessingFacadeEjbLocal extends ExternalMessageProc
 			eventParticipantFacade,
 			sampleFacade,
 			pathogenTestFacade,
-				regionFacade,
-				districtFacade,
-				communityFacade,
+			regionFacade,
+			districtFacade,
+			communityFacade,
 			facilityFacade,
 			customizableEnumFacade,
 			countryFacade,
 			surveillanceReportFacade,
 			notifierFacade,
-			treatmentFacade);
+			treatmentFacade,
+			taskFacade);
 		this.userService = userService;
 	}
 

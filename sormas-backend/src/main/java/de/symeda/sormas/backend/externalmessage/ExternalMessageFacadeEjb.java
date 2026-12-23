@@ -29,7 +29,6 @@ import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
 import javax.annotation.Nullable;
 import javax.annotation.security.PermitAll;
 import javax.ejb.EJB;
@@ -56,13 +55,14 @@ import javax.validation.constraints.NotNull;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import com.fasterxml.jackson.core.JsonProcessingException;
-
+import de.symeda.sormas.api.Disease;
 import de.symeda.sormas.api.EntityDto;
 import de.symeda.sormas.api.ReferenceDto;
+import de.symeda.sormas.api.caze.CaseDataDto;
 import de.symeda.sormas.api.caze.CaseReferenceDto;
 import de.symeda.sormas.api.caze.surveillancereport.SurveillanceReportReferenceDto;
 import de.symeda.sormas.api.common.Page;
@@ -73,6 +73,7 @@ import de.symeda.sormas.api.customizableenum.CustomEnumNotFoundException;
 import de.symeda.sormas.api.customizableenum.CustomizableEnumType;
 import de.symeda.sormas.api.event.EventParticipantReferenceDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageAdapterFacade;
+import de.symeda.sormas.api.externalmessage.ExternalMessageCaseDataDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageCriteria;
 import de.symeda.sormas.api.externalmessage.ExternalMessageDto;
 import de.symeda.sormas.api.externalmessage.ExternalMessageFacade;
@@ -99,6 +100,7 @@ import de.symeda.sormas.api.i18n.Strings;
 import de.symeda.sormas.api.i18n.Validations;
 import de.symeda.sormas.api.patch.DataReplacementStrategy;
 import de.symeda.sormas.api.patch.partial_retrieval.DisplayablePartialRetrievalResponse;
+import de.symeda.sormas.api.person.PersonDto;
 import de.symeda.sormas.api.sample.PathogenTestResultType;
 import de.symeda.sormas.api.sample.SampleReferenceDto;
 import de.symeda.sormas.api.systemconfiguration.SystemConfigurationValueFacade;
@@ -198,11 +200,13 @@ public class ExternalMessageFacadeEjb implements ExternalMessageFacade {
 	ExternalMessage fillOrBuildEntity(@NotNull ExternalMessageDto source, ExternalMessage target, boolean checkChangeDate) {
 
 		target = DtoHelper.fillOrBuildEntity(source, target, ExternalMessage::new, checkChangeDate);
+		ExternalMessageCaseDataDto caseData = source.getExternalMessageCaseData();
 
 		target.setType(source.getType());
 		target.setExternalMessageDetails(source.getExternalMessageDetails());
 		target.setCaseComments(source.getCaseComments());
 		target.setDisease(source.getDisease());
+		target.setDiseaseDetails(source.resolveDiseaseDetails());
 		target.setDiseaseVariant(source.getDiseaseVariant());
 		target.setDiseaseVariantDetails(source.getDiseaseVariantDetails());
 		target.setMessageDateTime(source.getMessageDateTime());
@@ -333,9 +337,41 @@ public class ExternalMessageFacadeEjb implements ExternalMessageFacade {
 			String additionalData = ObjectMapperProvider.writeValueAsStringFailSafe(surveyResponseData);
 
 			target.setAdditionalDataJson(additionalData);
+		} else if (caseData != null) {
+			applyCaseDataIndexFields(target, caseData);
+
+			target.setAdditionalDataType(ExternalMessageAdditionalDataType.NESTED_EXTERNAL_MESSAGE_DATA);
+
+			String additionalData = ObjectMapperProvider.writeValueAsStringFailSafe(caseData);
+
+			target.setAdditionalDataJson(additionalData);
 		}
 
 		return target;
+	}
+
+	/**
+	 * Fields must be set to avoid breaking searches.
+	 * 
+	 * @param target
+	 *            entity
+	 * @param caseData
+	 *            source nested DTO
+	 */
+	private void applyCaseDataIndexFields(ExternalMessage target, ExternalMessageCaseDataDto caseData) {
+		CaseDataDto caze = caseData.getCaseData();
+		target.setDiseaseVariant(caze.getDiseaseVariant());
+		target.setDiseaseVariantDetails(caze.getDiseaseVariantDetails());
+		target.setCaseClassification(caze.getCaseClassification());
+		target.setCaseReportDate(caze.getReportDate());
+
+		PersonDto person = caseData.getPerson();
+		target.setPersonFirstName(person.getFirstName());
+		target.setPersonLastName(person.getLastName());
+		target.setPersonBirthDateDD(person.getBirthdateDD());
+		target.setPersonBirthDateMM(person.getBirthdateMM());
+		target.setPersonBirthDateYYYY(person.getBirthdateYYYY());
+		target.setPersonPostalCode(person.getAddress() == null ? null : person.getAddress().getPostalCode());
 	}
 
 	private ExternalMessageDto saveWithFallback(ExternalMessageDto dto) {
@@ -541,6 +577,7 @@ public class ExternalMessageFacadeEjb implements ExternalMessageFacade {
 
 	@Override
 	public void validate(ExternalMessageDto externalMessageDto) {
+		validateDiseaseDetails(externalMessageDto);
 		if (externalMessageDto.getSurveillanceReport() != null) {
 			SurveillanceReport surveillanceReport = surveillanceReportService.getByReferenceDto(externalMessageDto.getSurveillanceReport());
 			if (externalMessageDto.getSampleReportsNullSafe()
@@ -558,6 +595,17 @@ public class ExternalMessageFacadeEjb implements ExternalMessageFacade {
 		}
 	}
 
+	private static void validateDiseaseDetails(ExternalMessageDto message) {
+		ExternalMessageCaseDataDto nested = message.getExternalMessageCaseData();
+		if ((message.getDisease() == Disease.OTHER
+			|| (nested != null && nested.getCaseData() != null && nested.getCaseData().getDisease() == Disease.OTHER))
+			&& StringUtils.isBlank(message.resolveDiseaseDetails())) {
+			throw new ValidationRuntimeException(
+				I18nProperties
+					.getValidationError(Validations.required, I18nProperties.getPrefixCaption(CaseDataDto.I18N_PREFIX, CaseDataDto.DISEASE_DETAILS)));
+		}
+	}
+
 	public ExternalMessageDto toDto(ExternalMessage source) {
 
 		if (source == null) {
@@ -570,6 +618,7 @@ public class ExternalMessageFacadeEjb implements ExternalMessageFacade {
 		target.setExternalMessageDetails(source.getExternalMessageDetails());
 		target.setCaseComments(source.getCaseComments());
 		target.setDisease(source.getDisease());
+		target.setDiseaseDetails(source.getDiseaseDetails());
 		target.setDiseaseVariant(source.getDiseaseVariant());
 		target.setDiseaseVariantDetails(source.getDiseaseVariantDetails());
 		target.setMessageDateTime(source.getMessageDateTime());
@@ -697,6 +746,17 @@ public class ExternalMessageFacadeEjb implements ExternalMessageFacade {
 				Object additionalDataInstance = ObjectMapperProvider.getInstance().readValue(additionalDataJson, additionalDataType.getDataClass());
 				if (additionalDataInstance instanceof ExternalSurveyResponseData) {
 					target.setSurveyResponseData((ExternalSurveyResponseData) additionalDataInstance);
+				} else if (additionalDataInstance instanceof ExternalMessageCaseDataDto) {
+					ExternalMessageCaseDataDto caseData = (ExternalMessageCaseDataDto) additionalDataInstance;
+					if (CollectionUtils.isNotEmpty(target.getSampleReports())) {
+						Map<String, SampleReportDto> reportsByUuid =
+							target.getSampleReports().stream().collect(Collectors.toMap(SampleReportDto::getUuid, report -> report));
+						caseData.getSampleBundles().forEach(bundle -> {
+							SampleReportDto report = bundle.getSampleReport();
+							bundle.setSampleReport(reportsByUuid.getOrDefault(report.getUuid(), report));
+						});
+					}
+					target.setExternalMessageCaseData(caseData);
 				} else {
 					throw new IllegalStateException(
 						String.format(
