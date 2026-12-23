@@ -98,6 +98,7 @@ public class CaseDataDto extends SormasToSormasShareableDto implements IsCase {
 	public static final long APPROXIMATE_JSON_SIZE_IN_BYTES = 123458;
 
 	public static final String I18N_PREFIX = "CaseData";
+	public static final String ADDITIONAL_FIELDS_JSON = "additionalFieldsJson";
 
 	public static final String CASE_CLASSIFICATION = "caseClassification";
 	public static final String CASE_IDENTIFICATION_SOURCE = "caseIdentificationSource";
@@ -259,6 +260,8 @@ public class CaseDataDto extends SormasToSormasShareableDto implements IsCase {
 	@Outbreaks
 	@NotNull(message = Validations.validDisease)
 	private Disease disease;
+
+	private String additionalFieldsJson;
 	private DiseaseVariant diseaseVariant;
 	@Outbreaks
 	@Size(max = FieldConstraints.CHARACTER_LIMIT_DEFAULT, message = Validations.textTooLong)
@@ -2048,5 +2051,13 @@ public class CaseDataDto extends SormasToSormasShareableDto implements IsCase {
 	@Override
 	public String toString() {
 		return super.toString() + (StringUtils.isNotBlank(this.getExternalID()) ? " - " + this.getExternalID() : StringUtils.EMPTY);
+	}
+
+	public String getAdditionalFieldsJson() {
+		return additionalFieldsJson;
+	}
+
+	public void setAdditionalFieldsJson(String additionalFieldsJson) {
+		this.additionalFieldsJson = additionalFieldsJson;
 	}
 }

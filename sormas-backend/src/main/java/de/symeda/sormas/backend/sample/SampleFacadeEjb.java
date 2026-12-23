@@ -852,6 +852,7 @@ public class SampleFacadeEjb implements SampleFacade {
 		target.setSpecimenCondition(source.getSpecimenCondition());
 		target.setNoTestPossibleReason(source.getNoTestPossibleReason());
 		target.setComment(source.getComment());
+		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setSampleSource(source.getSampleSource());
 		target.setReferredTo(sampleService.getByReferenceDto(source.getReferredTo()));
 		target.setShipped(source.isShipped());
@@ -1005,6 +1006,7 @@ public class SampleFacadeEjb implements SampleFacade {
 		target.setSpecimenCondition(source.getSpecimenCondition());
 		target.setNoTestPossibleReason(source.getNoTestPossibleReason());
 		target.setComment(source.getComment());
+		target.setAdditionalFieldsJson(source.getAdditionalFieldsJson());
 		target.setSampleSource(source.getSampleSource());
 		target.setReferredTo(SampleFacadeEjb.toReferenceDto(source.getReferredTo()));
 		target.setShipped(source.isShipped());
